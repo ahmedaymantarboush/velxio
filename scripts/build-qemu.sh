@@ -7,7 +7,8 @@
 # QEMU source, first match wins:
 #   QEMU_SRC_DIR=/path/to/velxio-qemu-<commit>   an unpacked source tree
 #   QEMU_SRC_URL=https://.../qemu-source.tar.gz  a tarball you host (QEMU_SRC_SHA256 optional)
-#   VELXIO_LICENSE_KEY=...                        velxio.dev source archive qemu-source-31ac3334
+#   (default, keyless)                            this fork's release asset qemu-source-31ac3334.tar.gz (sha256 checked)
+#   VELXIO_LICENSE_KEY=...                        velxio.dev source archive qemu-source-31ac3334 (alternative)
 # Optional: QEMU_PATCHES="a.patch b.patch" (git apply, e.g. qemu-patches/*.patch)
 #
 # Time: roughly 15-40 min on a recent Mac (1279 build steps; 5 min per vCPU-hour
@@ -49,13 +50,17 @@ else
   SRC="$WORK/src"; 
   if [ ! -d "$SRC" ]; then
     mkdir -p "$SRC"; tgz="$WORK/qemu-src.tgz"
+    DEFAULT_URL="https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-5574f436/qemu-source-$SRC_ID.tar.gz"
     if [ -n "${QEMU_SRC_URL:-}" ]; then
       curl -fL "$QEMU_SRC_URL" -o "$tgz"
       [ -z "${QEMU_SRC_SHA256:-}" ] || echo "$QEMU_SRC_SHA256  $tgz" | shasum -a 256 -c -
-    elif [ -n "${VELXIO_LICENSE_KEY:-}" ]; then
-      curl -fL "https://velxio.dev/api/pro/license/downloads/qemu-source-$SRC_ID?key=$VELXIO_LICENSE_KEY" -o "$tgz"
+    else
+      if ! curl -fL "$DEFAULT_URL" -o "$tgz"; then
+        [ -n "${VELXIO_LICENSE_KEY:-}" ] || die "Could not download the QEMU source. Set QEMU_SRC_URL or QEMU_SRC_DIR."
+        curl -fL "https://velxio.dev/api/pro/license/downloads/qemu-source-$SRC_ID?key=$VELXIO_LICENSE_KEY" -o "$tgz"
+      fi
       echo "$SRC_SHA  $tgz" | shasum -a 256 -c -
-    else die "No QEMU source. Set QEMU_SRC_DIR, QEMU_SRC_URL or VELXIO_LICENSE_KEY (free: https://velxio.dev/license/signup)."; fi
+    fi
     tar xzf "$tgz" -C "$SRC"
   fi
   SRC="$(find "$SRC" -maxdepth 2 -name build_libqemu-esp32.sh -exec dirname {} \; | head -1)"

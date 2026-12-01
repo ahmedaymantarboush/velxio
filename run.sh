@@ -127,7 +127,7 @@ elif [ ! -s "$LIB" ]; then
       || warn "prebuilt QEMU download failed"
   elif [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
     say "No prebuilt QEMU for $OS/$ARCH. It can be built from source (scripts/build-qemu.sh):"
-    say "  about 15-40 min, ~3 GB disk, needs Homebrew on macOS; source needs VELXIO_LICENSE_KEY / QEMU_SRC_URL / QEMU_SRC_DIR."
+    say "  about 15-40 min, ~3 GB disk, needs Homebrew on macOS; source is fetched keylessly from the fork release."
     ans="${VELXIO_BUILD_QEMU:-}"
     if [ -z "$ans" ] && [ -t 0 ]; then read -r -p "[velxio] Build it now? [y/N] " ans || ans=n; fi
     case "$ans" in 1|y|Y|yes) bash "$ROOT/scripts/build-qemu.sh" || warn "QEMU build failed";;

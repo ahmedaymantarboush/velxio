@@ -407,7 +407,8 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   and checked against pinned sha256 values. You need `libfdt1 libslirp0 libglib2.0-0
   libpixman-1-0 libgcrypt20`. On macOS and non-x86_64 Linux, `run.sh` offers to build from
   source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS). The QEMU
-  source needs `VELXIO_LICENSE_KEY` (free), `QEMU_SRC_URL` or `QEMU_SRC_DIR` in `.env`; see
+  source is downloaded keylessly from the same release (override with `QEMU_SRC_URL`,
+  `QEMU_SRC_DIR` or `VELXIO_LICENSE_KEY`); see
   [docs/BUILD-QEMU.md](docs/BUILD-QEMU.md). On Windows, run `./run.sh` inside WSL2 (uses the
   prebuilt Linux lib) or build in MSYS2. ESP32-C3 (RISC-V) needs a source build. Without QEMU
   everything else still works. The macOS and Windows paths are untested.
