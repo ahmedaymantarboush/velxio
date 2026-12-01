@@ -176,6 +176,22 @@ fi
 
 [ "$MODE" = setup ] && { say "Setup done."; exit 0; }
 
+# ── build dir ───────────────────────────────────────────────────────────────
+# The backend defaults to /var/lib/velxio-build (the Docker volume). Outside Docker that
+# is usually not writable (macOS: "Permission denied"), so use a per-user dir instead.
+# Override with VELXIO_BUILD_ROOT in .env.
+if [ -z "${VELXIO_BUILD_ROOT:-}" ]; then
+  if ! { mkdir -p /var/lib/velxio-build 2>/dev/null && [ -w /var/lib/velxio-build ]; }; then
+    export VELXIO_BUILD_ROOT="${HOME}/.velxio/build"
+    say "Build dir: $VELXIO_BUILD_ROOT (/var/lib/velxio-build is not writable)"
+  fi
+fi
+if [ -n "${VELXIO_BUILD_ROOT:-}" ]; then
+  mkdir -p "$VELXIO_BUILD_ROOT" || die "cannot create VELXIO_BUILD_ROOT=$VELXIO_BUILD_ROOT"
+  export VELXIO_ARTIFACT_CACHE="${VELXIO_ARTIFACT_CACHE:-$VELXIO_BUILD_ROOT/artifacts}"
+  export VELXIO_LDGEN_CACHE="${VELXIO_LDGEN_CACHE:-$VELXIO_BUILD_ROOT/.ldgen-cache}"
+fi
+
 # ── start ───────────────────────────────────────────────────────────────────
 export FRONTEND_URL="${FRONTEND_URL:-http://localhost:$FRONTEND_PORT}"
 mkdir -p "$ROOT/.run"
