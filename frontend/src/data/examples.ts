@@ -10864,7 +10864,7 @@ void loop() {
     id: 'esp32s3cam-webcam-demo',
     title: 'ESP32-S3-CAM: Webcam Demo',
     description:
-      'ESP32-S3-CAM N16R8 (Fut Electronics board, OV2640 on the S3 LCD_CAM path, microSD on SD_MMC 1-bit, 2x10 header). Init the camera with the board pinout (the camera pins are wired on the board, not on the header), then loop on esp_camera_fb_get() and print frame metadata to Serial. Click Camera in the canvas header to stream your webcam.',
+      'ESP32-S3-CAM N16R8 (Fut Electronics board, OV3660 on the S3 LCD_CAM path, microSD on SD_MMC 1-bit, 2x10 header). Init the camera with the board pinout (the camera pins are wired on the board, not on the header), then loop on esp_camera_fb_get() and print frame metadata to Serial. Click Camera in the canvas header to stream your webcam.',
     category: 'sensors',
     difficulty: 'beginner',
     boardType: 'esp32-s3-cam',

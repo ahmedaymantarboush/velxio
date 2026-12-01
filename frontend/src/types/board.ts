@@ -17,7 +17,7 @@ export type BoardKind =
   | 'esp32-cam' // ESP32-CAM, QEMU (esp32)
   | 'wemos-lolin32-lite' // Wemos Lolin32 Lite, QEMU (esp32)
   | 'esp32-s3' // Xtensa LX7, QEMU backend
-  | 'esp32-s3-cam' // ESP32-S3-CAM N16R8 (AI-Thinker footprint, OV2640, microSD), QEMU (esp32-s3)
+  | 'esp32-s3-cam' // ESP32-S3-CAM N16R8 (AI-Thinker footprint, OV3660, microSD), QEMU (esp32-s3)
   | 'xiao-esp32-s3' // Seeed XIAO ESP32-S3, QEMU (esp32-s3)
   | 'arduino-nano-esp32' // Arduino Nano ESP32 (S3), QEMU (esp32-s3)
   | 'esp32-c3' // RISC-V RV32IMC, QEMU backend

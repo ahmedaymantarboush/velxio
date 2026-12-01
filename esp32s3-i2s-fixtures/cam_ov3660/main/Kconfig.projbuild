@@ -1,0 +1,27 @@
+menu "OV3660 camera fixture"
+
+    choice CAM_PIXFORMAT
+        prompt "Pixel format"
+        default CAM_FMT_JPEG
+        config CAM_FMT_JPEG
+            bool "JPEG (the sensor's own compressor)"
+        config CAM_FMT_RGB565
+            bool "RGB565"
+        config CAM_FMT_YUV422
+            bool "YUV422"
+    endchoice
+
+    choice CAM_FRAMESIZE
+        prompt "Frame size"
+        default CAM_SIZE_QVGA
+        config CAM_SIZE_QVGA
+            bool "QVGA 320x240"
+        config CAM_SIZE_VGA
+            bool "VGA 640x480"
+        config CAM_SIZE_SVGA
+            bool "SVGA 800x600"
+        config CAM_SIZE_UXGA
+            bool "UXGA 1600x1200"
+    endchoice
+
+endmenu

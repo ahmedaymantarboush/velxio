@@ -390,29 +390,33 @@ export class Esp32Bridge {
    * camera the BOARD carries.
    *
    * A board camera has no part on the canvas, so nothing in the tab ever
-   * registers it and the guest's camera driver probes address 0x30 on its SCCB
-   * controller, finds no one home, and fails with ESP_ERR_NOT_SUPPORTED
-   * (0x106) on a board whose camera is plainly there. The record gives the
-   * worker an OV2640 twin to answer with; the pixels themselves keep coming
-   * through sendCameraFrame from the header toggle.
+   * registers it and the guest's camera driver probes its SCCB address on the
+   * board's controller, finds no one home, and fails with
+   * ESP_ERR_NOT_SUPPORTED (0x106) on a board whose camera is plainly there.
+   * The record gives the worker the board camera's twin to answer with (an
+   * OV2640 on the AI-Thinker board, an OV3660 on the S3-CAM); the pixels
+   * themselves keep coming through sendCameraFrame from the header toggle.
    */
   private startSensors(): Record<string, unknown>[] {
     const sensors = withHostClock(this._pendingSensors);
     const cam = getBuiltInCamera(this.boardKind);
     if (!cam) return sensors;
-    const hasOv2640 = sensors.some(
-      (s) => String((s as Record<string, unknown>).type ?? '') === 'ov2640',
+    // A part of the same sensor on the canvas already answers: the board's own
+    // module must not take the address out from under it.
+    const already = sensors.some(
+      (s) => String((s as Record<string, unknown>).type ?? '') === cam.type,
     );
-    if (hasOv2640) return sensors;
-    sensors.push({
-      type: 'ov2640',
-      sensor_type: 'ov2640',
+    if (already) return sensors;
+    const record: Record<string, unknown> = {
+      type: cam.type,
+      sensor_type: cam.type,
       pin: BUILTIN_CAMERA_PIN,
       addr: cam.addr,
       bus: cam.bus,
-      pidLow: cam.pidLow,
       owner: 'builtin-camera',
-    });
+    };
+    if (cam.pidLow !== undefined) record.pidLow = cam.pidLow;
+    sensors.push(record);
     return sensors;
   }
 

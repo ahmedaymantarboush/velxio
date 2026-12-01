@@ -77,9 +77,9 @@ describe('esp32-s3-cam catalog entry', () => {
 
 describe('esp32-s3-cam art', () => {
   const svg = readFileSync(resolve(__dirname, '../../public/boards/esp32-s3-cam.svg'), 'utf8');
-  it('is 140 x 210 and carries the OV2640, the SD socket and the header labels in order', () => {
+  it('is 140 x 210 and carries the OV3660, the SD socket and the header labels in order', () => {
     expect(svg).toContain('width="140" height="210"');
-    expect(svg).toContain('OV2640');
+    expect(svg).toContain('OV3660');
     expect(svg).toContain('id="sd-slot"');
     const labels = [...svg.matchAll(/font-size="5.2" fill="#f2f2f2" text-anchor="(start|end)">([^<]+)</g)];
     const silk = (n: string) => ESP32_S3_CAM_SILK[n] ?? n;

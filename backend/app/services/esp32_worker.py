@@ -171,6 +171,17 @@ except ImportError:
     _o_spec.loader.exec_module(_o_mod)  # type: ignore[union-attr]
     _ov2640_slave = _o_mod.ov2640_slave  # type: ignore[assignment]
 
+# OV3660 SCCB twin (standalone module, same shape as the OV2640's).
+try:
+    from app.services.esp32_ov3660 import ov3660_slave as _ov3660_slave
+except ImportError:
+    import importlib.util as _ilu6, pathlib as _pl6, sys as _sys6
+    _o6_spec = _ilu6.spec_from_file_location('esp32_ov3660', _pl6.Path(__file__).parent / 'esp32_ov3660.py')
+    _o6_mod = _ilu6.module_from_spec(_o6_spec)  # type: ignore[arg-type]
+    _sys6.modules['esp32_ov3660'] = _o6_mod
+    _o6_spec.loader.exec_module(_o6_mod)  # type: ignore[union-attr]
+    _ov3660_slave = _o6_mod.ov3660_slave  # type: ignore[assignment]
+
 # The table those slaves answer from, by (controller, address) and removed by
 # identity (project board-buses-2026-09, F5). Same fallback dance.
 try:
@@ -3356,6 +3367,14 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 _i2c_add(gpio, s, slave, i2c_addr)
                 sensor_data['i2c_addr'] = i2c_addr
                 sensor_data['slave'] = slave
+            elif sensor_type == 'ov3660':
+                # The ESP32-S3-CAM's camera (and the standalone OV3660 part):
+                # 16-bit register addresses at SCCB 0x3C, ID 0x3660.
+                i2c_addr = int(s.get('addr', 0x3C))
+                slave = _ov3660_slave(s)
+                _i2c_add(gpio, s, slave, i2c_addr)
+                sensor_data['i2c_addr'] = i2c_addr
+                sensor_data['slave'] = slave
             elif sensor_type in ('ds1307', 'ds3231'):
                 i2c_addr = int(s.get('addr', 0x68))
                 # The record carries the tab's clock, and the panel's
@@ -3734,6 +3753,12 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                     _i2c_add(gpio, cmd, slave, i2c_addr)
                     sensor_data['i2c_addr'] = i2c_addr
                     sensor_data['slave'] = slave
+                elif sensor_type == 'ov3660':
+                    i2c_addr = int(cmd.get('addr', 0x3C))
+                    slave = _ov3660_slave(cmd)
+                    _i2c_add(gpio, cmd, slave, i2c_addr)
+                    sensor_data['i2c_addr'] = i2c_addr
+                    sensor_data['slave'] = slave
                 elif sensor_type in ('ds1307', 'ds3231'):
                     i2c_addr = int(cmd.get('addr', 0x68))
                     slave = _rtc_slave(sensor_type, cmd, _firmware_build_times)
@@ -3813,6 +3838,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                         # Only what this update names, as above.
                         slave.update(**cmd)
                     elif stype == 'ov2640' and slave is not None:
+                        slave.update(**cmd)
+                    elif stype == 'ov3660' and slave is not None:
                         slave.update(**cmd)
                     elif stype in ('ds1307', 'ds3231') and slave is not None:
                         # Only what this update names: the temperature the

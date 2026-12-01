@@ -10,7 +10,7 @@
 <rect x="50" y="62" width="40" height="38" rx="2" fill="#222" stroke="#111"/>
 <circle cx="70" cy="81" r="15" fill="url(#lens)" stroke="#666" stroke-width="1.4"/>
 <circle cx="65" cy="76" r="3" fill="#fff" opacity=".35"/>
-<text x="70" y="103" font-family="Arial" font-size="5" fill="#cfe" text-anchor="middle">OV2640</text>
+<text x="70" y="103" font-family="Arial" font-size="5" fill="#cfe" text-anchor="middle">OV3660</text>
 <rect x="36" y="110" width="68" height="26" rx="2" fill="url(#metal)" stroke="#777"/>
 <text x="70" y="121" font-family="Arial" font-size="6" font-weight="bold" fill="#444" text-anchor="middle">ESP32-S3</text>
 <text x="70" y="130" font-family="Arial" font-size="5" fill="#555" text-anchor="middle">N16R8</text>
