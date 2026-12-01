@@ -1180,6 +1180,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         from app.services.signal_router import SignalRouter, diff_routes  # type: ignore[import-not-found] # noqa: E402
         from app.services.esp32_signals import (  # type: ignore[import-not-found] # noqa: E402
             ledc_signal_for_channel,
+            ledc_layout,
+            ledc_carrier_hz,
             SIG_LEDC_HS_CH0_OUT_IDX,
             SIG_LEDC_LS_CH_LAST,
             rmt_signal_base,
@@ -1199,6 +1201,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         SignalRouter = sys.modules['signal_router'].SignalRouter
         diff_routes = sys.modules['signal_router'].diff_routes
         ledc_signal_for_channel = sys.modules['esp32_signals'].ledc_signal_for_channel
+        ledc_layout = sys.modules['esp32_signals'].ledc_layout
+        ledc_carrier_hz = sys.modules['esp32_signals'].ledc_carrier_hz
         SIG_LEDC_HS_CH0_OUT_IDX = sys.modules['esp32_signals'].SIG_LEDC_HS_CH0_OUT_IDX
         SIG_LEDC_LS_CH_LAST = sys.modules['esp32_signals'].SIG_LEDC_LS_CH_LAST
         rmt_signal_base = sys.modules['esp32_signals'].rmt_signal_base
@@ -1213,6 +1217,71 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     # still unannounced (see diff_routes).
     _emitted_routes: dict[int, int] = {}
     _rmt_sig_base = rmt_signal_base(machine)
+    # This chip's LEDC: matrix signal window, and where its timers live. The
+    # classic ESP32's numbers do not hold on the S3 (LS signals 73..80).
+    _ledc_lay = ledc_layout(machine)
+    _ledc_sig_first = _ledc_lay.sig_first if _ledc_lay else SIG_LEDC_HS_CH0_OUT_IDX
+    _ledc_sig_last = _ledc_lay.sig_last if _ledc_lay else SIG_LEDC_LS_CH_LAST
+    _ledc_mem_ok = [True]
+
+    def _ledc_read_reg(offset: int):
+        """One 32-bit LEDC register through the guest's physical memory, or
+        None when the library cannot be read that way."""
+        if not _ledc_lay or not _ledc_mem_ok[0]:
+            return None
+        try:
+            rw = lib.cpu_physical_memory_rw
+            rw.argtypes = [ctypes.c_uint64, ctypes.c_void_p, ctypes.c_uint64, ctypes.c_bool]
+            rw.restype = None
+            word = ctypes.c_uint32(0)
+            rw(_ledc_lay.reg_base + offset, ctypes.addressof(word), 4, False)
+            return int(word.value)
+        except Exception:  # noqa: BLE001 - a library without the symbol
+            _ledc_mem_ok[0] = False
+            return None
+
+    def _ledc_freq_hz(channel: int):
+        """The real carrier frequency of an LEDC channel: its timer's
+        CLK_DIV and DUTY_RES, read from the registers the guest programmed.
+        The duty table carries no frequency."""
+        if not _ledc_lay:
+            return None
+        try:
+            _ledc_lay.signal_for_channel(channel)
+        except ValueError:
+            return None  # a duty-table slot this chip has no channel for
+        conf0 = _ledc_read_reg(_ledc_lay.conf0_offset(channel))
+        if conf0 is None:
+            return None
+        timer = _ledc_read_reg(_ledc_lay.timer_conf_offset(channel, conf0 & 3))
+        if timer is None:
+            return None
+        hz = ledc_carrier_hz(timer, _ledc_lay.is_high_speed(channel), 's3' in machine)
+        return None if hz is None else round(hz, 3)
+
+    _ledc_hz_seen: dict = {}
+
+    def _ledc_event(channel: int, duty_pct: float, read_regs: bool = True) -> dict:
+        """The `ledc_duty` event: channel and duty as always, plus the matrix
+        signal this chip's channel is (so the tab need not know the chip's
+        signal numbers) and the carrier frequency when it can be read."""
+        ev = {'type': 'ledc_duty', 'channel': channel, 'duty_pct': duty_pct}
+        if _ledc_lay:
+            try:
+                ev['signal_id'] = _ledc_lay.signal_for_channel(channel)
+            except ValueError:
+                # A duty-table slot this chip has no channel for: it names no
+                # signal, so the tab must not fall back to the classic table.
+                ev['signal_id'] = -1
+                return ev
+            # The duty callback runs on the QEMU iothread in the middle of the
+            # guest's register write: it does not touch guest memory, it
+            # reports the last carrier the 100 ms poll read (below).
+            hz = _ledc_freq_hz(channel) if read_regs else _ledc_hz_seen.get(channel)
+            if hz:
+                _ledc_hz_seen[channel] = hz
+                ev['freq_hz'] = hz
+        return ev
     _i2c_sda_sig = i2c_sda_signals(machine)
     _uart_tx_sig = uart_tx_signals(machine)
     _spi_unit_of = spi_units(machine)
@@ -1308,15 +1377,15 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             out_sel_ptr = lib.qemu_picsimlab_get_internals(2)
             if not out_sel_ptr:
                 return
-            out_sel = (ctypes.c_uint32 * 40).from_address(out_sel_ptr)
+            out_sel = (ctypes.c_uint32 * _GPIO_COUNT).from_address(out_sel_ptr)
             snapshot: dict[int, int] = {}
-            for gpio_pin in range(40):
+            for gpio_pin in range(_GPIO_COUNT):
                 signal_id = int(out_sel[gpio_pin]) & 0xFF
                 # 0..71 / 88..255 are signal sources velxio doesn't
                 # model yet; include them in the snapshot only if the
                 # firmware actively routed them so future peripherals
                 # can opt in without code changes here.
-                if SIG_LEDC_HS_CH0_OUT_IDX <= signal_id <= SIG_LEDC_LS_CH_LAST:
+                if _ledc_sig_first <= signal_id <= _ledc_sig_last:
                     snapshot[gpio_pin] = signal_id
             # Diff against what was last EMITTED, not against the router:
             # _on_gpio_matrix has usually updated the router already and a
@@ -1986,9 +2055,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 # New canonical event (SignalRouter consumer): channel +
                 # duty only, no gpio.  The frontend resolves channel →
                 # signal_id → pins via its mirror.
-                _emit({'type': 'ledc_duty',
-                       'channel': ledc_ch,
-                       'duty_pct': intensity})
+                _emit(_ledc_event(ledc_ch, intensity, read_regs=False))
             return
 
         # ── DHT22: the push-pull release arrives as a direction change ───
@@ -3480,6 +3547,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     def _ledc_poll_thread() -> None:
         # Track last-emitted duty to avoid flooding identical updates
         _last_duty = [0.0] * 16
+        _last_hz: list = [None] * 16
         while not _stopped.wait(0.1):
             try:
                 ptr = lib.qemu_picsimlab_get_internals(6)  # LEDC_CHANNEL_DUTY
@@ -3496,9 +3564,13 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 _refresh_pin_pulls()
                 for ch in range(16):
                     duty_pct = float(arr[ch])
-                    if abs(duty_pct - _last_duty[ch]) < 0.01:
+                    # A sketch can retune the carrier (ledcChangeFrequency)
+                    # without touching the duty: that is news too.
+                    hz = _ledc_freq_hz(ch) if duty_pct > 0 else None
+                    if abs(duty_pct - _last_duty[ch]) < 0.01 and hz == _last_hz[ch]:
                         continue
                     _last_duty[ch] = duty_pct
+                    _last_hz[ch] = hz
                     if duty_pct > 0:
                         # esp32_ledc.c divides the duty by 2^N - 1 where the
                         # chip divides by 2^N, so full on (ledcWrite of the top
@@ -3507,9 +3579,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                         # on a 3.3 V pin (velxio/velxio-prod#174). No duty is
                         # above 100 %.
                         rounded = round(min(duty_pct, 100.0), 2)
-                        _emit({'type': 'ledc_duty',
-                               'channel': ch,
-                               'duty_pct': rounded})
+                        _emit(_ledc_event(ch, rounded))
             except Exception:
                 pass
 

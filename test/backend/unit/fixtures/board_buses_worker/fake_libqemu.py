@@ -72,6 +72,12 @@ class FakeLibQemu:
         # 'ledc'): until then the worker's LEDC poll reads a null pointer.
         self._ledc_duty = None
         self.qemu_picsimlab_get_internals = _Fn(self._internals)
+        # Guest physical memory the worker reads LEDC timer registers from
+        # (cpu_physical_memory_rw). Only a test that sets BB_FAKE_PHYS sees the
+        # symbol at all, so the default is an older libqemu without it.
+        self._phys: dict[int, int] = {}
+        if os.environ.get('BB_FAKE_PHYS'):
+            self.cpu_physical_memory_rw = _Fn(self._phys_rw)
         self.qemu_picsimlab_set_pin = _Fn(lambda slot, v: self._record('set_pin', slot, v))
         self.qemu_picsimlab_set_apin = _Fn(lambda ch, v: self._record('set_apin', ch, v))
         self.qemu_picsimlab_enable_spi_cs_events = _Fn(
@@ -115,6 +121,11 @@ class FakeLibQemu:
         with self._calls_cv:
             self._calls.append([name, *[int(a) if isinstance(a, int) else a for a in args]])
             self._calls_cv.notify_all()
+
+    def _phys_rw(self, addr, buf, length, is_write) -> None:
+        # 32-bit words only, as the worker reads them; unset words read 0.
+        word = self._phys.get(int(addr), 0)
+        ctypes.memmove(buf, ctypes.byref(ctypes.c_uint32(word)), 4)
 
     def _internals(self, idx: int) -> int:
         if idx == 2 and self._out_sel is not None:
@@ -198,6 +209,11 @@ class FakeLibQemu:
             if self._ledc_duty is None:
                 self._ledc_duty = (ctypes.c_float * 16)()
             self._ledc_duty[int(op['channel'])] = float(op['duty'])
+            return {}
+        if kind == 'phys':
+            # Guest memory words: {address: value}.
+            for addr, val in op['words'].items():
+                self._phys[int(addr)] = int(val)
             return {}
         if kind == 'clock':
             # QEMU_CLOCK_VIRTUAL reaches `ns`, as -icount or the host's time
