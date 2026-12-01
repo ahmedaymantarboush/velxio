@@ -27,8 +27,9 @@ Order of precedence for the *preferred* install (highest first):
 
 A candidate only counts when it looks like an IDF tree (``tools/idf.py`` or
 ``export.sh``). Its version comes from ``version.txt``, then ``git describe``,
-then the directory name (``esp-idf-v5.3``); a tree with no readable version is
-kept but ranked last within its group.
+then the directory name (``esp-idf-v5.3``), then the parent directory name
+(the EIM layout ``~/.espressif/v6.1/esp-idf``); a tree with no readable
+version is kept but ranked last within its group.
 """
 
 from __future__ import annotations
@@ -62,6 +63,8 @@ __all__ = [
     'IdfConsentNeeded',
     'load_state',
     'install_tools',
+    'python_env_ok',
+    'state_dir',
     'IdfEnvError',
     'main',
 ]
@@ -152,6 +155,14 @@ def idf_version(root: str | os.PathLike) -> Optional[str]:
 
     # 3. The directory name — `esp-idf-v5.3.6`, `esp-idf-6.0`, `esp-idf`.
     parsed = _parse_version(root.name)
+    if parsed:
+        return f'{parsed[0]}.{parsed[1]}.{parsed[2]}'
+
+    # 3b. The parent directory name — the EIM layout is ~/.espressif/v6.1/esp-idf,
+    # where the plain `esp-idf` root carries no version of its own. Without this
+    # a v6.1 tree with neither version.txt nor git tags ranked as "unknown" and
+    # `best()`/the compiler never picked it ("IDF v6.x not found").
+    parsed = _parse_version(root.parent.name)
     if parsed:
         return f'{parsed[0]}.{parsed[1]}.{parsed[2]}'
     return None
@@ -553,9 +564,14 @@ _DEFAULT_TARGETS = ('esp32', 'esp32s3', 'esp32c3')
 # Velxio never downloads anything on its own. The user's answers are kept in
 # ``$VELXIO_STATE_DIR/idf-settings.json`` (default ``~/.velxio``) so they are asked once.
 
-def _state_file() -> Path:
+def state_dir() -> Path:
+    """The per-user dir for remembered answers and Velxio-owned caches."""
     base = os.environ.get('VELXIO_STATE_DIR')
-    return (Path(base).expanduser() if base else _home() / '.velxio') / 'idf-settings.json'
+    return Path(base).expanduser() if base else _home() / '.velxio'
+
+
+def _state_file() -> Path:
+    return state_dir() / 'idf-settings.json'
 
 
 def load_state() -> dict:
@@ -653,25 +669,60 @@ def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int 
     log(f'[idf] ESP-IDF tools installed for {inst.path}')
 
 
+def python_env_ok(env: dict[str, str]) -> bool:
+    """The export env points at a python venv that exists AND has the component manager.
+
+    cmake runs ``${PYTHON} -m idf_component_manager.prepare_components`` on every
+    configure, so an env without ``idf_component_manager`` fails the same way a
+    missing env does. ``IDF_PYTHON_ENV_PATH`` absent from the export output counts
+    as unknown (ok) — stripped-down exports may omit it.
+    """
+    p = (env.get('IDF_PYTHON_ENV_PATH') or '').strip()
+    if not p:
+        return True
+    root = Path(p)
+    exe = root / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
+    if not exe.exists():
+        return False
+    for pattern in ('lib/python*/site-packages/idf_component_manager',
+                    'lib64/python*/site-packages/idf_component_manager',
+                    'Lib/site-packages/idf_component_manager'):
+        try:
+            next(root.glob(pattern))
+            return True
+        except StopIteration:
+            continue
+    return False
+
+
 def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
     """``idf_export_env``; installs missing tools ONLY when the user agreed.
 
-    Deriving the environment is automatic. A missing toolchain raises ``IdfConsentNeeded``
-    (a clear question, nothing downloaded) unless the user already said yes
-    (``.env`` ``VELXIO_AUTO_INSTALL_IDF=1``, the run.sh prompt, or POST /api/idf/consent).
+    Deriving the environment is automatic. A missing toolchain or python env
+    raises ``IdfConsentNeeded`` (a clear question, nothing downloaded) unless the
+    user already said yes (``.env`` ``VELXIO_AUTO_INSTALL_IDF=1``, the run.sh
+    prompt, or POST /api/idf/consent).
     """
+    first: Optional[IdfEnvError] = None
     try:
+        env = idf_export_env(idf_path)
+        if python_env_ok(env):
+            return env
+        first = IdfEnvError(
+            f'the python environment for {idf_path} is missing or has no idf_component_manager')
+    except IdfEnvError as exc:
+        first = exc
+    if get_consent('install', idf_path) is not True:
+        raise IdfConsentNeeded(consent_message('install', idf_path, f'{first}\n')) from first
+    with _INSTALL_LOCK:
+        try:
+            env = idf_export_env(idf_path)
+            if python_env_ok(env):
+                return env                         # another build installed it meanwhile
+        except IdfEnvError:
+            pass
+        install_tools(idf_path, (target,), log=log)
         return idf_export_env(idf_path)
-    except IdfEnvError as first:
-        if get_consent('install', idf_path) is not True:
-            raise IdfConsentNeeded(consent_message('install', idf_path, f'{first}\n')) from first
-        with _INSTALL_LOCK:
-            try:
-                return idf_export_env(idf_path)      # another build installed it meanwhile
-            except IdfEnvError:
-                pass
-            install_tools(idf_path, (target,), log=log)
-            return idf_export_env(idf_path)
 
 
 def stale_submodules(idf_path: str) -> int:
@@ -861,8 +912,10 @@ def setup(interactive: Optional[bool] = None, ask=input, out=print) -> int:
             return 1
         out(f'[velxio] Using {inst.label}')
     try:
-        idf_export_env(inst)
+        tools_ok = python_env_ok(idf_export_env(inst))
     except IdfEnvError:
+        tools_ok = False
+    if not tools_ok:
         c = get_consent('install', inst.path)
         if c is None and interactive:
             a = ask(f'[velxio] The tools for {inst.label} are not installed. Download and install them now '

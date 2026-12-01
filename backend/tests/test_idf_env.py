@@ -75,12 +75,13 @@ def test_build_env_in_a_clean_shell_has_what_gen_gdbinit_needs() -> None:
     assert e['ESP_ROM_ELF_DIR'] and Path(e['ESP_ROM_ELF_DIR']).is_dir()
 
 
-def _fake_idf(tmp: Path, tools: Path) -> Path:
+def _fake_idf(tmp: Path, tools: Path, py_env_missing: bool = False) -> Path:
     """An IDF-shaped tree whose idf_tools.py needs `install` before `export` works."""
     idf = tmp / 'esp-idf-v5.9.0'
     (idf / 'tools').mkdir(parents=True)
     (idf / 'version.txt').write_text('v5.9.0\n')
     (idf / 'tools' / 'idf.py').write_text('')
+    extra = ('    print("IDF_PYTHON_ENV_PATH=" + t + "/python_env/missing_env")\n' if py_env_missing else '')
     (idf / 'tools' / 'idf_tools.py').write_text(textwrap.dedent('''
         import os, sys
         marker = os.path.join(os.environ["IDF_TOOLS_PATH"], "installed")
@@ -98,7 +99,7 @@ def _fake_idf(tmp: Path, tools: Path) -> Path:
             print("Using a supported version of tool cmake found in PATH: 3.22.1.")
             print("ESP_ROM_ELF_DIR=" + t + "/rom/")
             print("PATH=" + t + "/bin:$PATH")
-    '''))
+    ''') + extra)
     return idf
 
 
@@ -253,3 +254,145 @@ def test_submodule_update_can_be_switched_off(tmp_path: Path, monkeypatch: pytes
     monkeypatch.setenv('VELXIO_IDF_SUBMODULES', 'off')
     idf_discovery._SUBMODULES_DONE.clear()
     assert idf_discovery.ensure_submodules(str(tmp_path)) is False
+
+
+# ── the IDF python env: pinned, present, never Velxio's own venv ─────────────
+# The Mac failure behind these: cmake's configure called
+# `/Users/.../velxio/.venv/bin/python -m idf_component_manager.prepare_components`
+# because IDF's build.cmake defaults PYTHON to the bare name `python` and the
+# backend's own venv answered from PATH.
+
+def test_python_env_ok(tmp_path: Path) -> None:
+    assert idf_discovery.python_env_ok({}) is True                       # unknown = ok
+    assert idf_discovery.python_env_ok({'IDF_PYTHON_ENV_PATH': str(tmp_path / 'nope')}) is False
+    env_root = tmp_path / 'env'
+    (env_root / 'bin').mkdir(parents=True)
+    (env_root / 'bin' / 'python').write_text('')
+    assert idf_discovery.python_env_ok({'IDF_PYTHON_ENV_PATH': str(env_root)}) is False  # no component manager
+    (env_root / 'lib' / 'python3.12' / 'site-packages' / 'idf_component_manager').mkdir(parents=True)
+    assert idf_discovery.python_env_ok({'IDF_PYTHON_ENV_PATH': str(env_root)}) is True
+
+
+def test_a_missing_python_env_also_needs_consent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = tmp_path / 'tools-root'
+    idf = _fake_idf(tmp_path, tools, py_env_missing=True)
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools))
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.delenv('VELXIO_AUTO_INSTALL_IDF', raising=False)
+    with pytest.raises(idf_discovery.IdfConsentNeeded) as exc:
+        idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=lambda _m: None)
+    assert 'python environment' in str(exc.value) and 'Nothing was downloaded' in str(exc.value)
+    assert not (tools / 'installed').exists()
+    # a yes runs the install (which includes install-python-env)
+    monkeypatch.setenv('VELXIO_AUTO_INSTALL_IDF', '1')
+    idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=lambda _m: None)
+    assert (tools / 'installed').exists() and (tools / 'installed-py').exists()
+
+
+def test_idf_first_path_orders_and_strips_venvs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import espidf_compiler as ec
+    monkeypatch.setenv('VIRTUAL_ENV', '/fake/venv')
+    own_venv_bin = str(Path(sys.prefix) / 'bin')
+    out = ec._idf_first_path(f'{own_venv_bin}:/fake/venv/bin:/usr/bin:/bin',
+                             '/tools/bin:/tools/ninja', '/py/env')
+    parts = out.split(os.pathsep)
+    assert parts[0] == '/py/env/bin'                      # the IDF python env answers `python`
+    assert parts[1:3] == ['/tools/bin', '/tools/ninja']   # then the derived tool dirs
+    assert '/usr/bin' in parts and '/bin' in parts
+    assert not any('fake' in p for p in parts)            # the activated venv is gone
+    assert not any(p.startswith(os.path.realpath(sys.prefix)) for p in parts)  # ours too
+
+
+def test_idf_env_python_helper(tmp_path: Path) -> None:
+    from app.services import espidf_compiler as ec
+    assert ec._idf_env_python({}) == ''
+    root = tmp_path / 'env'
+    (root / 'bin').mkdir(parents=True)
+    assert ec._idf_env_python({'IDF_PYTHON_ENV_PATH': str(root)}) == ''
+    (root / 'bin' / 'python').write_text('')
+    assert ec._idf_env_python({'IDF_PYTHON_ENV_PATH': str(root)}) == str(root / 'bin' / 'python')
+
+
+def test_a_broken_shared_component_cache_falls_back_to_a_velxio_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import espidf_compiler as ec
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.delenv('IDF_COMPONENT_CACHE_PATH', raising=False)
+    locked = tmp_path / 'locked'
+    locked.mkdir()
+    locked.chmod(0o500)                                    # exists, not writable (root-owned shape)
+    env = {'HOME': str(tmp_path), 'XDG_CACHE_HOME': str(locked)}
+    ec._pin_component_cache(env)
+    fallback = tmp_path / 'state' / 'component-cache'
+    assert env.get('IDF_COMPONENT_CACHE_PATH') == str(fallback) and fallback.is_dir()
+    ok = tmp_path / 'ok'
+    ok.mkdir()
+    env2 = {'HOME': str(tmp_path), 'XDG_CACHE_HOME': str(ok)}
+    ec._pin_component_cache(env2)
+    assert 'IDF_COMPONENT_CACHE_PATH' not in env2          # a healthy default cache is kept
+
+
+def test_idf_version_falls_back_to_the_parent_dir_name(tmp_path: Path) -> None:
+    # The EIM layout is ~/.espressif/v6.1/esp-idf: the plain `esp-idf` root has
+    # no version of its own, the parent dir carries it.
+    idf = tmp_path / 'v6.1' / 'esp-idf'
+    idf.mkdir(parents=True)
+    assert idf_discovery.idf_version(idf) == '6.1.0'
+    assert idf_discovery.idf_major(idf) == 6
+
+
+def test_eim_layout_v6_is_discovered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for var in ('VELXIO_IDF_PATH', 'IDF_PATH', 'IDF5_PATH', 'IDF6_PATH'):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    idf = tmp_path / '.espressif' / 'v6.1' / 'esp-idf'
+    (idf / 'tools').mkdir(parents=True)
+    (idf / 'tools' / 'idf.py').write_text('')
+    (idf / 'tools' / 'idf_tools.py').write_text('')
+    (tmp_path / '.espressif' / 'eim_idf.json').write_text(json.dumps({'idfInstalled': [{'path': str(idf)}]}))
+    installs = idf_discovery.discover()
+    mine = [i for i in installs if os.path.realpath(i.path) == os.path.realpath(str(idf))]
+    assert mine, 'the EIM v6.1 tree was not discovered'
+    assert mine[0].major == 6 and mine[0].version == '6.1.0'
+
+
+def test_velxio_idf_path_wins_for_its_major(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import espidf_compiler as ec
+    v5 = _fake_idf(tmp_path / 'a', tmp_path / 'tools-a')   # version.txt says v5.9.0
+    monkeypatch.setenv('VELXIO_IDF_PATH', str(v5))
+    for var in ('IDF_PATH', 'IDF5_PATH', 'IDF6_PATH'):
+        monkeypatch.delenv(var, raising=False)
+    assert os.path.realpath(ec.ESPIDFCompiler().idf5_path) == os.path.realpath(str(v5))
+    v6 = tmp_path / 'esp-idf-v6.2'
+    (v6 / 'tools').mkdir(parents=True)
+    (v6 / 'version.txt').write_text('v6.2.0\n')
+    (v6 / 'tools' / 'idf.py').write_text('')
+    monkeypatch.setenv('VELXIO_IDF_PATH', str(v6))
+    assert os.path.realpath(ec.ESPIDFCompiler().idf6_path) == os.path.realpath(str(v6))
+
+
+@pytest.mark.skipif(not REAL_IDFS, reason='no ESP-IDF tree on this machine')
+def test_build_env_strips_an_ambient_venv_and_pins_the_idf_python(tmp_path: Path) -> None:
+    """Clean shell, but with a DIFFERENT venv activated (the Mac failure shape):
+    the build env must put the IDF python env first and keep the ambient venv out."""
+    idf = next((p for p in REAL_IDFS if _installed(p)), None)
+    if idf is None:
+        pytest.skip('no ESP-IDF tree with installed tools')
+    fake = tmp_path / 'other-venv'
+    (fake / 'bin').mkdir(parents=True)
+    (fake / 'bin' / 'python').write_text('')
+    r = _clean_run('''
+        import json, os
+        from app.services.espidf_compiler import ESPIDFCompiler as EspIdfCompiler
+        c = EspIdfCompiler()
+        e = c._build_env('esp32s3', pure_idf=True)
+        print(json.dumps({k: e.get(k) for k in ('IDF_PATH', 'IDF_PYTHON_ENV_PATH', 'VIRTUAL_ENV', 'PATH')}))
+    ''', {'VELXIO_IDF_PATH': str(idf), 'VELXIO_IDF_SUBMODULES': 'off',
+          'VIRTUAL_ENV': str(fake), 'PATH': str(fake / 'bin') + ':/usr/bin:/bin'})
+    assert r.returncode == 0, r.stderr[-800:]
+    e = json.loads(r.stdout.strip().splitlines()[-1])
+    py_env = e['IDF_PYTHON_ENV_PATH']
+    assert py_env and Path(py_env, 'bin', 'python').exists()
+    assert e['PATH'].split(os.pathsep)[0] == str(Path(py_env) / 'bin')
+    assert e['VIRTUAL_ENV'] == py_env
+    assert str(fake) not in e['PATH']

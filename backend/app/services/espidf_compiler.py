@@ -776,6 +776,84 @@ def _component_cache_dir(env) -> Path:
     return Path(base) / 'Espressif' / 'ComponentManager'
 
 
+def _writable_or_creatable(p: Path) -> bool:
+    """True when `p` (or the nearest existing ancestor) is writable by this user."""
+    cur = p
+    while not cur.exists():
+        parent = cur.parent
+        if parent == cur:
+            return False
+        cur = parent
+    return os.access(cur, os.W_OK | os.X_OK)
+
+
+def _pin_component_cache(env) -> None:
+    """Point the component manager at a cache this user can actually write.
+
+    A shared cache dir left root-owned by a past sudo/root run (Errno 13
+    Permission denied) breaks every configure that fetches a component, so fall
+    back to a Velxio-owned dir under the state dir. An explicit
+    IDF_COMPONENT_CACHE_PATH always wins; a healthy default cache is kept.
+    """
+    if (os.environ.get('IDF_COMPONENT_CACHE_PATH') or '').strip():
+        return
+    default = _component_cache_dir(env)
+    if _writable_or_creatable(default):
+        return
+    fallback = Path(idf_discovery.state_dir()) / 'component-cache'
+    try:
+        fallback.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return
+    env['IDF_COMPONENT_CACHE_PATH'] = str(fallback)
+    logger.warning(
+        f'[espidf] component manager cache {default} is not writable; using {fallback}')
+
+
+def _idf_env_python(env) -> str:
+    """Absolute path of the IDF python env interpreter in `env`, else ''."""
+    py_env = (env.get('IDF_PYTHON_ENV_PATH') or '').strip()
+    if not py_env:
+        return ''
+    exe = Path(py_env) / ('Scripts' if str(os.name) == 'nt' else 'bin') / (
+        'python.exe' if str(os.name) == 'nt' else 'python')
+    return str(exe) if exe.exists() else ''
+
+
+def _idf_first_path(current_path: str, derived_path: str, py_env: str) -> str:
+    """Order PATH for an IDF subprocess: the IDF python env bin first, then the
+    derived tool dirs, then the ambient PATH minus Velxio's own venv.
+
+    IDF's build.cmake defaults PYTHON to the bare name `python`, resolved
+    through PATH at use time. A Velxio .venv ahead on PATH (the backend runs
+    from one) makes cmake call a python without idf_component_manager, so its
+    entries are stripped here; -DPYTHON in the configure command pins the rest.
+    """
+    our_venvs: set[str] = set()
+    try:
+        if sys.prefix and os.path.realpath(sys.prefix) != os.path.realpath(sys.base_prefix):
+            our_venvs.add(os.path.realpath(sys.prefix))   # the backend's own venv
+    except AttributeError:
+        pass
+    ambient_ve = (os.environ.get('VIRTUAL_ENV') or '').strip()
+    if ambient_ve:
+        our_venvs.add(os.path.realpath(ambient_ve))       # an activated venv in the shell
+
+    def _ours(entry: str) -> bool:
+        try:
+            r = os.path.realpath(entry)
+        except OSError:
+            return False
+        return any(r == v or r.startswith(v + os.sep) for v in our_venvs)
+
+    lead = [p for p in derived_path.split(os.pathsep) if p]
+    if py_env:
+        py_bin = str(Path(py_env) / ('Scripts' if str(os.name) == 'nt' else 'bin'))
+        lead = [py_bin] + [p for p in lead if os.path.realpath(p) != os.path.realpath(py_bin)]
+    rest = [p for p in current_path.split(os.pathsep) if p and p not in lead and not _ours(p)]
+    return os.pathsep.join(lead + rest)
+
+
 def _try_lock_fd(fd: int) -> bool:
     """An exclusive lock on `fd` without blocking: False while another holder
     (another open of the file, in this process or any other) has it."""
@@ -2385,8 +2463,17 @@ class ESPIDFCompiler:
         # Arduino-as-component builds use — the arduino-esp32 3.x core is
         # built for IDF 5.x — while pure-IDF builds take v6 when it is
         # installed. IDF5_PATH / IDF6_PATH override either one.
-        self.idf5_path = os.environ.get('IDF5_PATH', '') or (v5.path if v5 else '')
-        self.idf6_path = os.environ.get('IDF6_PATH', '') or (v6.path if v6 else '')
+        # An explicitly configured tree (VELXIO_IDF_PATH, then IDF_PATH) wins
+        # over auto-discovery for its major, as .env.example documents: a
+        # VELXIO_IDF_PATH pointing at a v5/v6 tree is the one builds use.
+        explicit = os.environ.get('VELXIO_IDF_PATH', '') or os.environ.get('IDF_PATH', '')
+        explicit_major = idf_discovery.idf_major(explicit) if explicit else None
+        self.idf5_path = (os.environ.get('IDF5_PATH', '')
+                          or (explicit if explicit_major == 5 else '')
+                          or (v5.path if v5 else ''))
+        self.idf6_path = (os.environ.get('IDF6_PATH', '')
+                          or (explicit if explicit_major == 6 else '')
+                          or (v6.path if v6 else ''))
 
         if self.idf_path:
             logger.info(f'[espidf] IDF_PATH={self.idf_path}')
@@ -6164,14 +6251,20 @@ class ESPIDFCompiler:
                 raise ToolchainMissingError(str(exc)) from exc
             derived_path = derived.pop('PATH', '')
             env.update(derived)
-            if derived_path:
-                have = set(env.get('PATH', '').split(os.pathsep))
-                lead = [p for p in derived_path.split(os.pathsep) if p]
-                env['PATH'] = os.pathsep.join(lead + [p for p in env.get('PATH', '').split(os.pathsep) if p and p not in lead])
-            if derived.get('IDF_PYTHON_ENV_PATH'):
-                env['VIRTUAL_ENV'] = derived['IDF_PYTHON_ENV_PATH']
+            # Velxio's own venv (the backend runs from one) must not leak into
+            # the IDF subprocess: IDF's cmake defaults PYTHON to the bare name
+            # `python`, so a .venv ahead on PATH makes the configure call a
+            # python without idf_component_manager. The IDF python env bin goes
+            # first; -DPYTHON in the configure command pins the interpreter.
+            py_env = (derived.get('IDF_PYTHON_ENV_PATH') or '').strip()
+            env['PATH'] = _idf_first_path(env.get('PATH', ''), derived_path, py_env)
+            if py_env:
+                env['VIRTUAL_ENV'] = py_env
+            else:
+                env.pop('VIRTUAL_ENV', None)
             idf_discovery.ensure_submodules(idf_path, log=logger.warning)
 
+        _pin_component_cache(env)
         return env
 
     # ── Board options → sdkconfig / partition translation ───────────────
@@ -7915,6 +8008,13 @@ class ESPIDFCompiler:
             '-DPYTHON_DEPS_CHECKED=1',
             str(project_dir),
         ]
+        # IDF's build.cmake defaults PYTHON to the bare name `python`, resolved
+        # through PATH at use time — pin it to the IDF python env interpreter so
+        # an ambient venv (Velxio's own .venv) can never answer instead: it has
+        # no idf_component_manager and the configure fails.
+        _idf_py = _idf_env_python(env)
+        if _idf_py:
+            cmake_cmd.insert(-1, f'-DPYTHON={_idf_py}')
 
         # ccache: ESP-IDF's tools/cmake/project.cmake enables ccache iff
         # the CMake variable `CCACHE_ENABLE` is truthy. We don't go through

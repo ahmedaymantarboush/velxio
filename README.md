@@ -401,8 +401,10 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   `VELXIO_IDF_PATH` or `VELXIO_IDF_MAJOR=5|6` in `.env` to override. Pure-IDF
   builds use v6 when present; Arduino-as-component builds keep using v5.
   The build environment is derived from the IDF tree on every build, so a fresh
-  terminal just works (no `. export.sh`). Velxio never downloads anything on its
-  own: when the IDF tools are missing, git submodules are stale, or no ESP-IDF is
+  terminal just works (no `. export.sh`). The configure pins the IDF python
+  env's interpreter (`-DPYTHON=...`) and keeps any other activated venv out of
+  the build, so Velxio's own `.venv` can never answer for IDF. Velxio never
+  downloads anything on its own: when the IDF tools are missing, git submodules are stale, or no ESP-IDF is
   found, `run.sh` asks in the terminal first (and the UI can answer through
   `POST /api/idf/consent`); the answer is remembered in `~/.velxio/idf-settings.json`
   (`VELXIO_STATE_DIR` overrides). A folder that is not an ESP-IDF is rejected with
