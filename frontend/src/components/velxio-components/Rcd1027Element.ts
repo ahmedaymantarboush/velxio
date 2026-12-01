@@ -10,7 +10,8 @@
  * Geometry (a 10 mm coin, drawn at 3.4 px/mm, plus the leads):
  *   body    centre (36, 20), radius 14 px (10 mm across)
  *   leads   leave the can at its bottom edge, tip at y = 46
- *   pins    '+' at (18, 46)   '-' at (54, 46)
+ *   pins    '+' at (18, 46)   '-' at (54, 46), labels at y = 51,
+ *   readout on its own line at y = 57
  *
  * The part's behaviour (simulation/parts/Rcd1027MotorPart.ts) sets the
  * attributes this element draws from:
@@ -21,7 +22,7 @@
  */
 
 const W = 72;
-const H = 52;
+const H = 58;
 const CX = 36;
 const CY = 20;
 const R = 14;

@@ -156,7 +156,8 @@ const FRICTION_EPS_RAD_S = 20;
  * back through this name.
  */
 export function rcd1027Node(componentId: string, suffix: string): string {
-  return `${String(componentId).replace(/[^A-Za-z0-9_]/g, '_')}_${suffix}`;
+  const base = String(componentId).replace(/[^A-Za-z0-9_]/g, '_');
+  return suffix ? `${base}_${suffix}` : base;
 }
 
 /** The shaft node (volts = rad/s) of a part instance. ngspice lower-cases
@@ -218,7 +219,7 @@ export const rcd1027Mapper: Mapper = (comp, netLookup): SpiceEmission | null => 
   const plus = netLookup('+');
   const minus = netLookup('-');
   if (!plus || !minus) return null;
-  const id = rcd1027Node(comp.id, 'm');
+  const id = rcd1027Node(comp.id, '');
   const sense = `${id}_sense`;
   const a = `${id}_a`;
   const b = `${id}_b`;
