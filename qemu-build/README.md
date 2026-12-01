@@ -17,3 +17,30 @@ the source is the `qemu-source-<commit>` archive from velxio.dev (see docs/BUILD
    `-shared -o libqemu-xtensa.so`).
 
 QEMU 9.2: a device sets its reset with `device_class_set_legacy_reset(dc, fn)`, not `dc->reset`.
+
+## Link step: `-lgpg-error`
+
+Building against a self-built static glib/libgcrypt, the final link fails with
+`undefined reference to gpg_err_code_from_errno`: meson caches libgcrypt's
+pkg-config result, so `-lgpg-error` never reaches the link line (patching
+`libgcrypt.pc` after configure does not help; the cache wins).
+
+Add it to the generated response file and link directly:
+
+```
+ninja -j2 qemu-system-xtensa        # compiles everything, fails at the link
+sed -i 's#libgcrypt.a -lrt#libgcrypt.a -lgpg-error -lrt#' qemu-system-xtensa.rsp
+cc -m64 @qemu-system-xtensa.rsp     # -> qemu-system-xtensa
+```
+
+The library the worker loads is the same objects without `main.c.o`, linked
+shared:
+
+```
+sed -e 's#^ -o qemu-system-xtensa # -o libqemu-xtensa.so -shared #' \
+    -e 's#qemu-system-xtensa.p/system_main.c.o ##' \
+    qemu-system-xtensa.rsp > libqemu.rsp
+cc -m64 @libqemu.rsp
+```
+
+`link_qemu.sh` in this directory does both steps.
