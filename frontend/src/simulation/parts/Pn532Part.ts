@@ -55,7 +55,7 @@ import {
   selectFrame,
   withCrcA,
 } from '../nfc/iso14443a';
-import { cardsOnAir, exchange, setField, type NfcAnswer } from '../nfc/nfcAir';
+import { cardsOnAir, exchange, onNfcAirChange, setField, type NfcAnswer } from '../nfc/nfcAir';
 
 /** The 7-bit I2C address of a PN532 in I2C mode (UM0701-02 §6.1.1.3: 0x48 8-bit). */
 export const PN532_ADDRESS = 0x24;
@@ -562,7 +562,32 @@ PartSimulationRegistry.register('pn532', {
       worker: { type: 'pn532', props: { cards: cardsOnAir(channelOf()) } },
     });
 
+    // A tag that joins or leaves the room while the sketch runs has to reach
+    // the worker's copy: the field-change hook above only fires when THIS tab
+    // sees the antenna command, and a QEMU worker answers its guest itself.
+    // Parts attach in canvas order, so the tag is normally later than the
+    // reader and the reader's first record carried no cards at all.
+    const stopAir = onNfcAirChange(() => {
+      part?.updateWorker({ cards: cardsOnAir(channelOf()) });
+    });
+
+    // The record the bridge sends at the start of a run carries whatever the
+    // air held when the part ATTACHED, which is normally nothing: parts attach
+    // in canvas order, so the reader is attached before the tag that answers
+    // it. Push the current set once the run is under way (the bridge registers
+    // its parts on start, so a push before that lands on no record).
+    let wasRunning = useSimulatorStore.getState().boards.some((b) => b.running);
+    const stopRun = useSimulatorStore.subscribe((state) => {
+      const running = state.boards.some((b) => b.running);
+      if (running && !wasRunning) {
+        setTimeout(() => part?.updateWorker({ cards: cardsOnAir(channelOf()) }), 1500);
+      }
+      wasRunning = running;
+    });
+
     return () => {
+      stopRun();
+      stopAir();
       part?.dispose();
     };
   },
