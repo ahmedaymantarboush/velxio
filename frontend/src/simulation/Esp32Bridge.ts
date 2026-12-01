@@ -50,6 +50,7 @@ import { withHostClock } from './parts/hostClock';
 import type { LineSupport } from './line/LineHost';
 import { recordPartGap } from './line/requestLine';
 import { generateUUID } from '../utils/uuid';
+import { i2sBroker, type I2sRxRequest, type I2sTxEvent } from './buses/i2sBroker';
 
 /**
  * Map any ESP32-family board kind to the 3 base QEMU machine types understood
@@ -352,6 +353,10 @@ export class Esp32Bridge {
 
   constructor(boardId: string, boardKind: BoardKind) {
     this.boardId = boardId;
+    // I2S RX audio from a wired microphone part goes back to this board's worker.
+    i2sBroker.bindBoard(boardId, (port, rate, _bits, channels, pcm) =>
+      this.sendI2sRx(port, rate, channels, pcm),
+    );
     this.boardKind = boardKind;
   }
 
@@ -598,6 +603,12 @@ export class Esp32Bridge {
           this.onGpioRoutingClear?.(msg.data.gpio as number);
           break;
         }
+        case 'i2s_frame':
+          i2sBroker.ingestTx(this.boardId, msg.data as unknown as I2sTxEvent);
+          break;
+        case 'i2s_rx_request':
+          i2sBroker.serveRx(this.boardId, msg.data as unknown as I2sRxRequest);
+          break;
         case 'ws2812_update': {
           const channel = msg.data.channel as number;
           // The QEMU worker sends objects ({r,g,b}, esp32_worker._RmtDecoder);
@@ -1111,6 +1122,11 @@ export class Esp32Bridge {
       type: 'esp32_camera_frame',
       data: { fmt: 'jpeg', w: width, h: height, b64 },
     });
+  }
+
+  /** Push interleaved int32 I2S RX samples (see simulation/buses/i2sFrame.ts) to the guest. */
+  sendI2sRx(port: number, rate: number, channels: number, pcmB64: string): void {
+    this._send({ type: 'esp32_i2s_rx', data: { port, rate, channels, pcm: pcmB64 } });
   }
 
   /** Drop the queued frame. Call when the user stops the webcam. */

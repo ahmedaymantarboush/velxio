@@ -339,6 +339,17 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                 if _use_lib():
                     esp_lib_manager.camera_detach(client_id)
 
+            # ── I2S RX audio for the guest (esp32_i2s.py) ──────────────────
+            elif msg_type == 'esp32_i2s_rx':
+                if _use_lib():
+                    esp_lib_manager.i2s_rx(
+                        client_id,
+                        int(msg_data.get('port', 0)),
+                        int(msg_data.get('rate', 16000)),
+                        int(msg_data.get('channels', 2)),
+                        msg_data.get('pcm', ''),
+                    )
+
             # ── ESP32 status query ────────────────────────────────────────
             elif msg_type == 'esp32_status':
                 if _use_lib():
