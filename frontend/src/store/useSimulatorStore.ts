@@ -527,6 +527,22 @@ export class Esp32BridgeShim {
         ? { sck: slot.sck, mosi: slot.mosi, miso: slot.miso, cs: slot.csPin }
         : null;
     const b64 = this.bridge.sdImageB64;
+    if (slot?.bus === 'sdmmc' && b64) {
+      // The chip's own SDMMC host: no bus fabric involved. QEMU holds the card
+      // (an `if=sd` drive) and sends the whole image back after guest writes;
+      // until it has, the panel lists the image the run started from.
+      this.sdHandle?.();
+      this.sdCard = null;
+      let initial: Uint8Array | null = null;
+      try {
+        initial = b64ToBytes(b64);
+      } catch (e) {
+        console.warn('[microsd] the board slot image could not be read', e);
+      }
+      const bridge = this.bridge;
+      this.sdHandle = registerSdImageReader(bridge.boardId, () => bridge.sdLiveImage ?? initial);
+      return;
+    }
     if (!pins || !b64) {
       this.sdHandle?.();
       this.sdHandle = null;
@@ -551,6 +567,9 @@ export class Esp32BridgeShim {
     loadSdBusChip();
     this.sdHandle?.();
     const unpublish = registerSdImageReader(boardId, () => {
+      // A guest that mounts the card through SD_MMC wrote to QEMU's own copy.
+      const live = this.bridge.sdLiveImage;
+      if (live) return live;
       const image = card.dumpImage(bytes);
       return image.length > 0 ? image : null;
     });

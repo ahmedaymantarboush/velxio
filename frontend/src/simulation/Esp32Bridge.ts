@@ -214,12 +214,21 @@ export class Esp32Bridge {
    * Base64 FAT16 image for the BOARD's own microSD slot, set before connect().
    * Undefined for a board with no slot.
    *
-   * It is not sent to the worker any more (project board-buses-2026-09, F4):
-   * the slot is a device of the bus fabric, and the card that answers the
-   * guest is the portable model the bus map carries. This is what the shim
-   * builds that card from, on every engine.
+   * An SPI slot is not sent to the worker (project board-buses-2026-09, F4):
+   * it is a device of the bus fabric, and the card that answers the guest is
+   * the portable model the bus map carries. This is what the shim builds that
+   * card from, on every engine. The same image is ALSO sent in the start
+   * message (`sd_image_b64`) so QEMU's own SDMMC host has a card for SD_MMC.
    */
   sdImageB64: string | undefined = undefined;
+
+  /**
+   * The card image as the GUEST left it on the chip's own SDMMC host (SD_MMC).
+   * The worker attaches `sdImageB64` as QEMU's SD drive and sends the whole
+   * image back (`sd_image`) after each burst of guest writes; the SD files
+   * panel lists this copy. Null until the guest has written something.
+   */
+  sdLiveImage: Uint8Array | null = null;
 
   // Callbacks wired up by useSimulatorStore
   onSerialData: ((char: string, uart?: number) => void) | null = null;
@@ -483,6 +492,7 @@ export class Esp32Bridge {
         `[Esp32Bridge:${this.boardId}] WebSocket connected → sending start_esp32 (firmware: ${this._pendingFirmware ? `${Math.round((this._pendingFirmware.length * 0.75) / 1024)}KB` : 'none'})`,
       );
       this.onConnected?.();
+      this.sdLiveImage = null;
       this._send({
         type: 'start_esp32',
         data: {
@@ -497,6 +507,11 @@ export class Esp32Bridge {
           sensors: withHostClock(this._pendingSensors),
           wifi_enabled: this.wifiEnabled,
           ...(this.psramMode === 'opi' ? { psram: 'opi' } : {}),
+          // Onboard microSD on the chip's own SDMMC host: the card image rides
+          // with the start so the worker can attach it as the SD drive.
+          // (Harmless on a board that only wires the slot over SPI: the drive is
+          // attached, nothing talks to it.)
+          ...(this.sdImageB64 ? { sd_image_b64: this.sdImageB64 } : {}),
         },
       });
     };
@@ -510,6 +525,16 @@ export class Esp32Bridge {
       }
 
       switch (msg.type) {
+        case 'sd_image': {
+          const b64 = typeof msg.data.b64 === 'string' ? msg.data.b64 : '';
+          if (b64) {
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            this.sdLiveImage = bytes;
+          }
+          break;
+        }
         case 'serial_output': {
           const text = (msg.data.data as string) ?? '';
           const uart = msg.data.uart as number | undefined;

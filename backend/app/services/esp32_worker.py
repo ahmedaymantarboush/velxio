@@ -958,6 +958,54 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         b'-drive', f'file={firmware_path},if=mtd,format=raw'.encode(),
     ]
 
+    # Onboard microSD on the SDMMC host (dwc_sdmmc, already in the machine):
+    # QEMU attaches a card only when given an `if=sd` drive. The image must be
+    # a power-of-two size, so a short FAT image is padded with zeros.
+    sd_path = None
+    _sd_watch_start = None
+    _sd_b64 = cfg.get('sd_image_b64')
+    if _sd_b64 and 'esp32c3' not in machine:
+        try:
+            sd_bytes = base64.b64decode(_sd_b64)
+            size = 1 << 20
+            while size < len(sd_bytes):
+                size <<= 1
+            sd_bytes = sd_bytes + b'\0' * (size - len(sd_bytes))
+            _sdf = tempfile.NamedTemporaryFile(suffix='.img', delete=False)
+            _sdf.write(sd_bytes)
+            _sdf.close()
+            sd_path = _sdf.name
+            args_list.extend([b'-drive', f'file={sd_path},if=sd,format=raw'.encode()])
+            _log(f'SD card: {size // 1024} KiB image on the SDMMC host')
+
+            # Give the guest's writes back to the browser so the SD files panel
+            # lists what the sketch wrote. QEMU writes straight to this file, so
+            # a poll of its mtime is enough; the image goes back once per burst
+            # of writes (stable for ~1.5 s), not once per sector.
+            def _sd_watch(path=sd_path, last=[os.stat(sd_path).st_mtime_ns]):
+                pending = False
+                while not _stopped.is_set():
+                    time.sleep(0.75)
+                    try:
+                        m = os.stat(path).st_mtime_ns
+                    except OSError:
+                        return
+                    if m != last[0]:
+                        last[0] = m
+                        pending = True
+                    elif pending:
+                        pending = False
+                        try:
+                            with open(path, 'rb') as fh:
+                                data = fh.read()
+                            _emit({'type': 'sd_image', 'b64': base64.b64encode(data).decode('ascii')})
+                        except OSError:
+                            pass
+            _sd_watch_start = lambda: threading.Thread(
+                target=_sd_watch, name='sd-watch', daemon=True).start()
+        except Exception as e:  # noqa: BLE001
+            _log(f'SD image rejected: {e!r}')
+
     # External PSRAM on the ESP32-S3 machines. QEMU models it only when -m is
     # given, and as QUAD unless ssi_psram.is_octal is set: an octal-PSRAM
     # build (N16R8, N8R8, ...) otherwise dies in cpu_start with "octal_psram:
@@ -1015,6 +1063,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
 
     # ── 4. Shared mutable state ───────────────────────────────────────────────
     _stopped       = threading.Event()      # set on "stop" command
+    if _sd_watch_start:
+        _sd_watch_start()
     _init_done     = threading.Event()      # set when qemu_init() returns
     _sensors_ready = threading.Event()      # set after pre-registering initial sensors
     _i2c_responses: dict[int, int] = {}     # 7-bit addr → response byte (simple)
