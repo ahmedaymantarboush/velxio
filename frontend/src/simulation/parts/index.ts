@@ -16,5 +16,6 @@ import './Rcd1027MotorPart';
 import './CustomChipPart';
 import './EPaperPart';
 import './Sh1106Part';
+import './Ov2640Part';
 // Side-effect: installs the runtime burnout monitor (P4) on the live solver.
 import './runtimeBurnout';
