@@ -1,3 +1,4 @@
+import { effectiveBoardOptions } from '../types/boardOptions';
 import { deviceFiles } from '../utils/projectOnlyFiles';
 import { create } from 'zustand';
 import { decideEngine, getInstantEngine } from '../lib/instantEngine';
@@ -4570,6 +4571,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           // cannot disagree about whether this sketch wants WiFi.
           const hasWifi = (board.hasWifi ?? false) || sketchUsesWifi(boardFiles);
           esp32Bridge.wifiEnabled = hasWifi;
+          esp32Bridge.psramMode = effectiveBoardOptions(board.boardKind, board.boardOptions).psram;
 
           // microSD: the BOARD's own slot gets its image here, because it has
           // no component on the canvas to carry one. A card the user dropped

@@ -234,6 +234,7 @@ class EspLibManager:
     """
 
     def __init__(self):
+        self._psram_by_client: dict[str, dict | None] = {}
         self._instances: dict[str, _WorkerInstance] = {}
         self._instances_lock = threading.Lock()
         # Starts and stops of one client run one at a time. A start awaits
@@ -309,18 +310,25 @@ class EspLibManager:
         wifi_enabled: bool = False,
         wifi_hostfwd_port: int = 0,
         bus_map: dict | None = None,
+        psram: dict | None = None,
         *,
         _request: int | None = None,
     ) -> None:
         # `_request` is a reload's ticket (load_firmware); any other start is
         # the client's latest request by definition.
         request = self._new_request(client_id) if _request is None else _request
+        # A reload (load_firmware) restarts without the client's start message:
+        # keep the PSRAM choice of the last real start.
+        if _request is None:
+            self._psram_by_client[client_id] = psram
+        else:
+            psram = self._psram_by_client.get(client_id)
         async with self._one_at_a_time(client_id):
             if self._superseded(client_id, request):
                 logger.info('start_instance %s: a later start or stop replaced it', client_id)
                 return
             await self._start_locked(client_id, request, board_type, callback, firmware_b64,
-                                     sensors, wifi_enabled, wifi_hostfwd_port, bus_map)
+                                     sensors, wifi_enabled, wifi_hostfwd_port, bus_map, psram)
 
     async def _start_locked(
         self,
@@ -333,6 +341,7 @@ class EspLibManager:
         wifi_enabled: bool,
         wifi_hostfwd_port: int,
         bus_map: dict | None,
+        psram: dict | None = None,
     ) -> None:
         # Stop any existing instance for this client_id first
         if client_id in self._instances:
@@ -356,6 +365,7 @@ class EspLibManager:
             # in a command after the start: the guest can clock a byte before a
             # command would arrive (project board-buses-2026-09, F4).
             **({'bus_map': bus_map} if bus_map else {}),
+            **({'psram': psram} if psram and 's3' in machine else {}),
         })
 
         logger.info('Launching esp32_worker for %s (machine=%s, script=%s, python=%s)',

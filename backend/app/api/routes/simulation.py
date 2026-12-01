@@ -127,6 +127,9 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                     # (project board-buses-2026-09, F4). It rides with the start so
                     # the worker knows the bus before the guest clocks a byte.
                     bus_map      = msg_data.get('bus_map') or {}
+                    # Octal PSRAM module (N16R8, N8R8): the S3 machine needs it
+                    # modelled or the firmware boot-loops in cpu_start.
+                    psram        = {'mb': 8, 'octal': True} if msg_data.get('psram') == 'opi' else None
                     fw_size_kb   = round(len(firmware_b64) * 0.75 / 1024) if firmware_b64 else 0
                     lib_available = _use_lib()
 
@@ -140,7 +143,7 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                         await esp_lib_manager.start_instance(
                             client_id, board, qemu_callback, firmware_b64, sensors,
                             wifi_enabled=wifi_enabled, wifi_hostfwd_port=wifi_hostfwd_port,
-                            bus_map=bus_map)
+                            bus_map=bus_map, psram=psram)
                     else:
                         logger.warning('[%s] libqemu-xtensa not available — using subprocess fallback', client_id)
                         esp_qemu_manager.start_instance(
