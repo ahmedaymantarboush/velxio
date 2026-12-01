@@ -10,6 +10,7 @@
 
 import {
   b64ToBytes,
+  fitChannels,
   bytesToB64,
   packInterleaved,
   unpackInterleaved,
@@ -122,6 +123,7 @@ export class I2sBroker {
       if (frame) break;
     }
     if (!frame) return null;
+    frame = fitChannels(frame, req.channels);
     const send = this.transports.get(boardId);
     send?.(req.port, frame.sampleRate, frame.bits, frame.channels, bytesToB64(packInterleaved(frame)));
     return frame;

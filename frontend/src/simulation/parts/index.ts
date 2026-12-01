@@ -9,6 +9,7 @@ import './ComplexParts';
 import './ChipParts';
 import './SensorParts';
 import './GpsParts';
+import './AudioParts';
 import './MotorDriverParts';
 import './LogicGateParts';
 import './ProtocolParts';
