@@ -2,28 +2,46 @@
  * Host-side frame source for the OV2640 part.
  *
  * Reuses the ESP32-CAM host-frame injection path: JPEG frames from the user's
- * webcam go to the board's `sendCameraAttach / sendCameraFrame /
- * sendCameraDetach` (Esp32Bridge -> esp32_camera_* WebSocket messages ->
- * velxio_push_camera_frame in the QEMU worker), and the header toggle is a
- * componentCameraRegistry entry, so the user sees one "Camera" button like
- * every other component camera.
+ * webcam (or a test image the user picked) go to the board's `sendCameraAttach
+ * / sendCameraFrame / sendCameraDetach` (Esp32Bridge -> esp32_camera_* WebSocket
+ * messages -> velxio_push_camera_frame in the QEMU worker -> the LCD_CAM
+ * device on the S3 machine), and the header toggle is a componentCameraRegistry
+ * entry, so the user sees one "Camera" button like every other component
+ * camera.
+ *
+ * The capture itself lives in simulation/camera/hostCamera.ts: this file is the
+ * seam between that adapter and the board, and it keeps the part's own buttons
+ * (CAM / FILE on <velxio-ov2640>) and the header entry in step with it.
  *
  * What the frame reaches depends on the board (see Ov2640Part.ts):
  *   - a board that has no camera sink (AVR, RP2040, ESP32-S3 on the stock
  *     QEMU build) still gets the frame into the part (`device.frame`), but
- *     nothing in the guest can read pixels from it;
+ *     nothing in the guest can read pixels from it, so the part does not offer
+ *     the buttons there at all;
  *   - a plain ESP32 QEMU board has the I2S0 camera peripheral behind the
- *     frame-push symbol.
+ *     frame-push symbol;
+ *   - an ESP32-S3 board with the LCD_CAM patch has the camera half of LCD_CAM.
  */
 import { setComponentCamera, removeComponentCamera } from '../../lib/componentCameraRegistry';
 import type { Ov2640 } from './Ov2640Model';
+import {
+  HostCamera,
+  hostCameraLabel,
+  clampFrameSize,
+  OV2640_MAX_FRAME_BYTES as MAX_FRAME_BYTES,
+  type CameraSize,
+  type HostCameraEnv,
+  type HostCameraMode,
+  type HostCameraState,
+} from '../camera/hostCamera';
 
-/** Same bound and ladder as hooks/useWebcamFrames (QEMU walker, 32 KiB cap). */
-export const OV2640_MAX_FRAME_BYTES = 23000;
-const QUALITY_LADDER = [0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
-const FRAME_W = 320;
-const FRAME_H = 240;
-const FRAME_INTERVAL_MS = 100;
+/** Same bound and ladder as the camera adapter (QEMU walker, 32 KiB cap). */
+export const OV2640_MAX_FRAME_BYTES = MAX_FRAME_BYTES;
+
+/** What the sensor's registers hold when the guest has not set a size yet. */
+const DEFAULT_W = 320;
+const DEFAULT_H = 240;
+const DEFAULT_FPS = 10;
 
 export interface CameraSink {
   sendCameraAttach?: () => void;
@@ -47,8 +65,8 @@ export function injectFrame(
   device: Ov2640,
   sink: CameraSink | null,
   jpeg: Uint8Array,
-  width = FRAME_W,
-  height = FRAME_H,
+  width = DEFAULT_W,
+  height = DEFAULT_H,
 ): boolean {
   if (jpeg.byteLength === 0 || jpeg.byteLength > OV2640_MAX_FRAME_BYTES) return false;
   device.setFrame({ data: jpeg, width, height });
@@ -56,94 +74,165 @@ export function injectFrame(
   return true;
 }
 
+/**
+ * The frame size the guest programmed into the sensor: ZMOW/ZMOH/ZMHH, the
+ * same registers the SCCB model decodes (352x288 at power-on).
+ */
+export function sensorFrameSize(device: Ov2640): CameraSize {
+  return clampFrameSize({
+    width: device.outputWidth || DEFAULT_W,
+    height: device.outputHeight || DEFAULT_H,
+  });
+}
+
+export interface Ov2640CameraOptions {
+  /** The browser's camera and canvases, or fakes in a test. */
+  env?: HostCameraEnv;
+  /** Frames per second the capture loop runs at. */
+  fps?: number;
+  /** Label for the board header's camera toggle. */
+  label?: string;
+  /** The part's element: its CAM / FILE buttons drive this camera. */
+  element?: HTMLElement;
+  /** Called on every state change (also useful to a test). */
+  onState?: (state: HostCameraState, label: string, mode: HostCameraMode) => void;
+}
+
 export interface Ov2640CameraHandle {
+  host: HostCamera;
+  readonly state: HostCameraState;
+  readonly label: string;
+  readonly mode: HostCameraMode;
+  /** The CAM button: start the webcam, or stop it when it is what is live. */
+  toggle(): Promise<void>;
+  /** The FILE button: a still image as the sensor's signal. */
+  setFile(file: Blob): Promise<boolean>;
   dispose(): void;
 }
 
-/** Register the header toggle and run the webcam loop while it is on. */
+/** Register the header toggle and the element's buttons, and run the loop. */
 export function attachOv2640Camera(
   componentId: string,
   device: Ov2640,
   sink: CameraSink | null,
-  label = 'OV2640',
+  opts: Ov2640CameraOptions = {},
 ): Ov2640CameraHandle {
-  let status: 'off' | 'live' | 'error' = 'off';
-  let reason: string | undefined;
-  let stream: MediaStream | null = null;
+  const fps = opts.fps ?? DEFAULT_FPS;
+  const host = new HostCamera({ size: () => sensorFrameSize(device), fps, env: opts.env });
+  const element = opts.element ?? null;
+  const headerLabel = opts.label ?? 'OV2640';
   let timer: ReturnType<typeof setInterval> | null = null;
-  let video: HTMLVideoElement | null = null;
-  let canvas: HTMLCanvasElement | null = null;
 
-  const publish = () =>
-    setComponentCamera(componentId, { label, status, reason, toggle: () => (status === 'live' ? stop() : void start()) });
-
-  const stop = () => {
+  const stopLoop = (): void => {
     if (timer) clearInterval(timer);
     timer = null;
-    stream?.getTracks().forEach((t) => t.stop());
-    stream = null;
+  };
+
+  const tick = async (): Promise<void> => {
+    if (!host.enabled) return;
+    const frame = await host.grab();
+    if (frame) injectFrame(device, sink, frame.jpeg, frame.width, frame.height);
+  };
+
+  const startLoop = (): void => {
+    if (timer) return;
+    timer = setInterval(
+      () => {
+        void tick();
+      },
+      Math.max(20, Math.round(1000 / fps)),
+    );
+  };
+
+  const publish = (): void => {
+    const text = hostCameraLabel(host.state, host.mode);
+    try {
+      (
+        element as unknown as { setHostCamera?: (s: string, l: string, m?: string) => void } | null
+      )?.setHostCamera?.(host.state, text, host.mode);
+    } catch {
+      /* headless */
+    }
+    setComponentCamera(componentId, {
+      label: headerLabel,
+      status: host.state === 'on' ? 'live' : host.state === 'error' ? 'error' : 'off',
+      reason: host.reason || undefined,
+      toggle: () => void handle.toggle(),
+    });
+    opts.onState?.(host.state, text, host.mode);
+  };
+
+  const stop = (): void => {
+    stopLoop();
+    host.disable();
     if (hasCameraSink(sink)) sink.sendCameraDetach();
     device.setFrame(null);
-    status = 'off';
-    reason = undefined;
     publish();
   };
 
-  const encode = (c: HTMLCanvasElement): Promise<Uint8Array | null> =>
-    new Promise((resolve) => {
-      let i = 0;
-      const next = () => {
-        if (i >= QUALITY_LADDER.length) return resolve(null);
-        c.toBlob(async (b) => {
-          if (!b) return resolve(null);
-          if (b.size <= OV2640_MAX_FRAME_BYTES) return resolve(new Uint8Array(await b.arrayBuffer()));
-          i++;
-          next();
-        }, 'image/jpeg', QUALITY_LADDER[i]);
-      };
-      next();
-    });
-
-  const start = async () => {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: FRAME_W, height: FRAME_H, frameRate: { ideal: 10, max: 15 } },
-        audio: false,
-      });
-    } catch (e) {
-      status = 'error';
-      reason = (e as { name?: string }).name === 'NotAllowedError' ? 'Camera permission denied' : 'No camera available';
+  const toggle = async (): Promise<void> => {
+    if (host.enabled && host.mode === 'webcam') {
+      stop();
+      return;
+    }
+    host.setMode('webcam');
+    const ok = await host.enable();
+    if (!ok) {
       publish();
       return;
     }
-    video = document.createElement('video');
-    video.muted = true;
-    video.playsInline = true;
-    video.srcObject = stream;
-    try {
-      await video.play();
-    } catch {
-      /* the next tick proceeds */
-    }
-    canvas = document.createElement('canvas');
-    canvas.width = FRAME_W;
-    canvas.height = FRAME_H;
     if (hasCameraSink(sink)) sink.sendCameraAttach();
-    status = 'live';
+    startLoop();
     publish();
-    timer = setInterval(async () => {
-      if (!video || !canvas || video.readyState < 2) return;
-      canvas.getContext('2d')?.drawImage(video, 0, 0, FRAME_W, FRAME_H);
-      const jpeg = await encode(canvas);
-      if (jpeg) injectFrame(device, sink, jpeg);
-    }, FRAME_INTERVAL_MS);
   };
 
-  publish();
-  return {
+  const setFile = async (file: Blob): Promise<boolean> => {
+    const ok = await host.setFile(file);
+    if (!ok) {
+      publish();
+      return false;
+    }
+    if (hasCameraSink(sink)) sink.sendCameraAttach();
+    startLoop();
+    publish();
+    return true;
+  };
+
+  const onToggle = (): void => {
+    void toggle();
+  };
+  const onFile = (e: Event): void => {
+    const file = (e as CustomEvent<{ file?: Blob }>).detail?.file;
+    if (file) void setFile(file);
+  };
+  element?.addEventListener?.('host-camera-toggle', onToggle);
+  element?.addEventListener?.('host-camera-file', onFile as EventListener);
+
+  const handle: Ov2640CameraHandle = {
+    host,
+    get state() {
+      return host.state;
+    },
+    get label() {
+      return hostCameraLabel(host.state, host.mode);
+    },
+    get mode() {
+      return host.mode;
+    },
+    toggle,
+    setFile,
     dispose() {
-      if (status === 'live') stop();
+      stopLoop();
+      element?.removeEventListener?.('host-camera-toggle', onToggle);
+      element?.removeEventListener?.('host-camera-file', onFile as EventListener);
+      const wasOn = host.enabled;
+      host.disable();
+      if (wasOn && hasCameraSink(sink)) sink.sendCameraDetach();
+      device.setFrame(null);
       removeComponentCamera(componentId);
     },
   };
+
+  publish();
+  return handle;
 }
