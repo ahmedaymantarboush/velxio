@@ -1,0 +1,24 @@
+menu "I2S TX fixture"
+    choice TX_BITS
+        prompt "Sample width"
+        default TX_BITS_16
+        config TX_BITS_16
+            bool "16-bit"
+        config TX_BITS_24
+            bool "24-bit (in 32-bit slot)"
+        config TX_BITS_32
+            bool "32-bit"
+    endchoice
+    config TX_GPIO_BCLK
+        int "BCLK GPIO"
+        default 5
+    config TX_GPIO_WS
+        int "LRCLK/WS GPIO"
+        default 6
+    config TX_GPIO_DOUT
+        int "DIN (data out) GPIO"
+        default 7
+    config TX_SAMPLE_RATE
+        int "Sample rate Hz"
+        default 16000
+endmenu

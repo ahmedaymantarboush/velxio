@@ -1,0 +1,14 @@
+menu "I2S RX fixture"
+    config RX_GPIO_SCK
+        int "SCK/BCLK GPIO"
+        default 15
+    config RX_GPIO_WS
+        int "WS GPIO"
+        default 16
+    config RX_GPIO_SD
+        int "SD (data in) GPIO"
+        default 17
+    config RX_SAMPLE_RATE
+        int "Sample rate Hz"
+        default 16000
+endmenu

@@ -1,0 +1,52 @@
+# ESP32-S3 I2S firmware fixtures (ESP-IDF v5.3.6, `i2s_std` driver)
+
+Real compiled firmware for testing I2S emulation (Velxio / QEMU xtensa-esp32s3).
+Toolchain: xtensa-esp-elf gcc 13.2.0 (esp-13.2.0_20250707), ESP-IDF v5.3.6, target esp32s3.
+
+## Projects
+
+| Project | What it does |
+|---|---|
+| `i2s_tx_sine` | I2S0 master TX, Philips format, **stereo** sine (L = 440 Hz, R = 880 Hz) to a MAX98357A. Variants: 16, 24 (24-bit in a 32-bit slot, MSB-aligned) and 32-bit. 16 kHz sample rate. |
+| `i2s_rx_mic` | I2S1 master RX, Philips, **24-bit-in-32** slot, left slot only, from an INMP441. Prints samples on UART0. 16 kHz. |
+
+## Wiring (default GPIOs, change in menuconfig: `I2S TX fixture` / `I2S RX fixture`)
+
+TX, ESP32-S3 to MAX98357A:
+
+| ESP32-S3 | MAX98357A |
+|---|---|
+| GPIO5 (BCLK) | BCLK |
+| GPIO6 (WS / LRCLK) | LRC |
+| GPIO7 (DOUT) | DIN |
+| 5V / GND | VIN / GND |
+
+RX, INMP441 to ESP32-S3:
+
+| INMP441 | ESP32-S3 |
+|---|---|
+| SCK | GPIO15 (BCLK, driven by ESP32) |
+| WS | GPIO16 (driven by ESP32) |
+| SD | GPIO17 (data in) |
+| L/R | GND (data on left slot) |
+| VDD / GND | 3V3 / GND |
+
+## UART output (115200 on UART0)
+
+- TX: `I2S_TX_START bits=<16|24|32> rate=16000 bclk=5 ws=6 dout=7`, then once per second `I2S_TX_OK bytes_written=<n> first_L=<v> first_R=<v>`.
+- RX: `I2S_RX_START rate=16000 sck=15 ws=16 sd=17`, then per block `I2S_RX blk=<n> n=<count> raw0=0x<32-bit raw word> s24: <8 signed 24-bit samples>` (24-bit value = raw >> 8).
+
+## Outputs (`out/`)
+
+For each of `tx_sine_16`, `tx_sine_24`, `tx_sine_32`, `rx_mic`:
+- `<name>.elf`: firmware ELF
+- `<name>.app.bin`: app image only
+- `<name>.flash.bin`: merged 4 MB flash image (bootloader + partition table + app) loadable at offset 0, e.g. `qemu-system-xtensa -machine esp32s3 -drive file=<name>.flash.bin,if=mtd,format=raw -nographic`
+- `logs/<name>.compile.log`: full compile log
+
+## Rebuild
+
+```
+. $IDF_PATH/export.sh
+./build.sh
+```
