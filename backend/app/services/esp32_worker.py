@@ -958,6 +958,18 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         b'-drive', f'file={firmware_path},if=mtd,format=raw'.encode(),
     ]
 
+    # External PSRAM on the ESP32-S3 machines. QEMU models it only when -m is
+    # given, and as QUAD unless ssi_psram.is_octal is set: an octal-PSRAM
+    # build (N16R8, N8R8, ...) otherwise dies in cpu_start with "octal_psram:
+    # PSRAM chip is not connected" and boot-loops. cfg 'psram' =
+    # {"mb": 8, "octal": true}. Absent => no PSRAM, as before.
+    _psram = cfg.get('psram')
+    if isinstance(_psram, dict) and 's3' in machine and int(_psram.get('mb', 0)) > 0:
+        args_list.extend([b'-m', f"{int(_psram['mb'])}M".encode()])
+        if _psram.get('octal'):
+            args_list.extend([b'-global', b'driver=ssi_psram,property=is_octal,value=true'])
+        _log(f"PSRAM: {int(_psram['mb'])} MB, {'octal' if _psram.get('octal') else 'quad'}")
+
     # Deterministic instruction counting for stable timers. Always on for the
     # ESP32-C3 (RISC-V needs deterministic timing to boot); on the Xtensa
     # machines only for the runs that need it, see icount_shift_for_run().
