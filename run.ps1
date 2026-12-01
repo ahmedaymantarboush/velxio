@@ -71,28 +71,32 @@ if (-not $env:ARDUINO_CLI_BIN -and -not (Has arduino-cli)) {
   } catch { Warn 'arduino-cli install failed; Arduino compile unavailable.' }
 }
 
-# QEMU libs + ROMs
+# QEMU: ROMs are fetched keylessly (sha256 checked). Windows has no prebuilt libqemu:
+# build it in MSYS2 (docs/BUILD-QEMU.md, scripts/build-qemu.sh header) or run run.sh under WSL2.
 $QDir = "$Root\prebuilt\qemu"; New-Item -ItemType Directory -Force $QDir | Out-Null
-$assets = 'libqemu-xtensa.dll','libqemu-riscv32.dll','esp32-v3-rom.bin','esp32-v3-rom-app.bin','esp32c3-rom.bin','esp32s3_rev0_rom.bin'
+$Base = if ($env:QEMU_ASSET_BASE) { $env:QEMU_ASSET_BASE } else { 'https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-5574f436' }
+$roms = @{ 'esp32-v3-rom.bin'='9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b';
+           'esp32-v3-rom-app.bin'='6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442';
+           'esp32s3_rev0_rom.bin'='b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913' }
 $qok = $true
-if (-not ($env:QEMU_ESP32_LIB -and (Test-Path $env:QEMU_ESP32_LIB))) {
-  foreach ($a in $assets) {
-    $dst = Join-Path $QDir $a
-    if (Test-Path $dst) { continue }
-    $url = if ($env:QEMU_RELEASE_URL) { "$($env:QEMU_RELEASE_URL.TrimEnd('/'))/$a" }
-           elseif ($env:VELXIO_LICENSE_KEY) { "https://velxio.dev/api/pro/license/downloads/$a`?key=$($env:VELXIO_LICENSE_KEY)" }
-           else { $null }
-    if (-not $url) { $qok = $false; continue }
-    try { Invoke-WebRequest $url -OutFile $dst } catch { $qok = $false; Remove-Item $dst -ErrorAction SilentlyContinue }
+foreach ($k in $roms.Keys) {
+  $dst = Join-Path $QDir $k
+  if (-not (Test-Path $dst)) {
+    try { Invoke-WebRequest "$Base/$k" -OutFile "$dst.part"
+          if ((Get-FileHash "$dst.part" -Algorithm SHA256).Hash.ToLower() -ne $roms[$k]) { throw 'checksum' }
+          Move-Item "$dst.part" $dst } catch { $qok = $false; Remove-Item "$dst.part" -ErrorAction SilentlyContinue; Warn "could not fetch $k" }
   }
 }
+$lib = Join-Path $QDir 'libqemu-xtensa.dll'
+if ($env:QEMU_ESP32_LIB -and (Test-Path $env:QEMU_ESP32_LIB)) { }
+elseif (Test-Path $lib) { $env:QEMU_ESP32_LIB = $lib }
+else { $qok = $false }
 if ($qok) {
   if (-not $env:VELXIO_QEMU_PATH) { $env:VELXIO_QEMU_PATH = $QDir }
   $env:PATH = "$QDir;$env:PATH"
 } else {
-  Warn 'QEMU libs/ROMs missing: ESP32 simulation disabled (everything else works).'
-  Warn 'Set VELXIO_LICENSE_KEY in .env (free: https://velxio.dev/license/signup) or put Windows builds in prebuilt\qemu or set QEMU_ESP32_LIB.'
-  Warn 'The Windows lib names above are a guess; the release may only ship Linux builds. Use WSL2 with run.sh if so.'
+  Warn 'No libqemu-xtensa.dll: ESP32 simulation disabled (everything else works).'
+  Warn 'Options: run ./run.sh inside WSL2 (uses the prebuilt Linux lib), or build in MSYS2 and put libqemu-xtensa.dll in prebuilt\qemu or set QEMU_ESP32_LIB. See docs/BUILD-QEMU.md. (Untested on Windows.)'
 }
 
 # ESP-IDF (Windows: use the Espressif installer, then IDF_PATH / auto-discovery)

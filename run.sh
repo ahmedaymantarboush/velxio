@@ -95,39 +95,61 @@ if need_cmd arduino-cli && [ "${VELXIO_INSTALL_CORES:-0}" = 1 ]; then
 fi
 
 # ── QEMU libraries + ROMs ───────────────────────────────────────────────────
+# Linux x86_64: prebuilt, keyless, from this fork's GitHub release (sha256 checked).
+# Other OS/arch: built from source by scripts/build-qemu.sh (offered, see docs/BUILD-QEMU.md).
 QDIR="$ROOT/prebuilt/qemu"; mkdir -p "$QDIR"
 case "$OS" in Darwin) SOEXT=dylib;; *) SOEXT=so;; esac
-ASSETS="libqemu-xtensa.so libqemu-riscv32.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin"
-fetch_asset() {
-  local a="$1" url=""
-  if [ -n "${QEMU_RELEASE_URL:-}" ]; then url="${QEMU_RELEASE_URL%/}/$a"
-  elif [ -n "${VELXIO_LICENSE_KEY:-}" ]; then url="https://velxio.dev/api/pro/license/downloads/$a?key=$VELXIO_LICENSE_KEY"
-  else return 1; fi
-  curl -fsSL "$url" -o "$QDIR/$a.part" && mv "$QDIR/$a.part" "$QDIR/$a" || { rm -f "$QDIR/$a.part"; return 1; }
+ARCH="$(uname -m)"
+QEMU_ASSET_BASE="${QEMU_ASSET_BASE:-https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-5574f436}"
+sha_of() { if need_cmd sha256sum; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+get_verified() { # name expected-sha256 dest [gz]
+  local name="$1" want="$2" dest="$3" gz="${4:-}" tmp="$3.part"
+  curl -fsSL "$QEMU_ASSET_BASE/$name" -o "$tmp" || { rm -f "$tmp"; return 1; }
+  if [ -n "$gz" ]; then gunzip -c "$tmp" > "$tmp.u" && mv "$tmp.u" "$tmp"; fi
+  [ "$(sha_of "$tmp")" = "$want" ] || { rm -f "$tmp"; warn "checksum mismatch for $name"; return 1; }
+  mv "$tmp" "$dest"
 }
-QEMU_OK=1
-if [ -n "${QEMU_ESP32_LIB:-}" ] && [ -f "$QEMU_ESP32_LIB" ]; then :
-else
-  for a in $ASSETS; do
-    [ -s "$QDIR/$a" ] && continue
-    need_cmd curl && fetch_asset "$a" || { QEMU_OK=0; }
-  done
+# ROMs are architecture independent: fetch everywhere.
+get_rom() { [ -s "$QDIR/$1" ] || get_verified "$1" "$2" "$QDIR/$1" || return 1; }
+ROMS_OK=1
+need_cmd curl || { warn "curl missing, cannot fetch QEMU assets"; ROMS_OK=0; }
+if [ "$ROMS_OK" = 1 ]; then
+  get_rom esp32-v3-rom.bin 9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b || ROMS_OK=0
+  get_rom esp32-v3-rom-app.bin 6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442 || ROMS_OK=0
+  get_rom esp32s3_rev0_rom.bin b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913 || ROMS_OK=0
 fi
+LIB="$QDIR/libqemu-xtensa.$SOEXT"
+if [ -n "${QEMU_ESP32_LIB:-}" ] && [ -f "$QEMU_ESP32_LIB" ]; then :
+elif [ ! -s "$LIB" ]; then
+  if [ "$OS" = Linux ] && [ "$ARCH" = x86_64 ] && [ "$ROMS_OK" = 1 ]; then
+    say "Downloading prebuilt QEMU (Linux x86_64, ~5 MB)"
+    get_verified libqemu-xtensa-linux-x86_64.so.gz 5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c "$LIB" gz \
+      || warn "prebuilt QEMU download failed"
+  elif [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
+    say "No prebuilt QEMU for $OS/$ARCH. It can be built from source (scripts/build-qemu.sh):"
+    say "  about 15-40 min, ~3 GB disk, needs Homebrew on macOS; source needs VELXIO_LICENSE_KEY / QEMU_SRC_URL / QEMU_SRC_DIR."
+    ans="${VELXIO_BUILD_QEMU:-}"
+    if [ -z "$ans" ] && [ -t 0 ]; then read -r -p "[velxio] Build it now? [y/N] " ans || ans=n; fi
+    case "$ans" in 1|y|Y|yes) bash "$ROOT/scripts/build-qemu.sh" || warn "QEMU build failed";;
+      *) say "Skipped. Set VELXIO_BUILD_QEMU=1 to build automatically.";; esac
+  fi
+fi
+QEMU_OK=0
+if [ -n "${QEMU_ESP32_LIB:-}" ] && [ -f "$QEMU_ESP32_LIB" ]; then QEMU_OK=1
+elif [ -s "$LIB" ] && [ "$ROMS_OK" = 1 ]; then QEMU_OK=1; export QEMU_ESP32_LIB="$LIB"; fi
 if [ "$QEMU_OK" = 1 ]; then
-  [ -n "${QEMU_ESP32_LIB:-}" ] || { [ -f "$QDIR/libqemu-xtensa.so" ] && export QEMU_ESP32_LIB="$QDIR/libqemu-xtensa.so"; }
-  [ -f "$QDIR/libqemu-riscv32.so" ] && export QEMU_RISCV32_LIB="${QEMU_RISCV32_LIB:-$QDIR/libqemu-riscv32.so}"
+  [ -f "$QDIR/libqemu-riscv32.$SOEXT" ] && export QEMU_RISCV32_LIB="${QEMU_RISCV32_LIB:-$QDIR/libqemu-riscv32.$SOEXT}"
   export VELXIO_QEMU_PATH="${VELXIO_QEMU_PATH:-$QDIR}"
   export LD_LIBRARY_PATH="$QDIR:${LD_LIBRARY_PATH:-}"
+  export DYLD_FALLBACK_LIBRARY_PATH="$QDIR:$(command -v brew >/dev/null && echo "$(brew --prefix)/lib:")${DYLD_FALLBACK_LIBRARY_PATH:-}"
   if [ "$OS" = Linux ]; then
     for so in libfdt.so.1 libslirp.so.0; do
       ldconfig -p 2>/dev/null | grep -q "$so" || warn "$so not found. Debian/Ubuntu: sudo apt install libfdt1 libslirp0 libglib2.0-0 libpixman-1-0 libgcrypt20"
     done
-  elif [ "$OS" = Darwin ]; then
-    warn "The patched QEMU libs are Linux builds; on macOS ESP32 simulation needs a macOS build via QEMU_ESP32_LIB (see docs/BUILD-QEMU.md)."
   fi
+  [ -f "$QDIR/libqemu-riscv32.$SOEXT" ] || warn "ESP32-C3 (RISC-V) library not available: only ESP32 / ESP32-S3 simulation."
 else
-  warn "QEMU libs/ROMs missing: ESP32 simulation is disabled (everything else works)."
-  warn "Set VELXIO_LICENSE_KEY in .env (free: https://velxio.dev/license/signup), or drop the files in prebuilt/qemu/, or set QEMU_ESP32_LIB."
+  warn "QEMU not available: ESP32 simulation is disabled (everything else works)."
 fi
 
 # ── ESP-IDF ─────────────────────────────────────────────────────────────────
