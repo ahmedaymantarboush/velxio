@@ -1,0 +1,56 @@
+[
+ {
+  "name": "OV3660 sensor id reads back (PID 0x3660)",
+  "expected": 13920,
+  "measured": 13920,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "frames delivered by the camera driver",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "frame width for QVGA request",
+  "expected": 320,
+  "measured": 320,
+  "unit": "px",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "frame height for QVGA request",
+  "expected": 240,
+  "measured": 240,
+  "unit": "px",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "JPEG SOI marker ffd8 at the start of the frame",
+  "expected": 65496,
+  "measured": 65496,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "frame payload is a real JPEG, not empty",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "name": "INMP441 74 dB SPL 1 kHz: peak code = FS*sqrt(2)*10^((SPL-120)/20) = 59457",
+  "expected": 59457.25381478435,
+  "measured": 60571,
+  "unit": "codes",
+  "tol": "3.0%",
+  "errPct": 1.873188070012594,
+  "pass": true
+ },
+ {
+  "name": "INMP441 74 dB SPL: RMS = SPL-120 = -46 dBFS",
+  "expected": -46,
+  "measured": -46.000710875720955,
+  "unit": "dBFS",
+  "tol": "0.0% or 0.5",
+  "errPct": 0.001545382002076246,
+  "pass": true
+ },
+ {
+  "name": "INMP441 94 dB SPL 1 kHz: peak code = FS*sqrt(2)*10^((SPL-120)/20) = 594573",
+  "expected": 594572.5381478432,
+  "measured": 595672,
+  "unit": "codes",
+  "tol": "3.0%",
+  "errPct": 0.18491635277702714,
+  "pass": true
+ },
+ {
+  "name": "INMP441 94 dB SPL: RMS = SPL-120 = -26 dBFS",
+  "expected": -26,
+  "measured": -26.000180464488185,
+  "unit": "dBFS",
+  "tol": "0.0% or 0.5",
+  "errPct": 0.0006940941853272875,
+  "pass": true
+ },
+ {
+  "name": "INMP441 104 dB SPL 1 kHz: peak code = FS*sqrt(2)*10^((SPL-120)/20) = 1880203",
+  "expected": 1880203.454734536,
+  "measured": 1881152,
+  "unit": "codes",
+  "tol": "3.0%",
+  "errPct": 0.05044907576760284,
+  "pass": true
+ },
+ {
+  "name": "INMP441 104 dB SPL: RMS = SPL-120 = -16 dBFS",
+  "expected": -16,
+  "measured": -15.999989458468335,
+  "unit": "dBFS",
+  "tol": "0.0% or 0.5",
+  "errPct": 0.00006588457290845895,
+  "pass": true
+ },
+ {
+  "name": "INMP441 114 dB SPL 1 kHz: peak code = FS*sqrt(2)*10^((SPL-120)/20) = 5945725",
+  "expected": 5945725.381478433,
+  "measured": 5946891,
+  "unit": "codes",
+  "tol": "3.0%",
+  "errPct": 0.019604311446984414,
+  "pass": true
+ },
+ {
+  "name": "INMP441 114 dB SPL: RMS = SPL-120 = -6 dBFS",
+  "expected": -6,
+  "measured": -5.999995865444216,
+  "unit": "dBFS",
+  "tol": "0.0% or 0.5",
+  "errPct": 0.0000689092630660563,
+  "pass": true
+ }
+]

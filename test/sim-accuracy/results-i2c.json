@@ -1,0 +1,56 @@
+[
+ {
+  "name": "I2C probe 0x3C (SH1106 wired): ACK expected = 1",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "I2C probe 0x24 (PN532 wired): ACK expected = 1",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "I2C probe 0x30 (no device on this bus; OV2640 is on SDA4/SCL5): NACK expected = 0",
+  "expected": 0,
+  "measured": 0,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "I2C probe 0x50 (wrong address, nothing there): NACK expected = 0",
+  "expected": 0,
+  "measured": 0,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "I2C probe 0x3C with SH1106 removed from the canvas: NACK expected = 0",
+  "expected": 0,
+  "measured": 0,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "I2C probe 0x24 still ACKs with SH1106 removed = 1",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ }
+]
