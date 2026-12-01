@@ -46,6 +46,9 @@ export interface UseWebcamFramesResult {
    *  bottomed out). Indicates an HD/4K webcam where even quality 0.1
    *  exceeded MAX_FRAME_BYTES at full QVGA resolution. */
   lastDownscaled: boolean;
+  /** Object URL of the last JPEG handed to the guest: what the camera is
+   *  "recording". null until a frame has been sent. Revoked on replace/stop. */
+  previewUrl: string | null;
   start: (boardId: string) => Promise<void>;
   stop: () => void;
   /** A `<video>` element ref the caller can render for a self-preview. */
@@ -183,6 +186,13 @@ export function useWebcamFrames(
   const [lastFrameBytes, setLastFrameBytes] = useState(0);
   const [lastQualityUsed, setLastQualityUsed] = useState(0.5);
   const [lastDownscaled, setLastDownscaled] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const previewRef = useRef<string | null>(null);
+  const setPreview = useCallback((buf: ArrayBuffer | null) => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = buf ? URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' })) : null;
+    setPreviewUrl(previewRef.current);
+  }, []);
 
   const maxBytesRef = useRef(maxFrameBytes);
   maxBytesRef.current = maxFrameBytes;
@@ -212,7 +222,8 @@ export function useWebcamFrames(
     }
     setStatus('idle');
     setFramesSent(0);
-  }, []);
+    setPreview(null);
+  }, [setPreview]);
 
   const start = useCallback(async (boardId: string) => {
     setStatus('requesting');
@@ -309,12 +320,13 @@ export function useWebcamFrames(
       // because that's what `esp_camera_fb_get` advertises (and the
       // sketches expect to match cfg.frame_size = FRAMESIZE_QVGA).
       b.sendCameraFrame(encoded.buf, FRAME_WIDTH, FRAME_HEIGHT);
+      setPreview(encoded.buf);
       setFramesSent((n) => n + 1);
       setLastFrameBytes(encoded.bytes);
       setLastQualityUsed(encoded.quality);
       setLastDownscaled(encoded.downscaled);
     }, FRAME_INTERVAL_MS);
-  }, [stop]);
+  }, [stop, setPreview]);
 
   // Stop on unmount.
   useEffect(() => () => stop(), [stop]);
@@ -326,6 +338,7 @@ export function useWebcamFrames(
     lastFrameBytes,
     lastQualityUsed,
     lastDownscaled,
+    previewUrl,
     start,
     stop,
     videoRef,

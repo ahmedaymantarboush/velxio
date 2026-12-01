@@ -25,6 +25,36 @@ interface CameraToggleProps {
   maxFrameBytes?: number;
 }
 
+/** Live view of the frames the guest camera is receiving (what it records). */
+export const CameraPreview: React.FC<{ url: string | null; frames: number; bytes: number; label: string }> = ({
+  url, frames, bytes, label,
+}) => (
+  <div
+    data-camera-preview
+    style={{
+      position: 'absolute', bottom: 'calc(100% + 6px)', left: 0, zIndex: 50,
+      background: '#161b22', border: '1px solid #3fb950', borderRadius: 6, padding: 4,
+      boxShadow: '0 4px 14px rgba(0,0,0,.5)', width: 328,
+    }}
+  >
+    <div style={{ position: 'relative', width: 320, height: 240, background: '#000' }}>
+      {url ? (
+        <img data-camera-preview-img src={url} alt="Camera preview" width={320} height={240}
+             style={{ display: 'block', width: 320, height: 240 }} />
+      ) : (
+        <div style={{ color: '#8b949e', font: '12px sans-serif', padding: 12 }}>Waiting for a frame…</div>
+      )}
+      {url && (
+        <span style={{ position: 'absolute', top: 4, left: 4, color: '#fff', font: '11px sans-serif',
+                       background: 'rgba(200,0,0,.8)', borderRadius: 3, padding: '1px 5px' }}>● REC</span>
+      )}
+    </div>
+    <div style={{ color: '#c9d1d9', font: '11px sans-serif', marginTop: 3 }}>
+      {label} · {frames} frames · {(bytes / 1024).toFixed(1)} KB
+    </div>
+  </div>
+);
+
 export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameBytes }) => {
   const {
     status,
@@ -33,6 +63,7 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
     lastFrameBytes,
     lastQualityUsed,
     lastDownscaled,
+    previewUrl,
     start,
     stop,
   } = useWebcamFrames(maxFrameBytes);
@@ -55,6 +86,8 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
     autoStartedRef.current = true;
     void start(boardId);
   }, [running, boardId, status, start]);
+
+  const [showPreview, setShowPreview] = React.useState(true);
 
   const handleClick = () => {
     if (!boardId) return;
@@ -102,6 +135,24 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
           : '#ccc';
 
   return (
+    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+    {isOn && showPreview && (
+      <CameraPreview url={previewUrl} frames={framesSent} bytes={lastFrameBytes} label="320×240 JPEG" />
+    )}
+    {isOn && (
+      <button
+        type="button"
+        data-camera-preview-toggle
+        onClick={() => setShowPreview((v) => !v)}
+        title={showPreview ? 'Hide camera preview' : 'Show camera preview'}
+        style={{ background: 'transparent', border: 'none', color: showPreview ? '#3fb950' : '#ccc',
+                 cursor: 'pointer', padding: '0 4px', height: 24 }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    )}
     <button
       onClick={handleClick}
       disabled={!boardId || status === 'requesting'}
@@ -154,5 +205,6 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
         {isOn ? `Camera ${framesSent}` : 'Camera'}
       </span>
     </button>
+    </div>
   );
 };
