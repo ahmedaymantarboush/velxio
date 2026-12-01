@@ -2962,6 +2962,138 @@
         "solder"
       ],
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/><path d=\"M8 32 H56 M32 32 V56\" stroke=\"#4caf50\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#4caf50\" stroke=\"#0b3d2e\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "inmp441",
+      "tagName": "velxio-inmp441",
+      "name": "INMP441 I2S Microphone",
+      "category": "sensors",
+      "description": "InvenSense INMP441 24-bit I2S MEMS microphone (-26 dBFS at 94 dB SPL, 61 dB SNR, 7.8 to 50 kHz).",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1D6FB8\" rx=\"6\"/><rect x=\"22\" y=\"14\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#C9CCD1\"/><circle cx=\"33\" cy=\"25\" r=\"5\" fill=\"#222\"/><text x=\"32\" y=\"50\" text-anchor=\"middle\" font-size=\"8\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">INMP441</text><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#cfe8ff\">I2S MIC</text></svg>",
+      "properties": [
+        {
+          "name": "source",
+          "type": "string",
+          "defaultValue": "tone",
+          "control": "select",
+          "options": [
+            "tone",
+            "noise",
+            "silence"
+          ],
+          "description": "Sound at the capsule"
+        },
+        {
+          "name": "frequency",
+          "type": "number",
+          "defaultValue": 1000,
+          "control": "number",
+          "description": "Test tone frequency (Hz)"
+        },
+        {
+          "name": "spl",
+          "type": "number",
+          "defaultValue": 94,
+          "control": "number",
+          "description": "Sound pressure level at the capsule (dB SPL, 120 = digital full scale)"
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "defaultValue": "left",
+          "control": "select",
+          "options": [
+            "left",
+            "right"
+          ],
+          "description": "L/R pin: GND = left slot, VDD = right slot"
+        }
+      ],
+      "defaultValues": {
+        "source": "tone",
+        "frequency": 1000,
+        "spl": 94,
+        "lr": "left"
+      },
+      "pinCount": 6,
+      "tags": [
+        "microphone",
+        "mic",
+        "inmp441",
+        "i2s",
+        "mems",
+        "audio",
+        "sound",
+        "esp32"
+      ]
+    },
+    {
+      "id": "max98357a",
+      "tagName": "velxio-max98357a",
+      "name": "MAX98357A I2S Amplifier",
+      "category": "other",
+      "description": "Maxim MAX98357A I2S class-D amplifier, 3.2 W into 4 ohm, gain 3 to 15 dB. Output amplitude is an approximate model.",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#222\" rx=\"6\"/><rect x=\"22\" y=\"14\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#20242B\"/><circle cx=\"33\" cy=\"25\" r=\"5\" fill=\"#222\"/><text x=\"32\" y=\"50\" text-anchor=\"middle\" font-size=\"8\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">MAX98357A</text><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#cfe8ff\">I2S AMP</text></svg>",
+      "properties": [
+        {
+          "name": "vdd",
+          "type": "number",
+          "defaultValue": 5,
+          "control": "number",
+          "description": "Supply voltage (2.5 to 5.5 V)"
+        },
+        {
+          "name": "gain",
+          "type": "string",
+          "defaultValue": "float",
+          "control": "select",
+          "options": [
+            "gnd-100k",
+            "gnd",
+            "float",
+            "vdd",
+            "vdd-100k"
+          ],
+          "description": "GAIN pin strap: 15, 12, 9 (floating), 6, 3 dB"
+        },
+        {
+          "name": "sdMode",
+          "type": "string",
+          "defaultValue": "mix",
+          "control": "select",
+          "options": [
+            "shutdown",
+            "right",
+            "mix",
+            "left"
+          ],
+          "description": "SD_MODE: shutdown / right / (L+R)/2 / left"
+        },
+        {
+          "name": "loadOhms",
+          "type": "number",
+          "defaultValue": 4,
+          "control": "number",
+          "description": "Speaker impedance (ohm)"
+        }
+      ],
+      "defaultValues": {
+        "vdd": 5,
+        "gain": "float",
+        "sdMode": "mix",
+        "loadOhms": 4
+      },
+      "pinCount": 9,
+      "tags": [
+        "amplifier",
+        "amp",
+        "max98357a",
+        "i2s",
+        "speaker",
+        "audio",
+        "class-d",
+        "esp32"
+      ]
     }
   ],
   "led": {
