@@ -69,3 +69,16 @@ microphone to start from a user gesture. A part placed on the canvas is silent.
 The simulation keeps its own timing: blocks are scheduled against the audio
 clock with a 60 ms lead, and a block that arrives with more than half a second
 already queued is dropped rather than played late.
+
+## Current combined build
+
+`libqemu-xtensa.so-2423378b.stripped`, sha256
+`5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c`:
+I2S wiring and device (`i2s-device/`, `0001-esp32s3-i2s-wiring.patch`), LCD_CAM
+(`lcd-cam/`, device commit cb05fde, with the VSYNC frame-start delay and the
+real-length tail chunk), and the ESP32-S3 I2C master model (`s3-i2c/`, series B).
+
+Checked with `check_lib_i2s.py`: `abi = 1`, `register_callbacks with I2S tail:
+ok (sizeof 88)`. Point `VELXIO_QEMU_I2S_LIB` at it (see above). The
+`lcd-cam/0001` patch is regenerated from `lcd-cam/src/`, so a build made from
+the patch files alone carries the same frame fix as this binary.

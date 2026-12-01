@@ -19,10 +19,10 @@ cam_vs_eof_en). Frames arrive from esp32s3_lcd_cam_push_frame().
 
 diff --git a/hw/misc/esp32s3_lcd_cam.c b/hw/misc/esp32s3_lcd_cam.c
 new file mode 100644
-index 0000000..da9036b
+index 00000000..4d52b6ed
 --- /dev/null
 +++ b/hw/misc/esp32s3_lcd_cam.c
-@@ -0,0 +1,454 @@
+@@ -0,0 +1,461 @@
 +/*
 + * ESP32-S3 LCD_CAM controller, camera (DVP receive) side.
 + *
@@ -105,6 +105,10 @@ index 0000000..da9036b
 +
 +#define VSYNC_PERIOD_NS  33333333        /* 30 fps of virtual time */
 +#define DMA_TICK_NS      1000000         /* one chunk per ms */
++/* A sensor starts a frame with VSYNC and sends data later (blanking). The
++ * driver answers every VSYNC by resetting and restarting the receiver and its
++ * DMA link; data must not start before that restart has had time to run. */
++#define FRAME_START_DELAY_NS 4000000
 +
 +static void lc_update_irq(Esp32s3LcdCamState *s)
 +{
@@ -203,13 +207,12 @@ index 0000000..da9036b
 +    s->cur_pos += real;
 +    s->stage_last = s->cur_pos >= s->cur_len;
 +
-+    uint32_t len = chunk;
-+    if (vs_eof && s->stage_last) {
-+        len = real;                         /* EOF at the true frame end */
-+    } else {
-+        for (uint32_t i = real; i < chunk; i++) {
-+            s->stage[i] = s->cur_jpeg ? ((i & 1) ? 0xD9 : 0xFF) : 0x00;
-+        }
++    /* The tail of a frame that is not a whole number of chunks never fills its
++     * chunk: real hardware leaves those bytes in the DMA buffer without EOF,
++     * and the driver collects them when the next VSYNC ends the frame. */
++    uint32_t len = real;
++    if (!vs_eof && !s->stage_last) {
++        len = chunk;
 +    }
 +    if ((regs1 & CTRL1_2BYTE_EN) && (s->regs[R_CAM_CTRL / 4] & CTRL_BYTE_ORDER)) {
 +        for (uint32_t i = 0; i + 1 < len; i += 2) {
@@ -228,7 +231,6 @@ index 0000000..da9036b
 +
 +    if (!lc_cam_running(s)) {
 +        lc_end_frame(s);
-+        s->armed = false;
 +        return;                             /* timer re-armed by CAM_CTRL1 */
 +    }
 +    timer_mod(s->dma_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + DMA_TICK_NS);
@@ -241,7 +243,9 @@ index 0000000..da9036b
 +        return;
 +    }
 +    if (!s->in_frame) {
-+        if (!s->armed || !lc_begin_frame(s)) {
++        if (!s->armed ||
++            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) < s->frame_start_ns ||
++            !lc_begin_frame(s)) {
 +            return;
 +        }
 +        s->armed = false;
@@ -264,6 +268,9 @@ index 0000000..da9036b
 +        eof_bytes = CTRL1_BYTELEN(s->regs[R_CAM_CTRL1 / 4]) + 1;
 +        if ((s->regs[R_CAM_CTRL1 / 4] & CTRL1_2BYTE_EN) && (eof_bytes & 1)) {
 +            eof_bytes++;
++        }
++        if (s->stage_last && s->stage_len < eof_bytes) {
++            eof_bytes = 0;                  /* short tail: no EOF, see lc_make_chunk */
 +        }
 +    }
 +
@@ -294,6 +301,7 @@ index 0000000..da9036b
 +        return;                             /* previous frame still streaming */
 +    }
 +    s->armed = true;
++    s->frame_start_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + FRAME_START_DELAY_NS;
 +    lc_raise(s, INT_CAM_VSYNC);
 +}
 +
@@ -311,7 +319,6 @@ index 0000000..da9036b
 +        timer_del(s->vsync_timer);
 +        timer_del(s->dma_timer);
 +        lc_end_frame(s);
-+        s->armed = false;
 +    }
 +}
 +
@@ -491,10 +498,10 @@ index 985646b..8c8ea8c 100644
    # The S3 LEDC (PWM) and SARADC (ADC) share the C3 register map, so the
 diff --git a/include/hw/misc/esp32s3_lcd_cam.h b/include/hw/misc/esp32s3_lcd_cam.h
 new file mode 100644
-index 0000000..5d90b83
+index 00000000..c0d30e9a
 --- /dev/null
 +++ b/include/hw/misc/esp32s3_lcd_cam.h
-@@ -0,0 +1,74 @@
+@@ -0,0 +1,75 @@
 +/*
 + * ESP32-S3 LCD_CAM controller, camera (DVP receive) side only.
 + *
@@ -551,6 +558,7 @@ index 0000000..5d90b83
 +    bool     cur_jpeg;
 +    uint32_t cur_sent;          /* bytes handed to GDMA for this frame */
 +    bool     in_frame;
++    int64_t  frame_start_ns;    /* earliest virtual time the armed frame's data starts */
 +    bool     armed;             /* a VSYNC passed; next DMA start gets a frame */
 +
 +    /* A chunk that GDMA did not fully accept yet */
@@ -569,6 +577,3 @@ index 0000000..5d90b83
 + */
 +void esp32s3_lcd_cam_push_frame(Esp32s3LcdCamState *s, const uint8_t *buf,
 +                                size_t len);
--- 
-2.34.1
-
