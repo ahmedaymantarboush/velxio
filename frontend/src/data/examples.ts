@@ -10864,13 +10864,14 @@ void loop() {
     id: 'esp32s3cam-webcam-demo',
     title: 'ESP32-S3-CAM: Webcam Demo',
     description:
-      'Freenove ESP32-S3-WROOM CAM (N16R8, OV2640 on the S3 LCD_CAM path). Init the camera with the Freenove pinout, then loop on esp_camera_fb_get() and print frame metadata to Serial. Click Camera in the canvas header to stream your webcam.',
+      'ESP32-S3-CAM N16R8 (Fut Electronics board, OV2640 on the S3 LCD_CAM path, microSD on SD_MMC 1-bit, 2x10 header). Init the camera with the board pinout (the camera pins are wired on the board, not on the header), then loop on esp_camera_fb_get() and print frame metadata to Serial. Click Camera in the canvas header to stream your webcam.',
     category: 'sensors',
     difficulty: 'beginner',
     boardType: 'esp32-s3-cam',
     boardFilter: 'esp32-s3-cam',
-    code: `// Velxio ESP32-S3-CAM (Freenove ESP32-S3-WROOM CAM) webcam demo
-// Camera pins: Freenove pinout (docs.freenove.com/projects/fnk0085, "Cam Pin").
+    code: `// Velxio ESP32-S3-CAM N16R8 (Fut Electronics) webcam demo
+// Camera pins: Fut Electronics product page camera table (same map as ESP32S3_EYE).
+// microSD (SD_MMC, 1-bit): CLK 39, CMD 38, D0 40. RGB LED: GPIO48.
 // Board options: PSRAM = OPI PSRAM (N16R8), already the default for this board.
 
 #include "esp_camera.h"

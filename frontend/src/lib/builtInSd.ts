@@ -9,9 +9,11 @@
  * well-known `SPI.begin(14, 2, 15, 13); SD.begin(13)` recipe). Only that SPI
  * view is modelled; the SD_MMC host itself is not (QEMU has no SDMMC host).
  *
- * Freenove ESP32-S3-WROOM CAM: SD_MMC 1-bit only, CMD = 38, CLK = 39,
- * DATA(D0) = 40 (Freenove pinout image). DAT3 is not routed to a GPIO, so the
- * card cannot be driven in SPI mode: declared `sdmmc`.
+ * ESP32-S3-CAM N16R8 (Fut Electronics): SD_MMC 1-bit (store page: "1-bit SDIO"),
+ * CMD = 38, CLK = 39, D0 = 40 (the pins of the same board family in
+ * prusa3d/Prusa-Firmware-ESP32-Cam module_ESP32-S3-CAM.h; the Fut page gives no
+ * GPIOs for the card). Those pads are on the header too. DAT3 is not a fixed GPIO, so
+ * the card cannot be driven in SPI mode: declared `sdmmc`.
  */
 import type { BoardKind } from '../types/board';
 import { getProBoard, type BuiltInSdSlot } from './proBoardRegistry';

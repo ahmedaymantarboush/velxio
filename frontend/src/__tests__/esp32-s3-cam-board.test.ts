@@ -1,9 +1,10 @@
 /**
- * esp32-s3-cam: Freenove ESP32-S3-WROOM CAM (N16R8 + OV2640).
+ * esp32-s3-cam: ESP32-S3-CAM N16R8 sold by Fut Electronics (2 x 10 header).
  *
- * Source of every number: Freenove's pinout image
- * (github.com/Freenove/Freenove_ESP32_S3_WROOM_Board, ESP32S3_Pinout.png) and
- * the "Cam Pin" table in docs.freenove.com/projects/fnk0085 (C/Preface).
+ * Sources: header labels from the store product photo (IO6 printed twice, so
+ * the 7th left pad is the placeholder 'TBD'); camera map and "8-bit DVP + 1-bit
+ * SDIO" from the store page text; SD GPIOs 38/39/40 from the same board family
+ * (Prusa-Firmware-ESP32-Cam module_ESP32-S3-CAM.h).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -16,13 +17,14 @@ import { toQemuBoardType } from '../simulation/Esp32Bridge';
 import { getBuiltInSd } from '../lib/builtInSd';
 import { OSS_BOARD_PIN_TABLES } from '../simulation/buses/boardPinTables';
 
-// Freenove "Cam Pin" table.
+// Fut store page + module_ESP32-S3-CAM.h camera map (internal, not on the header).
 const CAM: Record<string, number> = {
   SIOD: 4, SIOC: 5, VSYNC: 6, HREF: 7, XCLK: 15, PCLK: 13,
   Y2: 11, Y3: 9, Y4: 8, Y5: 10, Y6: 12, Y7: 18, Y8: 17, Y9: 16,
 };
-const LEFT = ['3V3','EN','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V'];
-const RIGHT = ['TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','GND'];
+import { ESP32_S3_CAM_LEFT, ESP32_S3_CAM_RIGHT, ESP32_S3_CAM_SILK } from '../data/esp32S3CamHeader';
+const LEFT = [...ESP32_S3_CAM_LEFT] as string[];
+const RIGHT = [...ESP32_S3_CAM_RIGHT] as string[];
 
 describe('esp32-s3-cam catalog entry', () => {
   it('is a registered S3 board with the generic S3 FQBN and octal PSRAM by default', () => {
@@ -37,41 +39,51 @@ describe('esp32-s3-cam catalog entry', () => {
     expect(effectiveBoardOptions('esp32-s3', undefined).psram).not.toBe('opi');
   });
 
-  it('has the WS2812 on GPIO48', () => {
+  it('has the RGB LED on GPIO48', () => {
     expect(BOARD_ONBOARD_LEDS['esp32-s3-cam']).toEqual([{ id: 'rgb', kind: 'ws2812', pin: 48 }]);
   });
 
-  it('resolves header pads to the Freenove GPIOs', () => {
-    for (const n of [...LEFT, ...RIGHT]) {
+  it('has 10 + 10 pads, the unverified one is a placeholder with no GPIO', () => {
+    expect(LEFT).toHaveLength(10);
+    expect(RIGHT).toHaveLength(10);
+    expect(LEFT[6]).toBe('TBD');
+    expect(boardPinToNumber('esp32-s3-cam', 'TBD')).toBeNull();
+  });
+
+  it('resolves header pads to the real GPIOs', () => {
+    for (const n of [...LEFT, ...RIGHT].filter((n) => n !== 'TBD')) {
       const v = boardPinToNumber('esp32-s3-cam', n);
-      if (['3V3', '5V', 'GND', 'EN'].includes(n)) expect(v).toBe(-1);
+      if (/^(3V3|GND)/.test(n)) expect(v).toBe(-1);
       else if (n === 'TX') expect(v).toBe(43);
       else if (n === 'RX') expect(v).toBe(44);
       else expect(v).toBe(Number(n));
     }
   });
 
-  it('exposes every camera GPIO on the header (they are the pads the OV2640 uses)', () => {
+  it('header pads that share a GPIO with the camera or the SD slot are the same GPIO', () => {
     const pads = new Set([...LEFT, ...RIGHT]);
-    for (const gpio of Object.values(CAM)) expect(pads.has(String(gpio))).toBe(true);
+    const sharedCam = Object.values(CAM).filter((g) => pads.has(String(g))).sort((a, b) => a - b);
+    expect(sharedCam).toEqual([4, 5, 6, 7, 10]);
+    for (const g of ['38', '39', '40']) expect(pads.has(g)).toBe(true);
     expect(new Set(Object.values(CAM)).size).toBe(14);
   });
 
   it('has a pin table and a board size', () => {
     expect(OSS_BOARD_PIN_TABLES['esp32-s3-cam']).toBeDefined();
-    expect(BOARD_SIZE['esp32-s3-cam']).toEqual({ w: 139, h: 284 });
+    expect(BOARD_SIZE['esp32-s3-cam']).toEqual({ w: 140, h: 210 });
   });
 });
 
 describe('esp32-s3-cam art', () => {
   const svg = readFileSync(resolve(__dirname, '../../public/boards/esp32-s3-cam.svg'), 'utf8');
-  it('is 139 x 284 and carries the OV2640, the SD socket and the header labels in order', () => {
-    expect(svg).toContain('width="139" height="284"');
+  it('is 140 x 210 and carries the OV2640, the SD socket and the header labels in order', () => {
+    expect(svg).toContain('width="140" height="210"');
     expect(svg).toContain('OV2640');
     expect(svg).toContain('id="sd-slot"');
-    const labels = [...svg.matchAll(/font-size="5.6" fill="#f2f2f2" text-anchor="(start|end)">([^<]+)</g)];
-    expect(labels.filter((m) => m[1] === 'start').map((m) => m[2])).toEqual(LEFT);
-    expect(labels.filter((m) => m[1] === 'end').map((m) => m[2])).toEqual(RIGHT);
+    const labels = [...svg.matchAll(/font-size="5.2" fill="#f2f2f2" text-anchor="(start|end)">([^<]+)</g)];
+    const silk = (n: string) => ESP32_S3_CAM_SILK[n] ?? n;
+    expect(labels.filter((m) => m[1] === 'start').map((m) => m[2])).toEqual(LEFT.map(silk));
+    expect(labels.filter((m) => m[1] === 'end').map((m) => m[2])).toEqual(RIGHT.map(silk));
   });
 });
 
