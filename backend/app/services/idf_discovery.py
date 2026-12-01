@@ -53,6 +53,14 @@ __all__ = [
     'idf_export_env',
     'ensure_submodules',
     'idf_env_auto',
+    'setup',
+    'get_consent',
+    'set_consent',
+    'save_idf_path',
+    'validate_idf_path',
+    'stale_submodules',
+    'IdfConsentNeeded',
+    'load_state',
     'install_tools',
     'IdfEnvError',
     'main',
@@ -193,6 +201,11 @@ def _scan_candidates() -> list[tuple[Path, str]]:
         value = os.environ.get(var)
         if value:
             found.append((Path(value).expanduser(), f'env:{var}'))
+
+    # A path the user typed in earlier (run.sh prompt or POST /api/idf/path).
+    saved = load_state().get('idf_path')
+    if saved:
+        found.append((Path(saved).expanduser(), 'saved'))
 
     # The ESP-IDF Installation Manager (EIM) records installs in eim_idf.json.
     for entry in _eim_installs():
@@ -536,8 +549,77 @@ _INSTALL_LOCK = threading.Lock()
 _DEFAULT_TARGETS = ('esp32', 'esp32s3', 'esp32c3')
 
 
-def auto_install_enabled() -> bool:
-    return (os.environ.get('VELXIO_AUTO_INSTALL_IDF') or 'on').strip().lower() not in ('off', '0', 'no', 'false')
+# ── user choices (path, consent) ────────────────────────────────────────────
+# Velxio never downloads anything on its own. The user's answers are kept in
+# ``$VELXIO_STATE_DIR/idf-settings.json`` (default ``~/.velxio``) so they are asked once.
+
+def _state_file() -> Path:
+    base = os.environ.get('VELXIO_STATE_DIR')
+    return (Path(base).expanduser() if base else _home() / '.velxio') / 'idf-settings.json'
+
+
+def load_state() -> dict:
+    try:
+        data = json.loads(_state_file().read_text(encoding='utf-8'))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(state: dict) -> None:
+    f = _state_file()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(state, indent=1), encoding='utf-8')
+
+
+_CONSENT_ENV = {'install': 'VELXIO_AUTO_INSTALL_IDF', 'submodules': 'VELXIO_IDF_SUBMODULES'}
+
+
+def get_consent(kind: str, idf_path: str) -> Optional[bool]:
+    """True / False when the user decided (env var in .env, or an earlier answer), None = not asked yet."""
+    raw = (os.environ.get(_CONSENT_ENV[kind]) or '').strip().lower()
+    if raw in ('1', 'on', 'yes', 'true', 'auto'):
+        return True
+    if raw in ('0', 'off', 'no', 'false'):
+        return False
+    return (load_state().get('consent', {}).get(kind, {}) or {}).get(os.path.realpath(idf_path))
+
+
+def set_consent(kind: str, idf_path: str, value: bool) -> None:
+    st = load_state()
+    st.setdefault('consent', {}).setdefault(kind, {})[os.path.realpath(idf_path)] = bool(value)
+    save_state(st)
+
+
+def validate_idf_path(path: str) -> tuple[bool, str]:
+    """(ok, message). A folder only counts as ESP-IDF with tools/idf.py and tools/idf_tools.py."""
+    p = Path(path).expanduser()
+    if p.is_dir() and (p / 'tools' / 'idf.py').is_file() and (p / 'tools' / 'idf_tools.py').is_file():
+        return True, ''
+    return False, f'This is not an ESP-IDF: {p} (it has no tools/idf.py and tools/idf_tools.py). Nothing was changed.'
+
+
+def save_idf_path(path: str) -> tuple[bool, str]:
+    ok, msg = validate_idf_path(path)
+    if ok:
+        st = load_state()
+        st['idf_path'] = str(Path(path).expanduser().resolve())
+        save_state(st)
+    return ok, msg
+
+
+class IdfConsentNeeded(IdfEnvError):
+    """Something has to be downloaded and the user has not said yes. Nothing was downloaded."""
+
+
+def consent_message(kind: str, idf_path: str, detail: str = '') -> str:
+    what = ('install the ESP-IDF tools (compilers, python environment; a download of several hundred MB)'
+            if kind == 'install' else
+            'update the git submodules of the ESP-IDF tree (a download)')
+    return (f'{detail}Velxio needs to {what} for {idf_path}. Nothing was downloaded. '
+            f'To allow it: answer y in the ./run.sh terminal prompt, or POST /api/idf/consent '
+            f'{{"{"install_tools" if kind == "install" else "update_submodules"}": true}}, '
+            f'or set {_CONSENT_ENV[kind]}=1 in .env.')
 
 
 def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int = 3600) -> None:
@@ -572,17 +654,17 @@ def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int 
 
 
 def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
-    """``idf_export_env`` that installs whatever is missing first (default on).
+    """``idf_export_env``; installs missing tools ONLY when the user agreed.
 
-    Order: derive the env; when the tools are not installed, run the install for the build
-    target (``VELXIO_AUTO_INSTALL_IDF=off`` turns that into the clear error instead);
-    update git submodules; derive again. One install at a time per process.
+    Deriving the environment is automatic. A missing toolchain raises ``IdfConsentNeeded``
+    (a clear question, nothing downloaded) unless the user already said yes
+    (``.env`` ``VELXIO_AUTO_INSTALL_IDF=1``, the run.sh prompt, or POST /api/idf/consent).
     """
     try:
         return idf_export_env(idf_path)
     except IdfEnvError as first:
-        if not auto_install_enabled():
-            raise IdfEnvError(f'{first} (auto-install is off: VELXIO_AUTO_INSTALL_IDF)') from first
+        if get_consent('install', idf_path) is not True:
+            raise IdfConsentNeeded(consent_message('install', idf_path, f'{first}\n')) from first
         with _INSTALL_LOCK:
             try:
                 return idf_export_env(idf_path)      # another build installed it meanwhile
@@ -592,41 +674,46 @@ def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
             return idf_export_env(idf_path)
 
 
+def stale_submodules(idf_path: str) -> int:
+    """Number of IDF submodules that are missing (-) or out of date (+). 0 when unknown."""
+    if not (Path(idf_path) / '.git').exists():
+        return 0
+    try:
+        st = subprocess.run(['git', '-C', idf_path, 'submodule', 'status'], capture_output=True,
+                            text=True, timeout=30, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+    except (OSError, subprocess.SubprocessError):
+        return 0
+    return 0 if st.returncode != 0 else len([l for l in st.stdout.splitlines() if l[:1] in ('-', '+')])
+
+
 _SUBMODULES_DONE: set[str] = set()
 
 
 def ensure_submodules(idf_path: str, log=print) -> bool:
-    """Initialise / update IDF's git submodules when they are missing or out of date.
+    """Update stale IDF git submodules, but only when the user agreed (it downloads).
 
-    IDF's cmake warns "Git submodule ... out of date" and some components then fail
-    to build. ``git submodule status`` marks such entries with ``-`` (not
-    initialised) or ``+`` (different commit). On those it runs
-    ``git submodule update --init --recursive`` once per process, logging what it does.
-    Never fatal: a failed update (offline) is logged and the build goes on.
-    Disable with ``VELXIO_IDF_SUBMODULES=off``. Returns True when it ran an update.
+    IDF's cmake warns "Git submodule ... out of date". Without consent this logs the
+    question once and returns False (the build goes on). With consent it runs
+    ``git submodule update --init --recursive``. Never fatal. Returns True when it updated.
     """
-    if (os.environ.get('VELXIO_IDF_SUBMODULES') or 'auto').strip().lower() in ('off', '0', 'no', 'false'):
-        return False
     key = os.path.realpath(idf_path)
-    if key in _SUBMODULES_DONE or not (Path(idf_path) / '.git').exists():
+    if key in _SUBMODULES_DONE:
         return False
     _SUBMODULES_DONE.add(key)
-    genv = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
-    try:
-        st = subprocess.run(['git', '-C', idf_path, 'submodule', 'status'],
-                            capture_output=True, text=True, timeout=30, env=genv)
-    except (OSError, subprocess.SubprocessError):
+    n = stale_submodules(idf_path)
+    if not n:
         return False
-    stale = [l for l in st.stdout.splitlines() if l[:1] in ('-', '+')]
-    if st.returncode != 0 or not stale:
+    if get_consent('submodules', idf_path) is not True:
+        log(f'[idf] {n} git submodule(s) of {idf_path} are missing or out of date. '
+            + consent_message('submodules', idf_path))
         return False
-    log(f'[idf] {len(stale)} git submodule(s) of {idf_path} are missing or out of date; '
-        'running git submodule update --init --recursive (one time, may download)')
+    log(f'[idf] updating {n} git submodule(s) of {idf_path} (you allowed it)')
     try:
         up = subprocess.run(['git', '-C', idf_path, 'submodule', 'update', '--init', '--recursive'],
-                            capture_output=True, text=True, timeout=1800, env=genv)
+                            capture_output=True, text=True, timeout=1800,
+                            env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
     except (OSError, subprocess.SubprocessError) as exc:
-        log(f'[idf] submodule update failed ({exc}); continuing. Run it by hand in {idf_path}')
+        log(f'[idf] submodule update failed ({exc}); continuing')
         return False
     if up.returncode != 0:
         log(f'[idf] submodule update failed: {(up.stderr or "").strip()[-200:]}; continuing')
@@ -748,8 +835,66 @@ def _sh(value: str) -> str:
     return "'" + value.replace("'", "'\\''") + "'"
 
 
+def setup(interactive: Optional[bool] = None, ask=input, out=print) -> int:
+    """run.sh's one-time questions. Downloads happen only after a yes. Returns 0 ok, 1 stopped.
+
+    Order: find an ESP-IDF; none found -> ask for its path (invalid -> say so and stop);
+    tools missing -> ask whether to install; stale submodules -> ask whether to update.
+    """
+    if interactive is None:
+        interactive = sys.stdin.isatty()
+    inst = best()
+    if inst is None:
+        out('[velxio] No ESP-IDF found on this machine. ESP32 / ESP32-S3 compile needs one (v5.x or v6.x).')
+        if not interactive:
+            out('[velxio] Give the path with VELXIO_IDF_PATH in .env, or POST /api/idf/path. Nothing was downloaded.')
+            return 0
+        raw = ask('[velxio] Path to an existing ESP-IDF folder (Enter to skip): ').strip()
+        if not raw:
+            return 0
+        ok, msg = save_idf_path(raw)
+        if not ok:
+            out(f'[velxio] {msg}')
+            return 1
+        inst = best()
+        if inst is None:
+            return 1
+        out(f'[velxio] Using {inst.label}')
+    try:
+        idf_export_env(inst)
+    except IdfEnvError:
+        c = get_consent('install', inst.path)
+        if c is None and interactive:
+            a = ask(f'[velxio] The tools for {inst.label} are not installed. Download and install them now '
+                    '(compilers + python env, several hundred MB)? [y/N] ').strip().lower()
+            c = a in ('y', 'yes')
+            set_consent('install', inst.path, c)
+        if c is True:
+            try:
+                install_tools(inst, (), log=out)
+            except IdfEnvError as exc:
+                out(f'[velxio] {exc}')
+                return 1
+        else:
+            out(f'[velxio] ESP-IDF tools are not installed; ESP32 compile will ask again. ' + consent_message('install', inst.path))
+    n = stale_submodules(inst.path)
+    if n:
+        c = get_consent('submodules', inst.path)
+        if c is None and interactive:
+            a = ask(f'[velxio] {n} git submodule(s) of {inst.path} are out of date (IDF build warns about it). '
+                    'Update them now (git submodule update --init --recursive; a download)? [y/N] ').strip().lower()
+            c = a in ('y', 'yes')
+            set_consent('submodules', inst.path, c)
+        if c is True:
+            _SUBMODULES_DONE.discard(os.path.realpath(inst.path))
+            ensure_submodules(inst.path, log=out)
+    return 0
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if '--setup' in argv:
+        return setup(interactive=False if '--no-prompt' in argv else None)
     as_json = '--json' in argv
     shell = '--export-sh' in argv
     want_major = None

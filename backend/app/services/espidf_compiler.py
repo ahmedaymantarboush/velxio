@@ -6096,9 +6096,9 @@ class ESPIDFCompiler:
                         env['VIRTUAL_ENV'] = str(venv)
                         break
                 _missing = idf_discovery.missing_toolchain(idf_path, tools_path, idf_target)
-                if _missing and not (idf_major >= 5 and idf_discovery.auto_install_enabled()):
+                if _missing and idf_major < 5:
                     raise ToolchainMissingError(_missing)
-                # (IDF >= 5 with auto-install on: the block at the end installs the tools.)
+                # (IDF >= 5: the block at the end derives the env and asks before installing anything.)
                 extra_paths: list[str] = []
                 # Xtensa toolchain: ESP32/S2 -> xtensa-esp32-elf,
                 # ESP32-S3 -> xtensa-esp32s3-elf (IDF 4.4), unified on 5.x.
@@ -6170,7 +6170,7 @@ class ESPIDFCompiler:
                 env['PATH'] = os.pathsep.join(lead + [p for p in env.get('PATH', '').split(os.pathsep) if p and p not in lead])
             if derived.get('IDF_PYTHON_ENV_PATH'):
                 env['VIRTUAL_ENV'] = derived['IDF_PYTHON_ENV_PATH']
-            idf_discovery.ensure_submodules(idf_path, log=logger.info)
+            idf_discovery.ensure_submodules(idf_path, log=logger.warning)
 
         return env
 

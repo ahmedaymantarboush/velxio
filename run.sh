@@ -157,6 +157,15 @@ else
 fi
 
 # ── ESP-IDF ─────────────────────────────────────────────────────────────────
+# Ask first: nothing is downloaded or installed unless the user says yes.
+# The interactive setup offers to use an existing ESP-IDF, asks before any
+# tool install or submodule update, and remembers the answers
+# ($VELXIO_STATE_DIR/idf-settings.json, default ~/.velxio). Skipped without a
+# terminal; in that case nothing is downloaded either (compile will report
+# what is missing and how to allow it).
+if [ -t 0 ]; then
+  ( cd "$ROOT/backend" && "$VENV_PY" -m app.services.idf_discovery --setup ) || true
+fi
 IDF_EXPORT="$(idf_probe --export-sh)"
 if [ -z "$IDF_EXPORT" ] && [ "${VELXIO_INSTALL_IDF:-0}" != 0 ]; then
   case "$VELXIO_INSTALL_IDF" in 6) TAG=v6.0;; *) TAG=v5.3.6;; esac

@@ -399,8 +399,17 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   `IDF5_PATH` / `IDF6_PATH`, `~/esp`, `~/.espressif/frameworks`, `/opt`,
   `C:\Espressif*` and `%USERPROFILE%\esp`, and picks the newest. Set
   `VELXIO_IDF_PATH` or `VELXIO_IDF_MAJOR=5|6` in `.env` to override. Pure-IDF
-  builds use v6 when present; Arduino-as-component builds keep using v5. If none
-  is installed, `VELXIO_INSTALL_IDF=5` (or `6`) makes `run.sh` install one into `~/esp`.
+  builds use v6 when present; Arduino-as-component builds keep using v5.
+  The build environment is derived from the IDF tree on every build, so a fresh
+  terminal just works (no `. export.sh`). Velxio never downloads anything on its
+  own: when the IDF tools are missing, git submodules are stale, or no ESP-IDF is
+  found, `run.sh` asks in the terminal first (and the UI can answer through
+  `POST /api/idf/consent`); the answer is remembered in `~/.velxio/idf-settings.json`
+  (`VELXIO_STATE_DIR` overrides). A folder that is not an ESP-IDF is rejected with
+  "This is not an ESP-IDF" and nothing else happens. To answer in advance set
+  `VELXIO_AUTO_INSTALL_IDF=1` / `VELXIO_IDF_SUBMODULES=1` in `.env` (`0` = never).
+  If no ESP-IDF is installed at all, `VELXIO_INSTALL_IDF=5` (or `6`) makes `run.sh`
+  install one into `~/esp`.
 - **QEMU (ESP32 simulation).** On Linux x86_64 the patched `libqemu-xtensa` and the
   ROMs are downloaded keylessly from this fork's
   [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-assets-linux-x86_64-676f4b8c)

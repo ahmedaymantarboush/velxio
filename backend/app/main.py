@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import compile, compile_chip, compile_rom, flash, intellisense, libraries, micropython_libs
+from app.api.routes import compile, compile_chip, compile_rom, flash, idf as idf_routes, intellisense, libraries, micropython_libs
 from app.core.config import settings
 from app.core.hooks import run_lifespan_startup
 from app.core.hooks import health_detail, health_probe
@@ -93,6 +93,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(compile.router, prefix="/api/compile", tags=["compilation"])
+app.include_router(idf_routes.router, prefix="/api/idf", tags=["esp-idf"])
 app.include_router(compile_chip.router, prefix="/api/compile-chip", tags=["custom-chips"])
 app.include_router(compile_rom.router, prefix="/api/compile-rom", tags=["custom-chips"])
 app.include_router(libraries.router, prefix="/api/libraries", tags=["libraries"])

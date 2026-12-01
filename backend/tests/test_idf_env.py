@@ -102,11 +102,12 @@ def _fake_idf(tmp: Path, tools: Path) -> Path:
     return idf
 
 
-def test_missing_tools_are_installed_automatically(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_tools_are_installed_once_the_user_agrees(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     tools = tmp_path / 'tools-root'
     idf = _fake_idf(tmp_path, tools)
     monkeypatch.setenv('IDF_TOOLS_PATH', str(tools))
-    monkeypatch.delenv('VELXIO_AUTO_INSTALL_IDF', raising=False)
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.setenv('VELXIO_AUTO_INSTALL_IDF', '1')          # the user said yes (in .env here)
     logs: list[str] = []
     env = idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=logs.append)
     assert env['ESP_ROM_ELF_DIR'].endswith('/rom/')
@@ -117,14 +118,82 @@ def test_missing_tools_are_installed_automatically(tmp_path: Path, monkeypatch: 
     assert any('installing ESP-IDF tools' in l for l in logs)
 
 
-def test_auto_install_off_gives_a_clear_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_tools_without_consent_ask_and_download_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     tools = tmp_path / 'tools-root'
     idf = _fake_idf(tmp_path, tools)
     monkeypatch.setenv('IDF_TOOLS_PATH', str(tools))
-    monkeypatch.setenv('VELXIO_AUTO_INSTALL_IDF', 'off')
-    with pytest.raises(idf_discovery.IdfEnvError) as exc:
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))   # no earlier answer recorded
+    monkeypatch.delenv('VELXIO_AUTO_INSTALL_IDF', raising=False)      # and no .env answer
+    with pytest.raises(idf_discovery.IdfConsentNeeded) as exc:
         idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=lambda _m: None)
-    assert 'install.sh' in str(exc.value) and not (tools / 'installed').exists()
+    msg = str(exc.value)
+    assert 'Nothing was downloaded' in msg
+    assert '/api/idf/consent' in msg and 'VELXIO_AUTO_INSTALL_IDF' in msg
+    assert not (tools / 'installed').exists() and not (tools / 'installed-py').exists()
+
+
+def test_install_consent_is_remembered(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = tmp_path / 'tools-root'
+    idf = _fake_idf(tmp_path, tools)
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools))
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.delenv('VELXIO_AUTO_INSTALL_IDF', raising=False)
+    idf_discovery.set_consent('install', str(idf), True)              # answered y at an earlier prompt
+    assert idf_discovery.get_consent('install', str(idf)) is True
+    env = idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=lambda _m: None)
+    assert env['ESP_ROM_ELF_DIR'].endswith('/rom/')
+    assert (tools / 'installed').exists()
+    # a "no" answer is remembered too, and is not re-asked silently
+    idf_discovery.set_consent('install', str(idf), False)
+    assert idf_discovery.get_consent('install', str(idf)) is False
+
+
+def test_auto_install_refused_gives_a_clear_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = tmp_path / 'tools-root'
+    idf = _fake_idf(tmp_path, tools)
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools))
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.setenv('VELXIO_AUTO_INSTALL_IDF', 'off')
+    with pytest.raises(idf_discovery.IdfConsentNeeded) as exc:
+        idf_discovery.idf_env_auto(str(idf), 'esp32s3', log=lambda _m: None)
+    assert 'Nothing was downloaded' in str(exc.value) and not (tools / 'installed').exists()
+
+
+def test_an_invalid_idf_path_is_rejected_and_nothing_changes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    ok, msg = idf_discovery.save_idf_path(str(tmp_path))
+    assert not ok
+    assert 'This is not an ESP-IDF' in msg and 'Nothing was changed' in msg
+    assert 'idf_path' not in idf_discovery.load_state()
+    ok, msg = idf_discovery.save_idf_path(str(tmp_path / 'does-not-exist'))
+    assert not ok and 'This is not an ESP-IDF' in msg
+
+
+def test_a_valid_idf_path_is_saved_and_used(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    idf = _fake_idf(tmp_path, tmp_path / 'tools-root')
+    ok, msg = idf_discovery.save_idf_path(str(idf))
+    assert ok and msg == ''
+    assert idf_discovery.load_state()['idf_path'] == str(idf.resolve())
+
+
+def test_setup_stops_clearly_on_an_invalid_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.setattr(idf_discovery, 'best', lambda *a, **k: None)   # no IDF anywhere
+    out: list[str] = []
+    rc = idf_discovery.setup(interactive=True, ask=lambda _p: str(tmp_path), out=out.append)
+    assert rc == 1
+    assert any('This is not an ESP-IDF' in l for l in out)
+
+
+def test_setup_without_a_terminal_downloads_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.setattr(idf_discovery, 'best', lambda *a, **k: None)
+    out: list[str] = []
+    rc = idf_discovery.setup(interactive=False, out=out.append)
+    assert rc == 0
+    assert any('Nothing was downloaded' in l for l in out)
+    assert idf_discovery.load_state() == {}
 
 
 def test_not_an_idf_tree_is_a_clear_error(tmp_path: Path) -> None:
@@ -139,23 +208,45 @@ def _git(*args: str, cwd: Path) -> None:
                         'GIT_COMMITTER_NAME': 't', 'GIT_COMMITTER_EMAIL': 't@t'})
 
 
-def test_uninitialised_submodules_are_updated_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def _idf_with_a_stale_submodule(tmp_path: Path) -> Path:
     sub = tmp_path / 'sub'; sub.mkdir()
     _git('init', '-q', cwd=sub); (sub / 'f').write_text('x'); _git('add', '.', cwd=sub); _git('commit', '-qm', 'c', cwd=sub)
     up = tmp_path / 'up'; up.mkdir()
     _git('init', '-q', cwd=up); _git('submodule', 'add', '-q', str(sub), 'components/sub', cwd=up); _git('commit', '-qm', 'c', cwd=up)
     clone = tmp_path / 'idf'
     _git('clone', '-q', str(up), str(clone), cwd=tmp_path)           # no --recursive: submodule not initialised
+    return clone
+
+
+def _allow_file_protocol(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv('GIT_CONFIG_COUNT', '1'); monkeypatch.setenv('GIT_CONFIG_KEY_0', 'protocol.file.allow')
     monkeypatch.setenv('GIT_CONFIG_VALUE_0', 'always')
-    monkeypatch.delenv('VELXIO_IDF_SUBMODULES', raising=False)
+
+
+def test_uninitialised_submodules_are_updated_once_the_user_agrees(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    clone = _idf_with_a_stale_submodule(tmp_path)
+    _allow_file_protocol(monkeypatch)
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.setenv('VELXIO_IDF_SUBMODULES', '1')                   # the user said yes
     idf_discovery._SUBMODULES_DONE.clear()
     logs: list[str] = []
     assert idf_discovery.ensure_submodules(str(clone), log=logs.append) is True
     assert (clone / 'components' / 'sub' / 'f').exists()
-    assert any('missing or out of date' in l for l in logs)
+    assert any('updating' in l for l in logs)
     idf_discovery._SUBMODULES_DONE.clear()
     assert idf_discovery.ensure_submodules(str(clone), log=logs.append) is False   # nothing left to do
+
+
+def test_stale_submodules_without_consent_are_asked_about_not_updated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    clone = _idf_with_a_stale_submodule(tmp_path)
+    _allow_file_protocol(monkeypatch)
+    monkeypatch.setenv('VELXIO_STATE_DIR', str(tmp_path / 'state'))
+    monkeypatch.delenv('VELXIO_IDF_SUBMODULES', raising=False)
+    idf_discovery._SUBMODULES_DONE.clear()
+    logs: list[str] = []
+    assert idf_discovery.ensure_submodules(str(clone), log=logs.append) is False
+    assert not (clone / 'components' / 'sub' / 'f').exists()           # nothing was downloaded
+    assert any('missing or out of date' in l and 'Nothing was downloaded' in l for l in logs)
 
 
 def test_submodule_update_can_be_switched_off(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
