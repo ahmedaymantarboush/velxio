@@ -123,10 +123,8 @@ static void i2s_decode(const Esp32s3I2sState *s, bool tx, I2sFmt *f)
         frac = num / den;
     }
     const double mclk = src / ((double) n + frac);
-    uint32_t bck_div = (conf1 >> 7) & 0x3F;
-    if (bck_div == 0) {
-        bck_div = 1;
-    }
+    /* BCK_DIV_NUM holds the divider minus one (i2s_ll_*_set_bck_div_num). */
+    const uint32_t bck_div = ((conf1 >> 7) & 0x3F) + 1;
     const uint32_t half = ((conf1 >> 18) & 0x3F) + 1;
     const double rate = mclk / bck_div / (2.0 * half);
 

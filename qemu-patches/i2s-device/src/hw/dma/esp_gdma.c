@@ -645,6 +645,8 @@ bool esp_gdma_stream_read_periph(ESPGdmaState *s, GdmaPeripheral periph,
             }
             esp_gdma_set_status(&st->int_state, R_GDMA_INTERRUPT_OUT_DONE_MASK);
             if (n.config.suc_eof) {
+                /* IDF's i2s TX callback reads the finished descriptor from here */
+                st->suc_eof_desc_addr = st->stream_node;
                 esp_gdma_set_status(&st->int_state, R_GDMA_INTERRUPT_OUT_EOF_MASK);
                 *eof = true;
             }
