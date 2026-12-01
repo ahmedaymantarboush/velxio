@@ -8,7 +8,7 @@ build() { # name dir [extra sdkconfig line]
   ( cd "$2" && idf.py -B build -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;/tmp/ov.defaults" set-target esp32s3 && idf.py -B build build ) 2>&1 | tee logs/$1.compile.log
   cp "$2/build/$(ls $2/build | grep -m1 -E '^(i2s_tx_sine|i2s_rx_mic)\.elf$')" out/$1.elf
   cp "$2/build/$(ls $2/build | grep -m1 -E '^(i2s_tx_sine|i2s_rx_mic)\.bin$')" out/$1.app.bin
-  ( cd "$2/build" && esptool.py --chip esp32s3 merge_bin -o ../../out/$1.flash.bin --flash_mode dio --flash_size 4MB @flash_args )
+  ( cd "$2/build" && esptool.py --chip esp32s3 merge_bin --pad-to-size 4MB -o ../../out/$1.flash.bin --flash_mode dio --flash_size 4MB @flash_args )
 }
 build tx_sine_16 i2s_tx_sine "CONFIG_TX_BITS_16=y"
 build tx_sine_24 i2s_tx_sine "CONFIG_TX_BITS_24=y"

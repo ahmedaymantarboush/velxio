@@ -41,7 +41,7 @@ RX, INMP441 to ESP32-S3:
 For each of `tx_sine_16`, `tx_sine_24`, `tx_sine_32`, `rx_mic`:
 - `<name>.elf`: firmware ELF
 - `<name>.app.bin`: app image only
-- `<name>.flash.bin`: merged 4 MB flash image (bootloader + partition table + app) loadable at offset 0, e.g. `qemu-system-xtensa -machine esp32s3 -drive file=<name>.flash.bin,if=mtd,format=raw -nographic`
+- `<name>.flash.bin`: merged flash image padded with 0xFF to exactly 4 MB (bootloader + partition table + app; QEMU only accepts 2/4/8/16 MB images) loadable at offset 0, e.g. `qemu-system-xtensa -machine esp32s3 -drive file=<name>.flash.bin,if=mtd,format=raw -nographic`
 - `logs/<name>.compile.log`: full compile log
 
 ## Rebuild
@@ -57,3 +57,4 @@ esp32-camera (component `espressif/esp32-camera ^2.0.0`, fetched by the IDF comp
 Pins: XCLK 15, SIOD 4, SIOC 5, D0..D7 = 11, 9, 8, 10, 12, 18, 17, 16, VSYNC 6, HREF 7, PCLK 13.
 UART: `CAM_START ...`, `CAM_INIT_OK pid=0x2642`, then every 0.5 s `CAM_FRAME n=<i> 320x240 len=<bytes> jpeg_soi=ffd8`. Failure prints `CAM_INIT_FAIL` / `CAM_FRAME_FAIL`.
 Output: `out/cam_ov2640.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640.compile.log`. Build manually: `cd cam_ov2640 && idf.py set-target esp32s3 && idf.py build`.
+Note: cam_ov2640.flash.bin is also padded to 4MB (esptool merge_bin --pad-to-size 4MB).
