@@ -69,9 +69,15 @@ Manual, LCD_CAM chapter, before coding; the list is the shape of the work.
 SCCB twin (done) -> LCD_CAM register block and interrupts -> GDMA in-link ->
 frame push -> format coupling (item 5) -> clock check (item 6).
 
-## Part-side changes when the model exists
+## Part-side changes
 
-None in the SCCB model. `Ov2640Camera.ts` already targets any bridge exposing
+None in the SCCB model. `Ov2640Camera.ts` targets any bridge exposing
 `sendCameraAttach / sendCameraFrame / sendCameraDetach`; the S3 bridge shares
-`Esp32Bridge`. The catalog description and the part's header note should then
-drop the "S3 frames not emulated" sentence.
+`Esp32Bridge`.
+
+With the LCD_CAM model wired in, the part's own CAM / FILE buttons
+(`simulation/camera/hostCamera.ts`) feed it: the machine's webcam, or a still
+image the user picked, encoded as JPEG at the size the guest programmed into
+ZMOW/ZMOH/ZMHH and kept under `OV2640_MAX_FRAME_BYTES` (23000, the walker's
+budget). The host path still carries JPEG only, so item 5 (format coupling)
+stays open: a guest configured for RGB565 or YUV422 receives JPEG bytes.

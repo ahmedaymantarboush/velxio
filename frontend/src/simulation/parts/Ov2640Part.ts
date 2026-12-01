@@ -9,7 +9,10 @@
  * The SCCB control port answers on every board that has I2C. The DVP pixel
  * port (D0-D7, PCLK, VSYNC, HREF, XCLK) is a different story: Velxio's QEMU
  * builds a camera sink only on the plain ESP32 machine (I2S0 camera mode, the
- * ESP32-CAM path). See docs in the report on ESP32-S3 (LCD_CAM).
+ * ESP32-CAM path) and on the ESP32-S3 with the LCD_CAM patch. Where a sink
+ * exists the part offers its own CAM / FILE buttons (the machine's webcam, or a
+ * still image), and the frames go out through the same host-frame path a
+ * sketch's own camera would: see simulation/camera/hostCamera.ts.
  */
 import { PartSimulationRegistry } from './PartSimulationRegistry';
 import { attachI2cPart, parseI2cAddress } from './i2cPart';
@@ -47,11 +50,12 @@ PartSimulationRegistry.register('ov2640', {
       });
     }
 
-    // The header toggle exists only where a frame has somewhere to go: a board
-    // whose bridge carries the host-frame path (the ESP32 family).
+    // The CAM / FILE buttons and the header toggle exist only where a frame has
+    // somewhere to go: a board whose bridge carries the host-frame path (the
+    // ESP32 family).
     const cam =
       componentId && hasCameraSink(simulator)
-        ? attachOv2640Camera(componentId, dev, simulator)
+        ? attachOv2640Camera(componentId, dev, simulator, { element })
         : null;
 
     return () => {
