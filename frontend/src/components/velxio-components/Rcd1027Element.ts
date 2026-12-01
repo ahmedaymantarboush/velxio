@@ -7,30 +7,36 @@
  * the two flying leads (red positive, blue negative) and a small readout of
  * what the shaft is doing.
  *
- * Geometry (a 10 mm coin, drawn at 3.4 px/mm, plus the leads):
+ * Geometry in drawing units (a 72 x 58 viewBox, shown at SCALE = 2 so the part
+ * is 144 x 116 px on the canvas; pinInfo is in canvas px, i.e. times SCALE):
  *   body    centre (36, 20), radius 14 px (10 mm across)
  *   leads   leave the can at its bottom edge, tip at y = 46
  *   pins    '+' at (18, 46)   '-' at (54, 46), labels at y = 51,
  *   readout on its own line at y = 57
  *
  * The part's behaviour (simulation/parts/Rcd1027MotorPart.ts) sets the
- * attributes this element draws from:
+ * attributes this element draws from (the readout and labels show even when
+ * the part is not attached to a simulation, as 0 rpm / 0.0 G):
  *   running    present while the shaft turns
  *   rpm        shaft speed, revolutions per minute, as a number
  *   vibration  vibration force in G on a 100 g jig, as a number
  * A stopped motor has no `running` attribute and reads 0 rpm / 0.0 G.
  */
 
-const W = 72;
-const H = 58;
+/** Drawing units (the 72 x 58 viewBox) and the factor that sizes it on the canvas. */
+const VB_W = 72;
+const VB_H = 58;
+const SCALE = 2;
+const W = VB_W * SCALE;
+const H = VB_H * SCALE;
 const CX = 36;
 const CY = 20;
 const R = 14;
 const PIN_Y = 46;
 
 const PIN_INFO = [
-  { name: '+', x: 18, y: PIN_Y, number: 1, signals: [] as Array<unknown> },
-  { name: '-', x: 54, y: PIN_Y, number: 2, signals: [] as Array<unknown> },
+  { name: '+', x: 18 * SCALE, y: PIN_Y * SCALE, number: 1, signals: [] as Array<unknown> },
+  { name: '-', x: 54 * SCALE, y: PIN_Y * SCALE, number: 2, signals: [] as Array<unknown> },
 ];
 
 class Rcd1027Element extends HTMLElement {
@@ -48,18 +54,15 @@ class Rcd1027Element extends HTMLElement {
         svg   { display: block; overflow: visible; }
         .lead { stroke-width: 1.6; stroke-linecap: round; fill: none; }
         .pin-label {
-          font: 700 6px monospace;
+          font: 700 8px monospace;
           text-anchor: middle;
           pointer-events: none;
         }
         .readout {
-          font: 600 5.5px monospace;
+          font: 600 6px monospace;
           fill: #9be1ff;
           text-anchor: middle;
-          opacity: 0;
-          transition: opacity .12s linear;
         }
-        :host([running]) .readout { opacity: 1; }
         .weight { transform-origin: ${CX}px ${CY}px; }
         :host([running]) .weight {
           animation-name: rcd1027-spin;
@@ -78,7 +81,7 @@ class Rcd1027Element extends HTMLElement {
           100% { opacity: .55; transform: translate(0, 0); }
         }
       </style>
-      <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <svg width="${W}" height="${H}" viewBox="0 0 ${VB_W} ${VB_H}">
         <!-- vibration halo, drawn behind the can -->
         <circle class="halo" cx="${CX}" cy="${CY}" r="${R + 6}" fill="none"
                 stroke="#7fd0ff" stroke-width="2" stroke-dasharray="3 4" />
@@ -98,7 +101,7 @@ class Rcd1027Element extends HTMLElement {
 
         <text class="pin-label" x="18" y="51" fill="#e88">+</text>
         <text class="pin-label" x="54" y="51" fill="#8bf">-</text>
-        <text class="readout" x="${CX}" y="${H - 1}">0 rpm</text>
+        <text class="readout" x="${CX}" y="${VB_H - 1}">0 rpm · 0.0 G</text>
       </svg>`;
   }
 
@@ -121,7 +124,7 @@ class Rcd1027Element extends HTMLElement {
         ? `${Math.round(Number.isFinite(rpm) ? rpm : 0).toLocaleString('en-US')} rpm · ${(
             Number.isFinite(g) ? g : 0
           ).toFixed(1)} G`
-        : '0 rpm';
+        : '0 rpm · 0.0 G';
     }
     // A 11,000 rpm shaft turns once every 5.5 ms; drawing it any slower than
     // that only has to read as "spinning", so the animation is capped.
