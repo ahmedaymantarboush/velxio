@@ -220,6 +220,8 @@ export function isServerStarting(status: number | undefined): boolean {
 
 const SERVER_STARTING_RETRY_MS = 5000;
 const SERVER_STARTING_MAX_MS = 90_000;
+const START_TIMEOUT_MS = 120_000;
+const START_TIMEOUT_RETRY_MS = 15 * 60 * 1000;
 
 /** Fill in the queue fields for a backend that predates them (self-hosted OSS
  *  running an older image behind a newer frontend). */
@@ -334,7 +336,7 @@ export async function compileCode(
         // Absent from a simulator build, whose request stays as it was.
         ...(extras?.forHardware ? { for_hardware: true } : {}),
       },
-      { withCredentials: true, timeout: 30000 },
+      { withCredentials: true, timeout: START_TIMEOUT_MS },
     );
     jobId = startResp.data.job_id;
     console.log('[compile] queued job', jobId);
@@ -368,6 +370,30 @@ export async function compileCode(
       // Server returned a structured error (422, 500, ...) — surface as a
       // failed CompileResult so the editor can show stderr/error.
       return compileResultFromErrorBody(error.response.data);
+    }
+    if (
+      axios.isAxiosError(error) && !error.response &&
+      (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') &&
+      Date.now() - startingSince < START_TIMEOUT_RETRY_MS
+    ) {
+      // The backend is busy (a first ESP-IDF build holds it for minutes) and did not answer in
+      // time. Not a failed compile: ask again. The backend collapses identical in-flight
+      // requests onto one job, so the retry does not start a second build.
+      console.warn(`[compile] start timed out, retrying (attempt ${startAttempt})`);
+      onProgress?.({
+        state: 'pending',
+        stage: 'queued',
+        stdout: 'The server is busy; the first ESP-IDF build takes several minutes. Still waiting...',
+        elapsedSeconds: Math.round((Date.now() - startingSince) / 1000),
+        progress: null,
+        estimatedSeconds: null,
+        buildSeconds: 0,
+        serverLoad: 'low',
+        tier: 'local',
+        priority: false,
+      });
+      await sleep(2000);
+      continue;
     }
     console.error('Compilation request failed:', error);
     throw error instanceof Error
@@ -407,7 +433,7 @@ export async function compileCode(
     try {
       const resp = await axios.get<CompileStatusResponse>(
         `${getApiBase()}/compile/status/${jobId}`,
-        { withCredentials: true, timeout: 30000 },
+        { withCredentials: true, timeout: 60000 },
       );
       status = resp.data;
     } catch (error) {
