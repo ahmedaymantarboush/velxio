@@ -14,6 +14,11 @@ import { markProBoardsSettled } from './lib/proBoardRegistry';
 
 /** The overlay import has settled (either way): registries are final. */
 const markProOverlaySettled = (): void => {
+  // Keyless ESP32 web flasher (esptool-js over Web Serial). Installed only
+  // when no overlay brought its own flasher; the esptool chunk loads lazily.
+  import('./lib/espWebFlasher')
+    .then((m) => m.installEspWebFlasher())
+    .catch((err) => console.warn('[flash] ESP web flasher not installed:', err));
   markProExamplesSettled();
   markProRoutesSettled();
   markProBoardsSettled();
