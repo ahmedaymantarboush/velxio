@@ -380,6 +380,42 @@ arduino-cli core install ATTinyCore:avr
 
 ---
 
+### Option D: One command, no Docker (macOS / Linux / Windows)
+
+```bash
+git clone https://github.com/ahmedaymantarboush/velxio.git && cd velxio
+cp .env.example .env     # optional, every key has a default
+./run.sh                 # Windows: run.bat  (or  .\run.ps1)
+```
+
+`./run.sh` (also `npm run dev:all`) needs only Node 20+, Python 3.10+ and git. It
+creates `.venv`, installs backend and frontend dependencies
+(`npm --legacy-peer-deps --ignore-scripts`), installs arduino-cli into `.tools/bin`,
+fetches the QEMU libraries and ROMs into `prebuilt/qemu/`, finds ESP-IDF,
+starts the backend (:8001) and frontend (:5173), and prints the URL.
+`./run.sh --setup` installs only; `./run.sh --check` shows what was found.
+
+- **ESP-IDF 5.x or 6.x.** Auto-discovery looks at `VELXIO_IDF_PATH`, `IDF_PATH`,
+  `IDF5_PATH` / `IDF6_PATH`, `~/esp`, `~/.espressif/frameworks`, `/opt`,
+  `C:\Espressif*` and `%USERPROFILE%\esp`, and picks the newest. Set
+  `VELXIO_IDF_PATH` or `VELXIO_IDF_MAJOR=5|6` in `.env` to override. Pure-IDF
+  builds use v6 when present; Arduino-as-component builds keep using v5. If none
+  is installed, `VELXIO_INSTALL_IDF=5` (or `6`) makes `run.sh` install one into `~/esp`.
+- **QEMU (ESP32 simulation).** On Linux x86_64 the patched `libqemu-xtensa` and the
+  ROMs are downloaded keylessly from this fork's
+  [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-assets-linux-x86_64-5574f436)
+  and checked against pinned sha256 values. You need `libfdt1 libslirp0 libglib2.0-0
+  libpixman-1-0 libgcrypt20`. On macOS and non-x86_64 Linux, `run.sh` offers to build from
+  source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS). The QEMU
+  source needs `VELXIO_LICENSE_KEY` (free), `QEMU_SRC_URL` or `QEMU_SRC_DIR` in `.env`; see
+  [docs/BUILD-QEMU.md](docs/BUILD-QEMU.md). On Windows, run `./run.sh` inside WSL2 (uses the
+  prebuilt Linux lib) or build in MSYS2. ESP32-C3 (RISC-V) needs a source build. Without QEMU
+  everything else still works. The macOS and Windows paths are untested.
+
+All configuration keys are documented in [.env.example](.env.example).
+
+---
+
 ## Documentation
 
 The user documentation lives at **[velxio.dev/docs](https://velxio.dev/docs/)** — getting started, every board and part, the circuit editor, programming in Arduino / MicroPython / ESP-IDF, WiFi and IoT, instruments, custom chips and the AI assistant, in 9 languages. Its source is the public [velxio/velxio_docs](https://github.com/velxio/velxio_docs) repository; corrections and new pages are welcome there.
