@@ -206,6 +206,9 @@ export class Esp32Bridge {
 
   /** Set to true before connect() to enable WiFi NIC in QEMU. */
   wifiEnabled = false;
+  /** The board's PSRAM mode ('opi' = octal, an N16R8/N8R8 module). Only 'opi'
+   *  changes the QEMU machine; the others keep today's behaviour. */
+  psramMode: 'disabled' | 'enabled' | 'opi' = 'disabled';
 
   /**
    * Base64 FAT16 image for the BOARD's own microSD slot, set before connect().
@@ -492,6 +495,7 @@ export class Esp32Bridge {
           // A clock chip's record says the tab's time as of this start.
           sensors: withHostClock(this._pendingSensors),
           wifi_enabled: this.wifiEnabled,
+          ...(this.psramMode === 'opi' ? { psram: 'opi' } : {}),
         },
       });
     };
