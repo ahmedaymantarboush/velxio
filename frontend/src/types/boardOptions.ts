@@ -146,10 +146,11 @@ export function getDefaultOptionsForKind(kind: BoardKind): ESP32BoardOptions {
 /** What the module physically ships with, as declared by an overlay board
  *  (`ProBoardDef.defaultBoardOptions`). Empty for every OSS board. */
 const OSS_BORN_OPTIONS: Partial<Record<BoardKind, Partial<ESP32BoardOptions>>> = {
-  // ESP32-S3-CAM N16R8: 8 MB octal PSRAM. (The 16 MB flash is
-  // left at the default 4 MB: the simulator pads the image to 4 MB minimum and
-  // the user can raise it in the Tools menu.)
-  'esp32-s3-cam': { psram: 'opi' },
+  // ESP32-S3-CAM N16R8: the module's own parts, 8 MB octal PSRAM and 16 MB
+  // flash. The flash was left at the 4 MB default for a while; the board has
+  // 16 MB of it, and a sketch that uses the space (a JPEG ring buffer, a
+  // littleFS image) should not have to raise the size by hand first.
+  'esp32-s3-cam': { psram: 'opi', flashSize: '16MB' },
 };
 
 function boardBornOptions(kind: BoardKind): Partial<ESP32BoardOptions> {

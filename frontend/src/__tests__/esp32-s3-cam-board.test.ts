@@ -2,7 +2,7 @@
  * esp32-s3-cam: ESP32-S3-CAM N16R8 sold by Fut Electronics (2 x 10 header).
  *
  * Sources: header labels from the store product photo (IO6 printed twice, so
- * the 7th left pad is the placeholder 'TBD'); camera map and "8-bit DVP + 1-bit
+ * the 7th left pad is set to IO6 by the owner); camera map and "8-bit DVP + 1-bit
  * SDIO" from the store page text; SD GPIOs 38/39/40 from the same board family
  * (Prusa-Firmware-ESP32-Cam module_ESP32-S3-CAM.h).
  */
@@ -43,20 +43,21 @@ describe('esp32-s3-cam catalog entry', () => {
     expect(BOARD_ONBOARD_LEDS['esp32-s3-cam']).toEqual([{ id: 'rgb', kind: 'ws2812', pin: 48 }]);
   });
 
-  it('has 10 + 10 pads, the unverified one is a placeholder with no GPIO', () => {
+  it('has 10 + 10 pads; the unverified 7th left pad is set to IO6 (GPIO6, same net as the 6th)', () => {
     expect(LEFT).toHaveLength(10);
     expect(RIGHT).toHaveLength(10);
-    expect(LEFT[6]).toBe('TBD');
-    expect(boardPinToNumber('esp32-s3-cam', 'TBD')).toBeNull();
+    expect(LEFT[5]).toBe('6');
+    expect(LEFT[6]).toBe('6.1');
+    expect(boardPinToNumber('esp32-s3-cam', '6.1')).toBe(6);
   });
 
   it('resolves header pads to the real GPIOs', () => {
-    for (const n of [...LEFT, ...RIGHT].filter((n) => n !== 'TBD')) {
+    for (const n of [...LEFT, ...RIGHT]) {
       const v = boardPinToNumber('esp32-s3-cam', n);
       if (/^(3V3|GND)/.test(n)) expect(v).toBe(-1);
       else if (n === 'TX') expect(v).toBe(43);
       else if (n === 'RX') expect(v).toBe(44);
-      else expect(v).toBe(Number(n));
+      else expect(v).toBe(Math.trunc(Number(n)));
     }
   });
 
@@ -76,9 +77,9 @@ describe('esp32-s3-cam catalog entry', () => {
 
 describe('esp32-s3-cam art', () => {
   const svg = readFileSync(resolve(__dirname, '../../public/boards/esp32-s3-cam.svg'), 'utf8');
-  it('is 140 x 210 and carries the OV2640, the SD socket and the header labels in order', () => {
+  it('is 140 x 210 and carries the OV3660, the SD socket and the header labels in order', () => {
     expect(svg).toContain('width="140" height="210"');
-    expect(svg).toContain('OV2640');
+    expect(svg).toContain('OV3660');
     expect(svg).toContain('id="sd-slot"');
     const labels = [...svg.matchAll(/font-size="5.2" fill="#f2f2f2" text-anchor="(start|end)">([^<]+)</g)];
     const silk = (n: string) => ESP32_S3_CAM_SILK[n] ?? n;

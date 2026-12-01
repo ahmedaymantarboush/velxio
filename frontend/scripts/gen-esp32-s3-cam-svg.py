@@ -6,7 +6,7 @@ src/data/esp32S3CamHeader.ts (a test checks it). Units: px at 5 px/mm (140 x 210
 """
 import sys
 W, H = 140, 210
-L = ['3V3', 'GND', 'IO0', 'IO4', 'IO5', 'IO6', 'IO6?', 'IO7', 'IO10', '3V3']
+L = ['3V3', 'GND', 'IO0', 'IO4', 'IO5', 'IO6', 'IO6', 'IO7', 'IO10', '3V3']
 R = ['IO48', 'IO47', 'IO38', 'IO39', 'IO40', 'IO41', 'IO42', 'RXD', 'TXD', 'GND']
 PX_L, PX_R, Y0, DY = 6, 134, 60, 12.7
 o = []
@@ -22,13 +22,13 @@ a('<text x="68" y="17" font-family="Arial" font-size="8" font-weight="bold" fill
 # FPC camera connector (top)
 a('<rect x="30" y="26" width="80" height="14" rx="1.5" fill="#e9e5da" stroke="#999"/>')
 a('<rect x="34" y="29" width="72" height="5" fill="#222"/>')
-# OV2640 camera plugged in: ribbon + lens board
+# OV3660 camera plugged in: ribbon + lens board
 a('<rect x="62" y="38" width="16" height="20" fill="#b7791f" opacity=".95"/>')
 a('<rect x="40" y="56" width="60" height="50" rx="2" fill="#0f5a2d" stroke="#0a3c1e"/>')
 a('<rect x="50" y="62" width="40" height="38" rx="2" fill="#222" stroke="#111"/>')
 a('<circle cx="70" cy="81" r="15" fill="url(#lens)" stroke="#666" stroke-width="1.4"/>')
 a('<circle cx="65" cy="76" r="3" fill="#fff" opacity=".35"/>')
-a('<text x="70" y="103" font-family="Arial" font-size="5" fill="#cfe" text-anchor="middle">OV2640</text>')
+a('<text x="70" y="103" font-family="Arial" font-size="5" fill="#cfe" text-anchor="middle">OV3660</text>')
 # ESP32-S3 module shield
 a('<rect x="36" y="110" width="68" height="26" rx="2" fill="url(#metal)" stroke="#777"/>')
 a('<text x="70" y="121" font-family="Arial" font-size="6" font-weight="bold" fill="#444" text-anchor="middle">ESP32-S3</text>')

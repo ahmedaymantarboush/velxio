@@ -19,12 +19,14 @@
 import type { BoardKind } from '../types/board';
 
 export interface BuiltInCamera {
-  /** SCCB address of the sensor's control port (OV2640: 0x30). */
+  /** Sensor type the worker's SCCB twin answers as ('ov2640' | 'ov3660'). */
+  type: 'ov2640' | 'ov3660';
+  /** SCCB address of the sensor's control port (OV2640: 0x30, OV3660: 0x3C). */
   addr: number;
   /** I2C controller the SCCB sits on. The ESP32 camera driver's port 1. */
   bus: number;
-  /** OV2640 PID low byte the twin answers at register 0x0A. */
-  pidLow: number;
+  /** OV2640 PID low byte the twin answers at register 0x0A (OV3660: none). */
+  pidLow?: number;
   /** DVP wiring, for the record. */
   pins: {
     xclk: number;
@@ -41,6 +43,7 @@ export const OSS_BUILTIN_CAMERA: Partial<Record<BoardKind, BuiltInCamera>> = {
   // ESP32-CAM (AI-Thinker): SCCB on 26/27, DVP on 5,18,19,21,22,23,25,26,27,
   // 34,35,36,39. Its camera driver drives the SCCB over I2C port 0.
   'esp32-cam': {
+    type: 'ov2640',
     addr: 0x30,
     bus: 0,
     pidLow: 0x42,
@@ -54,13 +57,14 @@ export const OSS_BUILTIN_CAMERA: Partial<Record<BoardKind, BuiltInCamera>> = {
       d0: [5, 18, 19, 21, 36, 39, 34, 35],
     },
   },
-  // ESP32-S3-CAM (Fut Electronics N16R8, 2x10 header): SCCB SDA 4 / SCL 5 on
-  // the S3's I2C port 1, DVP XCLK 15, VSYNC 6, HREF 7, PCLK 13, D0-D7 on
-  // 11, 9, 8, 10, 12, 18, 17, 16.
+  // ESP32-S3-CAM (Fut Electronics N16R8, 2x10 header): an OV3660 3 MP sensor
+  // (SCCB 0x3C, ID 0x3660, hardware JPEG), not the OV2640 of the AI-Thinker
+  // board. SCCB SDA 4 / SCL 5 on the S3's I2C port 1, DVP XCLK 15, VSYNC 6,
+  // HREF 7, PCLK 13, D0-D7 on 11, 9, 8, 10, 12, 18, 17, 16.
   'esp32-s3-cam': {
-    addr: 0x30,
+    type: 'ov3660',
+    addr: 0x3c,
     bus: 1,
-    pidLow: 0x42,
     pins: {
       xclk: 15,
       sda: 4,
