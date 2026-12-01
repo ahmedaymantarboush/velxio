@@ -84,6 +84,11 @@ the fixture's merged 4 MB flash image as the build result. Everything else
   (SimulatorCanvas remoteBoards filter had a bare `boardKind`), which blanked
   the whole editor. Fixed on this branch.
 
+- N16R8 / 'opi' (item 2) is settable from the UI: board dock gear -> "Board
+  settings" -> "Board Options..." -> Flash Size "16MB (128Mb) - experimental"
+  and External PSRAM "OPI PSRAM" -> Apply. `~/work/e2e/opi.mjs` does it and
+  then runs a fixture.
+
 ## Open
 
 - N16R8 / 'opi' board option not exercised (`.vlx` carries no `boardOptions`).
