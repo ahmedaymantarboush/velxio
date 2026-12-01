@@ -46,9 +46,12 @@ I2S_RX_PULL = ctypes.CFUNCTYPE(
     ctypes.POINTER(ctypes.c_int32), ctypes.c_int)
 
 # A ring holds at most this many seconds of pushed RX audio; older is dropped.
-_RING_SECONDS = 0.5
+# The host answers an RX request after a WS -> browser -> WS round trip that can
+# take 100s of ms; a ring that small ran dry and the guest read zeros (35-50% of
+# blocks). Ask early (0.6 s low water), ask for 1.2 s, keep up to 2 s.
+_RING_SECONDS = 2.0
 # Ask the frontend for more when the ring holds less than this much.
-_LOW_WATER_SECONDS = 0.05
+_LOW_WATER_SECONDS = 0.6
 
 
 def pad_for_signal(out_sel, signal: int, count: int) -> int | None:
