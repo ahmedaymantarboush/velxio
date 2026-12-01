@@ -112,6 +112,123 @@ def channel_for_ledc_signal(signal_id: int) -> int | None:
     return None
 
 
+# ── LEDC per chip ─────────────────────────────────────────────────────────
+# The classic ESP32 has two banks of 8 channels (HS 71..78, LS 79..86). The
+# ESP32-S3 has ONE bank of 8 low-speed channels, matrix signals 73..80
+# (LEDC_LS_SIG_OUT0_IDX = 73 in components/soc/esp32s3/include/soc/gpio_sig_map.h;
+# RMT starts at 81 right after, see RMT_SIG_OUT0_IDX_BY_CHIP). Reading an S3
+# pad's signal 73 with the classic table made it "HS channel 2", so a duty on
+# channel 0 never found the pin it drives (the RCD1027 motor on GPIO5 stayed
+# at 0 rpm).
+#
+# Register layout, for the carrier frequency the duty table does not carry
+# (ledc_reg.h of each chip): the worker reads the timer registers through the
+# guest's physical memory.
+SIG_LEDC_S3_LS_CH0_OUT_IDX = 73
+SIG_LEDC_S3_LS_CH_LAST = 80
+
+
+class LedcLayout:
+    """Where one chip's LEDC channels appear on the GPIO matrix and in memory."""
+
+    def __init__(self, *, sig_first, sig_last, reg_base, ch_conf0, timer_conf, bank) -> None:
+        self.sig_first = sig_first    # lowest LEDC matrix signal id
+        self.sig_last = sig_last      # highest LEDC matrix signal id
+        self.reg_base = reg_base      # LEDC peripheral base address
+        self._ch_conf0 = ch_conf0     # unified channel -> CONF0 register offset
+        self._timer_conf = timer_conf  # (high_speed, timer) -> TIMER_CONF offset
+        self._bank = bank             # unified channel -> (high_speed, local ch)
+
+    def signal_for_channel(self, channel: int) -> int:
+        """Matrix signal id of a duty-table channel index (the 0x5000 callback's)."""
+        hs, local = self._bank(channel)
+        return self._sig_of(hs, local)
+
+    def channel_for_signal(self, signal_id: int):
+        for ch in range(16):
+            try:
+                if self.signal_for_channel(ch) == signal_id:
+                    return ch
+            except ValueError:
+                continue
+        return None
+
+    def conf0_offset(self, channel: int) -> int:
+        return self._ch_conf0(channel)
+
+    def timer_conf_offset(self, channel: int, timer_sel: int) -> int:
+        hs, _ = self._bank(channel)
+        return self._timer_conf(hs, timer_sel)
+
+    def is_high_speed(self, channel: int) -> bool:
+        return self._bank(channel)[0]
+
+    def _sig_of(self, hs: bool, local: int) -> int:  # replaced per chip below
+        raise NotImplementedError
+
+
+def _classic_layout() -> LedcLayout:
+    lay = LedcLayout(
+        sig_first=SIG_LEDC_HS_CH0_OUT_IDX, sig_last=SIG_LEDC_LS_CH_LAST,
+        reg_base=0x3FF59000,
+        ch_conf0=lambda ch: (ch * 0x14) if ch < 8 else (0xA0 + (ch - 8) * 0x14),
+        timer_conf=lambda hs, t: (0x140 if hs else 0x160) + t * 8,
+        bank=lambda ch: (True, ch) if ch < 8 else (False, ch - 8),
+    )
+    lay._sig_of = lambda hs, local: (SIG_LEDC_HS_CH0_OUT_IDX if hs else SIG_LEDC_LS_CH0_OUT_IDX) + local
+    return lay
+
+
+def _s3_bank(ch: int):
+    if not 0 <= ch < 8:
+        raise ValueError(f"the ESP32-S3 has LEDC channels 0..7, not {ch}")
+    return (False, ch)
+
+
+def _s3_layout() -> LedcLayout:
+    lay = LedcLayout(
+        sig_first=SIG_LEDC_S3_LS_CH0_OUT_IDX, sig_last=SIG_LEDC_S3_LS_CH_LAST,
+        reg_base=0x60019000,
+        ch_conf0=lambda ch: (ch & 7) * 0x14,
+        timer_conf=lambda hs, t: 0xA0 + t * 8,
+        # One bank: the model reports LS channel n as index n. Indexes 8..15 of
+        # its 16-entry duty table are not S3 channels (a real run reports duty
+        # there during boot), so they name no signal.
+        bank=_s3_bank,
+    )
+    lay._sig_of = lambda hs, local: SIG_LEDC_S3_LS_CH0_OUT_IDX + local
+    return lay
+
+
+def ledc_layout(machine: str):
+    """The LEDC layout of a machine string, or None for chips without one here
+    (the C3's own LEDC keeps the classic reporting path)."""
+    if machine and 'c3' in machine:
+        return None
+    if machine and 's3' in machine:
+        return _s3_layout()
+    return _classic_layout()
+
+
+def ledc_carrier_hz(timer_conf: int, high_speed: bool, s3: bool):
+    """Carrier frequency of one LEDC timer from its CONF register, or None when
+    the timer is not configured (zero divider or resolution).
+
+    CLK_DIV (bits 21:4) is 10.8 fixed point, DUTY_RES is bits 3:0. The source
+    is APB (80 MHz) for the S3 and the classic LS/HS timers with TICK_SEL (bit
+    25) set; a classic timer with it clear counts the 1 MHz reference tick.
+    """
+    res = timer_conf & 0xF
+    div = (timer_conf >> 4) & 0x3FFFF
+    if res == 0 or div == 0:
+        return None
+    if s3:
+        src = 80_000_000.0
+    else:
+        src = 80_000_000.0 if (timer_conf >> 25) & 1 else 1_000_000.0
+    return src / ((div / 256.0) * (1 << res))
+
+
 # ── Sentinel for "GPIO not routed to any peripheral" ──────────────────────
 # When `gpio_out_sel[N]` carries this value the pin is driven by
 # normal GPIO output (the value in the GPIO_OUT_REG bit N), not a
@@ -128,6 +245,8 @@ __all__ = [
     "RMT_SIG_OUT0_IDX_BY_CHIP",
     "rmt_signal_base",
     "ledc_signal_for_channel",
+    "ledc_layout",
+    "ledc_carrier_hz",
     "channel_for_ledc_signal",
 ]
 

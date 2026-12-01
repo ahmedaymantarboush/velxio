@@ -153,6 +153,11 @@ export interface Ws2812Pixel {
 export interface LedcDuty {
   channel: number;
   duty_pct: number;
+  /** The GPIO-matrix signal this channel is on the engine's chip, when the
+   *  engine says (the QEMU worker does). The classic ESP32 and the S3 number
+   *  their LEDC signals differently (71..86 vs 73..80), so a tab that maps
+   *  channel -> signal itself is right for one chip and wrong for the other. */
+  signal_id?: number;
   /** Carrier frequency in Hz, when the engine knows it. The JS engines derive
    *  it from the LEDC timer registers; without it a speaker on a PWM pin can
    *  only ever play one fixed note, which is how the M5Stack Core's piano
