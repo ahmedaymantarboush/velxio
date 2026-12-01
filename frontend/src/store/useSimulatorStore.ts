@@ -1046,12 +1046,16 @@ export class Esp32BridgeShim {
 // PinManager.broadcastPwm fallback to survive the worker's gpio=-1
 // race window.
 
-function makeLedcDutyHandler(boardId: string) {
-  return (duty: { channel: number; duty_pct: number; freq_hz?: number }) => {
+export function makeLedcDutyHandler(boardId: string) {
+  return (duty: { channel: number; duty_pct: number; freq_hz?: number; signal_id?: number }) => {
     const boardPm = pinManagerMap.get(boardId);
     const router = signalRouterMap.get(boardId);
     if (!boardPm || !router) return;
-    const signalId = ledcSignalForChannel(duty.channel);
+    // The engine names the matrix signal when it knows its chip (the S3's LEDC
+    // is signals 73..80, the classic ESP32's 71..86); the classic table is the
+    // fallback for engines that do not.
+    const signalId =
+      typeof duty.signal_id === 'number' ? duty.signal_id : ledcSignalForChannel(duty.channel);
     // Multi-pin routing: one LEDC channel CAN legally drive multiple
     // pins via the GPIO Matrix (rare but documented in TRM). Iterate
     // all of them — each gets its own update.
@@ -1148,7 +1152,7 @@ function makeWs2812Handler(boardId: string) {
   };
 }
 
-function makeGpioRoutingHandler(boardId: string) {
+export function makeGpioRoutingHandler(boardId: string) {
   return (routing: { gpio: number; signal_id: number }) => {
     signalRouterMap.get(boardId)?.updateRouting(routing.gpio, routing.signal_id);
   };
@@ -1503,6 +1507,18 @@ const pinManagerMap = new Map<string, PinManager>();
 // Lifecycle parallels pinManagerMap — created in addBoard / setBoardType
 // / initSimulator, deleted in removeBoard / cleanup.
 const signalRouterMap = new Map<string, SignalRouter>();
+
+/** The board's SignalRouter mirror, made on first ask. A running board gets
+ *  its own when its bridge is created; this is for code that feeds the same
+ *  handlers without a bridge (tests). */
+export function ensureSignalRouter(boardId: string): SignalRouter {
+  let r = signalRouterMap.get(boardId);
+  if (!r) {
+    r = new SignalRouter();
+    signalRouterMap.set(boardId, r);
+  }
+  return r;
+}
 const bridgeMap = new Map<string, RaspberryPi3Bridge>();
 const esp32BridgeMap = new Map<string, Esp32Bridge>();
 // STM32 bridge — created lazily, only when isStm32BoardKind(boardKind).
