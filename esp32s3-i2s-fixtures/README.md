@@ -116,3 +116,11 @@ Observed on libqemu `a33cab3e` (5731-byte JPEG, 18 s, 11 dump rounds, identical 
 - ring=0: all 16 nodes `len=1024 suc_eof=1 owner=0`, DMA halted (`in.link.addr` unchanged, `in.int_raw=0x3`, `suc_eof_des_addr` = last node). Node 0 `first4=ffd8ffe0 last4=febde71f`; node 5 `first_ffd9=609` (EOI at byte 5*1024+609 = 5729); nodes 6..11 repeat the same frame; 12..15 the start of a third.
 - ring=1: ring wrapped, node 0 holds mid-frame bytes and nodes 6..11 hold one whole frame from SOI to `first_ffd9=609`; the ring keeps streaming across rounds (`suc_eof_des_addr` = descriptor 1).
 So every descriptor the DMA filled carries `suc_eof=1` and `len=1024`: per-chunk EOF is set on the DMA side and the byte stream is framed correctly (SOI at chunk 0, FF D9 inside chunk 5).
+
+
+## `i2c_sh1106` and `i2c_pn532_ntag` (new i2c_master driver, port via `CONFIG_I2CF_PORT`)
+
+- `i2c_sh1106`: SH1106 at 0x3C, 22-command init, 8 pages of the pattern `byte = col ^ (page*0x11)` (column window starts at 2), display on, then invert/normal loop. UART: `SH1106_START/PROBE/INIT/DRAW/ALIVE`, `SH1106_CMD_FAIL`/`SH1106_DATA_FAIL` on errors.
+- `i2c_pn532_ntag`: minimal PN532 driver (I2C 0x24): GetFirmwareVersion, SAMConfiguration, InListPassiveTarget, NTAG215 GET_VERSION / READ page 4 / WRITE page 5 (DEADBEEF) / readback, InRelease. UART: `PN532_FW/SAM/TAG/NTAG_VERSION/READ/WRITE/READBACK`.
+- Outputs: `out/{sh1106,pn532_ntag}{,_port1}.{elf,app.bin,flash.bin}`; build with `./build2.sh <name> <dir> [sdkconfig line]`.
+- Harness `harness/run_i2c_parts.py FLASH SECS sh1106|pn532` (env `SLAVES_PY` = backend esp32_i2c_slaves.py) drives the project's I2CWriteSink / Pn532Slave from the picsimlab I2C callback. Logs: `logs/run_*.log`.
