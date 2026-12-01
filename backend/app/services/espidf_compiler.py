@@ -6258,6 +6258,14 @@ class ESPIDFCompiler:
             # python without idf_component_manager. The IDF python env bin goes
             # first; -DPYTHON in the configure command pins the interpreter.
             py_env = (derived.get('IDF_PYTHON_ENV_PATH') or '').strip()
+            if py_env and idf_major and not Path(py_env).name.startswith(f'idf{idf_major}.'):
+                # The venv belongs to another IDF major (a stale ambient
+                # IDF_PYTHON_ENV_PATH leaking through the export). Building
+                # against it pairs this tree with the wrong interpreter.
+                (log or logger.warning)(
+                    f'[espidf] WARNING: python env {Path(py_env).name} does not match '
+                    f'IDF major {idf_major} of {idf_path} — check IDF_TOOLS_PATH/'
+                    'IDF_PYTHON_ENV_PATH in the backend environment')
             env['PATH'] = _idf_first_path(env.get('PATH', ''), derived_path, py_env)
             if py_env:
                 env['VIRTUAL_ENV'] = py_env

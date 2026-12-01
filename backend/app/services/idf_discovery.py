@@ -317,12 +317,15 @@ def _espressif_roots() -> list[Path]:
 # ── Tools root / python env ─────────────────────────────────────────────────
 
 def _tools_path(root: Path) -> Optional[str]:
-    """The IDF_TOOLS_PATH that belongs to this tree (toolchains live here)."""
-    env = os.environ.get('IDF_TOOLS_PATH')
-    if env:
-        # Honoured even before it exists: the first auto-install creates it there.
-        return str(Path(env).expanduser())
+    """The IDF_TOOLS_PATH that belongs to this tree (toolchains live here).
 
+    Per-tree records win over the ambient IDF_TOOLS_PATH: a backend started
+    via run.sh carries the NEWEST tree's tools root in its environment
+    (idf_probe --export-sh of best()), so trusting the variable for every
+    tree points a build for an older tree at the newer tree's toolchains
+    and python env (seen in the field: a v5.5.6 build exported with
+    IDF_PYTHON_ENV_PATH=.../idf6.2_py3.15_env from the v6.1 install).
+    """
     # EIM records the tools dir of each install.
     for entry in _eim_installs():
         try:
@@ -344,6 +347,11 @@ def _tools_path(root: Path) -> Optional[str]:
                     return str(Path(tools))
             except (OSError, ValueError):
                 pass
+
+    env = os.environ.get('IDF_TOOLS_PATH')
+    if env:
+        # Honoured even before it exists: the first auto-install creates it there.
+        return str(Path(env).expanduser())
 
     for candidate in (root / '.espressif', _home() / '.espressif'):
         if candidate.is_dir():
@@ -473,13 +481,9 @@ def _idf_tools_export(inst: IdfInstall) -> list[str]:
         cand = Path(inst.python_env) / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
         if cand.exists():
             py = str(cand)
-    env = {**os.environ, 'IDF_PATH': inst.path}
-    if inst.tools_path:
-        env['IDF_TOOLS_PATH'] = inst.tools_path
-    env.pop('MSYSTEM', None)
     try:
         out = subprocess.run([py, str(script), 'export', '--format', 'key-value'],
-                             capture_output=True, text=True, timeout=60, env=env)
+                             capture_output=True, text=True, timeout=60, env=_tree_env(inst))
     except (OSError, subprocess.SubprocessError):
         return []
     if out.returncode != 0:
@@ -489,6 +493,30 @@ def _idf_tools_export(inst: IdfInstall) -> list[str]:
             parts = line[len('PATH='):].split(os.pathsep)
             return [x for x in parts if x and x not in ('$PATH', '%PATH%')]
     return []
+
+
+def _tree_env(inst: IdfInstall) -> dict[str, str]:
+    """Subprocess env for running THIS tree's idf_tools.py.
+
+    IDF_PATH, IDF_TOOLS_PATH and IDF_PYTHON_ENV_PATH are all per tree (per
+    major for the python env); the ambient values usually belong to the
+    tree the launching shell last exported — run.sh exports best()'s, the
+    NEWEST tree. Pin all three from the tree's own records: idf_tools.py
+    keeps an existing IDF_PYTHON_ENV_PATH unchanged, so a stale ambient one
+    would survive `export` and configure the build with the other tree's
+    interpreter (-DPYTHON=.../idf6.2_py3.15_env on a v5.5.6 build, seen in
+    the field). With no known venv, drop the variable so idf_tools.py
+    derives the name for THIS tree.
+    """
+    env = {**os.environ, 'IDF_PATH': inst.path}
+    if inst.tools_path:
+        env['IDF_TOOLS_PATH'] = inst.tools_path
+    if inst.python_env:
+        env['IDF_PYTHON_ENV_PATH'] = inst.python_env
+    else:
+        env.pop('IDF_PYTHON_ENV_PATH', None)
+    env.pop('MSYSTEM', None)
+    return env
 
 
 class IdfEnvError(RuntimeError):
@@ -527,14 +555,10 @@ def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str
         cand = Path(inst.python_env) / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
         if cand.exists():
             py = str(cand)
-    env = {**os.environ, 'IDF_PATH': inst.path}
-    if inst.tools_path:
-        env['IDF_TOOLS_PATH'] = inst.tools_path
-    env.pop('MSYSTEM', None)
     install_cmd = f'cd {inst.path} && ./install.sh esp32,esp32s3'
     try:
         out = subprocess.run([py, str(script), 'export', '--format', 'key-value'],
-                             capture_output=True, text=True, timeout=timeout, env=env)
+                             capture_output=True, text=True, timeout=timeout, env=_tree_env(inst))
     except (OSError, subprocess.SubprocessError) as exc:
         raise IdfEnvError(f'Could not run idf_tools.py for {inst.path}: {exc}. Run: {install_cmd}') from exc
     result: dict[str, str] = {}
@@ -552,6 +576,11 @@ def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str
     result['IDF_PATH'] = inst.path
     if inst.tools_path:
         result.setdefault('IDF_TOOLS_PATH', inst.tools_path)
+    if inst.python_env:
+        # idf_tools.py omits the variable from its export when it was already
+        # set (we set it in _tree_env); the key must still be in the result,
+        # pinned to THIS tree's venv.
+        result.setdefault('IDF_PYTHON_ENV_PATH', inst.python_env)
     result.pop('IDF_DEACTIVATE_FILE_PATH', None)
     return result
 
