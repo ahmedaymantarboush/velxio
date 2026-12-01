@@ -61,13 +61,54 @@ function solvedOmega(componentId: string): number | null {
   const st = useElectricalStore.getState();
   const nodes = st?.nodeVoltages;
   if (!nodes) return null;
-  const shaft = nodes[rcd1027ShaftNode(componentId)];
-  if (Number.isFinite(shaft)) return shaft as number;
 
-  const map = st.pinNetMap;
-  const plus = map?.get(`${componentId}:+`);
-  const minus = map?.get(`${componentId}:-`);
-  const current = st.branchCurrents?.[rcd1027SenseKey(componentId)];
+  // A window is the last few tens of milliseconds as the pad states the
+  // circuit went through, each with its share (a PWM pad on a motor is its
+  // HIGH and LOW states). The shaft cannot follow a 1 ms period: it turns at
+  // the duty-weighted mean of what the two levels settle it to, which is the
+  // mean of the window's speeds.
+  const window = st.window;
+  if (window && window.states.length > 1) {
+    let seen = false;
+    let mean = 0;
+    for (const state of window.states) {
+      const w = stateOmega(state.nodeVoltages, state.branchCurrents, st.pinNetMap, componentId);
+      if (w === null) continue;
+      seen = true;
+      mean += state.weight * w;
+    }
+    if (seen) return mean;
+  }
+
+  const shaft = shaftVolts(nodes, componentId);
+  if (shaft !== null) return shaft;
+  return stateOmega(nodes, st.branchCurrents, st.pinNetMap, componentId);
+}
+
+/** The shaft node of one solve, in rad/s, when the solve asked for it. */
+function shaftVolts(nodes: Record<string, number> | undefined, componentId: string): number | null {
+  const v = nodes?.[rcd1027ShaftNode(componentId)];
+  return Number.isFinite(v) ? (v as number) : null;
+}
+
+/**
+ * The shaft speed one solve holds, in rad/s, from what the netlist reports
+ * back: the volts across the winding and the current through it. A settled
+ * state has no dI/dt, so omega = (V - I R) / Ke is the machine's own
+ * equation; it is the same number the shaft node holds, and unlike the shaft
+ * node it is on nets the solver always returns (the part's internal nodes are
+ * not in the netlist builder's net list).
+ */
+function stateOmega(
+  nodes: Record<string, number> | undefined,
+  currents: Record<string, number> | undefined,
+  pinNets: Map<string, string> | undefined,
+  componentId: string,
+): number | null {
+  if (!nodes) return null;
+  const plus = pinNets?.get(`${componentId}:+`);
+  const minus = pinNets?.get(`${componentId}:-`);
+  const current = currents?.[rcd1027SenseKey(componentId)];
   if (!plus || !minus || !Number.isFinite(current)) return null;
   const volts = (nodes[plus] ?? 0) - (nodes[minus] ?? 0);
   return (volts - (current as number) * RCD1027_WINDING_OHMS) / RCD1027_KT;
