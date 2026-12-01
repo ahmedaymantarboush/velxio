@@ -97,3 +97,16 @@ process environment, each LEDC channel runs a virtual-clock timer (period from t
 high time from the duty) and puts the level on every pad whose GPIO-matrix output select is that
 channel's signal (73 + channel on the S3) through the same `picsimlab_write_pin` path as GPIO
 writes. Default off. Measured: 1000 Hz, 25% duty gives 1.0000 ms period and 0.2503 ms high.
+
+## I2C pad edges (opt-in)
+
+`0004-s3-i2c-pad-edges-opt-in.patch` (after 0003, applies on top of `s3-i2c/0001`): with
+`VELXIO_I2C_EDGES=1`, the S3 I2C master lays out the SCL/SDA levels of each transfer (START,
+8 data bits + ACK per byte, STOP, repeated START) on the virtual clock and replays them with a timer
+to the pads whose GPIO-matrix output select is I2CEXTn_SCL_OUT / SDA_OUT (89/90 for port 0, 91/92
+for port 1). Bit time = (SCL_LOW_PERIOD + SCL_HIGH_PERIOD + WAIT_HIGH) / (I2C source clock /
+(SCLK_DIV_NUM + 1)). Default off. Limits: the register model still finishes the whole command list
+instantly (the interrupt does not wait for the waveform), so the waveform lags the driver's view of
+the transfer; no clock stretching and no arbitration; the SDA level during an ACK is what the
+modelled slave answered (low = ACK), not a wired-AND of a real bus. Measured: 100 kHz driver
+setting gives 100.2 kHz on SCL, address byte 0x78 (0x3C write).

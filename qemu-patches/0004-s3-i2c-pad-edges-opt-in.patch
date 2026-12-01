@@ -1,0 +1,275 @@
+--- a/hw/misc/esp32s3_i2c.c
++++ b/hw/misc/esp32s3_i2c.c
+@@ -142,6 +142,133 @@
+ #define OPCODE_STOP             2
+ #define OPCODE_END              4
+ 
++/* ---- opt-in pad waveform ------------------------------------------------ */
++
++static int64_t wf_bit_ns(Esp32s3I2CState *s, int64_t *low_ns, int64_t *high_ns)
++{
++    uint32_t clk = s->regs[I2C_CLK_CONF / 4];
++    double src = (clk & (1u << 20)) ? 17.5e6 : 40e6;   /* RC_FAST : XTAL */
++    double sclk = src / ((clk & 0xff) + 1);
++    uint32_t low = s->regs[I2C_SCL_LOW_PERIOD / 4] & 0x1ff;
++    /* high phase = HIGH_PERIOD [8:0] + WAIT_HIGH_PERIOD [15:9] */
++    uint32_t hreg = s->regs[I2C_SCL_HIGH_PERIOD / 4];
++    uint32_t high = (hreg & 0x1ff) + ((hreg >> 9) & 0x7f);
++    if (low == 0) {
++        low = 1;
++    }
++    if (high == 0) {
++        high = 1;
++    }
++    *low_ns = (int64_t)(low * 1e9 / sclk);
++    *high_ns = (int64_t)(high * 1e9 / sclk);
++    return *low_ns + *high_ns;
++}
++
++static void wf_arm(Esp32s3I2CState *s)
++{
++    if (s->wf_head != s->wf_tail) {
++        timer_mod_ns(s->wf_timer, MAX(s->wf_t[s->wf_head],
++                                      qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)));
++    }
++}
++
++static void wf_cb(void *opaque)
++{
++    Esp32s3I2CState *s = opaque;
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
++    while (s->wf_head != s->wf_tail && s->wf_t[s->wf_head] <= now) {
++        qemu_set_irq(s->i2c_edge[0], s->wf_v[s->wf_head]);
++        s->wf_head = (s->wf_head + 1) % ESP32S3_I2C_WF_LEN;
++    }
++    wf_arm(s);
++}
++
++/* Queue a level change dt ns after the previous one. */
++static void wf_put(Esp32s3I2CState *s, int64_t dt, int sda, int scl)
++{
++    unsigned next = (s->wf_tail + 1) % ESP32S3_I2C_WF_LEN;
++    bool was_empty = s->wf_head == s->wf_tail;
++
++    s->wf_end += dt;
++    s->wf_sda = sda;
++    s->wf_scl = scl;
++    if (next == s->wf_head) {
++        return;                         /* queue full: drop */
++    }
++    s->wf_t[s->wf_tail] = s->wf_end;
++    s->wf_v[s->wf_tail] = (sda << 1) | scl;
++    s->wf_tail = next;
++    if (was_empty) {
++        wf_arm(s);
++    }
++}
++
++static void wf_begin(Esp32s3I2CState *s)
++{
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++
++    if (s->wf_end < now) {
++        s->wf_end = now;
++    }
++    if (!s->wf_started) {
++        s->wf_started = true;
++        wf_put(s, 0, 1, 1);             /* idle bus: both lines high */
++    }
++}
++
++static void wf_start(Esp32s3I2CState *s)
++{
++    int64_t lo, hi;
++
++    if (!s->edges_enabled) {
++        return;
++    }
++    wf_bit_ns(s, &lo, &hi);
++    wf_begin(s);
++    if (!(s->wf_sda && s->wf_scl)) {    /* repeated start: release first */
++        if (s->wf_scl) {
++            wf_put(s, lo, 1, 0);
++        }
++        wf_put(s, lo, 1, 0);
++        wf_put(s, hi, 1, 1);
++    }
++    wf_put(s, hi, 0, 1);                /* START: SDA falls while SCL high */
++    wf_put(s, hi, 0, 0);
++}
++
++static void wf_byte(Esp32s3I2CState *s, uint8_t data, int ack_level)
++{
++    int64_t lo, hi;
++    int i;
++
++    if (!s->edges_enabled) {
++        return;
++    }
++    wf_bit_ns(s, &lo, &hi);
++    wf_begin(s);
++    for (i = 7; i >= -1; i--) {
++        int bit = i >= 0 ? (data >> i) & 1 : ack_level;
++        wf_put(s, 0, bit, 0);           /* SDA set while SCL low */
++        wf_put(s, lo, bit, 1);          /* SCL rises after the low period */
++        wf_put(s, hi, bit, 0);          /* SCL falls after the high period */
++    }
++}
++
++static void wf_stop(Esp32s3I2CState *s)
++{
++    int64_t lo, hi;
++
++    if (!s->edges_enabled) {
++        return;
++    }
++    wf_bit_ns(s, &lo, &hi);
++    wf_begin(s);
++    wf_put(s, 0, 0, 0);
++    wf_put(s, lo, 0, 1);
++    wf_put(s, hi, 1, 1);                /* STOP: SDA rises while SCL high */
++}
++
+ static void esp32s3_i2c_update_irq(Esp32s3I2CState *s)
+ {
+     qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
+@@ -159,6 +286,7 @@
+ static void esp32s3_i2c_do_nack(Esp32s3I2CState *s, int cmd_idx)
+ {
+     s->resp_rec = true;
++    wf_stop(s);
+     s->int_raw |= INT_NACK;
+     s->bus_busy = false;
+     esp32s3_i2c_release_bus(s);
+@@ -201,6 +329,7 @@
+             esp32s3_i2c_release_bus(s);
+             s->bus_busy = true;
+             s->resp_rec = false;
++            wf_start(s);
+             break;
+ 
+         case OPCODE_WRITE:
+@@ -219,6 +348,7 @@
+                 addr_byte = fifo8_pop(&s->tx_fifo);
+                 rv = i2c_start_transfer(s->bus, addr_byte >> 1,
+                                         addr_byte & 1);
++                wf_byte(s, addr_byte, rv ? 1 : 0);
+                 if (rv) {
+                     esp32s3_i2c_do_nack(s, i);
+                     return;
+@@ -244,6 +374,7 @@
+                 }
+                 data = fifo8_pop(&s->tx_fifo);
+                 rv = i2c_send(s->bus, data);
++                wf_byte(s, data, rv ? 1 : 0);
+                 if (ack_check && (rv != 0) != ack_exp) {
+                     esp32s3_i2c_do_nack(s, i);
+                     return;
+@@ -254,6 +385,7 @@
+         case OPCODE_READ:
+             while (byte_num--) {
+                 uint8_t data = i2c_recv(s->bus);
++                wf_byte(s, data, ack_val ? 1 : 0);
+ 
+                 if (fifo8_num_free(&s->rx_fifo) == 0) {
+                     qemu_log_mask(LOG_GUEST_ERROR,
+@@ -268,6 +400,7 @@
+             break;
+ 
+         case OPCODE_STOP:
++            wf_stop(s);
+             esp32s3_i2c_release_bus(s);
+             s->bus_busy = false;
+             s->comd[i] |= COMD_DONE;
+@@ -509,6 +642,12 @@
+     s->bus = i2c_init_bus(DEVICE(s), "i2c");
+     fifo8_create(&s->tx_fifo, ESP32S3_I2C_FIFO_LEN);
+     fifo8_create(&s->rx_fifo, ESP32S3_I2C_FIFO_LEN);
++    qdev_init_gpio_out_named(DEVICE(s), s->i2c_edge, ESP32S3_I2C_EDGE, 1);
++    s->edges_enabled = getenv("VELXIO_I2C_EDGES") &&
++                       getenv("VELXIO_I2C_EDGES")[0] == '1';
++    if (s->edges_enabled) {
++        s->wf_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, wf_cb, s);
++    }
+ }
+ 
+ static Property esp32s3_i2c_props[] = {
+--- a/include/hw/misc/esp32s3_i2c.h
++++ b/include/hw/misc/esp32s3_i2c.h
+@@ -14,6 +14,7 @@
+ #include "hw/sysbus.h"
+ #include "hw/i2c/i2c.h"
+ #include "qemu/fifo8.h"
++#include "qemu/timer.h"
+ 
+ #define TYPE_ESP32S3_I2C "esp32s3.i2c"
+ OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3I2CState, ESP32S3_I2C)
+@@ -21,6 +22,8 @@
+ #define ESP32S3_I2C_MEM_SIZE    0x1000
+ #define ESP32S3_I2C_FIFO_LEN    32
+ #define ESP32S3_I2C_CMD_COUNT   8
++#define ESP32S3_I2C_EDGE        "esp32s3_i2c_edge"
++#define ESP32S3_I2C_WF_LEN      8192
+ 
+ struct Esp32s3I2CState {
+     SysBusDevice parent_obj;
+@@ -44,6 +47,21 @@
+     bool resp_rec;          /* SR.RESP_REC (last ACK bit seen: 1 = NACK) */
+     bool trans_ongoing;     /* a QEMU i2c transfer is open on the bus */
+     bool warned_slave_mode;
++
++    /* Opt-in pad waveform (env VELXIO_I2C_EDGES=1). The register-level model runs
++     * a whole command list at once; the SCL/SDA levels that transfer would put on
++     * the wires are laid out on the virtual clock (bit time from SCL_LOW/HIGH
++     * period and the I2C source clock) and replayed by a timer. Each change is
++     * raised on i2c_edge as (sda << 1 | scl), the machine puts it on the pads. */
++    qemu_irq i2c_edge[1];
++    bool edges_enabled;
++    QEMUTimer *wf_timer;
++    int64_t wf_t[ESP32S3_I2C_WF_LEN];
++    uint8_t wf_v[ESP32S3_I2C_WF_LEN];
++    unsigned wf_head, wf_tail;
++    int64_t wf_end;         /* virtual time of the last queued change */
++    int wf_sda, wf_scl;     /* levels at wf_end */
++    bool wf_started;
+ };
+ 
+ #endif /* HW_MISC_ESP32S3_I2C_H */
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -1232,6 +1232,25 @@
+     }
+ }
+ 
++/* Opt-in I2C pad waveform (VELXIO_I2C_EDGES=1): SCL / SDA of port N go to the pads
++ * whose GPIO-matrix output select is I2CEXTn_SCL_OUT (89 + 2n) / SDA_OUT (90 + 2n). */
++static void esp32s3_i2c_edge_irq(void *opaque, int n, int v)
++{
++    int port = GPOINTER_TO_INT(opaque);
++    if (!picsimlab_s3_soc) {
++        return;
++    }
++    Esp32GpioState *g = &picsimlab_s3_soc->gpio.parent;
++    for (int pin = 0; pin < 49; pin++) {
++        uint32_t sel = g->gpio_out_sel[pin] & 0x1FF;
++        if (sel == (uint32_t)(89 + 2 * port)) {
++            picsimlab_pad_write(pin, v & 1);
++        } else if (sel == (uint32_t)(90 + 2 * port)) {
++            picsimlab_pad_write(pin, (v >> 1) & 1);
++        }
++    }
++}
++
+ /* Host serial-monitor input injection for the S3. The shared
+  * qemu_picsimlab_uart_receive() in esp32_picsimlab.c targets the classic-ESP32
+  * global_s, which is NULL under the S3 machine; route through the S3 SoC's own
+@@ -1331,6 +1350,8 @@
+             I2CBus *i2c_bus;
+ 
+             qdev_prop_set_uint8(i2c, "port", port);
++            qdev_connect_gpio_out_named(i2c, ESP32S3_I2C_EDGE, 0,
++                qemu_allocate_irq(esp32s3_i2c_edge_irq, GINT_TO_POINTER(port), 0));
+             sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c), &error_fatal);
+             sysbus_mmio_map_overlap(SYS_BUS_DEVICE(i2c), 0,
+                                     i2c_ports[port].base, 1);

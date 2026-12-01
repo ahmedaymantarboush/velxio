@@ -74,7 +74,7 @@ if (-not $env:ARDUINO_CLI_BIN -and -not (Has arduino-cli)) {
 # QEMU: ROMs are fetched keylessly (sha256 checked). Windows has no prebuilt libqemu:
 # build it in MSYS2 (docs/BUILD-QEMU.md, scripts/build-qemu.sh header) or run run.sh under WSL2.
 $QDir = "$Root\prebuilt\qemu"; New-Item -ItemType Directory -Force $QDir | Out-Null
-$Base = if ($env:QEMU_ASSET_BASE) { $env:QEMU_ASSET_BASE } else { 'https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-4573c364' }
+$Base = if ($env:QEMU_ASSET_BASE) { $env:QEMU_ASSET_BASE } else { 'https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-676f4b8c' }
 $roms = @{ 'esp32-v3-rom.bin'='9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b';
            'esp32-v3-rom-app.bin'='6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442';
            'esp32s3_rev0_rom.bin'='b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913' }

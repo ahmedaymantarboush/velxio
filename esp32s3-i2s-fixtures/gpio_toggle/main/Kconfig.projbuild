@@ -14,4 +14,10 @@ menu "GPIO toggle fixture"
     config LEDC_DUTY_PCT
         int "LEDC duty percent"
         default 25
+    config I2C_SDA_GPIO
+        int "I2C0 SDA GPIO"
+        default 8
+    config I2C_SCL_GPIO
+        int "I2C0 SCL GPIO"
+        default 9
 endmenu

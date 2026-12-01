@@ -71,7 +71,7 @@ fi
 # on qemu-source-31ac3334; the lcd-cam/src and s3-i2c/src files equal the patched result.
 # QEMU_PATCHES="a b" replaces the list; QEMU_PATCHES=none builds the stock source.
 PD="$ROOT/qemu-patches"
-DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch) $PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch"
+DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch) $PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch"
 PATCHES="${QEMU_PATCHES:-$DEFAULT_PATCHES}"
 if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
   say "Applying $(echo $PATCHES | wc -w | tr -d ' ') patches"

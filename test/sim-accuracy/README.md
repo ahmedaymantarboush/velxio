@@ -151,6 +151,9 @@ to each `gpio_change` message and `Esp32Bridge.ts` uses it for `onPinChangeWithT
 | GPIO 4 frequency | 500 Hz | 499.6 Hz | 5% | pass |
 | GPIO 5 LEDC period | 1.000 ms | 1.0000 ms (with `VELXIO_LEDC_EDGES=1`) | 5% | pass |
 | GPIO 5 LEDC high time | 0.250 ms | 0.2503 ms (with `VELXIO_LEDC_EDGES=1`) | 5% | pass |
+| I2C0 SCL (GPIO 9) frequency, driver set to 100 kHz | 100 kHz | 100.2 kHz (with `VELXIO_I2C_EDGES=1`) | 5% | pass |
+| I2C0 address byte on SDA (GPIO 8), 0x3C write | 0x78 | 0x78 | exact | pass |
+| I2C0 START and STOP seen | yes | yes (7 each in 10 s) | - | pass |
 
 How it got there (same firmware, same edges):
 
@@ -162,7 +165,7 @@ How it got there (same firmware, same edges):
 
 Timing the same edges by host arrival time under `-icount 4` gives 0.81 ms high, so the virtual stamps are what make the measurement honest.
 LEDC edges are opt-in: set `VELXIO_LEDC_EDGES=1` (patch `0003-ledc-pad-edges-opt-in`). Off by default so a
-20 kHz PWM does not flood the WebSocket; the duty-percent sync still works either way. I2C SDA/SCL still emit no edges.
+20 kHz PWM does not flood the WebSocket; the duty-percent sync still works either way. I2C edges are opt-in the same way: `VELXIO_I2C_EDGES=1` (patch `0004-s3-i2c-pad-edges-opt-in`). The fixture NACKs the address (no slave), so frames are START, 0x78, NACK, STOP.
 
 ## Deviations and failures
 
@@ -175,8 +178,10 @@ LEDC edges are opt-in: set `VELXIO_LEDC_EDGES=1` (patch `0003-ledc-pad-edges-opt
 2. **INMP441 peak code reads 1.9% high at low SPL.** Explained by the 33 dBA equivalent input
    noise that the model adds on purpose; not a scaling error (RMS matches to 0.001 dB at all four
    levels).
-3. **ESP32-S3 I2C pads emit no edges.** GPIO toggle and LEDC (opt-in `VELXIO_LEDC_EDGES=1`) timing
-   pass. I2C pads produce no `gpio_change` events, so those rows cannot be measured yet.
+3. **S3 LEDC and I2C pad edges are opt-in** (`VELXIO_LEDC_EDGES=1`, `VELXIO_I2C_EDGES=1`). Off by
+   default so fast PWM / bus traffic does not flood the WebSocket. The I2C waveform is laid out on
+   the virtual clock after the register model has already finished the transfer, so it lags the
+   driver's view of it.
 4. **Frame dimensions are reported by the driver, not decoded from the JPEG.** The width/height
    in `CAM_FRAME` come from the frame buffer the driver filled from the sensor's configured
    window; the test does not decode the JPEG's SOF0 to confirm 320x240 independently.
