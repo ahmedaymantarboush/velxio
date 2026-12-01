@@ -79,6 +79,9 @@ Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c
 ## `cam_ov2640_i2c0`
 
 Variant of `cam_ov2640` with SCCB on I2C port 0 (legacy driver installed by the app, SDA 4 / SCL 5, `pin_sccb_sda = -1`, `sccb_i2c_port = 0`) because the QEMU S3 machine models only I2C0. No PSRAM, frame buffer in DRAM, 4MB-padded image. Output `out/cam_ov2640_i2c0.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0.compile.log`. UART lines as `cam_ov2640` (`CAM_INIT_OK`, `CAM_FRAME ...`, `CAM_FRAME_FAIL`).
+`CAM_FRAME` also prints a CRC32 of the whole frame (`crc=<hex>`), so the delivered bytes can be compared with the pushed JPEG.
+Result on libqemu lcdcam-v2 (`libqemu-xtensa-amd64-lcdcam-v2-1972baf1.so`, sha256 6529c317..., device commit cb05fde) with the 5731-byte 320x240 JPEG (host crc32 `d5a764c2`): `CAM_INIT_OK pid=0x0026`, then 28 frames in 15 s, `len=5731 jpeg_soi=ffd8 crc=d5a764c2` on every one, 0 failures. Frame bytes are identical to the pushed JPEG.
+On the earlier build (`9bf0ef99`) this same image printed `cam_hal: NO-EOI - JPEG end marker missing` and `CAM_FRAME_FAIL`; see `cam_ov2640_i2c0_dbg` below for the mechanism.
 
 ## Instrumented camera fixture: `cam_ov2640_i2c0_dbg`
 
@@ -89,6 +92,17 @@ Same as `cam_ov2640_i2c0` (esp32-camera on I2C port 0, no PSRAM, DRAM fb) with a
 Output `out/cam_ov2640_i2c0_dbg.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0_dbg.compile.log`.
 
 Observed on libqemu `a33cab3e` with the pushed 5731-byte JPEG (one run, 15 s): 343 VSYNC events, 6 EOF events, 6 takes, each take `fblen=2048 buf[0..3]=ffd8ffe0` then `cam_hal: NO-EOI - JPEG end marker missing`. Per frame: many `VSYNC state=1 cnt=0 fblen=0` events while the armed half-buffer already holds chunk 0 (`hb[0..3]=ffd8ffe0 hb[last4]=febde71f`), then exactly one `EOF state=1 cnt=0 fblen=0`, then one `VSYNC cnt=1 fblen=1024` whose half-buffer is all zeroes. So the driver advances the frame by one half-buffer per EOF and ends it on the next VSYNC: the frame stops at 2048 bytes (SOI + one zero chunk) and never reaches the FF D9 at byte 5729.
+Same run on lcdcam-v2 (cb05fde): 428 events, 300 VSYNC / 128 EOF, 28 takes, 28 frames, 0 failures. One frame, verbatim:
+```
+ev#20 EOF   state=1 cnt=0 frame_pos=0 fblen=0    slot=0 hb[0..3]=ffd8ffe0 hb[last4]=febde71f
+ev#21 EOF   state=1 cnt=1 frame_pos=0 fblen=1024 slot=1 hb[0..3]=f427abff hb[last4]=a47bf947
+ev#22 EOF   state=1 cnt=2 frame_pos=0 fblen=2048 slot=2 hb[0..3]=fbae27fc hb[last4]=e2bff91a
+ev#23 EOF   state=1 cnt=3 frame_pos=0 fblen=3072 slot=3 hb[0..3]=758ffafc hb[last4]=7dff00db
+ev#24 EOF   state=1 cnt=4 frame_pos=0 fblen=4096 slot=4 hb[0..3]=a91efe51 hb[last4]=30fed0cb
+ev#25 VSYNC state=1 cnt=5 frame_pos=0 fblen=5120 slot=5 hb[0..3]=ff00e7c1 hb[last4]=00000000
+CAMDBG take: fblen=6144 buf[0..3]=ffd8ffe0
+```
+So now the driver gets 5 EOFs (one per full 1024-byte chunk, `cnt` 0..4), then the VSYNC that ends the frame copies the sixth, short chunk (611 real bytes, rest zeroes) and `cam_take` trims 6144 to 5731 by finding FF D9 at byte 5729. The 4 ms frame-start delay after VSYNC in cb05fde is what lets the driver's VSYNC restart finish before data arrives.
 
 ## LCD_CAM descriptor dump fixture: `cam_lcdcam_dump`
 

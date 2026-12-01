@@ -4,6 +4,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_camera.h"
+#include "esp_rom_crc.h"
 #include "esp_log.h"
 #include "driver/i2c.h"
 
@@ -41,8 +42,9 @@ void app_main(void)
     for (int i = 0;; i++) {
         camera_fb_t *fb = esp_camera_fb_get();
         if (!fb) { printf("CAM_FRAME_FAIL\n"); vTaskDelay(pdMS_TO_TICKS(500)); continue; }
-        printf("CAM_FRAME n=%d %dx%d len=%u jpeg_soi=%02x%02x\n", i, fb->width, fb->height,
-               (unsigned)fb->len, fb->buf[0], fb->buf[1]);
+        printf("CAM_FRAME n=%d %dx%d len=%u jpeg_soi=%02x%02x crc=%08x\n", i, fb->width, fb->height,
+               (unsigned)fb->len, fb->buf[0], fb->buf[1],
+               (unsigned)esp_rom_crc32_le(0, fb->buf, fb->len));
         esp_camera_fb_return(fb);
         vTaskDelay(pdMS_TO_TICKS(500));
     }
