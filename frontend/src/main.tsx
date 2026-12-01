@@ -34,6 +34,8 @@ import './components/velxio-components/Ov2640Element';
 import './components/velxio-components/Ds3231Element';
 import './components/velxio-components/Pn532Element';
 import './components/velxio-components/GpsNeo6mElement';
+import './components/velxio-components/Inmp441Element';
+import './components/velxio-components/Max98357aElement';
 import './components/velxio-components/EPaperElement';
 import './components/velxio-components/Rcd1027Element';
 import App from './App.tsx';
