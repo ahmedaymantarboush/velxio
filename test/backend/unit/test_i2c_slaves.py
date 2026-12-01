@@ -1345,6 +1345,14 @@ class TestPn532Slave(unittest.TestCase):
         self.assertEqual(said[0]['page'], 4)
         self.assertEqual(said[0]['data'], 'CAFEBABE')
 
+    def test_crc_a_is_not_complemented(self):
+        """ISO/IEC 14443-3 Annex B: CRC_A has no final complement (CRC_B does).
+        30 00 carries 02 A8 and 50 00 carries 57 CD, the vectors every NFC
+        stack prints. The tab's iso14443a.ts holds the same two."""
+        from app.services.esp32_i2c_slaves import _pn532_with_crc_a
+        self.assertEqual(_pn532_with_crc_a(b'\x30\x00'), bytes([0x30, 0x00, 0x02, 0xA8]))
+        self.assertEqual(_pn532_with_crc_a(b'\x50\x00'), bytes([0x50, 0x00, 0x57, 0xCD]))
+
     def test_a_tag_that_answers_a_bad_crc_is_a_checksum_error(self):
         """Status 0x13 (UM0701-02 §7.1), not a mute tag: a broken tag part has
         to look broken, not absent."""
