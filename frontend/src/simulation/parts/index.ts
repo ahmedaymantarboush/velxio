@@ -12,6 +12,7 @@ import './GpsParts';
 import './MotorDriverParts';
 import './LogicGateParts';
 import './ProtocolParts';
+import './Rcd1027MotorPart';
 import './CustomChipPart';
 import './EPaperPart';
 // Side-effect: installs the runtime burnout monitor (P4) on the live solver.

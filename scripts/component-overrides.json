@@ -2962,6 +2962,28 @@
         "solder"
       ],
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/><path d=\"M8 32 H56 M32 32 V56\" stroke=\"#4caf50\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#4caf50\" stroke=\"#0b3d2e\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "rcd1027-motor",
+      "tagName": "velxio-rcd1027",
+      "name": "RCD1027 Coin Vibration Motor",
+      "category": "motors",
+      "description": "10 mm x 2.7 mm coin (ERM) vibration motor: 3 V rated, 11,000 rpm, about 1.0 G on a 100 g jig, 27 ohm winding",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1b1f24\" rx=\"6\"/><path d=\"M22 46 L22 52\" stroke=\"#c0392b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M42 46 L42 52\" stroke=\"#2b6fc0\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"30\" r=\"16\" fill=\"#c9ccd2\" stroke=\"#8d9299\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"30\" r=\"13\" fill=\"#e4e7ec\" stroke=\"#b4b9c0\"/><path d=\"M32 30 A10 10 0 0 1 32 20 Z\" fill=\"#5b6470\"/><circle cx=\"32\" cy=\"30\" r=\"2.5\" fill=\"#8d9299\"/><text x=\"32\" y=\"12\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#9be1ff\" font-weight=\"bold\">RCD1027</text></svg>",
+      "properties": [],
+      "defaultValues": {},
+      "pinCount": 2,
+      "tags": [
+        "rcd1027",
+        "1027",
+        "vibration motor",
+        "coin motor",
+        "erm",
+        "haptic",
+        "dc motor",
+        "pwm",
+        "actuator"
+      ]
     }
   ],
   "led": {
