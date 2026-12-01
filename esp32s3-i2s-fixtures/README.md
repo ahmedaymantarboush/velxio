@@ -56,7 +56,7 @@ For each of `tx_sine_16`, `tx_sine_24`, `tx_sine_32`, `rx_mic`:
 esp32-camera (component `espressif/esp32-camera ^2.0.0`, fetched by the IDF component manager), S3 LCD_CAM interface, OV2640, JPEG, QVGA 320x240. PSRAM off, frame buffer in internal DRAM (QEMU models no octal PSRAM).
 Pins: XCLK 15, SIOD 4, SIOC 5, D0..D7 = 11, 9, 8, 10, 12, 18, 17, 16, VSYNC 6, HREF 7, PCLK 13.
 UART: `CAM_START ...`, `CAM_INIT_OK pid=0x2642`, then every 0.5 s `CAM_FRAME n=<i> 320x240 len=<bytes> jpeg_soi=ffd8 crc=<hex>` (crc32 of the whole frame). Failure prints `CAM_INIT_FAIL` / `CAM_FRAME_FAIL`.
-Result on libqemu combined `libqemu-xtensa-s3i2c-lcdcam-4b742019.so` (sha256 70240ca4..., i2s + lcd-cam cb05fde + S3 I2C0/I2C1) with the 5731-byte JPEG (host crc32 `d5a764c2`), 40 s window: `CAM_INIT_OK pid=0x0026`, 79 frames, every one `len=5731 jpeg_soi=ffd8 crc=d5a764c2`, 0 failures. This is esp32-camera's default SCCB on I2C port 1, so the I2C1 model is what makes it work.
+Result on the final libqemu `.so` (sha256 5574f436...a69c, i2s + lcd-cam cb05fde + S3 I2C0/I2C1): 78 frames in 40 s, every one `len=5731 crc=d5a764c2`, 0 failures. On `libqemu-xtensa-s3i2c-lcdcam-4b742019.so` (sha256 70240ca4..., i2s + lcd-cam cb05fde + S3 I2C0/I2C1) with the 5731-byte JPEG (host crc32 `d5a764c2`), 40 s window: `CAM_INIT_OK pid=0x0026`, 79 frames, every one `len=5731 jpeg_soi=ffd8 crc=d5a764c2`, 0 failures. This is esp32-camera's default SCCB on I2C port 1, so the I2C1 model is what makes it work.
 Output: `out/cam_ov2640.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640.compile.log`. Build manually: `cd cam_ov2640 && idf.py set-target esp32s3 && idf.py build`.
 Note: cam_ov2640.flash.bin is also padded to 4MB (esptool merge_bin --fill-flash-size 4MB).
 
@@ -77,6 +77,7 @@ Loop every 3 s, one line per step:
 - `I2CF_PN532 tx=.. rx=.. bytes=..` (GetFirmwareVersion frame to 0x24, 8-byte read back)
 Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c_master_probe_port{0,1}.compile.log`.
 Result on the combined .so (I2C0 + I2C1): both ports identical. `I2CF_PROBE addr=0x30 ack=1`, 0x3c/0x24/0x50 `ack=0 err=ESP_ERR_NOT_FOUND`; SCCB write 0xff=0x01 OK; `I2CF_SCCB_READ PIDH val=0x26`, `PIDL val=0x42`; COM7 write/read 0x40; `I2CF_SCCB_TXRX reg=0x0a val=0x26`. Then `I2CF_SH1106 cmd AE=ESP_ERR_INVALID_STATE AF=ESP_ERR_INVALID_STATE` and `I2CF_PN532 tx=... rx=ESP_ERR_INVALID_STATE`, and the guest panics: `Guru Meditation Error: Core 0 panic'ed (StoreProhibited)`, EXCVADDR 0x00000000, PC 0x403782b0. That is the IDF `i2c_master` receive path after an address NACK (stale `contains_read`), not the model: the fixture does a receive from a NACKed address (0x3C / 0x24). Every line before it succeeds on both ports.
+On the final `.so` (sha256 5574f436...a69c) the same NACKed-address lines print and the run continues: no panic, port0 and port1 identical, SCCB read PIDH 0x26 / PIDL 0x42 on both.
 
 ## `cam_ov2640_i2c0`
 
