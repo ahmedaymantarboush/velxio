@@ -3,5 +3,9 @@
     "@types/node": "^25.3.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "dev:all": "bash ./run.sh",
+    "setup": "bash ./run.sh --setup"
   }
 }

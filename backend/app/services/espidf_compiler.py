@@ -38,6 +38,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable, Optional
 
 from app.core.hooks import materialize_library_scope, scope_retry_allowed
+from app.services import idf_discovery
 
 logger = logging.getLogger(__name__)
 
@@ -404,22 +405,50 @@ def _cmake_unsafe_name_part(rel_path: Path) -> str | None:
 def _idf_version_signature() -> str:
     """Snapshot of the ESP-IDF + arduino-esp32 toolchain version. Used to
     invalidate persistent build dirs after an upstream submodule bump (the
-    cached object files on disk are no longer ABI-compatible)."""
+    cached object files on disk are no longer ABI-compatible).
+
+    Every discovered IDF tree contributes its version, so a switch between
+    v5 and v6 (or an in-place upgrade of either) busts the cache exactly the
+    way an image rebuild used to.
+    """
     parts = []
-    idf_version_file = Path('/opt/esp-idf/version.txt')
-    if idf_version_file.exists():
-        parts.append(idf_version_file.read_text(encoding='utf-8').strip())
-    arduino_version_file = Path('/opt/arduino-esp32/version.txt')
-    if arduino_version_file.exists():
-        parts.append(arduino_version_file.read_text(encoding='utf-8').strip())
+    try:
+        for inst in idf_discovery.discover():
+            parts.append(f'{inst.path}={inst.version or "unknown"}')
+    except Exception:  # noqa: BLE001 — a cache key must never break a build
+        pass
+    for arduino_root in (os.environ.get('ARDUINO_ESP32_PATH', ''),
+                         os.environ.get('ARDUINO_ESP32_5_PATH', ''),
+                         '/opt/arduino-esp32', '/opt/arduino-esp32-3'):
+        if not arduino_root:
+            continue
+        arduino_version_file = Path(arduino_root) / 'version.txt'
+        if arduino_version_file.exists():
+            parts.append(
+                arduino_version_file.read_text(encoding='utf-8').strip()
+            )
     if not parts:
-        # Fall back to mtime of the IDF tree root — coarse but stable per
-        # image build.
-        try:
-            parts.append(str(int(Path('/opt/esp-idf').stat().st_mtime)))
-        except OSError:
-            parts.append('unknown')
+        parts.append('no-idf')
     return '|'.join(parts)
+
+
+def _discovered_python_env(idf_path: str) -> str | None:
+    """The python venv belonging to one IDF tree (None when unknown).
+
+    Uses the same discovery the backend's startup path uses, so the Windows
+    branch of ``_build_env`` can find a v6 venv without another hard-coded
+    directory name.
+    """
+    if not idf_path:
+        return None
+    try:
+        want = os.path.normcase(os.path.realpath(idf_path))
+        for inst in idf_discovery.discover():
+            if os.path.normcase(os.path.realpath(inst.path)) == want:
+                return inst.python_env
+    except OSError:
+        return None
+    return None
 
 
 # Type for live progress callback. Called from a worker thread for every
@@ -2271,15 +2300,30 @@ class ESPIDFCompiler:
 
     # Instance attributes resolved in __init__ (declared here so type
     # checkers see them without inferring through the discovery logic).
-    idf_path: str          # pinned ESP-IDF v4.4.7 tree (Arduino fallback)
+    idf_path: str          # pinned ESP-IDF v4.x tree (legacy Arduino fallback)
     idf5_path: str         # ESP-IDF v5.x tree (family default + only C6)
+    idf6_path: str         # ESP-IDF v6.x tree (newest major; pure-IDF default)
     arduino_path: str      # arduino-esp32 2.x core (IDF 4.4-based)
     arduino5_path: str     # arduino-esp32 3.x core (IDF 5.x-based)
     has_arduino: bool      # a usable 2.x core was found
     has_arduino5: bool     # a usable 3.x core was found
 
     def __init__(self):
-        self.idf_path = os.environ.get('IDF_PATH', '')
+        # Every ESP-IDF tree on this machine (v4, v5, v6, any layout), found by
+        # app.services.idf_discovery — the same module run.sh/run.ps1 ask, so
+        # the runner and the backend can never disagree about which IDF a
+        # build uses.
+        installs = idf_discovery.discover()
+        v6 = next((i for i in installs if i.major == 6), None)
+        v5 = next((i for i in installs if i.major == 5), None)
+        legacy = next((i for i in installs if i.major and i.major < 5), None)
+
+        self.idf_path = (
+            os.environ.get('IDF_PATH', '')
+            or os.environ.get('VELXIO_IDF_PATH', '')
+            or (legacy.path if legacy else '')
+            or (installs[0].path if installs else '')
+        )
         self.arduino_path = os.environ.get('ARDUINO_ESP32_PATH', '')
         self.has_arduino = bool(self.arduino_path) and os.path.isdir(self.arduino_path)
 
@@ -2308,24 +2352,13 @@ class ESPIDFCompiler:
                     self.has_arduino = True
                     break
 
-        # ── ESP-IDF v5.x root (IDF5-only targets: ESP32-C6) ─────────────
-        # The pinned v4.4.7 tree has no esp32c6 target, so C6 builds resolve
-        # a separate IDF v5.x install. Kept independent of self.idf_path so
-        # the classic targets keep building against the known-good 4.4 tree.
-        self.idf5_path = os.environ.get('IDF5_PATH', '')
-        if not self.idf5_path:
-            candidates5: list[str] = []
-            win55 = Path(r'C:\Espressif5.5\frameworks')
-            if win55.is_dir():
-                # Newest first when several v5 frameworks are installed.
-                candidates5 += sorted(
-                    (str(p) for p in win55.glob('esp-idf-v5*')), reverse=True
-                )
-            candidates5.append('/opt/esp-idf-v5')
-            for candidate in candidates5:
-                if os.path.isdir(candidate):
-                    self.idf5_path = candidate
-                    break
+        # ── ESP-IDF v5.x and v6.x roots ────────────────────────────────
+        # Both majors are discovered (see idf_discovery). v5 stays the tree
+        # Arduino-as-component builds use — the arduino-esp32 3.x core is
+        # built for IDF 5.x — while pure-IDF builds take v6 when it is
+        # installed. IDF5_PATH / IDF6_PATH override either one.
+        self.idf5_path = os.environ.get('IDF5_PATH', '') or (v5.path if v5 else '')
+        self.idf6_path = os.environ.get('IDF6_PATH', '') or (v6.path if v6 else '')
 
         if self.idf_path:
             logger.info(f'[espidf] IDF_PATH={self.idf_path}')
@@ -2336,9 +2369,13 @@ class ESPIDFCompiler:
         else:
             logger.warning('[espidf] IDF_PATH not set — ESP-IDF compilation unavailable')
         if self.idf5_path:
-            logger.info(f'[espidf] IDF v5.x (esp32c6): {self.idf5_path}')
+            logger.info(f'[espidf] IDF v5.x ({idf_discovery.idf_version(self.idf5_path) or "?"}): {self.idf5_path}')
         else:
-            logger.info('[espidf] IDF v5.x not found — esp32c6 compilation unavailable')
+            logger.info('[espidf] IDF v5.x not found — esp32c6 / Arduino builds need one')
+        if self.idf6_path:
+            logger.info(f'[espidf] IDF v6.x ({idf_discovery.idf_version(self.idf6_path) or "?"}): {self.idf6_path}')
+        else:
+            logger.info('[espidf] IDF v6.x not found — pure-IDF builds use v5.x')
 
         # ── arduino-esp32 3.x core (IDF 5.x-based) ──────────────────────
         # A separate install used for Arduino sketches on the v5.x path —
@@ -2591,9 +2628,20 @@ class ESPIDFCompiler:
         f = board_fqbn.lower()
         return 'esp32c5' in f or 'esp32-c5' in f
 
-    def _idf_root(self, use_idf5: bool) -> str:
-        """The ESP-IDF tree a compile builds against."""
-        return self.idf5_path if use_idf5 else self.idf_path
+    def _idf_root(self, use_idf5: bool, arduino_mode: bool = False) -> str:
+        """The ESP-IDF tree a compile builds against.
+
+        Modern builds (``use_idf5``, i.e. anything v5+) resolve to the newest
+        installed major — v6 when present, else v5 — except Arduino-as-
+        component builds, whose arduino-esp32 3.x core is built for IDF 5.x
+        and would refuse to configure against v6. Legacy builds keep the
+        pinned v4 tree in ``idf_path``.
+        """
+        if not use_idf5:
+            return self.idf_path
+        if arduino_mode:
+            return self.idf5_path or self.idf6_path or self.idf_path
+        return self.idf6_path or self.idf5_path or self.idf_path
 
     def _use_idf5(self, idf_target: str, arduino_mode: bool) -> bool:
         """Decide which IDF major this compile builds against.
@@ -2608,22 +2656,23 @@ class ESPIDFCompiler:
           a 3.x core they FALL BACK to v4.4.7 + the 2.x core (which is IDF
           4.4-based). Escape hatches: VELXIO_ARDUINO_IDF5=0 forces the
           v4.4 path even when a 3.x core exists; =1 forces v5.
-        - Pure-IDF builds (user code defines app_main) use v5 whenever the
-          v5 install exists, and fall back to v4.4 when it doesn't (OSS
-          self-host without the v5 install).
+        - Pure-IDF builds (user code defines app_main) use the newest
+          installed major (v6 when present, else v5), and fall back to v4
+          when neither exists (OSS self-host without a modern install).
         """
         if idf_target in self._IDF5_TARGETS:
             return True
         has_idf5 = bool(self.idf5_path) and os.path.isdir(self.idf5_path)
+        has_modern = has_idf5 or (bool(self.idf6_path) and os.path.isdir(self.idf6_path))
         if arduino_mode:
             override = os.environ.get('VELXIO_ARDUINO_IDF5', '')
             if override in ('1', 'true', 'True'):
-                return has_idf5
+                return has_modern
             if override in ('0', 'false', 'False'):
                 return False
             # Auto: prefer v5 + the 3.x core when both are present.
             return has_idf5 and self.has_arduino5
-        return has_idf5
+        return has_modern
 
     def _arduino_path_for(self, use_idf5: bool) -> str:
         """The arduino-esp32 core a build uses: the 3.x core on v5, the
@@ -5819,8 +5868,12 @@ class ESPIDFCompiler:
         if use_idf5 is None:
             use_idf5 = self._use_idf5(idf_target, arduino_mode)
         env = os.environ.copy()
-        idf_path = self._idf_root(use_idf5) or self.idf_path
+        idf_path = self._idf_root(use_idf5, arduino_mode) or self.idf_path
         is_idf5 = use_idf5
+        # The major actually in use (4, 5 or 6). Drives the python venv name
+        # (idf5.5_py3.10_env vs idf6.0_py3.12_env), the sdkconfig compatibility
+        # switches and the cache-busting signature.
+        idf_major = idf_discovery.idf_major(idf_path) or (5 if use_idf5 else 4)
         env['IDF_PATH'] = idf_path
         env['IDF_TARGET'] = idf_target
 
@@ -5879,8 +5932,10 @@ class ESPIDFCompiler:
                 # IDF_PYTHON_ENV_PATH is not trusted here — it points at
                 # whatever the 4.4 flow last used.
                 py_candidates: tuple[str | None, ...] = (
+                    os.environ.get(f'IDF{idf_major}_PYTHON_ENV_PATH'),
                     os.environ.get('IDF5_PYTHON_ENV_PATH'),
                     registered_py,
+                    _discovered_python_env(idf_path),
                     r'C:\Espressif\python_env\idf4.4_py3.10_env',
                 )
             else:
@@ -5992,7 +6047,7 @@ class ESPIDFCompiler:
                 # for idf5.5_py3.12_env and fail with "python doesn't
                 # exist"). Glob the env matching the chosen IDF major
                 # instead of trusting the name derivation.
-                ver_prefix = 'idf5.' if is_idf5 else 'idf4.'
+                ver_prefix = f'idf{idf_major}.'
                 # Newest first: when several envs exist (e.g. a stale one
                 # from an older base image beside the freshly created one),
                 # the highest python version is the one the image can run.
@@ -6472,6 +6527,22 @@ class ESPIDFCompiler:
                 # 2026-08-25/26).
                 '# Velxio: no interactive REPL on a cloud-built sketch\n'
                 'CONFIG_ESP_HOSTED_CLI_ENABLED=n\n'
+            )
+        # ESP-IDF v6 turns default compiler warnings into errors and rejects
+        # orphan linker sections. Third-party components (esp32-camera, user
+        # libraries) were written against v5, so relax both. Kconfig ignores
+        # symbols a given IDF version does not define, so this is safe to
+        # emit only when the tree in use is v6+.
+        try:
+            _root = self._idf_root(bool(use_idf5), arduino_mode)
+            _major = idf_discovery.idf_major(_root) if _root else None
+        except Exception:  # noqa: BLE001
+            _major = None
+        if _major and _major >= 6:
+            rendered += (
+                '\n# Velxio: ESP-IDF v6 compatibility\n'
+                'CONFIG_COMPILER_DISABLE_DEFAULT_ERRORS=y\n'
+                'CONFIG_COMPILER_ORPHAN_SECTIONS_WARNING=y\n'
             )
         return rendered
 
