@@ -395,11 +395,51 @@ def best_by_major(major: int) -> Optional[IdfInstall]:
 
 # ── CLI used by run.sh / run.ps1 ────────────────────────────────────────────
 
+_TOOLCHAIN_DIR_RE = re.compile(
+    r'[\\/]tools[\\/](xtensa-esp(?:32|32s2|32s3)?-elf|xtensa-esp-elf|riscv32-esp-elf)[\\/]')
+
+
+def _idf_tools_export(inst: IdfInstall) -> list[str]:
+    """PATH entries the IDF itself wants for THIS tree, via ``idf_tools.py export``.
+
+    Each IDF release pins exact toolchain versions (v5.x: esp-14.x, v6.1: esp-16.x);
+    globbing the tools dir picks up every installed version and cmake then rejects the
+    wrong one ("Tool doesn't match supported version"). Empty list when the tool fails
+    (tools for this IDF not installed yet), so the caller can fall back.
+    """
+    script = Path(inst.path) / 'tools' / 'idf_tools.py'
+    if not script.is_file():
+        return []
+    py = sys.executable
+    if inst.python_env:
+        cand = Path(inst.python_env) / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
+        if cand.exists():
+            py = str(cand)
+    env = {**os.environ, 'IDF_PATH': inst.path}
+    if inst.tools_path:
+        env['IDF_TOOLS_PATH'] = inst.tools_path
+    env.pop('MSYSTEM', None)
+    try:
+        out = subprocess.run([py, str(script), 'export', '--format', 'key-value'],
+                             capture_output=True, text=True, timeout=60, env=env)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    if out.returncode != 0:
+        return []
+    for line in out.stdout.splitlines():
+        if line.startswith('PATH='):
+            parts = line[len('PATH='):].split(os.pathsep)
+            return [x for x in parts if x and x not in ('$PATH', '%PATH%')]
+    return []
+
+
 def _path_entries(inst: IdfInstall) -> list[str]:
     """Directories to prepend to PATH so cmake finds the cross-compilers."""
-    out: list[str] = []
+    out: list[str] = _idf_tools_export(inst)
     tools = inst.tools_path
-    if tools:
+    if tools and not out:
+        # Fallback: no idf_tools export. Take only the NEWEST installed version of each tool
+        # (never all of them: an older toolchain first on PATH breaks the version check).
         t = Path(tools)
         for pattern in (
             'tools/xtensa-esp-elf/*/xtensa-esp-elf/bin',
@@ -411,12 +451,21 @@ def _path_entries(inst: IdfInstall) -> list[str]:
             'tools/ccache/*',
         ):
             try:
-                out.extend(str(p) for p in sorted(t.glob(pattern)) if p.is_dir())
+                hits = [str(p) for p in sorted(t.glob(pattern)) if p.is_dir()]
             except (OSError, ValueError):
                 continue
+            if hits:
+                out.append(hits[-1])
     if inst.python_env:
         out.insert(0, str(Path(inst.python_env) / ('Scripts' if _IS_WIN else 'bin')))
     return out
+
+
+def clean_path(entries: list[str]) -> str:
+    """The ambient PATH minus any other ESP toolchain dir and minus our own entries."""
+    keep = [p for p in os.environ.get('PATH', '').split(os.pathsep)
+            if p and not _TOOLCHAIN_DIR_RE.search(p) and p not in entries]
+    return os.pathsep.join(keep)
 
 
 def export_sh(inst: Optional[IdfInstall]) -> str:
@@ -432,8 +481,8 @@ def export_sh(inst: Optional[IdfInstall]) -> str:
         lines.append(f'export IDF_PYTHON_ENV_PATH={_sh(inst.python_env)}')
     entries = _path_entries(inst)
     if entries:
-        joined = os.pathsep.join(entries)
-        lines.append(f'export PATH={_sh(joined)}:"$PATH"')
+        joined = os.pathsep.join([e for e in entries + [clean_path(entries)] if e])
+        lines.append(f'export PATH={_sh(joined)}')
     return '\n'.join(lines)
 
 
