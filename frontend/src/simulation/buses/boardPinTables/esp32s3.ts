@@ -8,6 +8,7 @@
  * I2C0-1. The QEMU machine models only GP-SPI2 (picsimlab_spi id 0) and
  * I2C0 (esp32s3.c); the tables describe the silicon, not that engine.
  */
+import { ESP32_S3_CAM_HEADER_GPIOS } from '../../../data/esp32S3CamHeader';
 import type { BoardPinFunctions, ControllerDef } from '../pinFunctions';
 import { matrixTable, type PinRow } from './build';
 
@@ -90,20 +91,17 @@ export const ESP32S3_DEVKITC_TABLE: BoardPinFunctions = matrixTable({
 });
 
 /**
- * Freenove ESP32-S3-WROOM CAM: the 2 x 20 header breaks out GPIO0-19, 21, 35-48
- * minus none (pinout image ESP32S3_Pinout.png). 4,5,6,7,8,9,10,11,12,13,15,16,17,18
- * also carry the OV2640 (SIOD/SIOC/VSYNC/HREF/Y4/Y3/Y5/Y2/Y6/PCLK/XCLK/Y9/Y8/Y7),
- * 38/39/40 the SD_MMC lines. The Arduino build is the generic esp32s3 variant
- * (I2C0 default 8/9, SPI2 default 10-13), same as the DevKitC-1.
+ * ESP32-S3-CAM N16R8 (Fut Electronics): the 2 x 10 header pads are GPIO0, 4, 5, 6,
+ * 7, 10, 38-42, 47, 48, 43 (TXD), 44 (RXD) plus one unverified pad. 4/5/6/7/10 are
+ * also the OV2640 SIOD/SIOC/VSYNC/HREF/Y5 lines and 38/39/40 the SD_MMC CMD/CLK/D0
+ * lines, so a pad is the same copper as the internal signal. See
+ * src/data/esp32S3CamHeader.ts. Arduino build: generic esp32s3 variant.
  */
 export const ESP32S3_CAM_TABLE: BoardPinFunctions = matrixTable({
   controllers: esp32s3Controllers({ sda: 8, scl: 9, sck: 12, miso: 13, mosi: 11, ss: 10 }, false),
   ioMux: ESP32S3_IO_MUX,
-  boardPins: [
-    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 35, 36, 37, 38,
-    39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
-  ],
-  source: `${SOURCE}, Freenove_ESP32_S3_WROOM_Board ESP32S3_Pinout.png (FQBN esp32:esp32:esp32s3, CDC off).`,
+  boardPins: [...ESP32_S3_CAM_HEADER_GPIOS],
+  source: `${SOURCE}, store.fut-electronics.com ESP32-S3-CAM N16R8 product photo header (FQBN esp32:esp32:esp32s3, CDC off).`,
 });
 
 /** XIAO ESP32-S3: D0-D10 = GPIO1-6, 43, 44, 7-9, and the JTAG pads on the back

@@ -146,7 +146,7 @@ export function getDefaultOptionsForKind(kind: BoardKind): ESP32BoardOptions {
 /** What the module physically ships with, as declared by an overlay board
  *  (`ProBoardDef.defaultBoardOptions`). Empty for every OSS board. */
 const OSS_BORN_OPTIONS: Partial<Record<BoardKind, Partial<ESP32BoardOptions>>> = {
-  // Freenove ESP32-S3-WROOM CAM, N16R8: 8 MB octal PSRAM. (The 16 MB flash is
+  // ESP32-S3-CAM N16R8: 8 MB octal PSRAM. (The 16 MB flash is
   // left at the default 4 MB: the simulator pads the image to 4 MB minimum and
   // the user can raise it in the Tools menu.)
   'esp32-s3-cam': { psram: 'opi' },

@@ -266,8 +266,8 @@ export const BOARD_PIN_GROUPS: Record<AllBoardKinds, BoardPinGroup> = {
   },
   'esp32-s3-cam': {
     vcc: 3.3,
-    gnd: ['GND'],
-    vcc_pins: ['3V3'],
+    gnd: ['GND', 'GND.1'],
+    vcc_pins: ['3V3', '3V3.1'],
     aux: { volts: 5, pins: ['5V'] },
   },
   'xiao-esp32-s3': { vcc: 3.3, gnd: ['GND'], vcc_pins: ['3V3'], aux: { volts: 5, pins: ['5V'] } },

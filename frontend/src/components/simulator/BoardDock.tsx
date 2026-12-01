@@ -49,7 +49,7 @@ interface BoardDockProps {
  *  whose def declares builtInCamera. */
 function cameraFor(boardKind: string): { maxFrameBytes?: number } | null {
   if (boardKind === 'esp32-cam') return {};
-  // Freenove ESP32-S3-WROOM CAM: same S3 esp32-camera frame limit as the Sense.
+  // ESP32-S3-CAM N16R8: same S3 esp32-camera frame limit as the Sense.
   if (boardKind === 'esp32-s3-cam') return { maxFrameBytes: 14000 };
   // The S3 esp32-camera build allocates width*height/5 bytes for a QVGA JPEG
   // frame (15360) and stops copying at fb_size - one 1 KiB DMA half-buffer:
