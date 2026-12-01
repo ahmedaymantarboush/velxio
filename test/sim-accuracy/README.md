@@ -199,3 +199,14 @@ LEDC edges are opt-in: set `VELXIO_LEDC_EDGES=1` (patch `0003-ledc-pad-edges-opt
   LEDC averaging path, the I2S start-up silence and the missing PWM edge callbacks.
 - `projects/` - the `.vlx` canvases, including the S3 with and without the SH1106 and the four
   INMP441 SPL variants.
+
+## S3 I2C pad edges, multi-byte / read / repeated START / port 1 (`i2cEdges.mjs`)
+
+Start the server with `VELXIO_I2C_EDGES=1 VELXIO_ICOUNT_SHIFT=4`, then `node i2cEdges.mjs 0` and `node i2cEdges.mjs 1`.
+The `i2c_master_probe` fixture (port 0 and 1, SDA 8, SCL 9, 100 kHz, IDF v5.3.2 build) runs on `s3-parts`
+(SH1106 0x3C and PN532 0x24 wired, nothing at 0x30/0x50 on this bus). The test decodes START/STOP, bytes and
+ACK bits from the SDA/SCL pad edges (virtual-time stamps) and compares them with the firmware's own prints.
+11 rows per port, all pass on both ports: SCL 100.3 kHz; probe frames ACK/NACK as wired; 3-byte writes
+`78 00 ae`, `78 00 af`; 10-byte PN532 write; repeated START frame `78 00 Sr 79 <read>` with the master NACKing
+the last byte; the read byte on SDA equals the value the firmware printed; PN532 8-byte read equals the printed bytes.
+Measured on the lib built by `scripts/build-qemu.sh`'s patch sequence (clean build).
