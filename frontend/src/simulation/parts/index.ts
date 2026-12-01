@@ -13,6 +13,7 @@ import './MotorDriverParts';
 import './LogicGateParts';
 import './ProtocolParts';
 import './Rcd1027MotorPart';
+import './Pn532Part';
 import './CustomChipPart';
 import './EPaperPart';
 import './Sh1106Part';

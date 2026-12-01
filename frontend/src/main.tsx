@@ -32,6 +32,7 @@ import './components/velxio-components/RaspberryPi3Element';
 import './components/velxio-components/Bmp280Element';
 import './components/velxio-components/Ov2640Element';
 import './components/velxio-components/Ds3231Element';
+import './components/velxio-components/Pn532Element';
 import './components/velxio-components/GpsNeo6mElement';
 import './components/velxio-components/EPaperElement';
 import './components/velxio-components/Rcd1027Element';

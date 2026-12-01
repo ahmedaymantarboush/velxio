@@ -40,6 +40,8 @@ from app.services.esp32_i2c_slaves import (
     I2CWriteSink,
     MPU6050Slave,
     MPU6050_RULES,
+    PN532_RULES,
+    Pn532Slave,
     TabClock,
     find_build_times,
     parse_ad0,
@@ -1255,3 +1257,129 @@ if __name__ == '__main__':
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     sys.exit(0 if result.wasSuccessful() else 1)
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PN532 NFC reader (I2C) Tests
+# ══════════════════════════════════════════════════════════════════════════════
+
+# The bus vectors the tab model replays too (frontend/src/__tests__/
+# pn532-vectors.test.ts). The format is in the README next to the files; the
+# `cards` field is the tag in the reader's field (docs/nfc-air-spec.md §8).
+PN532_VECTORS = json.loads((VECTOR_DIR / 'pn532.json').read_text(encoding='utf-8'))
+PN532_ADDR = int(PN532_VECTORS['address'], 16)
+
+
+def pn532_frame(tfi: int, data) -> list:
+    """A frame as the host writes it (UM0701-02 §6.2.1.1), built here rather
+    than taken from the module so a test cannot agree with a broken builder."""
+    body = [tfi] + list(data)
+    return ([0x00, 0x00, 0xFF, len(body), (0x100 - len(body)) & 0xFF] + body
+            + [(0x100 - (sum(body) & 0xFF)) & 0xFF, 0x00])
+
+
+def pn532_write(slave, data) -> None:
+    """A frame as the host sends it: START for writing, the bytes, STOP."""
+    slave.handle_event(I2C_START_SEND)
+    for byte in data:
+        slave.handle_event(i2c_write(byte))
+    slave.handle_event(I2C_FINISH)
+
+
+def pn532_read(slave, n: int) -> list:
+    """A read phase: START for reading, n bytes (status first), STOP."""
+    slave.handle_event(I2C_START_RECV)
+    data = [slave.handle_event(I2C_READ) & 0xFF for _ in range(n)]
+    slave.handle_event(I2C_FINISH)
+    return data
+
+
+def pn532_response(slave, n: int = 64) -> list:
+    """The response frame behind the ACK: the status byte, the ACK, then the
+    frame the chip has for the command. Returns the frame's bytes (from 00 00
+    FF) so a test can look for D5 and the status without counting offsets."""
+    pn532_read(slave, 7)                      # the status byte and the ACK
+    got = pn532_read(slave, n)
+    for i in range(len(got) - 1):
+        if got[i] == 0x00 and got[i + 1] == 0xFF:
+            return got[i:]
+    return got
+
+
+class TestPn532Slave(unittest.TestCase):
+
+    def setUp(self):
+        self.slave = Pn532Slave(PN532_ADDR, cards=PN532_VECTORS['cards'])
+
+    def activate(self, slave=None):
+        """What every sketch does first: InListPassiveTarget with one target."""
+        pn532_write(slave or self.slave, pn532_frame(0xD4, [0x4A, 0x01, 0x00]))
+        return pn532_response(slave or self.slave)
+
+    def test_it_is_at_the_address_the_datasheet_gives(self):
+        """UM0701-02 §6.1.1.3: 0x48 as the 8-bit write address, so 0x24 here."""
+        self.assertEqual(PN532_ADDR, 0x24)
+
+    def test_the_frame_bytes_are_the_ones_the_vectors_say(self):
+        self.assertEqual(PN532_RULES['ack_frame'], [0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00])
+        self.assertEqual(PN532_RULES['firmware'], [0x32, 0x01, 0x06, 0x07])
+        self.assertEqual(PN532_VECTORS['format'], 1)
+        self.assertEqual(PN532_VECTORS['device'], 'pn532')
+        self.assertGreaterEqual(len(PN532_VECTORS['vectors']), 12)
+
+    def test_a_write_the_guest_makes_comes_back_to_the_tab(self):
+        """The tab owns the tag's memory, so the twin says what it wrote
+        (docs/nfc-air-spec.md §8). Without it the tag in the tab never learns
+        what the sketch stored."""
+        said = []
+        slave = Pn532Slave(PN532_ADDR, cards=PN532_VECTORS['cards'],
+                           owner='component-7', emit_fn=said.append)
+        self.activate(slave)
+        pn532_write(slave, pn532_frame(0xD4, [0x40, 0x01, 0xA2, 0x04, 0xCA, 0xFE, 0xBA, 0xBE]))
+        frame = pn532_response(slave, 12)
+        self.assertEqual(frame[4:7], [0xD5, 0x41, 0x00], f'{frame}')
+        self.assertEqual(len(said), 1, said)
+        self.assertEqual(said[0]['type'], 'nfc_tag_write')
+        self.assertEqual(said[0]['owner'], 'component-7')
+        self.assertEqual(said[0]['uid'], PN532_VECTORS['cards'][0]['uid'])
+        self.assertEqual(said[0]['page'], 4)
+        self.assertEqual(said[0]['data'], 'CAFEBABE')
+
+    def test_a_tag_that_answers_a_bad_crc_is_a_checksum_error(self):
+        """Status 0x13 (UM0701-02 §7.1), not a mute tag: a broken tag part has
+        to look broken, not absent."""
+        class Rotten(Pn532Slave):
+            def _ask(self, frame):
+                answer = super()._ask(frame)
+                if answer is None or not frame.startswith(b'\x30'):
+                    return answer
+                return answer[:-1] + bytes([answer[-1] ^ 0xFF])
+        slave = Rotten(PN532_ADDR, cards=PN532_VECTORS['cards'])
+        self.activate(slave)
+        pn532_write(slave, pn532_frame(0xD4, [0x40, 0x01, 0x30, 0x00]))
+        frame = pn532_response(slave, 12)
+        self.assertEqual(frame[4:7], [0xD5, 0x41, PN532_RULES['status']['checksum']], f'{frame}')
+
+    def test_two_tags_in_the_field_are_a_collision_and_not_a_quiet_pick(self):
+        """docs/nfc-air-spec.md §7: byte-level anticollision cannot resolve a
+        real bit collision, so no target is reported."""
+        slave = Pn532Slave(PN532_ADDR, cards=PN532_VECTORS['cards'] * 2)
+        pn532_write(slave, pn532_frame(0xD4, [0x4A, 0x01, 0x00]))
+        frame = pn532_response(slave)
+        self.assertEqual(frame[4:7], [0xD5, 0x4B, 0x00], f'{frame}')
+
+
+def _pn532_vector_case(vector: dict, flavour: str):
+    def case(self):
+        cards = vector['cards'] if 'cards' in vector else PN532_VECTORS['cards']
+        slave = Pn532Slave(PN532_ADDR, cards=cards)
+        replay_vector(self, slave, vector, flavour)
+    case.__doc__ = f'{vector["name"]} ({flavour})'
+    return case
+
+
+for _flavour in ('stop-start', 'repeated-start'):
+    for _n, _vector in enumerate(PN532_VECTORS['vectors'], start=1):
+        setattr(TestPn532Slave,
+                f'test_vector_{_n:02d}_{_flavour.replace("-", "_")}',
+                _pn532_vector_case(_vector, _flavour))

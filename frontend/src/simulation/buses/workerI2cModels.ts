@@ -25,6 +25,7 @@ export const WORKER_I2C_MODELS: ReadonlySet<string> = new Set([
   'ds3231',
   'ssd1306',
   'pcf8574',
+  'pn532',
   'i2c-write-sink',
   'custom-chip',
 ]);

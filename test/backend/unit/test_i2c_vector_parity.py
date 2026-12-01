@@ -39,6 +39,8 @@ from app.services.esp32_i2c_slaves import (
     DS3231Slave,
     MPU6050_RULES,
     MPU6050Slave,
+    PN532_RULES,
+    Pn532Slave,
 )
 
 from . import test_i2c_slaves as replayers
@@ -92,6 +94,9 @@ TWINS = {
     'bmp280': (BMP280Slave, 'TestBMP280Slave', _bmp280_rules),
     'ds1307': (DS1307Slave, 'TestDS1307Slave', _ds1307_rules),
     'ds3231': (DS3231Slave, 'TestDS3231Slave', _ds3231_rules),
+    # Not a register file at all: a command/response chip whose rules are the
+    # frame bytes, the command codes and the statuses a driver branches on.
+    'pn532': (Pn532Slave, 'TestPn532Slave', lambda: replayers.rules_as_json(PN532_RULES)),
 }
 
 # Models in esp32_i2c_slaves.py with no register file to hold to vectors: the
