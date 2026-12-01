@@ -1,0 +1,541 @@
+{
+  "_comment": "Bus vectors for the PN532 NFC reader in I2C mode, shared by the tab model (frontend/src/simulation/parts/Pn532Part.ts, vitest) and the worker's twin (backend/app/services/esp32_i2c_slaves.py, pytest). The format is in README.md next to this file; the one extension is `cards`, the tags the reader's field holds (docs/nfc-air-spec.md \u00a78), which a vector may override to run with an empty field. Frame and status facts are UM0701-02 (PN532 User Manual, rev 02); the tag's answers are the NTAG21x command set.",
+  "format": 1,
+  "device": "pn532",
+  "address": "24",
+  "rules": {
+    "address": 36,
+    "status_ready": 1,
+    "ack_frame": [
+      0,
+      0,
+      255,
+      0,
+      255,
+      0
+    ],
+    "nack_frame": [
+      0,
+      0,
+      255,
+      255,
+      0,
+      0
+    ],
+    "error_frame": [
+      0,
+      0,
+      255,
+      1,
+      255,
+      127,
+      129,
+      0
+    ],
+    "firmware": [
+      50,
+      1,
+      6,
+      7
+    ],
+    "tfi_host": 212,
+    "tfi_pn532": 213,
+    "commands": {
+      "get_firmware_version": 2,
+      "sam_configuration": 20,
+      "rf_configuration": 50,
+      "in_list_passive_target": 74,
+      "in_data_exchange": 64,
+      "in_communicate_thru": 66,
+      "in_deselect": 68,
+      "in_release": 82
+    },
+    "status": {
+      "ok": 0,
+      "timeout": 1,
+      "checksum": 19,
+      "invalid_context": 39
+    },
+    "sam_modes": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "brty_type_a_106": 0
+  },
+  "cards": [
+    {
+      "uid": "04A1B2C3D4E5F6",
+      "atqa": "4400",
+      "sak": "00",
+      "pages": [
+        "04A1B29F",
+        "D4E5F6C7",
+        "48000000",
+        "E1103F00",
+        "0300FE00",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "FF000000",
+        "00000000",
+        "FFFFFFFF",
+        "00000000"
+      ],
+      "pwd": "FFFFFFFF",
+      "pack": "0000",
+      "auth": false
+    }
+  ],
+  "vectors": [
+    {
+      "name": "power-on: GetFirmwareVersion is acknowledged, then answers PN532 v1.6 with type A, type B and ISO18092 support",
+      "spec": "UM0701-02 \u00a77.2.2 (D5 03 IC Ver Rev Support: IC 0x32 for the PN532; Support bit 0 ISO/IEC 14443 Type A, bit 1 Type B, bit 2 ISO18092) and \u00a76.2.4 (RDY=1, the ACK frame, then the response frame).",
+      "driver": "Adafruit_PN532::getFirmwareVersion (Adafruit_PN532.cpp) and libnfc's pn53x_check_communication both start here.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 02 FE D4 02 2A 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 14,
+          "expect": "01 00 00 FF 06 FA D5 03 32 01 06 07 E8 00"
+        }
+      ]
+    },
+    {
+      "name": "SAMConfiguration in Normal mode is acknowledged and answered with D5 15",
+      "spec": "UM0701-02 \u00a77.2.10: D4 14 Mode [Timeout] [IRQ] -> D5 15. Adafruit sends 01 14 01 (Normal, 0x14 x 50 ms, IRQ driven).",
+      "driver": "Adafruit_PN532::SAMConfig",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 05 FB D4 14 01 14 01 02 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 10,
+          "expect": "01 00 00 FF 02 FE D5 15 16 00"
+        }
+      ]
+    },
+    {
+      "name": "InListPassiveTarget activates the tag in the field: seven-byte UID, resolved over both cascade levels",
+      "spec": "UM0701-02 \u00a77.3.5: D5 4B NbTg Tg SENS_RES(2) SEL_RES(1) NFCIDLength NFCID1[]. The UID comes from ISO/IEC 14443-3 \u00a76.4.4 anticollision at cascade level 1 (cascade tag 0x88) and level 2.",
+      "driver": "Adafruit_PN532::readPassiveTargetID (InListPassiveTarget, MaxTg 1, BrTy 0x00)",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 23,
+          "expect": "01 00 00 FF 0F F1 D5 4B 01 01 44 00 00 07 04 A1 B2 C3 D4 E5 F6 CA 00"
+        }
+      ]
+    },
+    {
+      "name": "InListPassiveTarget with nothing in the field answers NbTg = 0",
+      "spec": "UM0701-02 \u00a77.3.5: NbTg is the number of targets activated, minimum 0.",
+      "cards": [],
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 11,
+          "expect": "01 00 00 FF 03 FD D5 4B 00 E0 00"
+        }
+      ]
+    },
+    {
+      "name": "InDataExchange READ of page 0 answers the sixteen bytes the tag holds there",
+      "spec": "UM0701-02 \u00a77.3.8: D4 40 Tg DataOut -> D5 41 Status DataIn; the status is 0x00 on success. NTAG21x READ (0x30) returns four pages (NTAG21x datasheet 10.2).",
+      "driver": "Adafruit_PN532::mifareclassic_ReadDataBlock(0, buf) after readPassiveTargetID",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 23,
+          "expect": "01 00 00 FF 0F F1 D5 4B 01 01 44 00 00 07 04 A1 B2 C3 D4 E5 F6 CA 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF 05 FB D4 40 01 30 00 BB 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 27,
+          "expect": "01 00 00 FF 13 ED D5 41 00 04 A1 B2 9F D4 E5 F6 C7 48 00 00 00 E1 10 3F 00 06 00"
+        }
+      ]
+    },
+    {
+      "name": "InDataExchange WRITE stores the page, answers 0x0A, and the next READ reads the new bytes back",
+      "spec": "UM0701-02 \u00a77.3.8; NTAG21x WRITE (0xA2) acknowledges with 0x0A and the page holds what was written (NTAG21x datasheet 10.3).",
+      "driver": "Adafruit_PN532::mifareclassic_WriteDataBlock(4, data)",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 23,
+          "expect": "01 00 00 FF 0F F1 D5 4B 01 01 44 00 00 07 04 A1 B2 C3 D4 E5 F6 CA 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF 09 F7 D4 40 01 A2 04 CA FE BA BE 05 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 12,
+          "expect": "01 00 00 FF 04 FC D5 41 00 0A E0 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF 05 FB D4 40 01 30 04 B7 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 27,
+          "expect": "01 00 00 FF 13 ED D5 41 00 CA FE BA BE 00 00 00 00 00 00 00 00 00 00 00 00 AA 00"
+        }
+      ]
+    },
+    {
+      "name": "InDataExchange with a target number nobody activated is 0x27",
+      "spec": "UM0701-02 \u00a77.3.8: 'If the target number is unknown, the PN532 returns a specific error code (Status = 0x27)'.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 05 FB D4 40 02 30 00 BA 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 11,
+          "expect": "01 00 00 FF 03 FD D5 41 27 C3 00"
+        }
+      ]
+    },
+    {
+      "name": "a frame whose LCS does not add up is not acknowledged at all, and the status byte stays 0",
+      "spec": "UM0701-02 \u00a76.2.1.1: LEN + LCS must be 0x00. A frame the chip cannot trust never reaches the ACK of \u00a76.2.1.3, so a driver's sendCommandCheckAck times out.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 02 FB D4 02 2A 00"
+        },
+        {
+          "op": "get",
+          "n": 1,
+          "expect": "00"
+        }
+      ]
+    },
+    {
+      "name": "the status byte is polled alone first, and the frame is still there for the read that follows",
+      "spec": "UM0701-02 \u00a76.2.4: the host reads the status byte and, when RDY is 1, the rest of the frame before the STOP. A one-byte poll is not a frame read.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 02 FE D4 02 2A 00"
+        },
+        {
+          "op": "get",
+          "n": 1,
+          "expect": "01"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 14,
+          "expect": "01 00 00 FF 06 FA D5 03 32 01 06 07 E8 00"
+        }
+      ]
+    },
+    {
+      "name": "a STOP in the middle of the ACK loses the rest of that frame, and the response behind it is intact",
+      "spec": "UM0701-02 \u00a76.2.4: 'If an I2C STOP condition is sent before a complete frame is read, the remaining bytes are lost.'",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 02 FE D4 02 2A 00"
+        },
+        {
+          "op": "get",
+          "n": 3,
+          "expect": "01 00 00"
+        },
+        {
+          "op": "get",
+          "n": 14,
+          "expect": "01 00 00 FF 06 FA D5 03 32 01 06 07 E8 00"
+        }
+      ]
+    },
+    {
+      "name": "a NACK from the host asks for the last response again",
+      "spec": "UM0701-02 \u00a76.2.1.4: the NACK frame (00 00 FF FF 00 00) is host to PN532 only and asks for the retransmission of the last response frame.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 02 FE D4 02 2A 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 14,
+          "expect": "01 00 00 FF 06 FA D5 03 32 01 06 07 E8 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF FF 00 00"
+        },
+        {
+          "op": "get",
+          "n": 14,
+          "expect": "01 00 00 FF 06 FA D5 03 32 01 06 07 E8 00"
+        }
+      ]
+    },
+    {
+      "name": "InRelease turns the field off, and the next InListPassiveTarget finds the same tag again",
+      "spec": "UM0701-02 \u00a77.3.11: D4 52 Tg -> D5 53 Status; the target is released and the RF field is switched off. ISO/IEC 14443-3: a field cycle puts the tag back to IDLE.",
+      "steps": [
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 23,
+          "expect": "01 00 00 FF 0F F1 D5 4B 01 01 44 00 00 07 04 A1 B2 C3 D4 E5 F6 CA 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF 03 FD D4 52 01 D9 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 11,
+          "expect": "01 00 00 FF 03 FD D5 53 00 D8 00"
+        },
+        {
+          "op": "write",
+          "data": "00 00 FF 04 FC D4 4A 01 00 E1 00"
+        },
+        {
+          "op": "get",
+          "n": 7,
+          "expect": "01 00 00 FF 00 FF 00"
+        },
+        {
+          "op": "get",
+          "n": 23,
+          "expect": "01 00 00 FF 0F F1 D5 4B 01 01 44 00 00 07 04 A1 B2 C3 D4 E5 F6 CA 00"
+        }
+      ]
+    }
+  ]
+}

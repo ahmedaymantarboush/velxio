@@ -27,6 +27,7 @@ import './components/velxio-components/MotorDriverElements';
 import './components/velxio-components/Ntag215Element';
 import './components/velxio-components/OpAmpElements';
 import './components/velxio-components/PiPicoWElement';
+import './components/velxio-components/Pn532Element';
 import './components/velxio-components/PowerElements';
 import './components/velxio-components/RaspberryPi3Element';
 import './components/velxio-components/RaspberryPi4Element';

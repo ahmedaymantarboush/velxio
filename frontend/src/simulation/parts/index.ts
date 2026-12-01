@@ -12,6 +12,7 @@ import './GpsParts';
 import './MotorDriverParts';
 import './LogicGateParts';
 import './ProtocolParts';
+import './Pn532Part';
 import './CustomChipPart';
 import './EPaperPart';
 // NTAG215 NFC tag: sits on the NFC air, no pins.
