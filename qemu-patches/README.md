@@ -89,3 +89,11 @@ the patch files alone carries the same frame fix as this binary.
 declared `clock_freq_khz = 40000` (the XTAL), so CCOUNT ticked at 40 MHz while IDF and the ROM
 delay loop assume 160 MHz. Every CCOUNT-based delay ran 4x long (`esp_rom_delay_us(1000)` took
 4.5 ms; FreeRTOS tick delays likewise). Now 160000. `scripts/build-qemu.sh` applies it by default.
+
+## LEDC pad edges (opt-in)
+
+`0003-ledc-pad-edges-opt-in.patch` (top-level, after 0002): with `VELXIO_LEDC_EDGES=1` in the QEMU
+process environment, each LEDC channel runs a virtual-clock timer (period from the timer frequency,
+high time from the duty) and puts the level on every pad whose GPIO-matrix output select is that
+channel's signal (73 + channel on the S3) through the same `picsimlab_write_pin` path as GPIO
+writes. Default off. Measured: 1000 Hz, 25% duty gives 1.0000 ms period and 0.2503 ms high.

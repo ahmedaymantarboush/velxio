@@ -1,0 +1,196 @@
+--- a/hw/misc/esp32c3_ledc.c
++++ b/hw/misc/esp32c3_ledc.c
+@@ -4,6 +4,66 @@
+ #include "qapi/error.h"
+ #include "hw/irq.h"
+ #include "hw/misc/esp32c3_ledc.h"
++#include "qemu/timer.h"
++
++typedef struct LedcEdgeCtx {
++    Esp32C3LEDCState *s;
++    int ch;
++} LedcEdgeCtx;
++
++static void ledc_edge_set(Esp32C3LEDCState *s, int ch, int level)
++{
++    if (s->edge_level[ch] != level) {
++        s->edge_level[ch] = level;
++        qemu_set_irq(s->ledc_edge[0], (ch << 1) | level);
++    }
++}
++
++/* Waveform of one channel: high for duty% of each period of its timer, on the
++ * virtual clock. Phase 0 = start of period (output high), phase 1 = duty over. */
++static void ledc_edge_cb(void *opaque)
++{
++    LedcEdgeCtx *c = opaque;
++    Esp32C3LEDCState *s = c->s;
++    int ch = c->ch;
++    int tmr = s->channel_conf0_reg[ch] & 3;
++    double fr = s->freq[tmr];
++    if (fr <= 0.0) {
++        return;
++    }
++    int64_t period = (int64_t)(1e9 / fr);
++    int64_t high = (int64_t)(period * (double)s->duty[ch] / 100.0);
++    int64_t now = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL);
++    if (s->edge_phase[ch] == 0) {
++        ledc_edge_set(s, ch, 1);
++        s->edge_phase[ch] = 1;
++        timer_mod_ns(s->edge_timer[ch], now + high);
++    } else {
++        ledc_edge_set(s, ch, 0);
++        s->edge_phase[ch] = 0;
++        timer_mod_ns(s->edge_timer[ch], now + (period > high ? period - high : 1));
++    }
++}
++
++/* (Re)start a channel after its duty changed. 0% and 100% are constant levels. */
++static void ledc_edge_restart(Esp32C3LEDCState *s, int ch)
++{
++    if (!s->edges_enabled) {
++        return;
++    }
++    timer_del(s->edge_timer[ch]);
++    int tmr = s->channel_conf0_reg[ch] & 3;
++    if (s->freq[tmr] == 0 || s->duty[ch] <= 0.0f) {
++        ledc_edge_set(s, ch, 0);
++        return;
++    }
++    if (s->duty[ch] >= 100.0f) {
++        ledc_edge_set(s, ch, 1);
++        return;
++    }
++    s->edge_phase[ch] = 0;
++    timer_mod_ns(s->edge_timer[ch], qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL));
++}
+ 
+ #define ESP32C3_LEDC_REGS_SIZE (A_LEDC_CONF_REG + 4)
+ 
+@@ -111,6 +171,7 @@
+         ledn = (addr - A_LEDC_CH0_DUTY_REG) / 0x14; 
+         led_set_intensity(&s->led[ledn], esp32c3_ledc_get_percent(s, value, ledn));
+         qemu_set_irq(s->ledc_sync[0], (0x5000 | (ledn << 8) | led_get_intensity(&s->led[ledn])));
++        ledc_edge_restart(s, ledn);
+         break;
+     }
+ 
+@@ -128,6 +189,17 @@
+     for (int i = 0; i < ESP32C3_LEDC_CHANNEL_CNT; i++) {
+         qdev_realize(DEVICE(&s->led[i]), NULL, &error_fatal);
+     }
++    s->edges_enabled = getenv("VELXIO_LEDC_EDGES") && getenv("VELXIO_LEDC_EDGES")[0] == '1';
++    if (s->edges_enabled) {
++        for (int i = 0; i < ESP32C3_LEDC_CHANNEL_CNT; i++) {
++            LedcEdgeCtx *c = g_new0(LedcEdgeCtx, 1);
++            c->s = s;
++            c->ch = i;
++            s->edge_ctx[i] = c;
++            s->edge_level[i] = -1;
++            s->edge_timer[i] = timer_new_ns(QEMU_CLOCK_VIRTUAL, ledc_edge_cb, c);
++        }
++    }
+ }
+ 
+ static void esp32c3_ledc_init(Object *obj)
+@@ -135,6 +207,7 @@
+     Esp32C3LEDCState *s = ESP32C3_LEDC(obj);
+     SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
+     qdev_init_gpio_out_named(DEVICE(s), s->ledc_sync, ESP32C3_LEDC_SYNC, 1);
++    qdev_init_gpio_out_named(DEVICE(s), s->ledc_edge, ESP32C3_LEDC_EDGE, 1);
+     memory_region_init_io(&s->iomem, obj, &esp32c3_ledc_ops, s,
+                           TYPE_ESP32C3_LEDC, ESP32C3_LEDC_REGS_SIZE);
+     sysbus_init_mmio(sbd, &s->iomem);
+--- a/include/hw/misc/esp32c3_ledc.h
++++ b/include/hw/misc/esp32c3_ledc.h
+@@ -5,6 +5,7 @@
+ #include "hw/registerfields.h"
+ #include "hw/misc/esp32c3_reg.h"
+ #include "hw/misc/led.h"
++#include "qemu/timer.h"
+ 
+ #define TYPE_ESP32C3_LEDC "misc.esp32c3.ledc"
+ #define ESP32C3_LEDC(obj) OBJECT_CHECK(Esp32C3LEDCState, (obj), TYPE_ESP32C3_LEDC)
+@@ -22,11 +23,21 @@
+     float duty[ESP32C3_LEDC_CHANNEL_CNT];
+     LEDState led[ESP32C3_LEDC_CHANNEL_CNT];
+     qemu_irq ledc_sync[1];
++    /* Opt-in pad waveform (env VELXIO_LEDC_EDGES=1): one QEMU virtual-clock timer
++     * per channel drives the output level; each change is raised on ledc_edge as
++     * (channel << 1 | level) so the machine can put it on the pad. */
++    qemu_irq ledc_edge[1];
++    bool edges_enabled;
++    QEMUTimer *edge_timer[ESP32C3_LEDC_CHANNEL_CNT];
++    int edge_phase[ESP32C3_LEDC_CHANNEL_CNT];
++    int edge_level[ESP32C3_LEDC_CHANNEL_CNT];
++    void *edge_ctx[ESP32C3_LEDC_CHANNEL_CNT];
+ } Esp32C3LEDCState;
+ 
+ REG32(LEDC_CONF_REG, 0xD0)
+ 
+ #define ESP32C3_LEDC_SYNC "esp32c3_ledc_sync"
++#define ESP32C3_LEDC_EDGE "esp32c3_ledc_edge"
+ 
+ #define LEDC_REG_GROUP(name, base) \
+     REG32(name ## _CONF0_REG, (base)) \
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -1213,6 +1213,25 @@
+     if (picsimlab_dir_pin) picsimlab_dir_pin(-1, dir);
+ }
+ 
++extern void picsimlab_pad_write(int gpio, int level);
++
++/* Opt-in LEDC pad waveform (VELXIO_LEDC_EDGES=1): every pad whose GPIO-matrix
++ * output select is this channel's signal (LEDC_LS_SIG_OUT0_IDX = 73 + ch) follows
++ * the channel's level. */
++static void esp32s3_ledc_edge_irq(void *opaque, int n, int v)
++{
++    int ch = v >> 1, level = v & 1;
++    if (!picsimlab_s3_soc) {
++        return;
++    }
++    Esp32GpioState *g = &picsimlab_s3_soc->gpio.parent;
++    for (int pin = 0; pin < 49; pin++) {
++        if ((g->gpio_out_sel[pin] & 0x1FF) == (uint32_t)(73 + ch)) {
++            picsimlab_pad_write(pin, level);
++        }
++    }
++}
++
+ /* Host serial-monitor input injection for the S3. The shared
+  * qemu_picsimlab_uart_receive() in esp32_picsimlab.c targets the classic-ESP32
+  * global_s, which is NULL under the S3 machine; route through the S3 SoC's own
+@@ -1337,6 +1356,8 @@
+         sysbus_mmio_map_overlap(SYS_BUS_DEVICE(ledc), 0, DR_REG_LEDC_BASE, 1);
+         qdev_connect_gpio_out_named(ledc, ESP32C3_LEDC_SYNC, 0,
+             qemu_allocate_irq(esp32s3_picsimlab_sync_irq, NULL, 0));
++        qdev_connect_gpio_out_named(ledc, ESP32C3_LEDC_EDGE, 0,
++            qemu_allocate_irq(esp32s3_ledc_edge_irq, NULL, 0));
+         picsimlab_s3_ledc = ESP32C3_LEDC(ledc);
+     }
+ 
+--- a/hw/xtensa/esp32_picsimlab.c
++++ b/hw/xtensa/esp32_picsimlab.c
+@@ -456,6 +456,21 @@
+    picsimlab_dir_pin(n, dir);
+ }
+ 
++/* Put a level on a pad that a peripheral (not the GPIO output latch) drives.
++ * `gpio` is the chip pin number; the host sees it under its pinmap slot. */
++void picsimlab_pad_write(int gpio, int level)
++{
++   if (!pinmap) {
++      return;
++   }
++   for (int slot = 1; slot < (pinmap[0] + 1); slot++) {
++      if (pinmap[slot] == gpio) {
++         picsimlab_write_pin(slot, level);
++         return;
++      }
++   }
++}
++
+ /* Wire an ESP GPIO device (esp32 or esp32s3 — same TYPE_ESP32_GPIO lineage) to
+  * the picsimlab pin callbacks using the registered pinmap. Reused by the
+  * esp32s3-picsimlab machine so the S3 shares the exact same irq/handler state

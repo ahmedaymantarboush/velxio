@@ -1,87 +1,87 @@
 {
  "start": "GPIO_TOGGLE_START pin=4 half_us=1000 period_us=2000 hz=500 ledc_gpio=5 ledc_hz=1000 ledc_duty_pct=25",
  "g4": {
-  "n": 5309,
-  "high": 1.0008052569706212,
-  "low": 1.0007227490580157,
-  "period": 2.0016052891066716,
-  "hz": 499.5989995841318
+  "n": 3068,
+  "high": 1.0008035172863872,
+  "low": 1.0006753794002394,
+  "period": 2.0016125870841472,
+  "hz": 499.59717802172287
  },
  "g5": {
-  "n": 1,
-  "high": null,
-  "low": null,
-  "period": null,
-  "hz": null
+  "n": 6140,
+  "high": 0.25025599999999615,
+  "low": 0.7495169876221535,
+  "period": 1.0000159999999993,
+  "hz": 999.9840002559965
  },
  "g4wall": {
-  "n": 5309,
-  "high": 0.8145817633783697,
-  "low": 0.8366993217761141,
-  "period": 1.644704108556316,
-  "hz": 608.0121006554651
+  "n": 3068,
+  "high": 1.366731898238869,
+  "low": 1.4034550195566537,
+  "period": 2.761904761904762,
+  "hz": 362.0689655172414
  },
  "g5wall": {
-  "n": 1,
-  "high": null,
-  "low": null,
-  "period": null,
-  "hz": null
+  "n": 6140,
+  "high": 0.5076898012382187,
+  "low": 0.8749837133550337,
+  "period": 1.3814923427826806,
+  "hz": 723.8548988159739
  },
  "rows": [
   {
    "name": "S3 GPIO toggle: high time = 1000 us from esp_rom_delay_us",
    "expected": 1,
-   "measured": 1.0008052569706212,
+   "measured": 1.0008035172863872,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 0.0805256970621171,
+   "errPct": 0.08035172863871676,
    "pass": true
   },
   {
    "name": "S3 GPIO toggle: low time = 1000 us",
    "expected": 1,
-   "measured": 1.0007227490580157,
+   "measured": 1.0006753794002394,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 0.07227490580157259,
+   "errPct": 0.06753794002394287,
    "pass": true
   },
   {
    "name": "S3 GPIO toggle: period = 2000 us",
    "expected": 2,
-   "measured": 2.0016052891066716,
+   "measured": 2.0016125870841472,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 0.08026445533357851,
+   "errPct": 0.08062935420736217,
    "pass": true
   },
   {
    "name": "S3 GPIO toggle: frequency = 500 Hz",
    "expected": 500,
-   "measured": 499.5989995841318,
+   "measured": 499.59717802172287,
    "unit": "Hz",
    "tol": "5.0%",
-   "errPct": 0.08020008317364499,
+   "errPct": 0.08056439565542632,
    "pass": true
   },
   {
    "name": "S3 LEDC output: period = 1 ms (1000 Hz)",
    "expected": 1,
-   "measured": null,
+   "measured": 1.0000159999999993,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": null,
-   "pass": false
+   "errPct": 0.0015999999999349868,
+   "pass": true
   },
   {
    "name": "S3 LEDC output: high time = 250 us at 25% duty",
    "expected": 0.25,
-   "measured": null,
+   "measured": 0.25025599999999615,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": null,
-   "pass": false
+   "errPct": 0.10239999999845928,
+   "pass": true
   }
  ]
 }

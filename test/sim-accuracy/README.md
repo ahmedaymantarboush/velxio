@@ -149,8 +149,8 @@ to each `gpio_change` message and `Esp32Bridge.ts` uses it for `onPinChangeWithT
 | GPIO 4 low time | 1.000 ms | 1.0007 ms | 5% | pass |
 | GPIO 4 period | 2.000 ms | 2.0016 ms | 5% | pass |
 | GPIO 4 frequency | 500 Hz | 499.6 Hz | 5% | pass |
-| GPIO 5 LEDC period | 1.000 ms | no edges | 5% | FAIL (not measurable) |
-| GPIO 5 LEDC high time | 0.250 ms | no edges | 5% | FAIL (not measurable) |
+| GPIO 5 LEDC period | 1.000 ms | 1.0000 ms (with `VELXIO_LEDC_EDGES=1`) | 5% | pass |
+| GPIO 5 LEDC high time | 0.250 ms | 0.2503 ms (with `VELXIO_LEDC_EDGES=1`) | 5% | pass |
 
 How it got there (same firmware, same edges):
 
@@ -161,8 +161,8 @@ How it got there (same firmware, same edges):
 | 160 MHz patch + `-icount 4` | 1.0008 ms |
 
 Timing the same edges by host arrival time under `-icount 4` gives 0.81 ms high, so the virtual stamps are what make the measurement honest.
-LEDC edges are not emitted: the LEDC peripheral drives the pad through the GPIO matrix inside QEMU and
-`picsimlab_write_pin` is not called for it (same for I2C SDA/SCL, zero edges).
+LEDC edges are opt-in: set `VELXIO_LEDC_EDGES=1` (patch `0003-ledc-pad-edges-opt-in`). Off by default so a
+20 kHz PWM does not flood the WebSocket; the duty-percent sync still works either way. I2C SDA/SCL still emit no edges.
 
 ## Deviations and failures
 
@@ -175,9 +175,8 @@ LEDC edges are not emitted: the LEDC peripheral drives the pad through the GPIO 
 2. **INMP441 peak code reads 1.9% high at low SPL.** Explained by the 33 dBA equivalent input
    noise that the model adds on purpose; not a scaling error (RMS matches to 0.001 dB at all four
    levels).
-3. **ESP32-S3 peripheral pins emit no edges.** GPIO toggle timing passes (see the S3 section). LEDC
-   and I2C pads produce no `gpio_change` events, so those rows cannot be measured until QEMU
-   reports peripheral-driven pad levels.
+3. **ESP32-S3 I2C pads emit no edges.** GPIO toggle and LEDC (opt-in `VELXIO_LEDC_EDGES=1`) timing
+   pass. I2C pads produce no `gpio_change` events, so those rows cannot be measured yet.
 4. **Frame dimensions are reported by the driver, not decoded from the JPEG.** The width/height
    in `CAM_FRAME` come from the frame buffer the driver filled from the sensor's configured
    window; the test does not decode the JPEG's SOF0 to confirm 320x240 independently.
