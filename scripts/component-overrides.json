@@ -2821,6 +2821,38 @@
       }
     },
     {
+      "$comment": "1.3\" SH1106 I2C OLED module (GND/VCC/SCL/SDA); velxio-sh1106-i2c native element. 132x64 RAM behind a 128-column glass (2-column offset), page addressing only, 0xAD/0x8B DC-DC control. Behaviour: simulation/parts/Sh1106Part.ts.",
+      "id": "sh1106",
+      "tagName": "velxio-sh1106-i2c",
+      "name": "SH1106 OLED 1.3\" (I2C)",
+      "category": "displays",
+      "pinCount": 4,
+      "tags": [
+        "sh1106",
+        "oled",
+        "display",
+        "i2c",
+        "4-pin",
+        "1.3",
+        "0x3c",
+        "u8g2",
+        "adafruit sh110x"
+      ],
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#025caf\" rx=\"6\"/><text x=\"32\" y=\"13\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#fff\">GND VCC SCL SDA</text><circle cx=\"18\" cy=\"18\" r=\"1.6\" fill=\"#b4aeab\"/><circle cx=\"27\" cy=\"18\" r=\"1.6\" fill=\"#c08540\"/><circle cx=\"37\" cy=\"18\" r=\"1.6\" fill=\"#009e9b\"/><circle cx=\"46\" cy=\"18\" r=\"1.6\" fill=\"#007adb\"/><rect x=\"6\" y=\"23\" width=\"52\" height=\"33\" rx=\"1.5\" fill=\"#0c0e13\" stroke=\"#3a3f4a\" stroke-width=\"0.8\"/><rect x=\"9\" y=\"26\" width=\"46\" height=\"23\" fill=\"#05070a\"/><path d=\"M6 29 L58 23 L58 26 L6 33 Z\" fill=\"#fff\" opacity=\"0.05\"/><text x=\"32\" y=\"36\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#9be1ff\" font-weight=\"bold\">SH1106</text><text x=\"32\" y=\"44\" text-anchor=\"middle\" font-size=\"4.5\" font-family=\"monospace\" fill=\"#9be1ff\">1.3in I2C</text></svg>",
+      "properties": [
+        {
+          "name": "i2cAddress",
+          "type": "string",
+          "defaultValue": "0x3c",
+          "control": "text",
+          "description": "I2C address (0x3C with SA0 low, 0x3D with SA0 high)"
+        }
+      ],
+      "defaultValues": {
+        "i2cAddress": "0x3c"
+      }
+    },
+    {
       "$comment": "Velxio-native passive: full 830-point breadboard. id matches the wokwi part type (wokwi-breadboard strips to 'breadboard') so wokwi zip import/export works with no alias. Internal 5-hole strips + power rails are joined in NetlistBuilder/traceDetailed via utils/breadboardNets.ts.",
       "id": "breadboard",
       "tagName": "velxio-breadboard",

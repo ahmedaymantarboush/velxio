@@ -44,6 +44,7 @@ const KEYWORDS: Record<string, string> = {
   // ── Displays ────────────────────────────────────────────────────────────
   ssd1306: 'oled display screen monochrome 128x64 i2c spi',
   'ssd1306-i2c-4pin': 'oled display screen monochrome 128x64 i2c 4 pin',
+  sh1106: 'oled display screen monochrome 128x64 1.3 inch i2c 4 pin sh1106 u8g2 sh110x',
   lcd1602: 'lcd display screen character text 16x2 hd44780 liquidcrystal parallel',
   'lcd1602-i2c': 'lcd display screen character text 16x2 hd44780 liquidcrystal i2c',
   lcd2004: 'lcd display screen character text 20x4 hd44780 liquidcrystal parallel',
