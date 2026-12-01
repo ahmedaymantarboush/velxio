@@ -153,7 +153,11 @@ PartSimulationRegistry.register(RCD1027_METADATA_ID, {
       const resolver = getPinResolver?.('+') ?? null;
       const level = resolver?.getCurrentState?.() === 'HIGH' ? 1 : 0;
       const high = resolver?.getCurrentVoltage?.() ?? LOGIC_VOLTS;
-      const volts = (Number.isFinite(duty) ? duty : level) * (high > 0 ? high : LOGIC_VOLTS);
+      // analogWrite(pin, 255) is a plain HIGH on a real core (the timer is
+      // disconnected), so the pin's PWM value reads 0 while the pin is held
+      // high: a duty of 0 says nothing, the level does.
+      const share = Number.isFinite(duty) && duty > 0 ? duty : level;
+      const volts = share * (high > 0 ? high : LOGIC_VOLTS);
       return rcd1027SteadySpeed(volts);
     };
 
