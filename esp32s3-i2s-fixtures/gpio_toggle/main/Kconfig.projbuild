@@ -1,0 +1,17 @@
+menu "GPIO toggle fixture"
+    config TOGGLE_GPIO
+        int "GPIO toggled by the firmware"
+        default 4
+    config TOGGLE_HALF_US
+        int "Half period in microseconds"
+        default 1000
+    config LEDC_GPIO
+        int "GPIO driven by LEDC"
+        default 5
+    config LEDC_HZ
+        int "LEDC frequency Hz"
+        default 1000
+    config LEDC_DUTY_PCT
+        int "LEDC duty percent"
+        default 25
+endmenu

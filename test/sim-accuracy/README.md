@@ -134,6 +134,35 @@ ESP32-S3-CAM board, OV3660 over the LCD_CAM peripheral, QVGA JPEG request.
 | JPEG start-of-image marker | 0xFFD8 | 0xFFD8 | exact | pass |
 | Frame payload non-empty | > 100 B | 4139-4484 B | - | pass |
 
+### ESP32-S3 GPIO toggle timing (toggleS3.mjs) - NOT RUN, fixture unbuilt
+
+A fixture for this case was written (`esp32s3-i2s-fixtures/gpio_toggle`) but could not be built
+here: this environment has no ESP-IDF and no `xtensa-esp32s3-elf` toolchain (`which idf.py` is
+empty; nothing named `esp-idf`, `export.sh` or `xtensa-esp32s3-elf-gcc` exists on disk), so
+`build_gpio_toggle.sh` has not produced `out/gpio_toggle.flash.bin`. `toggleS3.mjs` refuses to run
+without that image and exits 2, so there are no rows for this case.
+
+The fixture toggles GPIO 4 with `esp_rom_delay_us(1000)` - expected 1 ms high, 1 ms low, 2 ms
+period, 500 Hz - and drives GPIO 5 from LEDC at 1000 Hz / 25% duty, expected 1 ms period and
+250 us high. It prints those constants on UART0 (`GPIO_TOGGLE_START ...`). Once the image exists,
+`node toggleS3.mjs` measures the edges the simulator reports and fills the same table format as
+the cases above.
+
+A fixture alone would not make the number trustworthy yet: S3 GPIO edges do reach the scope feed,
+but they are stamped with the host's wall clock, not simulated time.
+`frontend/src/simulation/Esp32Bridge.ts` handles `gpio_change` with
+`this.onPinChangeWithTime?.(pin, state, performance.now())`, and its comment there says "QEMU
+virtual time isn't surfaced across the WebSocket today". AVR edges are stamped from the emulated
+CPU's cycle count, which is why the AVR rows above agree to 0.001%. Host jitter is larger than the
+1 ms half period this case wants to measure, so the S3 measurement needs a virtual timestamp
+carried in the `gpio_change` message from the QEMU side and used in the bridge - a QEMU and
+backend change, not a frontend-only one.
+
+Peripheral-driven pins emit no edges at all today: with the I2C master fixture running on the S3
+and its transactions completing, a 10 s run recorded zero edges on SDA 8 and SCL 9, and the LEDC
+motor fixture recorded zero edges on GPIO 5 over 9 s at 20 kHz. The hook itself works - the same
+runs recorded edges on pins 27-32, 43 and 44.
+
 ## Deviations and failures
 
 1. **LED forward voltage is low.** The red LED model settles at Vf = 1.856 V where a typical
@@ -145,13 +174,11 @@ ESP32-S3-CAM board, OV3660 over the LCD_CAM peripheral, QVGA JPEG request.
 2. **INMP441 peak code reads 1.9% high at low SPL.** Explained by the 33 dBA equivalent input
    noise that the model adds on purpose; not a scaling error (RMS matches to 0.001 dB at all four
    levels).
-3. **ESP32-S3 GPIO toggle timing is not tested.** No S3 fixture toggles a GPIO slowly enough to
-   measure, and the S3 LEDC output does not emit per-edge callbacks: with a 20 kHz PWM running on
-   GPIO 5 for 9 s, the pin-change hook recorded zero edges on that pin (it does fire for other
-   pins, so the hook itself works). The S3 PWM pin reaches the analog engine as a duty-averaged
-   source, which is why the average-voltage checks pass while edge timing cannot be measured.
-   GPIO toggle timing is covered on the AVR path instead. Measuring S3 edge timing needs either a
-   firmware fixture that toggles a GPIO with known cycle counts, or an edge stream for PWM pins.
+3. **ESP32-S3 GPIO toggle timing is not measured.** The fixture is written but could not be
+   built here (no ESP-IDF or Xtensa toolchain), and even with it the S3 edge timestamps are host
+   wall clock rather than simulated time. Details and the code references are in the S3 toggle
+   section above. GPIO toggle timing is covered on the AVR path instead, where the timestamps are
+   exact.
 4. **Frame dimensions are reported by the driver, not decoded from the JPEG.** The width/height
    in `CAM_FRAME` come from the frame buffer the driver filled from the sensor's configured
    window; the test does not decode the JPEG's SOF0 to confirm 320x240 independently.
@@ -160,6 +187,7 @@ ESP32-S3-CAM board, OV3660 over the LCD_CAM peripheral, QVGA JPEG request.
 
 - `simlib.mjs` - open the real app, import a `.vlx` through the toolbar, stub `/compile`, click
   Run, read the electrical store, screenshot, and build pass/fail rows.
+- `toggleS3.mjs` - the S3 GPIO/LEDC edge timing test (needs the unbuilt fixture image).
 - `analog.mjs`, `rc.mjs`, `toggle.mjs`, `pwm.mjs`, `i2c.mjs`, `mic.mjs`, `sd.mjs`, `cam.mjs` -
   one per case group; each writes `results-*.json`.
 - `gen.py` - writes the analog, RC and toggle `.vlx` projects; `hexgen.py` - hand-assembles the
