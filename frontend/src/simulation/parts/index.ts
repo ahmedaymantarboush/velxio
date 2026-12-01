@@ -14,5 +14,7 @@ import './LogicGateParts';
 import './ProtocolParts';
 import './CustomChipPart';
 import './EPaperPart';
+// NTAG215 NFC tag: sits on the NFC air, no pins.
+import '../nfc/Ntag215Part';
 // Side-effect: installs the runtime burnout monitor (P4) on the live solver.
 import './runtimeBurnout';

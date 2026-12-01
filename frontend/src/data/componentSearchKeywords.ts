@@ -75,6 +75,7 @@ const KEYWORDS: Record<string, string> = {
   'rotary-dialer': 'rotary dial phone telephone pulse retro',
   'ir-receiver': 'infrared receiver remote control ir nec',
   'ir-remote': 'infrared remote control handset ir nec',
+  ntag215: 'nfc ntag215 ntag tag rfid sticker card nxp ndef 13.56mhz pn532 type 2',
 
   // ── Output ──────────────────────────────────────────────────────────────
   led: 'led light diode indicator lamp',

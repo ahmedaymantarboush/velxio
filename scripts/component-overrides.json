@@ -2946,6 +2946,115 @@
       ]
     },
     {
+      "$comment": "Passive NFC Forum Type 2 tag. It has no pins and connects to nothing: it answers on simulation/nfc/nfcAir, so a PN532 with its field on finds it wherever either sits on the canvas. The silicon is simulation/nfc/Ntag215.ts.",
+      "id": "ntag215",
+      "tagName": "velxio-ntag215",
+      "name": "NTAG215 NFC Tag",
+      "category": "communication",
+      "description": "NXP NTAG215 NFC tag (ISO 14443-3A, 7-byte UID, 540 bytes, 504 user). No pins: place it next to a PN532 and the reader finds it. Supports READ, FAST_READ, WRITE, GET_VERSION, PWD_AUTH, lock bits, OTP and NDEF read and write.",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"32\" cy=\"32\" r=\"28\" fill=\"#f4f1ea\" stroke=\"#9aa3ad\" stroke-width=\"2\"/><rect x=\"14\" y=\"14\" width=\"36\" height=\"36\" rx=\"5\" fill=\"none\" stroke=\"#b9b2a3\"/><rect x=\"20\" y=\"20\" width=\"24\" height=\"24\" rx=\"4\" fill=\"none\" stroke=\"#b9b2a3\"/><rect x=\"28\" y=\"28\" width=\"8\" height=\"8\" rx=\"1\" fill=\"#1c1c1c\"/><text x=\"32\" y=\"58\" text-anchor=\"middle\" font-size=\"6\" font-family=\"monospace\" fill=\"#5b5547\">NTAG215</text></svg>",
+      "properties": [
+        {
+          "name": "uid",
+          "type": "string",
+          "defaultValue": "04A1B2C3D4E5F6",
+          "control": "text",
+          "description": "7-byte UID, 14 hex characters. The first byte is 04 for NXP and is never 88.",
+          "label": "UID"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "defaultValue": "",
+          "control": "text",
+          "description": "Leave empty to be heard by every reader. Set a name to be heard only by readers carrying the same one.",
+          "label": "Channel"
+        },
+        {
+          "name": "ndefType",
+          "type": "string",
+          "defaultValue": "none",
+          "control": "select",
+          "options": [
+            "none",
+            "text",
+            "uri"
+          ],
+          "description": "NDEF record the tag starts with",
+          "label": "NDEF record"
+        },
+        {
+          "name": "ndefText",
+          "type": "string",
+          "defaultValue": "",
+          "control": "text",
+          "description": "Text, or the URI, of the starting NDEF record",
+          "label": "NDEF value"
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "defaultValue": "",
+          "control": "text",
+          "description": "Empty for no password. Otherwise 8 hex characters: PWD_AUTH then protects page 4 and up.",
+          "label": "Password (hex)"
+        },
+        {
+          "name": "pack",
+          "type": "string",
+          "defaultValue": "0000",
+          "control": "text",
+          "description": "2-byte password acknowledge, 4 hex characters",
+          "label": "PACK (hex)"
+        },
+        {
+          "name": "protect",
+          "type": "string",
+          "defaultValue": "write",
+          "control": "select",
+          "options": [
+            "write",
+            "readwrite"
+          ],
+          "description": "What the password protects",
+          "label": "Password protects"
+        },
+        {
+          "name": "locked",
+          "type": "boolean",
+          "defaultValue": false,
+          "control": "checkbox",
+          "description": "Lock the whole tag read-only (static and dynamic lock bits set)",
+          "label": "Read-only"
+        }
+      ],
+      "defaultValues": {
+        "uid": "04A1B2C3D4E5F6",
+        "channel": "",
+        "ndefType": "none",
+        "ndefText": "",
+        "password": "",
+        "pack": "0000",
+        "protect": "write",
+        "locked": false
+      },
+      "pinCount": 0,
+      "tags": [
+        "ntag215",
+        "ntag",
+        "nfc",
+        "rfid",
+        "tag",
+        "sticker",
+        "ndef",
+        "nxp",
+        "13.56mhz",
+        "iso14443",
+        "type 2",
+        "pn532"
+      ]
+    },
+    {
       "id": "junction",
       "tagName": "velxio-junction",
       "name": "Junction",
