@@ -1,0 +1,99 @@
+From e333c8a67840eba7fce4a0faa4ec9f5320c268b7 Mon Sep 17 00:00:00 2001
+From: Velxio-LCD-CAM <noreply@example.invalid>
+Date: Tue, 1 Dec 2026 10:42:06 +0200
+Subject: [PATCH 2/2] hw/xtensa: wire LCD_CAM into esp32s3-picsimlab and the
+ camera export shim
+
+Maps LCD_CAM at 0x60041000 (irq source 24) bound to GDMA, and makes
+velxio_push_camera_frame() deliver to it when registered.
+---
+ hw/misc/velxio_camera_export.c | 13 +++++++++++++
+ hw/xtensa/esp32s3.c            | 17 +++++++++++++++++
+ 2 files changed, 30 insertions(+)
+
+diff --git a/hw/misc/velxio_camera_export.c b/hw/misc/velxio_camera_export.c
+index d18e654..0535d05 100644
+--- a/hw/misc/velxio_camera_export.c
++++ b/hw/misc/velxio_camera_export.c
+@@ -20,13 +20,17 @@
+ #include "qom/object.h"
+ #include "qemu/main-loop.h"
+ #include "hw/misc/esp32_i2s_cam.h"
++#include "hw/misc/esp32s3_lcd_cam.h"
+ 
+ /* Single global pointer: the ESP32 SoC creates exactly one I²S camera
+  * device per machine, so a global is sufficient. Set during machine
+  * init in esp32_picsimlab.c just after the device is instantiated. */
+ static Esp32I2sCamState *g_velxio_i2s_cam = NULL;
+ 
++static Esp32s3LcdCamState *g_velxio_lcd_cam = NULL;
++
+ void velxio_register_i2s_cam(Esp32I2sCamState *s);
++void velxio_register_lcd_cam(Esp32s3LcdCamState *s);
+ void velxio_push_camera_frame(const uint8_t *buf, size_t len);
+ 
+ void velxio_register_i2s_cam(Esp32I2sCamState *s)
+@@ -34,9 +38,18 @@ void velxio_register_i2s_cam(Esp32I2sCamState *s)
+     g_velxio_i2s_cam = s;
+ }
+ 
++void velxio_register_lcd_cam(Esp32s3LcdCamState *s)
++{
++    g_velxio_lcd_cam = s;
++}
++
+ /* Exported. The Python worker holds the iothread lock around the call. */
+ void velxio_push_camera_frame(const uint8_t *buf, size_t len)
+ {
++    if (g_velxio_lcd_cam) {
++        esp32s3_lcd_cam_push_frame(g_velxio_lcd_cam, buf, len);
++        return;
++    }
+     if (!g_velxio_i2s_cam) {
+         qemu_log_mask(LOG_GUEST_ERROR,
+                       "velxio_push_camera_frame: i2s_cam not registered "
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 0adbf08..8bad1d9 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -66,6 +66,7 @@
+ #include "hw/misc/esp32s3_ds.h"
+ #include "hw/timer/esp32s3_timg.h"
+ #include "hw/timer/esp32s3_systimer.h"
++#include "hw/misc/esp32s3_lcd_cam.h"
+ #include "hw/gpio/esp32s3_gpio.h"
+ #include "hw/misc/esp32s3_xts_aes.h"
+ #include "hw/misc/esp32s3_pms.h"
+@@ -1024,6 +1025,7 @@ void uart_receive(void *opaque, const uint8_t *buf, int size);
+ /* GPSPI2 general-SPI controller for SPI displays (hw/ssi/esp32s3_gpspi.c). */
+ #define TYPE_ESP32S3_GPSPI "ssi.esp32s3.gpspi"
+ 
++extern void velxio_register_lcd_cam(Esp32s3LcdCamState *s);
+ static Esp32s3SocState *picsimlab_s3_soc = NULL;
+ static uint32_t picsimlab_s3_scratch[256];
+ /* LEDC (PWM) + SARADC (ADC): the S3 reuses the C3 device models. Kept as
+@@ -1327,6 +1329,21 @@ static void esp32s3_picsimlab_machine_init(MachineState *machine)
+         picsimlab_set_apin_waveform_override = esp32s3_picsimlab_set_apin_waveform;
+     }
+ 
++    /* LCD_CAM (camera side, @ 0x60041000): DVP receive through GDMA IN
++     * (PERI_SEL 5). Frames come from velxio_push_camera_frame(), which the
++     * export shim forwards here when the machine has no ESP32 I2S camera.
++     * The plain esp32s3 machine leaves this base unimplemented. */
++    {
++        DeviceState *lcdcam = qdev_new(TYPE_ESP32S3_LCD_CAM);
++        object_property_set_link(OBJECT(lcdcam), "gdma", OBJECT(&ss->gdma),
++                                 &error_abort);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(lcdcam), &error_fatal);
++        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(lcdcam), 0, DR_REG_LCD_CAM_BASE, 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(lcdcam), 0,
++            qdev_get_gpio_in(DEVICE(&ss->intmatrix), ETS_LCD_CAM_INTR_SOURCE));
++        velxio_register_lcd_cam(ESP32S3_LCD_CAM(lcdcam));
++    }
++
+     /* SENS stub — the RTC ADC controller the IDF oneshot driver actually
+      * polls; without it analogRead() busy-waits forever (see ops above). */
+     {
+-- 
+2.34.1
+
