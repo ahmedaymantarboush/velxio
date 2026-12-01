@@ -958,6 +958,27 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         b'-drive', f'file={firmware_path},if=mtd,format=raw'.encode(),
     ]
 
+    # Onboard microSD on the SDMMC host (dwc_sdmmc, already in the machine):
+    # QEMU attaches a card only when given an `if=sd` drive. The image must be
+    # a power-of-two size, so a short FAT image is padded with zeros.
+    sd_path = None
+    _sd_b64 = cfg.get('sd_image_b64')
+    if _sd_b64 and 'esp32c3' not in machine:
+        try:
+            sd_bytes = base64.b64decode(_sd_b64)
+            size = 1 << 20
+            while size < len(sd_bytes):
+                size <<= 1
+            sd_bytes = sd_bytes + b'\0' * (size - len(sd_bytes))
+            _sdf = tempfile.NamedTemporaryFile(suffix='.img', delete=False)
+            _sdf.write(sd_bytes)
+            _sdf.close()
+            sd_path = _sdf.name
+            args_list.extend([b'-drive', f'file={sd_path},if=sd,format=raw'.encode()])
+            _log(f'SD card: {size // 1024} KiB image on the SDMMC host')
+        except Exception as e:  # noqa: BLE001
+            _log(f'SD image rejected: {e!r}')
+
     # External PSRAM on the ESP32-S3 machines. QEMU models it only when -m is
     # given, and as QUAD unless ssi_psram.is_octal is set: an octal-PSRAM
     # build (N16R8, N8R8, ...) otherwise dies in cpu_start with "octal_psram:

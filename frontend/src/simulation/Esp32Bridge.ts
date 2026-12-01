@@ -497,6 +497,11 @@ export class Esp32Bridge {
           sensors: withHostClock(this._pendingSensors),
           wifi_enabled: this.wifiEnabled,
           ...(this.psramMode === 'opi' ? { psram: 'opi' } : {}),
+          // Onboard microSD on the chip's own SDMMC host: the card image rides
+          // with the start so the worker can attach it as the SD drive.
+          // (Harmless on a board that only wires the slot over SPI: the drive is
+          // attached, nothing talks to it.)
+          ...(this.sdImageB64 ? { sd_image_b64: this.sdImageB64 } : {}),
         },
       });
     };
