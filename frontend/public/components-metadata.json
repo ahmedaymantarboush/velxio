@@ -1548,6 +1548,38 @@
       ]
     },
     {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#025caf\" rx=\"6\"/><text x=\"32\" y=\"13\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#fff\">GND VCC SCL SDA</text><circle cx=\"18\" cy=\"18\" r=\"1.6\" fill=\"#b4aeab\"/><circle cx=\"27\" cy=\"18\" r=\"1.6\" fill=\"#c08540\"/><circle cx=\"37\" cy=\"18\" r=\"1.6\" fill=\"#009e9b\"/><circle cx=\"46\" cy=\"18\" r=\"1.6\" fill=\"#007adb\"/><rect x=\"6\" y=\"23\" width=\"52\" height=\"33\" rx=\"1.5\" fill=\"#0c0e13\" stroke=\"#3a3f4a\" stroke-width=\"0.8\"/><rect x=\"9\" y=\"26\" width=\"46\" height=\"23\" fill=\"#05070a\"/><path d=\"M6 29 L58 23 L58 26 L6 33 Z\" fill=\"#fff\" opacity=\"0.05\"/><text x=\"32\" y=\"36\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#9be1ff\" font-weight=\"bold\">SH1106</text><text x=\"32\" y=\"44\" text-anchor=\"middle\" font-size=\"4.5\" font-family=\"monospace\" fill=\"#9be1ff\">1.3in I2C</text></svg>",
+      "tags": [
+        "sh1106",
+        "oled",
+        "display",
+        "i2c",
+        "4-pin",
+        "1.3",
+        "0x3c",
+        "u8g2",
+        "adafruit sh110x"
+      ],
+      "properties": [
+        {
+          "name": "i2cAddress",
+          "type": "string",
+          "defaultValue": "0x3c",
+          "control": "text",
+          "description": "I2C address (0x3C with SA0 low, 0x3D with SA0 high)"
+        }
+      ],
+      "defaultValues": {
+        "i2cAddress": "0x3c"
+      },
+      "pinCount": 4,
+      "$comment": "1.3\" SH1106 I2C OLED module (GND/VCC/SCL/SDA); velxio-sh1106-i2c native element. 132x64 RAM behind a 128-column glass (2-column offset), page addressing only, 0xAD/0x8B DC-DC control. Behaviour: simulation/parts/Sh1106Part.ts.",
+      "id": "sh1106",
+      "tagName": "velxio-sh1106-i2c",
+      "name": "SH1106 OLED 1.3\" (I2C)",
+      "category": "displays"
+    },
+    {
       "id": "ssd1306",
       "tagName": "wokwi-ssd1306",
       "name": "SSD1306 OLED",
@@ -2530,6 +2562,28 @@
       ]
     },
     {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1b1f24\" rx=\"6\"/><path d=\"M22 46 L22 52\" stroke=\"#c0392b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><path d=\"M42 46 L42 52\" stroke=\"#2b6fc0\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><circle cx=\"32\" cy=\"30\" r=\"16\" fill=\"#c9ccd2\" stroke=\"#8d9299\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"30\" r=\"13\" fill=\"#e4e7ec\" stroke=\"#b4b9c0\"/><path d=\"M32 30 A10 10 0 0 1 32 20 Z\" fill=\"#5b6470\"/><circle cx=\"32\" cy=\"30\" r=\"2.5\" fill=\"#8d9299\"/><text x=\"32\" y=\"12\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#9be1ff\" font-weight=\"bold\">RCD1027</text></svg>",
+      "tags": [
+        "rcd1027",
+        "1027",
+        "vibration motor",
+        "coin motor",
+        "erm",
+        "haptic",
+        "dc motor",
+        "pwm",
+        "actuator"
+      ],
+      "properties": [],
+      "defaultValues": {},
+      "pinCount": 2,
+      "id": "rcd1027-motor",
+      "tagName": "velxio-rcd1027",
+      "name": "RCD1027 Coin Vibration Motor",
+      "category": "motors",
+      "description": "10 mm x 2.7 mm coin (ERM) vibration motor: 3 V rated, 11,000 rpm, about 1.0 G on a 100 g jig, 27 ohm winding"
+    },
+    {
       "id": "servo",
       "tagName": "wokwi-servo",
       "name": "Servo",
@@ -2968,6 +3022,74 @@
         "led",
         "ring"
       ]
+    },
+    {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#222\" rx=\"6\"/><rect x=\"22\" y=\"14\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#20242B\"/><circle cx=\"33\" cy=\"25\" r=\"5\" fill=\"#222\"/><text x=\"32\" y=\"50\" text-anchor=\"middle\" font-size=\"8\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">MAX98357A</text><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#cfe8ff\">I2S AMP</text></svg>",
+      "tags": [
+        "amplifier",
+        "amp",
+        "max98357a",
+        "i2s",
+        "speaker",
+        "audio",
+        "class-d",
+        "esp32"
+      ],
+      "properties": [
+        {
+          "name": "vdd",
+          "type": "number",
+          "defaultValue": 5,
+          "control": "number",
+          "description": "Supply voltage (2.5 to 5.5 V)"
+        },
+        {
+          "name": "gain",
+          "type": "string",
+          "defaultValue": "float",
+          "control": "select",
+          "options": [
+            "gnd-100k",
+            "gnd",
+            "float",
+            "vdd",
+            "vdd-100k"
+          ],
+          "description": "GAIN pin strap: 15, 12, 9 (floating), 6, 3 dB"
+        },
+        {
+          "name": "sdMode",
+          "type": "string",
+          "defaultValue": "mix",
+          "control": "select",
+          "options": [
+            "shutdown",
+            "right",
+            "mix",
+            "left"
+          ],
+          "description": "SD_MODE: shutdown / right / (L+R)/2 / left"
+        },
+        {
+          "name": "loadOhms",
+          "type": "number",
+          "defaultValue": 4,
+          "control": "number",
+          "description": "Speaker impedance (ohm)"
+        }
+      ],
+      "defaultValues": {
+        "vdd": 5,
+        "gain": "float",
+        "sdMode": "mix",
+        "loadOhms": 4
+      },
+      "pinCount": 9,
+      "id": "max98357a",
+      "tagName": "velxio-max98357a",
+      "name": "MAX98357A I2S Amplifier",
+      "category": "other",
+      "description": "Maxim MAX98357A I2S class-D amplifier, 3.2 W into 4 ohm, gain 3 to 15 dB. Output amplitude is an approximate model."
     },
     {
       "id": "microsd-card",
@@ -4832,6 +4954,87 @@
       "category": "sensor"
     },
     {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"4\" fill=\"#0d1730\"/><rect x=\"10\" y=\"6\" width=\"44\" height=\"52\" rx=\"3\" fill=\"#16385e\"/><rect x=\"22\" y=\"14\" width=\"20\" height=\"20\" rx=\"2\" fill=\"#2b2b2b\"/><circle cx=\"32\" cy=\"24\" r=\"7\" fill=\"#0a0a12\" stroke=\"#666\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"24\" r=\"3\" fill=\"#1d2a5a\"/><rect x=\"21\" y=\"40\" width=\"22\" height=\"8\" fill=\"#222\"/><text x=\"32\" y=\"46.5\" text-anchor=\"middle\" font-size=\"5\" fill=\"#ddd\" font-family=\"monospace\" font-weight=\"bold\">OV2640</text></svg>",
+      "tags": [
+        "camera",
+        "ov2640",
+        "dvp",
+        "sccb",
+        "i2c",
+        "vision",
+        "esp32-cam",
+        "image",
+        "sensor"
+      ],
+      "properties": [
+        {
+          "name": "revision",
+          "type": "string",
+          "defaultValue": "0x42",
+          "control": "select",
+          "options": [
+            "0x42",
+            "0x41"
+          ],
+          "description": "Value of the PIDL register (sensor bank 0x0B). Shipping modules report 0x42; the datasheet register list says 0x41.",
+          "label": "Chip revision (PIDL)"
+        }
+      ],
+      "defaultValues": {
+        "revision": "0x42"
+      },
+      "pinCount": 18,
+      "id": "ov2640",
+      "tagName": "velxio-ov2640",
+      "name": "OV2640 Camera",
+      "category": "sensor",
+      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Webcam frames reach the guest only on a plain ESP32 (I2S camera); the ESP32-S3 LCD_CAM DVP port is not emulated."
+    },
+    {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"4\" fill=\"#1a2332\"/><rect x=\"10\" y=\"10\" width=\"44\" height=\"44\" rx=\"3\" fill=\"#B32222\" stroke=\"#8E1F1F\"/><g fill=\"none\" stroke=\"#D8D8D2\" stroke-width=\"1.4\"><path d=\"M15 15 H49 V49 H15 Z\"/><path d=\"M18 18 H46 V46 H18 Z\" stroke-width=\"1\"/></g><rect x=\"24\" y=\"24\" width=\"16\" height=\"13\" rx=\"1\" fill=\"#15151A\" stroke=\"#3A3A44\"/><text x=\"32\" y=\"33\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4.5\" fill=\"#DDD\">PN532</text><circle cx=\"47\" cy=\"47\" r=\"2.2\" fill=\"#7CFF6B\" stroke=\"#C8FFBC\" stroke-width=\"0.5\"/><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4\" fill=\"#F3D9D9\">NFC</text></svg>",
+      "tags": [
+        "sensor",
+        "i2c",
+        "nfc",
+        "rfid",
+        "pn532",
+        "tag",
+        "reader",
+        "13.56mhz",
+        "nfc reader"
+      ],
+      "properties": [
+        {
+          "name": "i2cAddress",
+          "type": "string",
+          "defaultValue": "0x24",
+          "control": "select",
+          "options": [
+            "0x24"
+          ],
+          "description": "I2C address. Fixed at 0x24 (0x48 as the datasheet writes the 8-bit form): the PN532 has no address pin.",
+          "label": "I2C address"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "defaultValue": "",
+          "description": "RF channel. Empty means the reader hears every tag on the canvas; a name means it talks only to tags carrying the same name, for projects with two readers.",
+          "label": "RF channel"
+        }
+      ],
+      "defaultValues": {
+        "i2cAddress": "0x24",
+        "channel": ""
+      },
+      "pinCount": 6,
+      "id": "pn532",
+      "tagName": "velxio-pn532",
+      "name": "PN532 NFC/RFID Reader (I2C)",
+      "category": "sensor",
+      "description": "NXP PN532 13.56 MHz NFC reader/writer on I2C at 0x24. It speaks the chip's own framed protocol (ACK, SAMConfiguration, InListPassiveTarget, InDataExchange, InCommunicateThru) and does the ISO/IEC 14443-3A activation on the air, so a tag part in the same RF channel answers it and a sketch reads a real UID."
+    },
+    {
       "id": "dht22",
       "tagName": "wokwi-dht22",
       "name": "DHT22",
@@ -4948,6 +5151,70 @@
         "pulse sensor",
         "sensor"
       ]
+    },
+    {
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1D6FB8\" rx=\"6\"/><rect x=\"22\" y=\"14\" width=\"22\" height=\"22\" rx=\"2\" fill=\"#C9CCD1\"/><circle cx=\"33\" cy=\"25\" r=\"5\" fill=\"#222\"/><text x=\"32\" y=\"50\" text-anchor=\"middle\" font-size=\"8\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">INMP441</text><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-size=\"5\" font-family=\"monospace\" fill=\"#cfe8ff\">I2S MIC</text></svg>",
+      "tags": [
+        "microphone",
+        "mic",
+        "inmp441",
+        "i2s",
+        "mems",
+        "audio",
+        "sound",
+        "esp32"
+      ],
+      "properties": [
+        {
+          "name": "source",
+          "type": "string",
+          "defaultValue": "tone",
+          "control": "select",
+          "options": [
+            "tone",
+            "noise",
+            "silence"
+          ],
+          "description": "Sound at the capsule"
+        },
+        {
+          "name": "frequency",
+          "type": "number",
+          "defaultValue": 1000,
+          "control": "number",
+          "description": "Test tone frequency (Hz)"
+        },
+        {
+          "name": "spl",
+          "type": "number",
+          "defaultValue": 94,
+          "control": "number",
+          "description": "Sound pressure level at the capsule (dB SPL, 120 = digital full scale)"
+        },
+        {
+          "name": "lr",
+          "type": "string",
+          "defaultValue": "left",
+          "control": "select",
+          "options": [
+            "left",
+            "right"
+          ],
+          "description": "L/R pin: GND = left slot, VDD = right slot"
+        }
+      ],
+      "defaultValues": {
+        "source": "tone",
+        "frequency": 1000,
+        "spl": 94,
+        "lr": "left"
+      },
+      "pinCount": 6,
+      "id": "inmp441",
+      "tagName": "velxio-inmp441",
+      "name": "INMP441 I2S Microphone",
+      "category": "sensors",
+      "description": "InvenSense INMP441 24-bit I2S MEMS microphone (-26 dBFS at 94 dB SPL, 61 dB SNR, 7.8 to 50 kHz)."
     },
     {
       "id": "mpu6050",
