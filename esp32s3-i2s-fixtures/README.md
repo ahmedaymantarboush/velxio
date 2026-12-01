@@ -75,3 +75,7 @@ Loop every 3 s, one line per step:
 - `I2CF_SH1106 cmd AE=.. AF=..` (control byte 0x00 + 0xAE / 0xAF to 0x3C)
 - `I2CF_PN532 tx=.. rx=.. bytes=..` (GetFirmwareVersion frame to 0x24, 8-byte read back)
 Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c_master_probe_port{0,1}.compile.log`.
+
+## `cam_ov2640_i2c0`
+
+Variant of `cam_ov2640` with SCCB on I2C port 0 (legacy driver installed by the app, SDA 4 / SCL 5, `pin_sccb_sda = -1`, `sccb_i2c_port = 0`) because the QEMU S3 machine models only I2C0. No PSRAM, frame buffer in DRAM, 4MB-padded image. Output `out/cam_ov2640_i2c0.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0.compile.log`. UART lines as `cam_ov2640` (`CAM_INIT_OK`, `CAM_FRAME ...`, `CAM_FRAME_FAIL`).
