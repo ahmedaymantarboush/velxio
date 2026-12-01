@@ -68,6 +68,22 @@ the fixture's merged 4 MB flash image as the build result. Everything else
   populated there, look at the worker twin (backend
   `esp32_i2c_slaves.py` Pn532Card / InListPassiveTarget).
 
+- `tx_sine_16.flash.bin`: serial `I2S_TX_OK bytes_written=1536000 first_L=-4973
+  first_R=-9635`, MAX98357A on the canvas with its SPK control. The real
+  ESP-IDF `i2s_std` driver clocks samples out through the patched library.
+- `cam_ov2640_i2c0.flash.bin` against the standalone OV2640 part:
+  `CAM_INIT_OK pid=0x0026` (SCCB works) then `CAM_FRAME_FAIL` — the part has
+  no host frame source: no header camera toggle is registered for it
+  (`cam titles: []` in the run), only for a board's built-in camera.
+- With the ESP32-S3-CAM board (develop 72d19ac) the header toggle does exist
+  and streams (`Streaming webcam (253 frames, last=3.8 KB (q=0.60))`), but the
+  fixture prints `CAM_INIT_FAIL err=0x106` on both `cam_ov2640.flash.bin` and
+  `cam_ov2640_i2c0.flash.bin`: the sensor is not answering at 0x30 on the
+  board's pins, which are being reworked for the real hardware.
+- develop 72d19ac threw `ReferenceError: boardKind is not defined` on mount
+  (SimulatorCanvas remoteBoards filter had a bare `boardKind`), which blanked
+  the whole editor. Fixed on this branch.
+
 ## Open
 
 - N16R8 / 'opi' board option not exercised (`.vlx` carries no `boardOptions`).
