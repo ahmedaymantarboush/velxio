@@ -239,6 +239,11 @@ export class VirtualPn532 implements I2CDevice {
     this.setFieldOn(false);
   }
 
+  /** SAMConfiguration mode last accepted. For the tests. */
+  get sam(): number {
+    return this.samMode;
+  }
+
   /** For the element's lamp and the tests. */
   get fieldIsOn(): boolean {
     return this.fieldOn;
@@ -294,7 +299,7 @@ export class VirtualPn532 implements I2CDevice {
     if (rest.length < 2 + len + 1) return; // the rest of the frame is still coming
     const body = rest.slice(2, 2 + len);
     const dcs = rest[2 + len];
-    const sum = body.reduce((a, b) => a + b + dcs, 0) & 0xff;
+    const sum = (body.reduce((a, b) => a + b, 0) + dcs) & 0xff;
     if (sum !== 0x00) {
       this.rx = [];
       return;
@@ -462,6 +467,8 @@ export class VirtualPn532 implements I2CDevice {
     const answers = this.ask(withCrcA(out));
     if (!answers.length) return [0x41, PN532_RULES.status.timeout];
     const frame = answers[0].frame;
+    // A one-byte answer is the 4-bit ACK/NAK of NTAG21x (spec §6): no CRC_A.
+    if (frame.length === 1) return [0x41, PN532_RULES.status.ok, frame[0]];
     if (!crcAOk(frame)) return [0x41, PN532_RULES.status.checksum];
     return [0x41, PN532_RULES.status.ok, ...Array.from(frame.subarray(0, frame.length - 2))];
   }
@@ -472,6 +479,8 @@ export class VirtualPn532 implements I2CDevice {
     const answers = this.ask(withCrcA(args));
     if (!answers.length) return [0x43, PN532_RULES.status.timeout];
     const frame = answers[0].frame;
+    // A one-byte answer is the 4-bit ACK/NAK of NTAG21x (spec §6): no CRC_A.
+    if (frame.length === 1) return [0x43, PN532_RULES.status.ok, frame[0]];
     if (!crcAOk(frame)) return [0x43, PN532_RULES.status.checksum];
     return [0x43, PN532_RULES.status.ok, ...Array.from(frame.subarray(0, frame.length - 2))];
   }
@@ -532,6 +541,7 @@ PartSimulationRegistry.register('pn532', {
     let part: ReturnType<typeof attachI2cPart> | null = null;
     const device = new VirtualPn532({
       sourceId: componentId ?? 'pn532',
+      address,
       channel: channelOf,
       onFieldChange: (on) => {
         el.setFieldOn?.(on);

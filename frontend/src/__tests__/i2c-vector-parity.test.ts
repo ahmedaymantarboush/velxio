@@ -35,6 +35,7 @@ import {
 } from '../simulation/I2CBusManager';
 import { MPU6050_RULES, VirtualMPU6050 } from '../simulation/parts/ProtocolParts';
 import { i2cTargetOf } from '../simulation/parts/i2cPart';
+import { PN532_RULES, VirtualPn532 } from '../simulation/parts/Pn532Part';
 import {
   WasmBMP280,
   WasmDS1307,
@@ -82,6 +83,8 @@ interface TabModel {
   make(): I2CDevice;
   /** The test that replays every vector of the file against this model. */
   replayedBy: string;
+  /** False: a framed chip with no register file to mirror (the PN532). */
+  registerFile?: boolean;
 }
 
 /**
@@ -89,6 +92,12 @@ interface TabModel {
  * the gate until it has an entry here and a test that replays it.
  */
 const TAB_MODELS: Record<string, TabModel> = {
+  pn532: {
+    rules: () => JSON.parse(JSON.stringify(genericRules(PN532_RULES))),
+    make: () => new VirtualPn532(),
+    replayedBy: 'pn532-vectors.test.ts',
+    registerFile: false,
+  },
   mpu6050: {
     rules: () => genericRules(MPU6050_RULES),
     make: () => new VirtualMPU6050(0x68),
@@ -236,7 +245,9 @@ describe('i2c vector parity: the tab models', () => {
 
       it('tells a host that mirrors its registers what the file says to ask for', () => {
         const dev = model.make();
-        expect(dev.dumpRegisters, 'a register file a host can mirror').toBeTypeOf('function');
+        if (model.registerFile !== false) {
+          expect(dev.dumpRegisters, 'a register file a host can mirror').toBeTypeOf('function');
+        }
         // What busTopology() publishes to the Raspberry Pi relay comes from the target.
         const target = i2cTargetOf(dev) as {
           volatileReads?: readonly number[];

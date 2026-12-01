@@ -123,7 +123,9 @@ selection: the air carries no per-tag state.
 
 A tag answers only the frames addressed to it in the state it is in. A
 `WRITE` to a locked or out-of-range page answers a NAK (`0x0A` A, `0x00` N)
-the way the silicon does, and does not change memory.
+the way the silicon does, and does not change memory. That ACK/NAK is a 4-bit
+answer with no CRC_A: the air carries it as one byte (`0A`), and the reader
+passes a one-byte answer through as data, not as a checksum error.
 
 ## 7. What v1 does not model
 
@@ -159,7 +161,7 @@ contents with the part's record** and keeps them current:
   "cards": [
     {
       "uid": "04A1B2C3D4E5F6",
-      "atqa": "0044",
+      "atqa": "4400",
       "sak": "00",
       "pages": ["04A1B2C3", "D4E5F600", "..."],
       "pwd": "FFFFFFFF",
@@ -171,7 +173,7 @@ contents with the part's record** and keeps them current:
 ```
 
 - `uid`: 7 bytes, hex, no prefix.
-- `atqa`, `sak`: hex.
+- `atqa`, `sak`: hex. ATQA is the two bytes as they cross the air, LSB first: an NTAG answers `44 00`, so write `"4400"`.
 - `pages`: the tag's memory as 4-byte pages, hex, **index = page number**,
   page 0 first, the whole memory of the part (NTAG215: 135 pages, 540 bytes).
   A page the tag does not have is absent, never invented.
