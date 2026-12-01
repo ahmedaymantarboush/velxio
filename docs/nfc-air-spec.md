@@ -41,7 +41,8 @@ real one does, with the PN532 reporting a checksum error to the sketch
 
 Helpers live next to the bus in `simulation/nfc/iso14443a.ts`:
 `crcA(bytes)`, `withCrcA(bytes)`, `crcAOk(frame)`. The polynomial is the one
-of ISO/IEC 14443-3 Annex B (0x8408 reflected, init 0x6363, complemented).
+of ISO/IEC 14443-3 Annex B (0x8408 reflected, init 0x6363, **not** complemented: that is CRC_B).
+Check vectors: `30 00` carries `02 A8`, `50 00` carries `57 CD`.
 
 Short frames (REQA, WUPA, and the 7-bit commands of ISO/IEC 14443-3 §6.1) go
 on the air as they are: no CRC. `withCrcA` is for the frames that carry one.

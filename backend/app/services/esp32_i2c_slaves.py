@@ -2290,13 +2290,14 @@ PN532_RULES = {
 
 def _pn532_crc_a(data) -> int:
     """CRC_A of ISO/IEC 14443-3 Annex B: 0x8408 reflected, seed 0x6363,
-    complemented. Not the 0x1021 CRC-16 of the serial world."""
+    NOT complemented (CRC_B is). Check vectors: 30 00 -> 02 A8, 50 00 -> 57 CD.
+    Not the 0x1021 CRC-16 of the serial world."""
     crc = 0x6363
     for byte in data:
         crc ^= byte & 0xFF
         for _ in range(8):
             crc = (crc >> 1) ^ 0x8408 if crc & 1 else crc >> 1
-    return (~crc) & 0xFFFF
+    return crc & 0xFFFF
 
 
 def _pn532_with_crc_a(data) -> bytes:

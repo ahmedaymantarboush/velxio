@@ -47,7 +47,8 @@ export function crcA(bytes: ArrayLike<number>): number {
       crc = crc & 1 ? (crc >>> 1) ^ 0x8408 : crc >>> 1;
     }
   }
-  return ~crc & 0xffff;
+  // CRC_A is NOT complemented (CRC_B is). Check vectors: 30 00 -> 02 A8, 50 00 -> 57 CD.
+  return crc & 0xffff;
 }
 
 /** The frame with its CRC_A appended, low byte first. */
