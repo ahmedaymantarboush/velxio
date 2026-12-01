@@ -1,0 +1,29 @@
+[
+ {
+  "name": "AVR GPIO toggle: high time = (2 LDI + 65536*4-1) cycles / 16 MHz = 16.384 ms",
+  "expected": 16.384062500000002,
+  "measured": 16.384187499999985,
+  "unit": "ms",
+  "tol": "1.0%",
+  "errPct": 0.0007629365426482795,
+  "pass": true
+ },
+ {
+  "name": "AVR GPIO toggle: period = 2*65536*4 cycles / 16 MHz = 32.768 ms",
+  "expected": 32.768,
+  "measured": 32.768437500000005,
+  "unit": "ms",
+  "tol": "1.0%",
+  "errPct": 0.0013351440429805461,
+  "pass": true
+ },
+ {
+  "name": "AVR GPIO toggle: frequency = 30.518 Hz",
+  "expected": 30.517578125,
+  "measured": 30.51717067681362,
+  "unit": "Hz",
+  "tol": "1.0%",
+  "errPct": 0.001335126217128709,
+  "pass": true
+ }
+]

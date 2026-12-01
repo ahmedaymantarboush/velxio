@@ -1,0 +1,154 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T18:00:00.000Z",
+ "name": "Ohm divider",
+ "boards": [],
+ "fileGroups": {},
+ "components": [
+  {
+   "id": "bat",
+   "metadataId": "battery-9v",
+   "x": 100,
+   "y": 200,
+   "properties": {}
+  },
+  {
+   "id": "r1",
+   "metadataId": "resistor-1k",
+   "x": 300,
+   "y": 100,
+   "properties": {
+    "value": "1000"
+   }
+  },
+  {
+   "id": "r2",
+   "metadataId": "resistor-2k2",
+   "x": 500,
+   "y": 200,
+   "properties": {
+    "value": "2200"
+   }
+  },
+  {
+   "id": "am",
+   "metadataId": "instr-ammeter",
+   "x": 300,
+   "y": 300,
+   "properties": {}
+  },
+  {
+   "id": "vm2",
+   "metadataId": "instr-voltmeter",
+   "x": 700,
+   "y": 200,
+   "properties": {}
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "bat",
+    "pinName": "+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "am",
+    "pinName": "A+",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "am",
+    "pinName": "A-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w2",
+   "start": {
+    "componentId": "r1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r2",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w3",
+   "start": {
+    "componentId": "r2",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "bat",
+    "pinName": "\u2212",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w4",
+   "start": {
+    "componentId": "vm2",
+    "pinName": "V+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r2",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w5",
+   "start": {
+    "componentId": "vm2",
+    "pinName": "V-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r2",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  }
+ ],
+ "activeBoardId": null
+}

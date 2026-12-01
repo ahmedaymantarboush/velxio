@@ -1,0 +1,113 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T18:00:00.000Z",
+ "name": "LED resistor",
+ "boards": [],
+ "fileGroups": {},
+ "components": [
+  {
+   "id": "bat",
+   "metadataId": "battery-9v",
+   "x": 100,
+   "y": 200,
+   "properties": {}
+  },
+  {
+   "id": "r1",
+   "metadataId": "resistor-330",
+   "x": 300,
+   "y": 100,
+   "properties": {
+    "value": "330"
+   }
+  },
+  {
+   "id": "d1",
+   "metadataId": "led",
+   "x": 500,
+   "y": 200,
+   "properties": {
+    "color": "red"
+   }
+  },
+  {
+   "id": "am",
+   "metadataId": "instr-ammeter",
+   "x": 300,
+   "y": 300,
+   "properties": {}
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "bat",
+    "pinName": "+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "am",
+    "pinName": "A+",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "am",
+    "pinName": "A-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w2",
+   "start": {
+    "componentId": "r1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "d1",
+    "pinName": "A",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w3",
+   "start": {
+    "componentId": "d1",
+    "pinName": "C",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "bat",
+    "pinName": "\u2212",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  }
+ ],
+ "activeBoardId": null
+}

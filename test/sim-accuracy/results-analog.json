@@ -1,0 +1,56 @@
+[
+ {
+  "name": "Ohm: I = 9 V / (1k + 2k2) = 2.8125 mA",
+  "expected": 0.0028125,
+  "measured": 0.0028116063433794025,
+  "unit": "A",
+  "tol": "1.0%",
+  "errPct": 0.031774457621240135,
+  "pass": true
+ },
+ {
+  "name": "Divider: V(2k2) = 9 * 2200 / 3200 = 6.1875 V",
+  "expected": 6.1875,
+  "measured": 6.184173436055302,
+  "unit": "V",
+  "tol": "1.0%",
+  "errPct": 0.05376264961128785,
+  "pass": true
+ },
+ {
+  "name": "Divider: V(1k) = 9 * 1000 / 3200 = 2.8125 V",
+  "expected": 2.8125,
+  "measured": 2.8116063428232874,
+  "unit": "V",
+  "tol": "1.0%",
+  "errPct": 0.03177447739422708,
+  "pass": true
+ },
+ {
+  "name": "LED+330R: I from diode eq (Vd=1.855 V)",
+  "expected": 0.021552767511113808,
+  "measured": 0.021549923676572824,
+  "unit": "A",
+  "tol": "2.0%",
+  "errPct": 0.013194753478955271,
+  "pass": true
+ },
+ {
+  "name": "LED forward voltage vs 1.8-2.2 V red LED datasheet range (midpoint 2.0 V)",
+  "expected": 2,
+  "measured": 1.8561787513161656,
+  "unit": "V",
+  "tol": "10.0%",
+  "errPct": 7.1910624341917195,
+  "pass": true
+ },
+ {
+  "name": "LED+330R: Ohm estimate (9 - 2.0)/330 = 21.2 mA",
+  "expected": 0.021212121212121213,
+  "measured": 0.021549923676572824,
+  "unit": "A",
+  "tol": "10.0%",
+  "errPct": 1.5924973324147365,
+  "pass": true
+ }
+]

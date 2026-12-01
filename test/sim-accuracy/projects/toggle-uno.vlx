@@ -1,0 +1,99 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T18:00:00.000Z",
+ "name": "Toggle",
+ "boards": [
+  {
+   "id": "uno1",
+   "boardKind": "arduino-uno",
+   "x": 100,
+   "y": 200,
+   "languageMode": "arduino",
+   "serialBaudRate": 115200,
+   "activeFileGroupId": "g1"
+  }
+ ],
+ "fileGroups": {
+  "g1": [
+   {
+    "name": "sketch.ino",
+    "content": "void setup(){}\nvoid loop(){}\n"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "r1",
+   "metadataId": "resistor-1k",
+   "x": 500,
+   "y": 200,
+   "properties": {
+    "value": "1000"
+   }
+  },
+  {
+   "id": "d1",
+   "metadataId": "led",
+   "x": 700,
+   "y": 200,
+   "properties": {
+    "color": "green"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "uno1",
+    "pinName": "D8",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "r1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "d1",
+    "pinName": "A",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w2",
+   "start": {
+    "componentId": "d1",
+    "pinName": "C",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "uno1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  }
+ ],
+ "activeBoardId": "uno1"
+}
