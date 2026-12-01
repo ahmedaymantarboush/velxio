@@ -2680,17 +2680,65 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
     setPan({ x: 0, y: 0 });
   };
 
-  // A project load (a .vlx import, an example, a saved project) swaps the
-  // canvas wholesale, but the old pan/zoom stayed, so an imported project
-  // could open with its board half off the left edge and nothing on screen
-  // saying where it went. Reset to the view the zoom button's reset gives.
+  /**
+   * Frame everything on the canvas.
+   *
+   * A project load swaps the canvas wholesale but the pan/zoom stayed, so an
+   * imported project could open with its board half off the left edge and
+   * nothing on screen saying where it went. Measured from the mounted DOM
+   * (boards and components carry data-board-id / data-component-id) rather
+   * than from the model, because the model has no sizes: the elements do.
+   */
+  const fitToContent = useCallback(() => {
+    const wrap = canvasRef.current;
+    const world = wrap?.querySelector<HTMLElement>('.canvas-world');
+    if (!wrap || !world) return;
+    const z = zoomRef.current;
+    const p = panRef.current;
+    const wr = wrap.getBoundingClientRect();
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    world.querySelectorAll<HTMLElement>('[data-board-id], [data-component-id]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x0 = (r.left - wr.left - p.x) / z;
+      const y0 = (r.top - wr.top - p.y) / z;
+      minX = Math.min(minX, x0);
+      minY = Math.min(minY, y0);
+      maxX = Math.max(maxX, x0 + r.width / z);
+      maxY = Math.max(maxY, y0 + r.height / z);
+    });
+    if (!Number.isFinite(minX) || maxX <= minX || maxY <= minY) return;
+    const pad = 60;
+    const fit = Math.min(
+      1,
+      (wr.width - pad * 2) / Math.max(1, maxX - minX),
+      (wr.height - pad * 2) / Math.max(1, maxY - minY),
+    );
+    const nextZoom = Math.max(0.2, Math.min(1, fit));
+    const nextPan = {
+      x: wr.width / 2 - ((minX + maxX) / 2) * nextZoom,
+      y: wr.height / 2 - ((minY + maxY) / 2) * nextZoom,
+    };
+    zoomRef.current = nextZoom;
+    panRef.current = nextPan;
+    setZoom(nextZoom);
+    setPan(nextPan);
+  }, []);
+
+  // A project load (a .vlx import, an example, a saved project) is the one
+  // moment the view has to be chosen for the user: fit what just landed.
   const hydrationSeq = useSimulatorStore((s) => s.hydrationSeq);
   const lastHydrationRef = useRef(hydrationSeq);
   useEffect(() => {
     if (hydrationSeq === lastHydrationRef.current) return;
     lastHydrationRef.current = hydrationSeq;
-    handleResetView();
-  }, [hydrationSeq]);
+    // After the new boards and parts have mounted: the measurement is the DOM's.
+    const t = window.setTimeout(() => fitToContent(), 300);
+    return () => window.clearTimeout(t);
+  }, [hydrationSeq, fitToContent]);
 
   // Edit-menu view commands. handleResetView only touches refs/setters, so
   // a one-time registration is safe; zoom goes through the same synthetic
