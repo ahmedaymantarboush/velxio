@@ -19,8 +19,8 @@ void app_main(void)
         .pixel_format = PIXFORMAT_JPEG,
         .frame_size = FRAMESIZE_QVGA,
         .jpeg_quality = 12,
-        .fb_count = 2,
-        .fb_location = CAMERA_FB_IN_PSRAM,
+        .fb_count = 1,
+        .fb_location = CAMERA_FB_IN_DRAM,
         .grab_mode = CAMERA_GRAB_LATEST,
     };
     printf("CAM_START xclk=15 sda=4 scl=5 vsync=6 href=7 pclk=13\n");
