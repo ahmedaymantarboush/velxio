@@ -403,7 +403,7 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   is installed, `VELXIO_INSTALL_IDF=5` (or `6`) makes `run.sh` install one into `~/esp`.
 - **QEMU (ESP32 simulation).** On Linux x86_64 the patched `libqemu-xtensa` and the
   ROMs are downloaded keylessly from this fork's
-  [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-assets-linux-x86_64-5574f436)
+  [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-assets-linux-x86_64-4573c364)
   and checked against pinned sha256 values. You need `libfdt1 libslirp0 libglib2.0-0
   libpixman-1-0 libgcrypt20`. On macOS and non-x86_64 Linux, `run.sh` offers to build from
   source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS), applying the repo's `qemu-patches/` set (S3 I2S, LCD_CAM/camera, I2C). The QEMU
