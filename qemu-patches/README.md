@@ -8,6 +8,6 @@ Apply from the tree root with `git apply qemu-patches/*.patch`.
   in the `esp32s3-picsimlab` machine, binds them to GDMA (GDMA_I2S0/1) and the
   interrupt matrix, appends `picsimlab_i2s_tx_event` / `picsimlab_i2s_rx_pull`
   at the END of `callbacks_t` (field order is ABI), exports
-  `qemu_picsimlab_i2s_abi()` as the worker's capability probe, and adds the
-  meson/Kconfig entries (`CONFIG_ESP32S3_I2S`). The device itself is
-  `hw/misc/esp32s3_i2s.c` + `include/hw/misc/esp32s3_i2s.h` (separate patch).
+  `qemu_picsimlab_i2s_abi()` as the worker's capability probe, The meson entry for
+  `hw/misc/esp32s3_i2s.c` (S3 list) comes with the device patches in
+  `i2s-device/` (branch feat/qemu-i2s-device). Apply this patch, then those.
