@@ -1,0 +1,38 @@
+[
+ {
+  "name": "SD card mounts (SDF_MOUNT_OK seen)",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "SD read-back returns the 23 bytes written (22 chars + newline)",
+  "expected": 24,
+  "measured": 24,
+  "unit": "bytes",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "SD read-back payload identical to what was written",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ },
+ {
+  "name": "SD round-trip verdict SDF_RW_OK (no mismatch)",
+  "expected": 1,
+  "measured": 1,
+  "unit": "",
+  "tol": "0.0%",
+  "errPct": 0,
+  "pass": true
+ }
+]

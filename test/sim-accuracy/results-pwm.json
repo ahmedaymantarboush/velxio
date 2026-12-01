@@ -1,0 +1,143 @@
+{
+ "start": "LEDC_MOTOR_START gpio=5 freq=20000 res=10",
+ "gpio": 5,
+ "freq": 20000,
+ "got": {
+  "0": {
+   "pct": 0,
+   "cmd": 0,
+   "node": 0,
+   "rpm": 0,
+   "step": "STEP 5 duty=0/1023 (0%)"
+  },
+  "25": {
+   "pct": 25,
+   "cmd": 0.25024437927663734,
+   "node": 0.8256599999999997,
+   "rpm": 3059,
+   "step": "STEP 6 duty=256/1023 (25%)"
+  },
+  "50": {
+   "pct": 50,
+   "cmd": 0.5004887585532747,
+   "node": 1.6516499999999996,
+   "rpm": 6120,
+   "step": "STEP 2 duty=512/1023 (50%)"
+  },
+  "75": {
+   "pct": 75,
+   "cmd": 0.750733137829912,
+   "node": 2.47731,
+   "rpm": 9179,
+   "step": "STEP 3 duty=768/1023 (75%)"
+  },
+  "100": {
+   "pct": 100,
+   "cmd": 1,
+   "node": 3.3000000000000003,
+   "rpm": 12227,
+   "step": "STEP 9 duty=1023/1023 (100%)"
+  }
+ },
+ "rows": [
+  {
+   "name": "PWM 0% duty: average voltage on the motor node = 0.0000 V",
+   "expected": 0,
+   "measured": 0,
+   "unit": "V",
+   "tol": "2.0% or 0.005",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "PWM 25% duty: average voltage on the motor node = 0.8258 V",
+   "expected": 0.8258064516129032,
+   "measured": 0.8256599999999997,
+   "unit": "V",
+   "tol": "2.0% or 0.005",
+   "errPct": 0.017734375000032915,
+   "pass": true
+  },
+  {
+   "name": "PWM 50% duty: average voltage on the motor node = 1.6516 V",
+   "expected": 1.6516129032258065,
+   "measured": 1.6516499999999996,
+   "unit": "V",
+   "tol": "2.0% or 0.005",
+   "errPct": 0.0022460937499769844,
+   "pass": true
+  },
+  {
+   "name": "PWM 75% duty: average voltage on the motor node = 2.4774 V",
+   "expected": 2.4774193548387093,
+   "measured": 2.47731,
+   "unit": "V",
+   "tol": "2.0% or 0.005",
+   "errPct": 0.004414062499981502,
+   "pass": true
+  },
+  {
+   "name": "PWM 100% duty: average voltage on the motor node = 3.3000 V",
+   "expected": 3.3,
+   "measured": 3.3000000000000003,
+   "unit": "V",
+   "tol": "2.0% or 0.005",
+   "errPct": 1.3457248783335231e-14,
+   "pass": true
+  },
+  {
+   "name": "Motor rpm at 25% duty = 25% of the 100% value (12227 rpm) = 3060",
+   "expected": 3059.7380254154446,
+   "measured": 3059,
+   "unit": "rpm",
+   "tol": "2.0%",
+   "errPct": 0.024120542651501882,
+   "pass": true
+  },
+  {
+   "name": "Motor rpm at 50% duty = 50% of the 100% value (12227 rpm) = 6119",
+   "expected": 6119.476050830889,
+   "measured": 6120,
+   "unit": "rpm",
+   "tol": "2.0%",
+   "errPct": 0.008561993947827473,
+   "pass": true
+  },
+  {
+   "name": "Motor rpm at 75% duty = 75% of the 100% value (12227 rpm) = 9179",
+   "expected": 9179.214076246335,
+   "measured": 9179,
+   "unit": "rpm",
+   "tol": "2.0%",
+   "errPct": 0.002332184918630507,
+   "pass": true
+  },
+  {
+   "name": "rpm vs duty passes through the origin: |intercept| < 1% of the 100% rpm",
+   "expected": 0,
+   "measured": 0.4765629361354513,
+   "unit": "rpm",
+   "tol": "0.0% or 122.27",
+   "errPct": 0.4765629361354513,
+   "pass": true
+  },
+  {
+   "name": "rpm vs duty is linear: R^2 = 1.000",
+   "expected": 1,
+   "measured": 0.9999999847952561,
+   "unit": "",
+   "tol": "0.0% or 0.001",
+   "errPct": 0.0000015204743908370233,
+   "pass": true
+  },
+  {
+   "name": "rpm per unit duty from the fit equals the 100% rpm",
+   "expected": 12227,
+   "measured": 12227.59089313586,
+   "unit": "rpm/duty",
+   "tol": "2.0%",
+   "errPct": 0.004832691059628889,
+   "pass": true
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+import { openApp, sleep, run, electrical, shot } from './simlib.mjs';
+const [proj, hex] = process.argv.slice(2);
+const { browser, page } = await openApp({ project: proj, hex });
+console.log('run', await run(page));
+await sleep(6000);
+const e = await electrical(page);
+console.log(JSON.stringify({ ...e, netlist: e.netlist.slice(0, 600) }, null, 1).slice(0, 2500));
+const w = await page.evaluate(() => { const s = window.__velxioStores.useElectricalStore.getState(); const f = (x) => x ? { keys: Object.keys(x), n: x.timeAxis?.length ?? x.t?.length } : null; return { step: f(s.stepWaveforms), time: f(s.timeWaveforms), stepAtS: s.stepAtS }; });
+console.log(JSON.stringify(w));
+await shot(page, 'probeUno');
+await browser.close();

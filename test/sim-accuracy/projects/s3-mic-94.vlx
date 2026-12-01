@@ -1,0 +1,712 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T12:00:00.000Z",
+ "name": "ESP32-S3 new parts",
+ "boards": [
+  {
+   "id": "esp32-s3-1",
+   "boardKind": "esp32-s3",
+   "x": 420,
+   "y": 240,
+   "activeFileGroupId": "g1",
+   "languageMode": "arduino",
+   "serialBaudRate": 115200
+  }
+ ],
+ "fileGroups": {
+  "g1": [
+   {
+    "name": "sketch.ino",
+    "content": "void setup(){ Serial.begin(115200); }\nvoid loop(){ delay(500); }\n"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "sh1106_1",
+   "metadataId": "sh1106",
+   "x": 920,
+   "y": 110,
+   "properties": {}
+  },
+  {
+   "id": "pn532_1",
+   "metadataId": "pn532",
+   "x": 900,
+   "y": 330,
+   "properties": {}
+  },
+  {
+   "id": "ntag215_1",
+   "metadataId": "ntag215",
+   "x": 1005,
+   "y": 340,
+   "properties": {}
+  },
+  {
+   "id": "inmp441_1",
+   "metadataId": "inmp441",
+   "x": 880,
+   "y": 560,
+   "properties": {
+    "source": "tone",
+    "frequency": 1000,
+    "spl": 94
+   }
+  },
+  {
+   "id": "max98357a_1",
+   "metadataId": "max98357a",
+   "x": 1120,
+   "y": 560,
+   "properties": {}
+  },
+  {
+   "id": "ov2640_1",
+   "metadataId": "ov2640",
+   "x": 600,
+   "y": 600,
+   "properties": {}
+  },
+  {
+   "id": "rcd1027_1",
+   "metadataId": "rcd1027-motor",
+   "x": 1320,
+   "y": 660,
+   "properties": {}
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "sh1106_1",
+    "pinName": "SDA",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "8",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "sh1106_1",
+    "pinName": "SCL",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "9",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w2",
+   "start": {
+    "componentId": "sh1106_1",
+    "pinName": "VCC",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "3V3.1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w3",
+   "start": {
+    "componentId": "sh1106_1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w4",
+   "start": {
+    "componentId": "pn532_1",
+    "pinName": "SDA",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "8",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w5",
+   "start": {
+    "componentId": "pn532_1",
+    "pinName": "SCL",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "9",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w6",
+   "start": {
+    "componentId": "pn532_1",
+    "pinName": "VCC",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "3V3.2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w7",
+   "start": {
+    "componentId": "pn532_1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w8",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "SCK",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "15",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w9",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "WS",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "16",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w10",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "SD",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "17",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w11",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "VDD",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "3V3.1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w12",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.3",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w13",
+   "start": {
+    "componentId": "inmp441_1",
+    "pinName": "L/R",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.4",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w14",
+   "start": {
+    "componentId": "max98357a_1",
+    "pinName": "BCLK",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "5",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w15",
+   "start": {
+    "componentId": "max98357a_1",
+    "pinName": "LRC",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "6",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w16",
+   "start": {
+    "componentId": "max98357a_1",
+    "pinName": "DIN",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "7",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w17",
+   "start": {
+    "componentId": "max98357a_1",
+    "pinName": "VIN",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "5V",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w18",
+   "start": {
+    "componentId": "max98357a_1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w19",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "XCLK",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "15",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w20",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "SIOC",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "5",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w21",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "SIOD",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "4",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w22",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "VSYNC",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "6",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w23",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "HREF",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "7",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w24",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "PCLK",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "13",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w25",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D0",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "11",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w26",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D1",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "9",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w27",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "8",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w28",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D3",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "10",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w29",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D4",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "12",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w30",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D5",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "18",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w31",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D6",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "17",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w32",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "D7",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "16",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w33",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "3V3",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "3V3.2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w34",
+   "start": {
+    "componentId": "ov2640_1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w35",
+   "start": {
+    "componentId": "rcd1027_1",
+    "pinName": "+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "4",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w36",
+   "start": {
+    "componentId": "rcd1027_1",
+    "pinName": "-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "esp32-s3-1",
+    "pinName": "GND.3",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  }
+ ],
+ "activeBoardId": "esp32-s3-1"
+}

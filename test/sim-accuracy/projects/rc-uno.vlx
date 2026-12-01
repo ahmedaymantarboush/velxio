@@ -1,0 +1,140 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T18:00:00.000Z",
+ "name": "RC step",
+ "boards": [
+  {
+   "id": "uno1",
+   "boardKind": "arduino-uno",
+   "x": 100,
+   "y": 200,
+   "languageMode": "arduino",
+   "serialBaudRate": 115200,
+   "activeFileGroupId": "g1"
+  }
+ ],
+ "fileGroups": {
+  "g1": [
+   {
+    "name": "sketch.ino",
+    "content": "void setup(){}\nvoid loop(){}\n"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "r1",
+   "metadataId": "resistor-10k",
+   "x": 500,
+   "y": 200,
+   "properties": {
+    "value": "10000"
+   }
+  },
+  {
+   "id": "c1",
+   "metadataId": "cap-1u",
+   "x": 700,
+   "y": 300,
+   "properties": {
+    "value": "1e-6"
+   }
+  },
+  {
+   "id": "vm",
+   "metadataId": "instr-voltmeter",
+   "x": 900,
+   "y": 300,
+   "properties": {}
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "uno1",
+    "pinName": "D8",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "r1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "r1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "c1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w2",
+   "start": {
+    "componentId": "c1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "uno1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w3",
+   "start": {
+    "componentId": "vm",
+    "pinName": "V+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "c1",
+    "pinName": "1",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  },
+  {
+   "id": "w4",
+   "start": {
+    "componentId": "vm",
+    "pinName": "V-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "c1",
+    "pinName": "2",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#22c55e"
+  }
+ ],
+ "activeBoardId": "uno1"
+}
