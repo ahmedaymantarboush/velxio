@@ -79,3 +79,10 @@ Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c
 ## `cam_ov2640_i2c0`
 
 Variant of `cam_ov2640` with SCCB on I2C port 0 (legacy driver installed by the app, SDA 4 / SCL 5, `pin_sccb_sda = -1`, `sccb_i2c_port = 0`) because the QEMU S3 machine models only I2C0. No PSRAM, frame buffer in DRAM, 4MB-padded image. Output `out/cam_ov2640_i2c0.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0.compile.log`. UART lines as `cam_ov2640` (`CAM_INIT_OK`, `CAM_FRAME ...`, `CAM_FRAME_FAIL`).
+
+## `i2c_sh1106` and `i2c_pn532_ntag` (new i2c_master driver, port via `CONFIG_I2CF_PORT`)
+
+- `i2c_sh1106`: SH1106 at 0x3C, 22-command init, 8 pages of the pattern `byte = col ^ (page*0x11)` (column window starts at 2), display on, then invert/normal loop. UART: `SH1106_START/PROBE/INIT/DRAW/ALIVE`, `SH1106_CMD_FAIL`/`SH1106_DATA_FAIL` on errors.
+- `i2c_pn532_ntag`: minimal PN532 driver (I2C 0x24): GetFirmwareVersion, SAMConfiguration, InListPassiveTarget, NTAG215 GET_VERSION / READ page 4 / WRITE page 5 (DEADBEEF) / readback, InRelease. UART: `PN532_FW/SAM/TAG/NTAG_VERSION/READ/WRITE/READBACK`.
+- Outputs: `out/{sh1106,pn532_ntag}{,_port1}.{elf,app.bin,flash.bin}`; build with `./build2.sh <name> <dir> [sdkconfig line]`.
+- Harness `harness/run_i2c_parts.py FLASH SECS sh1106|pn532` (env `SLAVES_PY` = backend esp32_i2c_slaves.py) drives the project's I2CWriteSink / Pn532Slave from the picsimlab I2C callback. Logs: `logs/run_*.log`.
