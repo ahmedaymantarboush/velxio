@@ -204,3 +204,5 @@ frontend/public/firmware/esp32*-drom.bin
 /.venv/
 /.tools/
 /.run/
+
+.qemu-build
