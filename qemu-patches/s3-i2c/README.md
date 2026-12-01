@@ -90,3 +90,31 @@ Both ports, repeatedly over 10 s of run time, no panic, no guru meditation:
 
 The event log shows `bus=0` for the port-0 image and `bus=1` for the port-1
 image, with the START_SEND/WRITE/START_RECV/READ/FINISH sequence per transaction.
+
+## Combined build (all S3 series)
+
+Applied in this order on `qemu-source-31ac3334`:
+`i2s-device/0001` (GDMA streaming API), `i2s-device/0002` (I2S std-mode
+controller), `0001-esp32s3-i2s-wiring`, `lcd-cam/0001`, `lcd-cam/0002`, then
+`0001-hw-misc-add-ESP32-S3-I2C-master-model.patch` from this directory. All apply
+with `patch -p1`; the only manual step is the I2C block in
+`hw/xtensa/esp32s3.c`, whose context the wiring and lcd-cam patches move (both
+hunks re-applied by hand).
+
+Stripped `libqemu-xtensa.so`: 18,967,848 bytes, sha256
+`ce218ab8aad470804abdd528b50d2697f356a937eb8478ca025ae930e597fe4a`.
+
+Results on that exact library (ctypes harnesses, `esp32s3-picsimlab`):
+
+- `i2c_master_probe_port0` / `_port1`: clean, as above.
+- `tx_sine_16`: `I2S_TX_START bits=16 rate=16000`, then `I2S_TX_OK` every second
+  with sine samples (first_L 2506 / first_R -4973 on the first block).
+- `rx_mic`: `I2S_RX_START`, then 64-sample blocks with the host sine
+  (0 4484 8286 10826 11718 ...).
+- `cam_lcdcam_raw`: frames arrive, `chunks=3 soi=ffd8 eoi_offset=5729`, matching
+  the 5731-byte pushed JPEG.
+- `cam_ov2640`: esp-camera initialises over I2C1 (SCCB traffic on bus 1 at 0x30,
+  `CAM_INIT_OK pid=0x0026`), but no frame is delivered inside a 40 s window
+  (`CAM_FRAME_FAIL`, `cam_hal: Failed to get frame: timeout`). The DVP + GDMA +
+  camera-push path itself works on the same library (`cam_lcdcam_raw`), so this
+  is esp-camera's own frame setup, not the I2C model.
