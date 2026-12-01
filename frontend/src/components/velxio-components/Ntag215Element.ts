@@ -59,13 +59,13 @@ class Ntag215Element extends HTMLElement {
       </style>
       <svg width="${SIZE}" height="${SIZE}" xmlns="http://www.w3.org/2000/svg">
         <circle cx="36" cy="36" r="34" fill="#F4F1EA" stroke="${ring}" stroke-width="${this.powered ? 3 : 1.5}" />
-        <g fill="none" stroke="#B9B2A3" stroke-width="1.2">
+        <g fill="none" stroke="#B9B2A3" stroke-width="1.2" transform="translate(36 31) scale(0.82) translate(-36 -36)">
           <rect x="12" y="12" width="48" height="48" rx="6" />
           <rect x="17" y="17" width="38" height="38" rx="4" />
           <rect x="22" y="22" width="28" height="28" rx="3" />
         </g>
-        <rect x="30" y="30" width="12" height="12" rx="1.5" fill="#1C1C1C" />
-        <text x="36" y="66" text-anchor="middle" font-family="monospace" font-size="6" fill="#5B5547">NTAG215</text>
+        <rect x="30" y="25" width="12" height="12" rx="1.5" fill="#1C1C1C" />
+        <text x="36" y="65" text-anchor="middle" font-family="monospace" font-size="6" fill="#5B5547">NTAG215</text>
       </svg>
     `;
   }
