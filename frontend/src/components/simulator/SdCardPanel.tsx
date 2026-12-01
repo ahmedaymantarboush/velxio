@@ -217,9 +217,9 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
       </div>
       {files.length === 0 && canUpload && (
         <div className="sd-card-hint">
-          Upload your own files (images, audio, data), or a whole folder to keep
-          its tree on the card. The project's data files are added automatically;
-          source files (.ino, .h, .cpp, .py) stay off the card.
+          {onCardChange
+            ? 'Upload your own files (images, audio, data), or a whole folder to keep its tree on the card. A card holds what you put on it: nothing from the project lands here by itself.'
+            : "Upload your own files (images, audio, data), or a whole folder to keep its tree on the card. The project's data files are added automatically; source files (.ino, .h, .cpp, .py) stay off the card."}
         </div>
       )}
       {!canUpload && (
