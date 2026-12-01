@@ -427,6 +427,15 @@ def _idf_version_signature() -> str:
             parts.append(
                 arduino_version_file.read_text(encoding='utf-8').strip()
             )
+    # The toolchain the build will actually use. A cached CMakeCache.txt keeps the compiler it
+    # was configured with ("Tool doesn't match supported version" when IDF moved from
+    # esp-14.x to esp-16.x), so a different IDF_PATH or compiler dir must bust the cache.
+    if os.environ.get('IDF_PATH'):
+        parts.append(f"IDF_PATH={os.environ['IDF_PATH']}")
+    for exe in ('xtensa-esp-elf-gcc', 'xtensa-esp32s3-elf-gcc', 'riscv32-esp-elf-gcc'):
+        found = shutil.which(exe)
+        if found:
+            parts.append(f'{exe}={os.path.dirname(os.path.realpath(found))}')
     if not parts:
         parts.append('no-idf')
     return '|'.join(parts)
@@ -1660,6 +1669,21 @@ def _prepare_persistent_project_dir(
 
     variant_dir = target_dir / _variant_dir_name(variant_key, replica)
     project_dir = variant_dir / 'project'
+
+    # A build/ configured with a compiler or IDF that no longer exists (toolchain upgraded,
+    # IDF moved) cannot be reconfigured in place: drop it, the next configure is cold.
+    _cache = project_dir / 'build' / 'CMakeCache.txt'
+    try:
+        if _cache.is_file():
+            for _line in _cache.read_text(encoding='utf-8', errors='ignore').splitlines():
+                if _line.startswith(('CMAKE_C_COMPILER:', 'IDF_PATH:')):
+                    _val = _line.split('=', 1)[-1].strip()
+                    if _val and os.path.isabs(_val) and not os.path.exists(_val):
+                        logger.info(f'[espidf] cached {_val} is gone; wiping {project_dir / "build"}')
+                        shutil.rmtree(project_dir / 'build', ignore_errors=True)
+                        break
+    except OSError:
+        pass
 
     if not project_dir.exists():
         variant_dir.mkdir(parents=True, exist_ok=True)
