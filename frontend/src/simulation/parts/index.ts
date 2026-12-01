@@ -12,6 +12,7 @@ import './GpsParts';
 import './MotorDriverParts';
 import './LogicGateParts';
 import './ProtocolParts';
+import './Rcd1027MotorPart';
 import './CustomChipPart';
 import './EPaperPart';
 import './Sh1106Part';

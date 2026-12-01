@@ -30,6 +30,7 @@ import './components/velxio-components/PowerElements';
 import './components/velxio-components/RaspberryPi3Element';
 import './components/velxio-components/RaspberryPi4Element';
 import './components/velxio-components/RaspberryPi5Element';
+import './components/velxio-components/Rcd1027Element';
 import './components/velxio-components/RelayElements';
 import './components/velxio-components/Ssd1306I2cElement';
 import './components/velxio-components/Sh1106I2cElement';
