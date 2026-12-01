@@ -39,6 +39,12 @@ interface SdCardPanelProps {
   /** The card component this panel was opened on, when it is a part on the
    *  canvas. Its own model publishes what is on the card. */
   componentId?: string | null;
+  /** The card in a BOARD's slot, when this panel is that slot's. A slot is a
+   *  physical thing: the card is inserted or not, and its capacity is picked
+   *  when you put one in. Left undefined for a card part, which is always
+   *  there. */
+  card?: { inserted: boolean; sizeBytes?: number };
+  onCardChange?: (next: { inserted: boolean; sizeBytes?: number }) => void;
 }
 
 function fileBytes(f: UploadedSdFile): number {
@@ -59,6 +65,8 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
   onChange,
   boardId,
   componentId,
+  card,
+  onCardChange,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
@@ -162,16 +170,56 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
 
   const remove = (name: string): void => onChange(files.filter((f) => f.name !== name));
 
+  const cardInserted = card?.inserted ?? false;
+  const cardSize = card?.sizeBytes ?? 4 * 1024 * 1024;
+
   return (
     <div className="sd-card-section">
+      {onCardChange && (
+        <div style={{ marginBottom: 10 }}>
+          <div className="sd-card-label" style={{ marginBottom: 6 }}>
+            microSD card
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="sd-card-btn"
+              onClick={() =>
+                onCardChange(
+                  cardInserted ? { inserted: false } : { inserted: true, sizeBytes: cardSize },
+                )
+              }
+            >
+              {cardInserted ? 'Eject card' : 'Insert card'}
+            </button>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <span>Capacity</span>
+              <select
+                value={cardSize}
+                disabled={cardInserted}
+                onChange={(e) => onCardChange({ inserted: false, sizeBytes: Number(e.target.value) })}
+              >
+                <option value={4 * 1024 * 1024}>4 MB</option>
+                <option value={8 * 1024 * 1024}>8 MB</option>
+                <option value={16 * 1024 * 1024}>16 MB</option>
+              </select>
+            </label>
+          </div>
+          <div className="sd-card-hint">
+            {cardInserted
+              ? 'Card inserted. Its image is built from the files below when the run starts.'
+              : 'No card inserted: the board mount fails, as it does with an empty slot. Pick a capacity, then insert.'}
+          </div>
+        </div>
+      )}
       <div className="sd-card-label">
         SD Card files <span className="sd-card-paid">Paid</span>
       </div>
       {files.length === 0 && canUpload && (
         <div className="sd-card-hint">
-          Upload your own files (images, audio, data), or a whole folder to keep
-          its tree on the card. The project's data files are added automatically;
-          source files (.ino, .h, .cpp, .py) stay off the card.
+          {onCardChange
+            ? 'Upload your own files (images, audio, data), or a whole folder to keep its tree on the card. A card holds what you put on it: nothing from the project lands here by itself.'
+            : "Upload your own files (images, audio, data), or a whole folder to keep its tree on the card. The project's data files are added automatically; source files (.ino, .h, .cpp, .py) stay off the card."}
         </div>
       )}
       {!canUpload && (

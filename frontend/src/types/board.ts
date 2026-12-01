@@ -212,6 +212,16 @@ export interface BoardInstance {
    *  same way: merged into buildProjectSdImage on Run, overriding same-named
    *  project files. Undefined for boards without a slot. */
   sdFiles?: Array<{ name: string; contentB64: string }>;
+  /** The card in that slot, as an object of its own.
+   *
+   * A built-in slot behaves like the card module on a real desk: the card is
+   * something you put in and take out. `inserted: false` (or no field at all,
+   * which is how every project saved before this field reads) means NO CARD:
+   * the guest's mount fails, exactly as it does on hardware with the slot
+   * empty. `sizeBytes` is the card's capacity, chosen by the user; the image
+   * is built from `sdFiles` at that size when the run starts, and only when a
+   * card is inserted. */
+  sdCard?: { inserted: boolean; sizeBytes?: number };
   // P2.4 — this board's declared library manifest (its velxio.json). The ESP32
   // compile scope: each board resolves ONLY its own declared libraries, so two
   // boards in the same project can use different (even conflicting) libraries

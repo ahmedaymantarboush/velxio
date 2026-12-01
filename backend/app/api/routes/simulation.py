@@ -65,6 +65,13 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+# Card images in flight: a big microSD card travels ahead of the start in
+# chunks, because one WebSocket frame carrying a firmware plus a 16 MB card is
+# past the server's message cap and the socket is closed without a word (the
+# board then never starts, and the UI only says waiting for serial data).
+# Keyed by client id, reset by the begin message, joined at the start.
+_sd_chunks: dict[str, list[str]] = {}
+
 
 @router.websocket('/ws/{client_id}')
 async def simulation_websocket(websocket: WebSocket, client_id: str):
@@ -130,6 +137,12 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                     await qemu_callback('error', {'message': PRO_BOARD_MESSAGE})
 
             # ── ESP32 lifecycle ──────────────────────────────────────────
+            elif msg_type == 'esp32_sd_image_begin':
+                _sd_chunks[client_id] = []
+
+            elif msg_type == 'esp32_sd_image_chunk':
+                _sd_chunks.setdefault(client_id, []).append(str(msg_data.get('b64') or ''))
+
             elif msg_type == 'start_esp32':
                 board        = msg_data.get('board', 'esp32')
                 # The firmware in this message runs on the server, so the
@@ -155,6 +168,16 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                     # Onboard microSD on the chip's own SDMMC host: the card image
                     # (base64, FAT) becomes `-drive if=sd` so SD_MMC.begin() works.
                     sd_image_b64 = msg_data.get('sd_image_b64') or None
+                    # A card sent in chunks: joined here, so the worker still
+                    # gets one image and nothing on its side changes.
+                    if not sd_image_b64 and msg_data.get('sd_image_parts'):
+                        _parts = _sd_chunks.pop(client_id, [])
+                        if _parts and len(_parts) == int(msg_data.get('sd_image_parts')):
+                            sd_image_b64 = ''.join(_parts)
+                        else:
+                            logger.warning('[%s] sd image chunks incomplete: %d of %s',
+                                           client_id, len(_parts), msg_data.get('sd_image_parts'))
+                            sd_image_b64 = None
                     fw_size_kb   = round(len(firmware_b64) * 0.75 / 1024) if firmware_b64 else 0
                     lib_available = _use_lib()
 

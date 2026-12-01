@@ -201,6 +201,14 @@ export interface ChipFramebufferFrame {
   rowsZlibB64: string;
 }
 
+/**
+ * Card images at or above this many base64 characters travel in chunks instead
+ * of riding in the start message. The server closes a WebSocket frame past its
+ * message cap, and a closed socket looks exactly like a board that never boots.
+ */
+const SD_CHUNK_AT = 4 * 1024 * 1024;
+const SD_CHUNK_CHARS = 2 * 1024 * 1024;
+
 export class Esp32Bridge {
   readonly boardId: string;
   readonly boardKind: BoardKind;
@@ -525,6 +533,24 @@ export class Esp32Bridge {
       );
       this.onConnected?.();
       this.sdLiveImage = null;
+      // A card image can be megabytes: it goes ahead of the start in chunks,
+      // because one frame carrying firmware plus a 16 MB card is past the
+      // server's WebSocket message cap and the socket is closed without a word
+      // (the board then never starts at all). The start names how many chunks
+      // it should join.
+      let sdParts: number | undefined;
+      const sd = this.sdImageB64;
+      if (sd && sd.length > SD_CHUNK_AT) {
+        const chunks = Math.ceil(sd.length / SD_CHUNK_CHARS);
+        this._send({ type: 'esp32_sd_image_begin', data: { parts: chunks } });
+        for (let i = 0; i < chunks; i++) {
+          this._send({
+            type: 'esp32_sd_image_chunk',
+            data: { seq: i, b64: sd.slice(i * SD_CHUNK_CHARS, (i + 1) * SD_CHUNK_CHARS) },
+          });
+        }
+        sdParts = chunks;
+      }
       this._send({
         type: 'start_esp32',
         data: {
@@ -543,7 +569,8 @@ export class Esp32Bridge {
           // with the start so the worker can attach it as the SD drive.
           // (Harmless on a board that only wires the slot over SPI: the drive is
           // attached, nothing talks to it.)
-          ...(this.sdImageB64 ? { sd_image_b64: this.sdImageB64 } : {}),
+          ...(sd && sdParts === undefined ? { sd_image_b64: sd } : {}),
+          ...(sdParts !== undefined ? { sd_image_parts: sdParts } : {}),
         },
       });
     };
