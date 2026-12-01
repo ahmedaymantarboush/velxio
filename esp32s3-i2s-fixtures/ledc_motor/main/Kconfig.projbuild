@@ -1,0 +1,11 @@
+menu "LEDC motor fixture"
+    config MOTOR_GPIO
+        int "PWM GPIO"
+        default 5
+    config MOTOR_FREQ_HZ
+        int "PWM frequency Hz"
+        default 20000
+    config MOTOR_HOLD_MS
+        int "Hold per step ms"
+        default 600
+endmenu
