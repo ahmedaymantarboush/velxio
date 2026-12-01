@@ -43,56 +43,25 @@ the fixture's merged 4 MB flash image as the build result. Everything else
 
 ## Verified so far (Dec 1, 2026)
 
-- `sh1106.flash.bin`: serial `SH1106_ALIVE n=8..14 errs=0`, OLED renders the
-  fixture pattern. With the board unwired the same image prints
-  `ESP_ERR_INVALID_STATE` NACKs, so the run proves the I2C path.
-- `pn532_ntag.flash.bin`: PN532 answers on 0x24 with no I2C errors but the
-  firmware stays on `PN532_NO_TAG` — the canvas NTAG215 is not presented to
-  the reader yet.
+All runs: real backend (patched libqemu sha256 5574f436...) + vite frontend,
+headless Chrome with `--use-fake-device-for-media-stream`, compile seam
+returning the fixture flash image. Start the backend on port 8001 with
+`LD_LIBRARY_PATH` containing libfdt.so.1/libslirp.so.0, `QEMU_ESP32_LIB`,
+`VELXIO_QEMU_PATH`; without the libs the worker stalls silently.
+Generic runner: `FIXTURE=<flash.bin> PROJECT=<vlx> TAG=<shot> RE=<serial regex> [CAM=1] node runFx.mjs`
+(screenshots land in /downloads/shots; copies in `shots/`).
 
-- `cam_ov2640_i2c0.flash.bin`: boots with SCCB on SDA4/SCL5 (the `ov2640_1`
-  entry in the ws `bus_map` confirms the bus), then loops
-  `CAM_FRAME_FAIL / cam_hal: Failed to get frame: timeout`. No host frame is
-  pushed into the sensor; Chrome was started with
-  `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` and the
-  first button matching /camera|webcam/ was clicked, which is not the
-  per-part feed. Use the OV2640's own camera control
-  (components/simulator/ComponentCameraToggles.tsx) next.
-- `pn532_ntag.flash.bin`: PN532 answers on 0x24 with no I2C errors, firmware
-  stays on `PN532_NO_TAG`. `start_esp32` carries the reader in `bus_map`
-  (`{"owner":"pn532_1","sda":8,"scl":9,"addresses":[36]}`), and the tag part is
-  mounted before Run, so the attach-time `cardsOnAir()` snapshot should carry
-  it. An `nfcAir.onCardsChanged` notifier plus an `updateWorker({cards})`
-  refresh in Pn532Part did not change the result and was reverted; next step is
-  to log the i2c-slave record actually sent for `pn532_1` and, if `cards` is
-  populated there, look at the worker twin (backend
-  `esp32_i2c_slaves.py` Pn532Card / InListPassiveTarget).
+| Area | Fixture / script | Result | Screenshot |
+|---|---|---|---|
+| SH1106 | `sh1106.flash.bin` | `SH1106_ALIVE errs=0`, OLED renders; unwired image NACKs | |
+| PN532 + NTAG215 (develop 664bbbdb) | `pn532_ntag.flash.bin` | `PN532_TAG uid=04a1b2c3d4e5f6`, NTAG_VERSION, page 4 read, page 5 write + readback `deadbeef` | shots/100-nfc-develop.png |
+| INMP441 | `rx_mic.flash.bin` | `I2S_RX blk=544..550` 24-bit sine samples (peak ~594k) from the fake mic | shots/101-inmp441.png |
+| OV2640 part + canvas camera | `cam_ov2640_i2c0.flash.bin`, `runFx.mjs CAM=1` | `CAM_FRAME_FAIL` until the part's Camera control is on ("OV2640: your webcam is on"), then `CAM_FRAME n=2.. 320x240 jpeg_soi=ffd8`, CRCs change | shots/102-ov2640-part.png |
+| OV3660 on S3-CAM | `cam_ov3660.flash.bin`, `cam3660shot.mjs` | board camera auto-streams, JPEG frames `ffd8`, 3.8-4.6 KB | shots/80-ov3660.png |
+| microSD (removable card) | `sdmmc_fat_esp32s3.flash.bin`, `sdReadback.mjs`, `sdRun.mjs`, `sdEject.mjs` | 16 MB card: `SDF_MOUNT_OK cap_sectors=32768`, `SDF_RW_OK`, HELLO.TXT (24 B) listed in the panel; ejected = no `if=sd`, mount fails | shots/90-sd-readback.png, shots/60-sd-run.png |
+| RCD1027 on AVR | `avrMotor.mjs` (repo hex) | rpm 0 / 2846 / 5692 / 8494 / 11340 across duty 0..255 | shots/62-motor-running.png |
+| RCD1027 on S3 LEDC | `ledc_motor.flash.bin`, `pwmSteps.mjs` | GPIO5 20 kHz 10-bit: 0%=0, 25%=3059, 50%=6120, 75%=9179, 100%=12227 rpm | shots/94-pwm-25.png, shots/94-pwm-100.png |
 
-- `tx_sine_16.flash.bin`: serial `I2S_TX_OK bytes_written=1536000 first_L=-4973
-  first_R=-9635`, MAX98357A on the canvas with its SPK control. The real
-  ESP-IDF `i2s_std` driver clocks samples out through the patched library.
-- `cam_ov2640_i2c0.flash.bin` against the standalone OV2640 part:
-  `CAM_INIT_OK pid=0x0026` (SCCB works) then `CAM_FRAME_FAIL` — the part has
-  no host frame source: no header camera toggle is registered for it
-  (`cam titles: []` in the run), only for a board's built-in camera.
-- With the ESP32-S3-CAM board (develop 72d19ac) the header toggle does exist
-  and streams (`Streaming webcam (253 frames, last=3.8 KB (q=0.60))`), but the
-  fixture prints `CAM_INIT_FAIL err=0x106` on both `cam_ov2640.flash.bin` and
-  `cam_ov2640_i2c0.flash.bin`: the sensor is not answering at 0x30 on the
-  board's pins, which are being reworked for the real hardware.
-- develop 72d19ac threw `ReferenceError: boardKind is not defined` on mount
-  (SimulatorCanvas remoteBoards filter had a bare `boardKind`), which blanked
-  the whole editor. Fixed on this branch.
-
-- N16R8 / 'opi' (item 2) is settable from the UI: board dock gear -> "Board
-  settings" -> "Board Options..." -> Flash Size "16MB (128Mb) - experimental"
-  and External PSRAM "OPI PSRAM" -> Apply. `~/work/e2e/opi.mjs` does it and
-  then runs a fixture.
-
-## Open
-
-- N16R8 / 'opi' board option not exercised (`.vlx` carries no `boardOptions`).
-- I2S fixtures not yet asserted in the UI; cam_ov2640 needs
-  `--use-fake-device-for-media-stream` and the Camera toggle.
-- After a `.vlx` import the canvas does not refit (the imported board sits
-  half off the left edge) and the code pane stays blank until a re-render.
+Notes: with the camera fixtures the RCD1027 on GPIO4 shares the SCCB pin and
+reads a nonzero idle rpm; use `project-s3motor.vlx` flow (motor on GPIO5) for
+the motor proofs.
