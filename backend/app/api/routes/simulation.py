@@ -5,6 +5,11 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from app.services.esp_qemu_manager import esp_qemu_manager
 from app.services.board_access import PRO_BOARD_MESSAGE
 from app.services.esp32_lib_manager import adc_millivolts, esp_lib_manager
+from app.services.esp32_lib_manager import (
+    i2s_capability as _i2s_capability,
+    lib_riscv_path as _lib_riscv_path,
+    lib_xtensa_path as _lib_xtensa_path,
+)
 from app.services import esp32_qemu_access
 from app.core.hooks import dispatch_ws_sim_message, dispatch_ws_sim_disconnect
 
@@ -18,6 +23,23 @@ def _find_free_port() -> int:
         return s.getsockname()[1]
 
 router = APIRouter()
+
+
+@router.get('/esp32/capabilities')
+async def esp32_capabilities():
+    """What the ESP32 emulation can do on this install.
+
+    `i2s.available` is false on a stock libqemu: the worker then logs that the
+    I2S host hooks are disabled and a wired MAX98357A or INMP441 stays silent.
+    The response says which library answered, so a user who followed the
+    qemu-patches build can see whether the app picked it up.
+    """
+    return {
+        'libqemu_xtensa': _lib_xtensa_path(),
+        'libqemu_riscv32': _lib_riscv_path(),
+        'i2s': _i2s_capability(),
+    }
+
 
 # Per-client count of chip_net edges received from the browser (diagnostics).
 _chip_net_in_counts: dict[str, int] = {}

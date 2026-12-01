@@ -78,17 +78,43 @@ _LIB_RISCV_NAME = f'libqemu-riscv32{_LIB_EXT}'
 _DEFAULT_LIB_RISCV = str(_SERVICES_DIR / _LIB_RISCV_NAME)
 
 
-def _resolve_lib(env_var: str, lib_name: str, default_path: str) -> str:
-    """Three-step resolution for the libqemu shared library.
+# ── The patched build (ESP32-S3 I2S audio) ────────────────────────────────────
+#
+# The stock libqemu Velxio ships has no I2S audio device. A build made from
+# the wiring in `qemu-patches/` exports `qemu_picsimlab_i2s_abi()` and takes
+# the extended callback struct; the worker hands it that struct only when the
+# symbol is there, and logs
+# `[i2s] libqemu has no qemu_picsimlab_i2s_abi; I2S host hooks disabled`
+# otherwise. Nothing here changes a stock install: both variables are optional
+# and are consulted only for the Xtensa library, after `QEMU_ESP32_LIB`.
+#
+#   VELXIO_QEMU_I2S_LIB   full path to the patched libqemu-xtensa.<ext>
+#   VELXIO_QEMU_I2S_PATH  directory holding it under that name
+#
+# The documented asset location, used when a build ships the file in the
+# tree rather than downloading it, is `backend/app/services/` beside this
+# module — i.e. the same place the stock library goes.
+_I2S_LIB_ENV = 'VELXIO_QEMU_I2S_LIB'
+_I2S_DIR_ENV = 'VELXIO_QEMU_I2S_PATH'
+_I2S_ABI_SYMBOL = 'qemu_picsimlab_i2s_abi'
+
+
+def _resolve_lib(env_var: str, lib_name: str, default_path: str,
+                 *, patched: bool = False) -> str:
+    """Resolution order for a libqemu shared library.
 
     1. Explicit env var (`QEMU_ESP32_LIB` / `QEMU_RISCV32_LIB`) — full
        path including filename, used by Docker images that download the
-       library to a fixed location at build time.
-    2. `VELXIO_QEMU_PATH` directory — set by the Tauri desktop wrapper
+       library to a fixed location at build time. An explicit choice wins
+       over every patched location below.
+    2. `VELXIO_QEMU_I2S_LIB` / `VELXIO_QEMU_I2S_PATH` — the build carrying
+       the I2S wiring, when the Xtensa library is being resolved. Absent
+       or pointing at nothing, resolution falls through unchanged.
+    3. `VELXIO_QEMU_PATH` directory — set by the Tauri desktop wrapper
        when the user runs the in-app "Install ESP32 support" download.
        The Tauri side drops the file as `libqemu-xtensa.<ext>` /
        `libqemu-riscv32.<ext>` inside that directory; we just join.
-    3. Beside this module (`_DEFAULT_LIB_*`) — the legacy layout for
+    4. Beside this module (`_DEFAULT_LIB_*`) — the legacy layout for
        hand-installed dev environments.
 
     First match wins. Empty string when nothing is found, in which case
@@ -101,6 +127,15 @@ def _resolve_lib(env_var: str, lib_name: str, default_path: str) -> str:
     direct = os.environ.get(env_var, '')
     if direct and os.path.isfile(direct):
         return direct
+    if patched:
+        i2s_direct = os.environ.get(_I2S_LIB_ENV, '')
+        if i2s_direct and os.path.isfile(i2s_direct):
+            return i2s_direct
+        i2s_dir = os.environ.get(_I2S_DIR_ENV, '')
+        if i2s_dir:
+            candidate = os.path.join(i2s_dir, lib_name)
+            if os.path.isfile(candidate):
+                return candidate
     qemu_dir = os.environ.get('VELXIO_QEMU_PATH', '')
     if qemu_dir:
         candidate = os.path.join(qemu_dir, lib_name)
@@ -113,12 +148,150 @@ def _resolve_lib(env_var: str, lib_name: str, default_path: str) -> str:
 
 def lib_xtensa_path() -> str:
     """Current resolved path to libqemu-xtensa.<ext>, or '' if missing."""
-    return _resolve_lib('QEMU_ESP32_LIB', _LIB_XTENSA_NAME, _DEFAULT_LIB_XTENSA)
+    return _resolve_lib('QEMU_ESP32_LIB', _LIB_XTENSA_NAME, _DEFAULT_LIB_XTENSA,
+                        patched=True)
 
 
 def lib_riscv_path() -> str:
     """Current resolved path to libqemu-riscv32.<ext>, or '' if missing."""
     return _resolve_lib('QEMU_RISCV32_LIB', _LIB_RISCV_NAME, _DEFAULT_LIB_RISCV)
+
+
+# ── Capability: does this libqemu carry the I2S wiring? ────────────────────────
+#
+# The worker answers this for its own process when it loads the library (see
+# esp32_worker: it registers the extended callback struct only when the symbol
+# exists). The app needs the same answer BEFORE a board starts, to tell a user
+# why a wired MAX98357A stays silent, so this reads the library's export table
+# on disk instead of loading it: dlopening libqemu into the API process would
+# pull the whole emulator and its global state into a process that never runs
+# it.
+#
+# ELF (Linux) is parsed directly; on Windows and macOS the answer is read with
+# ctypes, where the load is cheap enough to accept.
+
+def _elf_exports(path: str) -> set[str] | None:
+    """Names in an ELF's .dynsym, or None when the file is not ELF."""
+    import struct
+
+    with open(path, 'rb') as fh:
+        ident = fh.read(16)
+        if ident[:4] != b'\x7fELF':
+            return None
+        is64 = ident[4] == 2
+        end = '<' if ident[5] == 1 else '>'
+        if is64:
+            fh.seek(0x28)
+            shoff, = struct.unpack(end + 'Q', fh.read(8))
+            fh.seek(0x3A)
+            shentsize, shnum = struct.unpack(end + 'HH', fh.read(4))
+            sh_fmt, sh_size = end + 'IIQQQQIIQQ', 64
+        else:
+            fh.seek(0x20)
+            shoff, = struct.unpack(end + 'I', fh.read(4))
+            fh.seek(0x2E)
+            shentsize, shnum = struct.unpack(end + 'HH', fh.read(4))
+            sh_fmt, sh_size = end + 'IIIIIIIIII', 40
+        if not shoff or not shnum:
+            return set()
+        fh.seek(shoff)
+        sections = []
+        for _ in range(shnum):
+            raw = fh.read(shentsize)
+            if len(raw) < sh_size:
+                break
+            sections.append(struct.unpack(sh_fmt, raw[:sh_size]))
+        dynsym = dynstr = None
+        for sh in sections:
+            # (name, type, flags, addr, offset, size, link, info, align, entsize)
+            if sh[1] == 11:            # SHT_DYNSYM
+                dynsym = sh
+            elif sh[1] == 3 and sh[4]:  # SHT_STRTAB
+                if dynstr is None or sh[5] > dynstr[5]:
+                    dynstr = sh
+        if dynsym is None:
+            return set()
+        if dynsym[6] < len(sections):
+            dynstr = sections[dynsym[6]]
+        if dynstr is None:
+            return set()
+        fh.seek(dynstr[4])
+        strings = fh.read(dynstr[5])
+        entsize = dynsym[9] or (24 if is64 else 16)
+        fh.seek(dynsym[4])
+        count = dynsym[5] // entsize
+        names: set[str] = set()
+        for _ in range(count):
+            raw = fh.read(entsize)
+            if len(raw) < entsize:
+                break
+            name_off = struct.unpack(end + 'I', raw[:4])[0]
+            if not name_off:
+                continue
+            end_off = strings.find(b'\x00', name_off)
+            if end_off < 0:
+                continue
+            try:
+                names.add(strings[name_off:end_off].decode('ascii'))
+            except UnicodeDecodeError:
+                continue
+        return names
+
+
+def i2s_abi(path: str | None = None) -> int:
+    """The I2S ABI level of a libqemu build, 0 when it has no I2S at all.
+
+    A stock library answers 0, which is exactly what the worker concludes from
+    the same absence. Never raises: an unreadable or unloadable file is 0.
+    """
+    target = path if path is not None else lib_xtensa_path()
+    if not target or not os.path.isfile(target):
+        return 0
+    try:
+        names = _elf_exports(target)
+    except OSError:
+        return 0
+    if names is not None:
+        return 1 if _I2S_ABI_SYMBOL in names else 0
+    try:
+        import ctypes
+
+        lib = ctypes.CDLL(target)
+        if not hasattr(lib, _I2S_ABI_SYMBOL):
+            return 0
+        lib.qemu_picsimlab_i2s_abi.restype = ctypes.c_int
+        return int(lib.qemu_picsimlab_i2s_abi())
+    except (OSError, AttributeError):
+        return 0
+
+
+def i2s_capability() -> dict:
+    """What the resolved Xtensa library can do for I2S audio, for the UI.
+
+    `available` is true only when a library is present AND carries the wiring,
+    so a caller can say "I2S audio needs the patched libqemu" instead of
+    leaving a silent speaker unexplained.
+    """
+    path = lib_xtensa_path()
+    abi = i2s_abi(path) if path else 0
+    if not path:
+        reason = 'libqemu-missing'
+    elif abi:
+        reason = ''
+    else:
+        reason = 'libqemu-without-i2s'
+    return {
+        'available': bool(path) and bool(abi),
+        'abi': abi,
+        'lib': path,
+        'reason': reason,
+        'how_to_enable': (
+            'Build libqemu-xtensa from the tree in qemu-patches/ (the patch '
+            'adds the I2S wiring and exports qemu_picsimlab_i2s_abi), then '
+            'point VELXIO_QEMU_I2S_LIB at the file or put it in '
+            'VELXIO_QEMU_I2S_PATH. A stock library keeps working; I2S stays off.'
+        ),
+    }
 
 
 # Module-level snapshots kept for callers that still read the constant.
