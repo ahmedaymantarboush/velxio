@@ -126,3 +126,11 @@ So every descriptor the DMA filled carries `suc_eof=1` and `len=1024`: per-chunk
 - `i2c_pn532_ntag`: minimal PN532 driver (I2C 0x24): GetFirmwareVersion, SAMConfiguration, InListPassiveTarget, NTAG215 GET_VERSION / READ page 4 / WRITE page 5 (DEADBEEF) / readback, InRelease. UART: `PN532_FW/SAM/TAG/NTAG_VERSION/READ/WRITE/READBACK`.
 - Outputs: `out/{sh1106,pn532_ntag}{,_port1}.{elf,app.bin,flash.bin}`; build with `./build2.sh <name> <dir> [sdkconfig line]`.
 - Harness `harness/run_i2c_parts.py FLASH SECS sh1106|pn532` (env `SLAVES_PY` = backend esp32_i2c_slaves.py) drives the project's I2CWriteSink / Pn532Slave from the picsimlab I2C callback. Logs: `logs/run_*.log`.
+
+## cam_ov3660
+
+ESP32-S3-CAM (N16R8) fixture with an OV3660 on SCCB 0x3C (16-bit register
+addresses, chip ID 0x3660 at 0x300A/0x300B). Initialises the esp32-camera
+driver in JPEG/QVGA and logs `CAM_INIT_OK` and per-frame `CAM_FRAME` lines.
+Run on the patched QEMU with `harness/run_cam_ov3660.py <flash.bin> <seconds>`.
+The model is derived from the esp32-camera driver (the datasheet is NDA).
