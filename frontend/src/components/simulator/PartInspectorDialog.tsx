@@ -203,6 +203,11 @@ export const PartInspectorDialog: React.FC<PartInspectorDialogProps> = ({
   // ── Keyboard binding capture (unchanged from the old dialog) ─────────────
   const [capturingKey, setCapturingKey] = useState(false);
   const allComponents = useSimulatorStore((s) => s.components);
+  // A board's built-in slot is a component row in this dialog, so the card in
+  // it is read from the board the row stands for.
+  const slotBoard = useSimulatorStore((s) =>
+    componentMetadata?.sdSlot === true ? s.boards.find((b) => b.id === componentId) : undefined,
+  );
   const boundKey =
     typeof componentProperties.key === 'string' && componentProperties.key
       ? componentProperties.key
@@ -931,6 +936,15 @@ export const PartInspectorDialog: React.FC<PartInspectorDialogProps> = ({
                   onChange={(next) => onPropertyChange?.(componentId, 'sdFiles', next)}
                   boardId={componentMetadata.sdSlot === true ? componentId : undefined}
                   componentId={componentMetadata.sdSlot === true ? undefined : componentId}
+                  card={componentMetadata.sdSlot === true ? slotBoard?.sdCard : undefined}
+                  onCardChange={
+                    componentMetadata.sdSlot === true
+                      ? (next) =>
+                          useSimulatorStore
+                            .getState()
+                            .updateBoard(componentId, { sdCard: next })
+                      : undefined
+                  }
                 />
               )}
 

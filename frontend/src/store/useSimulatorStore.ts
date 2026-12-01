@@ -1783,6 +1783,7 @@ export interface BoardClipboard {
   boardOptions?: BoardInstance['boardOptions'];
   spiffsFiles?: BoardInstance['spiffsFiles'];
   sdFiles?: BoardInstance['sdFiles'];
+  sdCard?: BoardInstance['sdCard'];
   libraries?: string[];
   files: Array<{ name: string; content: string }>;
   folders: string[];
@@ -3734,6 +3735,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
             boardOptions: clone(board.boardOptions),
             spiffsFiles: clone(board.spiffsFiles),
             sdFiles: clone(board.sdFiles),
+            sdCard: clone(board.sdCard),
             libraries: board.libraries ? [...board.libraries] : undefined,
             files: files.map((f) => ({ name: f.name, content: f.content })),
             folders: [...(editor.folderGroups[board.activeFileGroupId] ?? [])],
@@ -3840,6 +3842,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         boardOptions: clip.boardOptions,
         spiffsFiles: clip.spiffsFiles,
         sdFiles: clip.sdFiles,
+        sdCard: clip.sdCard,
         libraries: clip.libraries,
       };
       if (clip.name && clip.name.trim()) patch.name = `${clip.name} (copy)`;
@@ -3912,6 +3915,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         if (b.boardOptions) patch.boardOptions = b.boardOptions;
         if (b.spiffsFiles) patch.spiffsFiles = b.spiffsFiles;
         if (b.sdFiles?.length) patch.sdFiles = b.sdFiles;
+        if (b.sdCard) patch.sdCard = b.sdCard;
         if (b.libraries && b.libraries.length) patch.libraries = b.libraries;
         if (Object.keys(patch).length > 0) {
           set((s) => ({
@@ -4652,14 +4656,24 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           const builtInSd = getBuiltInSd(board.boardKind);
           if (builtInSd !== undefined) {
             try {
-              // Uploads come from the card component when one is on the
-              // canvas, else from the BOARD's own slot (board.sdFiles - the
-              // XIAO Sense pattern, same panel, persisted on the board).
-              const uploaded = sdCard
-                ? decodeSdFiles(sdCard.properties.sdFiles)
-                : decodeSdFiles(board.sdFiles);
-              const image = buildProjectSdImage(useEditorStore.getState().files, uploaded);
-              esp32Bridge.sdImageB64 = bytesToB64(image);
+              // A built-in slot holds a CARD, and a card is something the user
+              // puts in: no card inserted means no image, and the guest's mount
+              // fails the way it does on hardware with an empty slot. The card's
+              // capacity is the user's choice, not a fixed 8 MB, and its files
+              // are the card's own (the panel's uploads), not the project's:
+              // a card is a removable object, not a copy of the workspace.
+              const card = board.sdCard;
+              if (!card?.inserted) {
+                esp32Bridge.sdImageB64 = undefined;
+              } else {
+                const uploaded = sdCard
+                  ? decodeSdFiles(sdCard.properties.sdFiles)
+                  : decodeSdFiles(board.sdFiles);
+                const image = buildProjectSdImage([], uploaded, {
+                  volumeBytes: card.sizeBytes ?? 4 * 1024 * 1024,
+                });
+                esp32Bridge.sdImageB64 = bytesToB64(image);
+              }
             } catch (e) {
               console.warn('[microsd] SD image build failed:', e);
               esp32Bridge.sdImageB64 = undefined;
