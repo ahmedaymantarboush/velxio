@@ -164,12 +164,23 @@ export function extractLoadSegmentsFromElf(bytes: Uint8Array): Uint8Array {
 // ── Binary ↔ Intel HEX conversion ───────────────────────────────────────────
 
 /** Convert a flat binary to Intel HEX text format (16 bytes per data record). */
-export function binaryToIntelHex(data: Uint8Array): string {
+export function binaryToIntelHex(data: Uint8Array, baseAddress = 0): string {
   const lines: string[] = [];
+  let upper = 0;
   const BYTES_PER_LINE = 16;
 
-  for (let addr = 0; addr < data.length; addr += BYTES_PER_LINE) {
-    const count = Math.min(BYTES_PER_LINE, data.length - addr);
+  for (let off = 0; off < data.length; off += BYTES_PER_LINE) {
+    const count = Math.min(BYTES_PER_LINE, data.length - off);
+    const full = baseAddress + off;
+    // Past 64 KB the 16-bit address wraps: an extended linear address record
+    // (type 04) carries the upper half.
+    if (full >>> 16 !== upper || (off === 0 && full >>> 16 !== 0)) {
+      upper = full >>> 16;
+      const hi = [0x02, 0x00, 0x00, 0x04, (upper >> 8) & 0xff, upper & 0xff];
+      const sum = hi.reduce((a, b) => a + b, 0);
+      lines.push(':' + hi.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase() + ((~sum + 1) & 0xff).toString(16).padStart(2, '0').toUpperCase());
+    }
+    const addr = full & 0xffff;
     let line = ':';
 
     // Byte count
@@ -181,7 +192,7 @@ export function binaryToIntelHex(data: Uint8Array): string {
 
     let checksum = count + ((addr >> 8) & 0xff) + (addr & 0xff) + 0x00;
     for (let i = 0; i < count; i++) {
-      const b = data[addr + i];
+      const b = data[off + i];
       line += b.toString(16).padStart(2, '0').toUpperCase();
       checksum += b;
     }
@@ -207,6 +218,8 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 }
 
 // ── Board classification helpers ─────────────────────────────────────────────
+
+import { classifyEspImage, espFamilyOf, intelHexToBinary } from './espFirmwareImage';
 
 const AVR_BOARDS = new Set<BoardKind>(['arduino-uno', 'arduino-nano', 'arduino-mega', 'attiny85']);
 
@@ -253,6 +266,32 @@ export async function readFirmwareFile(
   let elfInfo: ElfInfo | null = null;
   let program: string;
   let message: string;
+
+  // ESP32 family: the emulator boots a flash image that starts at offset 0.
+  const esp = espFamilyOf(boardKind) === 'esp32-s3' ? 'esp32-s3' : null; // other ESP boards keep their existing paths
+  if (esp && format === 'hex') {
+    const { data, base } = intelHexToBinary(new TextDecoder().decode(bytes));
+    if (esp === 'esp32-s3') {
+      const r = classifyEspImage(data, base, esp, file.name);
+      return { program: arrayBufferToBase64(r.image.buffer as ArrayBuffer), format, elfInfo: null, message: `Loaded Intel HEX: ${r.message}` };
+    }
+    return {
+      program: arrayBufferToBase64(data.buffer as ArrayBuffer),
+      format,
+      elfInfo: null,
+      message: `Loaded Intel HEX firmware (${(data.length / 1024).toFixed(1)} KB, base 0x${base.toString(16)})`,
+    };
+  }
+  if (esp === 'esp32-s3' && format === 'bin') {
+    const r = classifyEspImage(bytes, 0, esp, file.name);
+    return { program: arrayBufferToBase64(r.image.buffer as ArrayBuffer), format, elfInfo: null, message: `Loaded binary firmware: ${r.message}` };
+  }
+  if (esp && format === 'elf') {
+    throw new Error(
+      'An ELF file is not bootable on an ESP32 (it needs the bootloader and a flash image). ' +
+        'Upload the .bin that "idf.py build" writes, or a merged image.',
+    );
+  }
 
   switch (format) {
     case 'hex': {
