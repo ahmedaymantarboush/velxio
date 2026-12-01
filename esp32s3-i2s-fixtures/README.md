@@ -58,3 +58,10 @@ Pins: XCLK 15, SIOD 4, SIOC 5, D0..D7 = 11, 9, 8, 10, 12, 18, 17, 16, VSYNC 6, H
 UART: `CAM_START ...`, `CAM_INIT_OK pid=0x2642`, then every 0.5 s `CAM_FRAME n=<i> 320x240 len=<bytes> jpeg_soi=ffd8`. Failure prints `CAM_INIT_FAIL` / `CAM_FRAME_FAIL`.
 Output: `out/cam_ov2640.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640.compile.log`. Build manually: `cd cam_ov2640 && idf.py set-target esp32s3 && idf.py build`.
 Note: cam_ov2640.flash.bin is also padded to 4MB (esptool merge_bin --fill-flash-size 4MB).
+
+## Raw LCD_CAM fixture: `cam_lcdcam_raw`
+
+No SCCB, no sensor probe, no esp32-camera. Programs the S3 LCD_CAM DVP receiver and a GDMA RX channel (peripheral 5) exactly as esp32-camera's `ll_cam.c` does (clk_sel 3, 20 MHz XCLK divider, 2048-byte EOF chunks, 16 descriptors), then polls `in_suc_eof` and reports each frame. Independent of I2C.
+UART: `CAMLC_START`, `CAMLC_GDMA channel=0`, `CAMLC_CFG cam_ctrl=.. cam_ctrl1=..`, then per frame `CAMLC_FRAME n=<i> chunks=<k> soi=ffd8 eoi_offset=<byte> first8=<hex>`; `CAMLC_NO_FRAME` if nothing arrives in 3 s.
+Output: `out/cam_lcdcam_raw.{elf,app.bin,flash.bin}`, log `logs/cam_lcdcam_raw.compile.log`.
+Test result with libqemu a33cab3e and a pushed 5731-byte 320x240 JPEG: frames arrive, `chunks=3 soi=ffd8 eoi_offset=5729` (matches the file's FF D9 at offset 5729).
