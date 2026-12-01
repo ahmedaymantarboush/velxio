@@ -74,6 +74,10 @@ void app_main(void)
         b = i2c_master_receive(nfc, rx, sizeof rx, 200);
         printf("I2CF_PN532 tx=%s rx=%s bytes=%02x %02x %02x %02x %02x %02x %02x %02x\n", esp_err_to_name(a),
                esp_err_to_name(b), rx[0], rx[1], rx[2], rx[3], rx[4], rx[5], rx[6], rx[7]);
+        // Write then read with a repeated START on a device that ACKs (SH1106 status read).
+        uint8_t sr = 0x00, sv = 0xEE;
+        esp_err_t t = i2c_master_transmit_receive(oled, &sr, 1, &sv, 1, 200);
+        printf("I2CF_OLED_TXRX val=0x%02x err=%s\n", sv, esp_err_to_name(t));
         vTaskDelay(pdMS_TO_TICKS(3000));
     }
 }

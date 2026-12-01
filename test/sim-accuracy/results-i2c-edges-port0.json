@@ -1,0 +1,140 @@
+{
+ "lines": [
+  "I2CF_START port=0 sda=8 scl=9 freq=100000",
+  "I2CF_PROBE addr=0x30 ack=0 err=ESP_ERR_NOT_FOUND",
+  "I2CF_PROBE addr=0x3c ack=1 err=ESP_OK",
+  "I2CF_PROBE addr=0x24 ack=1 err=ESP_OK",
+  "I2CF_PROBE addr=0x50 ack=0 err=ESP_ERR_NOT_FOUND",
+  "I2CF_SCCB_WRITE reg=0xff val=0x01 err=ESP_ERR_INVALID_STATE",
+  "I2CF_SCCB_READ PIDH reg=0x0a val=0xee tx=ESP_ERR_INVALID_STATE rx=ESP_ERR_INVALID_STATE",
+  "I2CF_SCCB_READ PIDL reg=0x0b val=0xee tx=ESP_ERR_INVALID_STATE rx=ESP_ERR_INVALID_STATE",
+  "I2CF_SCCB_WRITE reg=0x12 val=0x40 err=ESP_ERR_INVALID_STATE",
+  "I2CF_SCCB_READ COM7 reg=0x12 val=0xee tx=ESP_ERR_INVALID_STATE rx=ESP_ERR_INVALID_STATE",
+  "I2CF_SCCB_TXRX reg=0x0a val=0xee err=ESP_ERR_INVALID_STATE",
+  "I2CF_SH1106 cmd AE=ESP_OK AF=ESP_OK",
+  "I2CF_PN532 tx=ESP_OK rx=ESP_OK bytes=01 00 00 ff 00 ff 00 00",
+  "I2CF_OLED_TXRX val=0xff err=ESP_OK"
+ ],
+ "frames": [
+  "60!",
+  "78",
+  "48",
+  "a0!",
+  "60!",
+  "60!",
+  "61!",
+  "60!",
+  "61!",
+  "60!",
+  "60!",
+  "61!",
+  "60!",
+  "78 00 ae",
+  "78 00 af",
+  "48 00 00 ff 02 fe d4 02 2a 00",
+  "49 01 00 00 ff 00 ff 00 00!",
+  "78 00 Sr 79 ff!"
+ ],
+ "khz": 100.32102730261634,
+ "rows": [
+  {
+   "name": "port 0: SCL frequency = 100 kHz",
+   "expected": 100,
+   "measured": 100.32102730261634,
+   "unit": "kHz",
+   "tol": "5.0%",
+   "errPct": 0.3210273026163435,
+   "pass": true
+  },
+  {
+   "name": "port 0: probe 0x30 (not on this bus): addr byte 0x60 NACKed, frame is 1 byte",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: probe 0x3C write: addr byte 0x78 ACKed (SH1106 wired)",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: probe 0x50 (nothing there): 0xA0 NACKed",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: multi-byte write to 0x3C: 78 00 ae and 78 00 af, all ACKed",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: 9-byte write to PN532: 0x48 + 00 00 ff 02 fe d4 02 2a 00, all ACKed",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: repeated START frame (0x3C: write 0x00, Sr, 0x79, read 1)",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: read byte on SDA = value the firmware printed",
+   "expected": 255,
+   "measured": 255,
+   "unit": "raw",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: master NACKs the last read byte",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: PN532 read: address byte 0x49 ACKed, last read byte NACKed by master",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  },
+  {
+   "name": "port 0: PN532 8-byte read on SDA = bytes the firmware printed",
+   "expected": 1,
+   "measured": 1,
+   "unit": "bool",
+   "tol": "0.0%",
+   "errPct": 0,
+   "pass": true
+  }
+ ]
+}
