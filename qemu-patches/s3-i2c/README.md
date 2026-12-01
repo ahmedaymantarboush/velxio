@@ -102,19 +102,32 @@ with `patch -p1`; the only manual step is the I2C block in
 hunks re-applied by hand).
 
 Stripped `libqemu-xtensa.so`: 18,967,848 bytes, sha256
-`ce218ab8aad470804abdd528b50d2697f356a937eb8478ca025ae930e597fe4a`.
+`5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c`.
+
+Note on the LCD_CAM series: the `qemu-patches/lcd-cam/0001-*.patch` file is
+**stale** with respect to `qemu-patches/lcd-cam/src/`. Commit cb05fde ("delay
+frame start after VSYNC, real-length tail chunk") only updated `src/`, so a build
+that applies the patch file gets the pre-cb05fde device and esp32-camera never
+gets a frame (`cam_hal: Failed to get frame: timeout`) while the raw
+`cam_lcdcam_raw` fixture still works. Copy `src/` over the tree (or regenerate
+the patch) after applying the series. The numbers below are from a build with
+cb05fde's `src/` files in place.
 
 Results on that exact library (ctypes harnesses, `esp32s3-picsimlab`):
 
-- `i2c_master_probe_port0` / `_port1`: clean, as above.
+- `i2c_master_probe_port0` / `_port1`: clean, as above (0x50 NACKs with
+  `ESP_ERR_NOT_FOUND`, no panic; host events arrive on bus 0 and bus 1).
 - `tx_sine_16`: `I2S_TX_START bits=16 rate=16000`, then `I2S_TX_OK` every second
   with sine samples (first_L 2506 / first_R -4973 on the first block).
 - `rx_mic`: `I2S_RX_START`, then 64-sample blocks with the host sine
   (0 4484 8286 10826 11718 ...).
 - `cam_lcdcam_raw`: frames arrive, `chunks=3 soi=ffd8 eoi_offset=5729`, matching
   the 5731-byte pushed JPEG.
-- `cam_ov2640`: esp-camera initialises over I2C1 (SCCB traffic on bus 1 at 0x30,
-  `CAM_INIT_OK pid=0x0026`), but no frame is delivered inside a 40 s window
-  (`CAM_FRAME_FAIL`, `cam_hal: Failed to get frame: timeout`). The DVP + GDMA +
-  camera-push path itself works on the same library (`cam_lcdcam_raw`), so this
-  is esp-camera's own frame setup, not the I2C model.
+- `cam_ov2640` (fixtures commit 05053bf, SCCB on I2C1): `CAM_INIT_OK pid=0x0026`
+  then 136 frames in 40 s, each `320x240 len=5731 jpeg_soi=ffd8 crc=d5a764c2`,
+  i.e. byte-identical to the pushed JPEG. No frame failures.
+
+Conclusion: the earlier "no frames on the combined build" was the stale
+LCD_CAM patch, not the I2C model - the same I2C model reaches the camera
+through I2C1 (SCCB traffic on bus 1) and the frames land once cb05fde's device
+code is in the tree.
