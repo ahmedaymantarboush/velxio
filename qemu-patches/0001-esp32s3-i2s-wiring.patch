@@ -1,0 +1,140 @@
+diff --git a/hw/misc/Kconfig b/hw/misc/Kconfig
+index 70780a8..2f1a287 100644
+--- a/hw/misc/Kconfig
++++ b/hw/misc/Kconfig
+@@ -220,3 +220,6 @@ config XLNX_VERSAL_TRNG
+     bool
+ 
+ source macio/Kconfig
++
++config ESP32S3_I2S
++    bool
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 985646b..ef78a7b 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -226,6 +226,8 @@ if gcrypt.found()
+   ))
+ endif
+ 
++system_ss.add(when: 'CONFIG_ESP32S3_I2S', if_true: files('esp32s3_i2s.c'))
++
+ system_ss.add(when: 'CONFIG_GRLIB', if_true: files('grlib_ahb_apb_pnp.c'))
+ 
+ system_ss.add(when: 'CONFIG_I2C_ECHO', if_true: files('i2c-echo.c'))
+diff --git a/hw/xtensa/Kconfig b/hw/xtensa/Kconfig
+index 133d04a..41acd86 100644
+--- a/hw/xtensa/Kconfig
++++ b/hw/xtensa/Kconfig
+@@ -45,5 +45,6 @@ config XTENSA_ESP32S3
+     select DWC_SDMMC
+     select TMP105
+     select ESP_RGB
++    select ESP32S3_I2S
+ 
+ 
+diff --git a/hw/xtensa/esp32_picsimlab.c b/hw/xtensa/esp32_picsimlab.c
+index 378c9f1..66052e4 100644
+--- a/hw/xtensa/esp32_picsimlab.c
++++ b/hw/xtensa/esp32_picsimlab.c
+@@ -130,6 +130,14 @@ typedef struct {
+      * TFT displays (the profiled bottleneck). NULL => per-byte fallback. Appended
+      * at the end so older clients that omit it still work (see register below). */
+     void (*picsimlab_spi_event_batch)(const uint8_t id, const uint8_t *mosi, const int len);
++    /* I2S std-mode host hooks (esp32s3_i2s.c). APPENDED AFTER spi_event_batch:
++     * field order is ABI, never insert before an existing field. Both are
++     * optional (NULL keeps the placeholder). Samples are interleaved int32,
++     * left-justified at `bits`; rx_pull returns the frames it wrote. */
++    void (*picsimlab_i2s_tx_event)(uint8_t port, uint8_t bits, uint8_t channels,
++                                   uint32_t rate, const int32_t *data, int nframes);
++    int (*picsimlab_i2s_rx_pull)(uint8_t port, uint8_t bits, uint8_t channels,
++                                 uint32_t rate, int32_t *out, int nframes);
+ } callbacks_t;
+ 
+ //prototypes
+@@ -332,6 +340,28 @@ static const short int * pinmap = NULL;
+ void (*picsimlab_rmt_event)(const uint8_t channel, const uint32_t config0, const uint32_t value) = place_holder5;
+ void (*picsimlab_gpio_matrix_cb)(int gpio, int signal_id) = place_holder6;
+ 
++/* I2S host hooks: non-NULL placeholders so the device never NULL-checks. */
++static void i2s_tx_placeholder(uint8_t port, uint8_t bits, uint8_t channels,
++                               uint32_t rate, const int32_t *data, int nframes)
++{
++}
++static int i2s_rx_placeholder(uint8_t port, uint8_t bits, uint8_t channels,
++                              uint32_t rate, int32_t *out, int nframes)
++{
++    return 0;
++}
++void (*picsimlab_i2s_tx_event)(uint8_t port, uint8_t bits, uint8_t channels,
++                               uint32_t rate, const int32_t *data, int nframes) = i2s_tx_placeholder;
++int (*picsimlab_i2s_rx_pull)(uint8_t port, uint8_t bits, uint8_t channels,
++                             uint32_t rate, int32_t *out, int nframes) = i2s_rx_placeholder;
++
++/* Capability probe: the worker looks this symbol up (ctypes hasattr) and only
++ * then passes a callbacks struct carrying the I2S tail. Stock libs lack it. */
++int qemu_picsimlab_i2s_abi(void)
++{
++    return 1;
++}
++
+ void qemu_picsimlab_register_callbacks(void * arg)
+ {
+   const callbacks_t * callbacks = (const callbacks_t *) arg;
+@@ -351,6 +381,12 @@ void qemu_picsimlab_register_callbacks(void * arg)
+    * enables the batched-SPI fast path; older structs leave it NULL. */
+   if (callbacks->picsimlab_spi_event_batch)
+       picsimlab_spi_event_batch = callbacks->picsimlab_spi_event_batch;
++  /* The I2S tail exists only when the host passed the I2S-aware struct
++   * (it checks qemu_picsimlab_i2s_abi first), so reading it is safe. */
++  if (callbacks->picsimlab_i2s_tx_event)
++      picsimlab_i2s_tx_event = callbacks->picsimlab_i2s_tx_event;
++  if (callbacks->picsimlab_i2s_rx_pull)
++      picsimlab_i2s_rx_pull = callbacks->picsimlab_i2s_rx_pull;
+ }
+ 
+ void qemu_picsimlab_enable_spi_cs_events(int enabled)
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 0adbf08..c4ca8f4 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -69,6 +69,7 @@
+ #include "hw/gpio/esp32s3_gpio.h"
+ #include "hw/misc/esp32s3_xts_aes.h"
+ #include "hw/misc/esp32s3_pms.h"
++#include "hw/misc/esp32s3_i2s.h"
+ #include "hw/net/can/esp32s3_twai.h"
+ 
+ #include "cpu_esp32s3.h"
+@@ -1337,6 +1338,31 @@ static void esp32s3_picsimlab_machine_init(MachineState *machine)
+                                             ESP32S3_PICSIMLAB_SENS_BASE,
+                                             sens_mr, 1);
+     }
++
++    /* I2S0 (@ 0x6000F000) and I2S1 (@ 0x6002D000), std/Philips mode, GDMA
++     * backed (peripheral ids GDMA_I2S0 = 3 / GDMA_I2S1 = 4, chosen by the
++     * device from its "port" property). PCM crosses to the host through the
++     * picsimlab_i2s_tx_event / picsimlab_i2s_rx_pull hooks in
++     * esp32_picsimlab.c. Neither base is mapped by the plain esp32s3 machine. */
++    {
++        static const struct {
++            hwaddr base;
++            int irq_source;
++        } i2s_map[2] = {
++            { DR_REG_I2S_BASE,  ETS_I2S0_INTR_SOURCE },
++            { DR_REG_I2S1_BASE, ETS_I2S1_INTR_SOURCE },
++        };
++        for (int i = 0; i < 2; i++) {
++            DeviceState *i2s = qdev_new(TYPE_ESP32S3_I2S);
++            qdev_prop_set_uint8(i2s, "port", i);
++            object_property_set_link(OBJECT(i2s), "gdma", OBJECT(&ss->gdma),
++                                     &error_abort);
++            sysbus_realize_and_unref(SYS_BUS_DEVICE(i2s), &error_fatal);
++            sysbus_mmio_map_overlap(SYS_BUS_DEVICE(i2s), 0, i2s_map[i].base, 1);
++            sysbus_connect_irq(SYS_BUS_DEVICE(i2s), 0,
++                qdev_get_gpio_in(DEVICE(&ss->intmatrix), i2s_map[i].irq_source));
++        }
++    }
+ }
+ 
+ static void esp32s3_picsimlab_machine_class_init(ObjectClass *oc, void *data)
