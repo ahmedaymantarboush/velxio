@@ -71,7 +71,11 @@ fi
 # on qemu-source-31ac3334; the lcd-cam/src and s3-i2c/src files equal the patched result.
 # QEMU_PATCHES="a b" replaces the list; QEMU_PATCHES=none builds the stock source.
 PD="$ROOT/qemu-patches"
-DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch) $PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch"
+DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch)"
+# Applied AFTER the src/ overlay below: 0004 edits esp32s3_i2c.c, which the s3-i2c/src overlay would overwrite.
+DEFAULT_LATE_PATCHES="$PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch"
+LATE_PATCHES="${QEMU_LATE_PATCHES:-$DEFAULT_LATE_PATCHES}"
+[ "${QEMU_PATCHES:-}" != none ] || LATE_PATCHES=none
 PATCHES="${QEMU_PATCHES:-$DEFAULT_PATCHES}"
 if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
   say "Applying $(echo $PATCHES | wc -w | tr -d ' ') patches"
@@ -80,6 +84,11 @@ if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
   done
   # lcd-cam 0001 is older than its src/ (cb05fde); src/ is the truth.
   for d in lcd-cam s3-i2c i2s-device; do [ -d "$PD/$d/src" ] && cp -R "$PD/$d/src/." "$SRC/"; done
+  if [ "$LATE_PATCHES" != none ]; then
+    for p in $LATE_PATCHES; do
+      ( cd "$SRC" && patch -p1 -s --no-backup-if-mismatch < "$p" ) || die "patch failed: $p"
+    done
+  fi
   touch "$SRC/.velxio-patched"
 fi
 
