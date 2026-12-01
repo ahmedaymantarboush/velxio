@@ -187,6 +187,7 @@ const I2C_SENSOR_MAP: Record<string, I2cSensorDef> = {
   ds1307: { sensorType: 'ds1307', defaultAddr: 0x68 },
   ds3231: { sensorType: 'ds3231', defaultAddr: 0x68, propertyKeys: ['temperature'] },
   ssd1306: { sensorType: 'ssd1306', defaultAddr: 0x3c },
+  sh1106: { sensorType: 'i2c-write-sink', defaultAddr: 0x3c, addrProp: 'i2cAddress', addrs: [0x3c, 0x3d] },
   pcf8574: { sensorType: 'pcf8574', defaultAddr: 0x27, addrProp: 'i2cAddress' },
 };
 
