@@ -2680,6 +2680,18 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
     setPan({ x: 0, y: 0 });
   };
 
+  // A project load (a .vlx import, an example, a saved project) swaps the
+  // canvas wholesale, but the old pan/zoom stayed, so an imported project
+  // could open with its board half off the left edge and nothing on screen
+  // saying where it went. Reset to the view the zoom button's reset gives.
+  const hydrationSeq = useSimulatorStore((s) => s.hydrationSeq);
+  const lastHydrationRef = useRef(hydrationSeq);
+  useEffect(() => {
+    if (hydrationSeq === lastHydrationRef.current) return;
+    lastHydrationRef.current = hydrationSeq;
+    handleResetView();
+  }, [hydrationSeq]);
+
   // Edit-menu view commands. handleResetView only touches refs/setters, so
   // a one-time registration is safe; zoom goes through the same synthetic
   // wheel call the +/- buttons use, via a latest-ref (handleWheel closes

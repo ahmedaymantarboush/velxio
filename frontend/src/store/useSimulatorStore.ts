@@ -416,6 +416,28 @@ export class Esp32BridgeShim {
   }
 
   /**
+   * The host-frame path a canvas camera pushes into.
+   *
+   * `hasCameraSink()` looks for these three on the object a part attaches to,
+   * and a part on an ESP32 board attaches to THIS shim, not the bridge that
+   * owns the worker message. Without them the standalone OV2640 concluded its
+   * board had no camera sink and never registered its CAM / FILE buttons or a
+   * header toggle, so the sensor could not be fed at all on the one board
+   * family whose QEMU build carries the LCD_CAM camera half.
+   */
+  sendCameraAttach(): void {
+    this.bridge.sendCameraAttach();
+  }
+
+  sendCameraFrame(jpeg: ArrayBuffer | Uint8Array, width = 320, height = 240): void {
+    this.bridge.sendCameraFrame(jpeg, width, height);
+  }
+
+  sendCameraDetach(): void {
+    this.bridge.sendCameraDetach();
+  }
+
+  /**
    * Whether custom chips wired to this board run in the bridge's backend
    * worker (CustomChipPart ships the WASM with registerSensor) or in the
    * browser runtime. The OSS QEMU bridge has no opinion and hosts them; an
@@ -3875,6 +3897,19 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       // Replace editor file groups atomically. Skip groups that already exist
       // (createFileGroup is a no-op for existing ids) — overwrite their files.
       useEditorStore.getState().replaceFileGroups(payload.fileGroups, payload.folderGroups);
+
+      // The pane follows the ACTIVE board's group. replaceFileGroups keeps the
+      // previous activeGroupId whenever that id still exists, which need not
+      // be this project's active board, and the canvas only re-selects a group
+      // when the active BOARD changes — an import that reuses the same board
+      // id changes neither, so the code pane could open on a group the
+      // imported project has no files for: blank until the user clicked a
+      // board. Select the loaded project's own group here instead.
+      const loadedActiveBoard = payload.boards.find((b) => b.id === payload.activeBoardId);
+      const loadedGroupId = loadedActiveBoard?.activeFileGroupId;
+      if (loadedGroupId && payload.fileGroups[loadedGroupId]) {
+        useEditorStore.getState().setActiveGroup(loadedGroupId);
+      }
 
       // Components and wires. Normalize the retired ssd1306-i2c / ssd1306-spi
       // ids (merged into the single auto-detecting `ssd1306`, issues #101/#215)
