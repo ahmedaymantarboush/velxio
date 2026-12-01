@@ -104,6 +104,9 @@ lib.qemu_picsimlab_register_callbacks(ctypes.byref(cb))
 
 args = [b'qemu', b'-M', b'esp32s3-picsimlab', b'-nographic', b'-L', os.getcwd().encode(),
         b'-drive', f'file={fw},if=mtd,format=raw'.encode()]
+if os.environ.get('CAM_PSRAM_MB'):  # octal PSRAM, as the esp32-s3-cam board (N16R8) boots
+    args += [b'-m', (os.environ['CAM_PSRAM_MB'] + 'M').encode(),
+             b'-global', b'driver=ssi_psram,property=is_octal,value=true']
 argv = (ctypes.c_char_p * len(args))(*args)
 done = threading.Event()
 
