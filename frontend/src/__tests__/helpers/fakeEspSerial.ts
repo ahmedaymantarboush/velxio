@@ -125,6 +125,8 @@ export class FakeEspChip {
         const addr = u32(data, 0);
         let v = this.regs.get(addr) ?? 0;
         if (addr === 0x40001000) v = this.opts.magic ?? 9;
+        // ESP32 eFuse window: the S3 ROM faults here, so the flasher must not read it.
+        if ((this.opts.magic ?? 9) === 9 && addr >= 0x3ff5a000 && addr < 0x3ff5b000) this.log.push('BAD_S3_REG_READ');
         return this.reply(op, v, new Uint8Array(0));
       }
       case 0x09: {

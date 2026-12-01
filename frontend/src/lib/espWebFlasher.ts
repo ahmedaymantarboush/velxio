@@ -170,6 +170,19 @@ export function md5Hex(data: Uint8Array): string {
   return Array.from(out, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * Gives chips that inherit the ESP32's eFuse-based `getChipRevision` (the
+ * S3) one that reads their own eFuse fields (esptool.py: major * 100 + minor).
+ * The revision only picks a stub variant and a log line; no other chip needs it.
+ */
+export function fixChipRevision(loader: { chip: EspLoaderLike['chip'] }): void {
+  const chip = loader.chip;
+  if (chip.CHIP_NAME === 'ESP32-S3' && chip.getMajorChipVersion && chip.getMinorChipVersion) {
+    chip.getChipRevision = async (l: unknown) =>
+      (await chip.getMajorChipVersion!(l)) * 100 + (await chip.getMinorChipVersion!(l));
+  }
+}
+
 // ── the flasher ─────────────────────────────────────────────────────────
 
 /** The slice of esptool-js this module uses (lets tests inject a double). */
@@ -184,8 +197,16 @@ export interface TransportLike {
   getPid?(): number | undefined;
 }
 export interface EspLoaderLike {
-  chip: { CHIP_NAME: string };
-  main(mode?: string): Promise<string>;
+  chip: {
+    CHIP_NAME: string;
+    getChipRevision?: (loader: unknown) => Promise<number>;
+    getMajorChipVersion?: (loader: unknown) => Promise<number>;
+    getMinorChipVersion?: (loader: unknown) => Promise<number>;
+  };
+  detectChip(mode?: string): Promise<void>;
+  runStub(): Promise<unknown>;
+  changeBaud(): Promise<void>;
+  readFlashId(): Promise<number>;
   detectFlashSize(): Promise<string>;
   writeFlash(opts: Record<string, unknown>): Promise<void>;
   eraseFlash(): Promise<unknown>;
@@ -290,7 +311,25 @@ export function createEspWebFlasher(deps: EspWebFlasherDeps = {}): WebFlashImpl 
         // 3. Reset into the ROM bootloader, sync, stub, faster baud.
         log('Resetting the board into its bootloader (DTR/RTS)...');
         try {
-          await loader.main('default_reset');
+          // Not loader.main(): esptool-js 0.6.1 / 0.7.1 give the S3 the ESP32's
+          // getChipRevision, which reads the ESP32 eFuse address 0x3ff5a00c
+          // from an S3 (the S3 ROM faults on it: "Guru Meditation Error ...
+          // LoadStoreError", seen against the real S3 ROM in QEMU). main()
+          // calls it before the stub, so run its steps here, minus that read.
+          await loader.detectChip('default_reset');
+          fixChipRevision(loader);
+          log(`Chip: ${loader.chip.CHIP_NAME}`);
+          if (loader.chip.CHIP_NAME !== chip.chipName) {
+            throw new Error(
+              `The connected chip is an ${loader.chip.CHIP_NAME}, but this board is an ${chip.chipName}. Nothing was written.`,
+            );
+          }
+          await loader.runStub();
+          await loader.changeBaud();
+          const flashId = await loader.readFlashId();
+          if (flashId === 0xffffff || flashId === 0) {
+            throw new Error('Could not talk to the flash chip (flash id ' + flashId.toString(16) + ').');
+          }
         } catch (err) {
           if (req.signal.aborted) throw new Error('Cancelled.');
           const msg = err instanceof Error ? err.message : String(err);

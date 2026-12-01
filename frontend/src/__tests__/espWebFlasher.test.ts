@@ -93,6 +93,8 @@ describe('espWebFlasher against a fake ESP32-S3 on a CH340', () => {
     expect(chip.log[0]).toBe('reset: download mode');
     expect(chip.log).toContain('SYNC');
     expect(chip.log).toContain('STUB_RUN');
+    // The S3 ROM faults on ESP32 eFuse addresses; esptool-js main() would read one.
+    expect(chip.log).not.toContain('BAD_S3_REG_READ');
     expect(chip.stubUploads.length).toBeGreaterThan(0);
     // ROM at 115200, stub at 460800.
     expect(port.opens.slice(0, 2)).toEqual([115200, 460800]);
