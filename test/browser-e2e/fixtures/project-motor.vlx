@@ -1,0 +1,71 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T13:20:00.000Z",
+ "name": "RCD1027 AVR duty sweep",
+ "boards": [
+  {
+   "id": "uno1",
+   "boardKind": "arduino-uno",
+   "x": 420,
+   "y": 300,
+   "activeFileGroupId": "g1",
+   "languageMode": "arduino",
+   "serialBaudRate": 115200
+  }
+ ],
+ "fileGroups": {
+  "g1": [
+   {
+    "name": "sketch.ino",
+    "content": "const int MOTOR = 9;\nconst int DUTY[5] = {0, 64, 128, 191, 255};\nvoid setup(){ Serial.begin(115200); Serial.println(\"RCD1027 duty sweep on D9\"); }\nvoid loop(){\n  for (int i = 0; i < 5; i++) {\n    analogWrite(MOTOR, DUTY[i]);\n    Serial.print(\"STEP \"); Serial.print(i); Serial.print(\" duty=\"); Serial.println(DUTY[i]);\n    delay(1500);\n  }\n}\n"
+   }
+  ]
+ },
+ "components": [
+  {
+   "id": "rcd1027_1",
+   "metadataId": "rcd1027-motor",
+   "x": 760,
+   "y": 300,
+   "properties": {}
+  }
+ ],
+ "wires": [
+  {
+   "id": "w0",
+   "start": {
+    "componentId": "rcd1027_1",
+    "pinName": "+",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "uno1",
+    "pinName": "D9",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#ef4444"
+  },
+  {
+   "id": "w1",
+   "start": {
+    "componentId": "rcd1027_1",
+    "pinName": "-",
+    "x": 0,
+    "y": 0
+   },
+   "end": {
+    "componentId": "uno1",
+    "pinName": "GND",
+    "x": 0,
+    "y": 0
+   },
+   "waypoints": [],
+   "color": "#111827"
+  }
+ ],
+ "activeBoardId": "uno1"
+}

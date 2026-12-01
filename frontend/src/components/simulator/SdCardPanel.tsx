@@ -295,8 +295,9 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
       </div>
       {live === null ? (
         <div className="sd-card-hint">
-          Run the simulation to mount the card. Files the sketch writes (photos,
-          logs) appear here and can be downloaded.
+          {onCardChange && !cardInserted
+            ? 'No card inserted. The slot is empty, so there is nothing to read and the sketch will fail to mount.'
+            : 'Run the simulation to mount the card. Files the sketch writes (photos, logs) appear here and can be downloaded.'}
         </div>
       ) : live.length === 0 ? (
         <div className="sd-card-hint">The card is empty.</div>
