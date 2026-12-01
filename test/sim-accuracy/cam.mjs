@@ -25,6 +25,9 @@ if (fm) {
   rows.push(check('JPEG SOI marker ffd8 at the start of the frame', 0xffd8, parseInt(fm[5], 16), 0, ''));
   rows.push(check('frame payload is a real JPEG, not empty', 1, Number(fm[4]) > 100 ? 1 : 0, 0, ''));
 }
+// clear the driver debug so the frame lines are what the screenshot shows
+await page.evaluate(() => { for (const b of document.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if ((b.innerText || '').trim() === 'Clear' && r.top > 600) b.click(); } });
+for (let i = 0; i < 20; i++) { await sleep(1000); const f2 = await grab(); if (f2.some(l => /^CAM_FRAME n=/.test(l))) break; }
 await shot(page, 'T9-ov3660-frame');
 await browser.close();
 fs.writeFileSync('results-cam.json', JSON.stringify(rows, null, 1));
