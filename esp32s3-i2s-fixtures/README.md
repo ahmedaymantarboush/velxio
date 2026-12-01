@@ -65,3 +65,13 @@ No SCCB, no sensor probe, no esp32-camera. Programs the S3 LCD_CAM DVP receiver 
 UART: `CAMLC_START`, `CAMLC_GDMA channel=0`, `CAMLC_CFG cam_ctrl=.. cam_ctrl1=..`, then per frame `CAMLC_FRAME n=<i> chunks=<k> soi=ffd8 eoi_offset=<byte> first8=<hex>`; `CAMLC_NO_FRAME` if nothing arrives in 3 s.
 Output: `out/cam_lcdcam_raw.{elf,app.bin,flash.bin}`, log `logs/cam_lcdcam_raw.compile.log`.
 Test result with libqemu a33cab3e and a pushed 5731-byte 320x240 JPEG: frames arrive, `chunks=3 soi=ffd8 eoi_offset=5729` (matches the file's FF D9 at offset 5729).
+
+## I2C master fixture: `i2c_master_probe`
+
+New `i2c_master` driver. Port, pins, speed in menuconfig `I2C master fixture` (defaults port 0, SDA 8, SCL 9, 100 kHz). Two builds: `i2c_master_probe_port0` and `i2c_master_probe_port1` (esp32-camera's SCCB uses port 1).
+Loop every 3 s, one line per step:
+- `I2CF_PROBE addr=0x30|0x3c|0x24|0x50 ack=0|1 err=..` (`i2c_master_probe`)
+- OV2640-style SCCB at 0x30: `I2CF_SCCB_WRITE reg=0xff val=0x01`, `I2CF_SCCB_READ PIDH/PIDL` (expect 0x26/0x42 on an OV2640 slave), write 0x12=0x40 then `I2CF_SCCB_READ COM7`, and a combined `I2CF_SCCB_TXRX` read of reg 0x0a
+- `I2CF_SH1106 cmd AE=.. AF=..` (control byte 0x00 + 0xAE / 0xAF to 0x3C)
+- `I2CF_PN532 tx=.. rx=.. bytes=..` (GetFirmwareVersion frame to 0x24, 8-byte read back)
+Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c_master_probe_port{0,1}.compile.log`.
