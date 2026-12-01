@@ -5504,6 +5504,142 @@
         "motion",
         "sensor"
       ]
+    },
+    {
+      "id": "max98357a",
+      "tagName": "velxio-max98357a",
+      "name": "MAX98357A I2S amp",
+      "category": "output",
+      "description": "I2S class-D mono amplifier breakout (VIN, GND, SD, GAIN, DIN, BCLK, LRC). Decodes what the board clocks out on its I2S pads into speaker volts.",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1f5f3a\" rx=\"6\"/><text x=\"32\" y=\"30\" text-anchor=\"middle\" font-size=\"9\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">MAX98357A</text><text x=\"32\" y=\"44\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#fff\">I2S AMP</text></svg>",
+      "properties": [
+        {
+          "name": "vdd",
+          "type": "number",
+          "defaultValue": 5,
+          "control": "number",
+          "description": "Supply voltage (V)"
+        },
+        {
+          "name": "gain",
+          "type": "select",
+          "defaultValue": "float",
+          "control": "select",
+          "description": "GAIN pin wiring",
+          "options": [
+            "gnd-100k",
+            "gnd",
+            "float",
+            "vdd",
+            "vdd-100k"
+          ]
+        },
+        {
+          "name": "sdMode",
+          "type": "select",
+          "defaultValue": "mix",
+          "control": "select",
+          "description": "SD_MODE channel select",
+          "options": [
+            "shutdown",
+            "right",
+            "mix",
+            "left"
+          ]
+        },
+        {
+          "name": "loadOhms",
+          "type": "number",
+          "defaultValue": 4,
+          "control": "number",
+          "description": "Speaker impedance (ohm)"
+        }
+      ],
+      "defaultValues": {
+        "vdd": 5,
+        "gain": "float",
+        "sdMode": "mix",
+        "loadOhms": 4
+      },
+      "pinCount": 9,
+      "tags": [
+        "i2s",
+        "audio",
+        "amp",
+        "speaker",
+        "max98357a",
+        "class-d"
+      ]
+    },
+    {
+      "id": "inmp441",
+      "tagName": "velxio-inmp441",
+      "name": "INMP441 I2S microphone",
+      "category": "sensors",
+      "description": "I2S MEMS microphone (VDD, GND, SD, WS, SCK, L/R). Supplies samples when the board clocks its SCK and WS pads.",
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#3a2f6b\" rx=\"6\"/><text x=\"32\" y=\"30\" text-anchor=\"middle\" font-size=\"9\" font-family=\"monospace\" fill=\"#fff\" font-weight=\"bold\">INMP441</text><text x=\"32\" y=\"44\" text-anchor=\"middle\" font-size=\"7\" font-family=\"monospace\" fill=\"#fff\">I2S MIC</text></svg>",
+      "properties": [
+        {
+          "name": "source",
+          "type": "select",
+          "defaultValue": "tone",
+          "control": "select",
+          "description": "Sound source",
+          "options": [
+            "tone",
+            "silence",
+            "noise"
+          ]
+        },
+        {
+          "name": "frequency",
+          "type": "number",
+          "defaultValue": 1000,
+          "control": "number",
+          "description": "Tone frequency (Hz)"
+        },
+        {
+          "name": "spl",
+          "type": "number",
+          "defaultValue": 94,
+          "control": "number",
+          "description": "Sound pressure level (dB SPL)"
+        },
+        {
+          "name": "lr",
+          "type": "select",
+          "defaultValue": "left",
+          "control": "select",
+          "description": "L/R pin slot",
+          "options": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "name": "powered",
+          "type": "boolean",
+          "defaultValue": true,
+          "control": "boolean",
+          "description": "Powered"
+        }
+      ],
+      "defaultValues": {
+        "source": "tone",
+        "frequency": 1000,
+        "spl": 94,
+        "lr": "left",
+        "powered": true
+      },
+      "pinCount": 6,
+      "tags": [
+        "i2s",
+        "audio",
+        "microphone",
+        "mic",
+        "inmp441",
+        "mems"
+      ]
     }
   ]
 }
