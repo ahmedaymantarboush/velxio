@@ -16,9 +16,10 @@ die()  { printf '\033[1;31m[velxio] error:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # ── .env ────────────────────────────────────────────────────────────────────
 if [ -f .env ]; then
-  set -a; # shellcheck disable=SC1091
-  . <(sed -e 's/\r$//' .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | sed -E 's/^([A-Za-z_0-9]+)=(.*)$/\1=\2/' | awk -F= '{k=$1; v=substr($0,length(k)+2); if (v!="") { gsub(/\047/,"\047\\\047\047",v); print k"=\047"v"\047" }}')
-  set +a
+  # temp file instead of `. <(...)`: macOS ships bash 3.2, where that is unreliable
+  _envtmp="$(mktemp)"
+  sed -e 's/\r$//' .env | grep -E '^[A-Za-z_][A-Za-z0-9_]*=' | awk -F= '{k=$1; v=substr($0,length(k)+2); gsub(/^[ \t]*"|"[ \t]*$/,"",v); if (v!="") { gsub(/\047/,"\047\\\047\047",v); print k"=\047"v"\047" }}' > "$_envtmp"
+  set -a; . "$_envtmp"; set +a; rm -f "$_envtmp"
 fi
 BACKEND_PORT="${BACKEND_PORT:-8001}"
 FRONTEND_PORT="${FRONTEND_PORT:-5173}"

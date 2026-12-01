@@ -9,7 +9,7 @@
 #   QEMU_SRC_URL=https://.../qemu-source.tar.gz  a tarball you host (QEMU_SRC_SHA256 optional)
 #   (default, keyless)                            this fork's release asset qemu-source-31ac3334.tar.gz (sha256 checked)
 #   VELXIO_LICENSE_KEY=...                        velxio.dev source archive qemu-source-31ac3334 (alternative)
-# Optional: QEMU_PATCHES="a.patch b.patch" (git apply, e.g. qemu-patches/*.patch)
+# Patches: qemu-patches/ applied by default (QEMU_PATCHES="a b" overrides, QEMU_PATCHES=none = stock).
 #
 # Time: roughly 15-40 min on a recent Mac (1279 build steps; 5 min per vCPU-hour
 # on the 1-CPU Linux sandbox that verified the Linux recipe). Needs ~3 GB disk.
@@ -66,7 +66,22 @@ else
   SRC="$(find "$SRC" -maxdepth 2 -name build_libqemu-esp32.sh -exec dirname {} \; | head -1)"
 fi
 [ -f "$SRC/build_libqemu-esp32.sh" ] || die "build_libqemu-esp32.sh not found in the QEMU source."
-if [ -n "${QEMU_PATCHES:-}" ]; then for p in $QEMU_PATCHES; do ( cd "$SRC" && git apply "$p" 2>/dev/null || patch -p1 < "$p" ); done; fi
+# Our patch set (S3 I2S + GDMA streaming, LCD_CAM/camera, I2C master), in the order that produced
+# the published prebuilt libqemu (qemu-patches/README.md, "Combined build"). All apply with patch -p1
+# on qemu-source-31ac3334; the lcd-cam/src and s3-i2c/src files equal the patched result.
+# QEMU_PATCHES="a b" replaces the list; QEMU_PATCHES=none builds the stock source.
+PD="$ROOT/qemu-patches"
+DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch)"
+PATCHES="${QEMU_PATCHES:-$DEFAULT_PATCHES}"
+if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
+  say "Applying $(echo $PATCHES | wc -w | tr -d ' ') patches"
+  for p in $PATCHES; do
+    ( cd "$SRC" && patch -p1 -s --no-backup-if-mismatch < "$p" ) || die "patch failed: $p (use a clean source tree or QEMU_PATCHES=none)"
+  done
+  # lcd-cam 0001 is older than its src/ (cb05fde); src/ is the truth.
+  for d in lcd-cam s3-i2c i2s-device; do [ -d "$PD/$d/src" ] && cp -R "$PD/$d/src/." "$SRC/"; done
+  touch "$SRC/.velxio-patched"
+fi
 
 # 3. build
 say "Building (this is the slow part)..."
