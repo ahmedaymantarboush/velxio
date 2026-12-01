@@ -88,7 +88,7 @@ export function exampleToBuildNetlistInput(
     end: { componentId: w.end.componentId, pinName: w.end.pinName },
     color: '#666',
     waypoints: [],
-  }));
+  })) as never[];
 
   const input = buildInputFromStore({
     components,

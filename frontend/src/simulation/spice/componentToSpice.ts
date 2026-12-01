@@ -190,7 +190,7 @@ function spiceNumber(v: number): string {
 const SQUARE_EDGE_S = 1e-9;
 
 function twoPin(
-  comp: ComponentForSpice,
+  _comp: ComponentForSpice,
   netLookup: NetLookup,
   pinA: string,
   pinB: string,

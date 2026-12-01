@@ -43,6 +43,13 @@ export interface ProBoardSimulator {
     | null;
   stop(): void;
   detachPioPeripheral?(): void;
+  /** Members the store and the parts call on every board simulator. */
+  start(): void;
+  reset(): void;
+  isRunning(): boolean;
+  setPinState(pin: number, state: boolean): void;
+  serialWrite(text: string): void;
+  pinManager: import('../simulation/PinManager').PinManager;
 }
 
 /**

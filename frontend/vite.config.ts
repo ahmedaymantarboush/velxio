@@ -38,7 +38,7 @@ function exampleThumbsVersion(): string {
   return h.digest('hex').slice(0, 10)
 }
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(() => ({
   plugins: [react()],
   define: {
     __EXAMPLE_THUMBS_VERSION__: JSON.stringify(exampleThumbsVersion()),

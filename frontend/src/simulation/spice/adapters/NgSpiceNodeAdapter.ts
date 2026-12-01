@@ -129,7 +129,7 @@ export class NgSpiceNodeAdapter implements SolverPort {
       reset: M.cwrap('ngSpice_Reset', 'number', []),
       nospiceinit: M.cwrap('ngSpice_nospiceinit', 'number', []),
       setInputPath: M.cwrap('ngCM_Input_Path', 'number', ['string']),
-    };
+    } as unknown as NgSpiceApi;
   }
 
   private registerCallbacks(): void {

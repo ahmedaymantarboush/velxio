@@ -32,7 +32,6 @@ import type {
   AnalysisMode,
   BuildNetlistInput,
   ComponentForSpice,
-  BoardForSpice,
   WireForSpice,
   SwitchMemoryCell,
   NodeMemoryCell,

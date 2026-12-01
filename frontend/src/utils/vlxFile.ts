@@ -30,10 +30,11 @@
  */
 
 import type { BoardInstance } from '../types/board';
-import type { Component } from '../types/component';
 import type { Wire } from '../types/wire';
 import { useEditorStore, chipFileGroupId } from '../store/useEditorStore';
 import { useSimulatorStore } from '../store/useSimulatorStore';
+
+type Component = ReturnType<typeof useSimulatorStore.getState>['components'][number];
 import { useProjectStore } from '../store/useProjectStore';
 
 const VLX_FORMAT = 'velxio-project';

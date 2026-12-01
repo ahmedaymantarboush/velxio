@@ -201,7 +201,7 @@ export class I2CBusManager implements TWIEventHandler, I2cControllerPort {
       'eventHandler' in (master as object)
     ) {
       try {
-        (master as { eventHandler: TWIEventHandler }).eventHandler = this;
+        (master as unknown as { eventHandler: TWIEventHandler }).eventHandler = this;
       } catch {
         /* setter rejected — caller will wire events manually */
       }
@@ -380,7 +380,11 @@ export class I2CMemoryDevice implements I2CDevice {
   /** Callback fired whenever a register is written */
   public onRegisterWrite: ((reg: number, value: number) => void) | null = null;
 
-  constructor(public address: number) {}
+  public address: number;
+
+  constructor(address: number) {
+    this.address = address;
+  }
 
   writeByte(value: number): boolean {
     if (this.firstByte) {

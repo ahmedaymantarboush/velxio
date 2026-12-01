@@ -285,12 +285,13 @@ class UnionFind {
       this.parent.set(x, x);
       return x;
     }
-    while (r !== this.parent.get(r)) {
-      const gp = this.parent.get(r)!;
-      this.parent.set(r, this.parent.get(gp)!);
-      r = gp;
+    let cur: string = r;
+    while (cur !== this.parent.get(cur)) {
+      const gp: string = this.parent.get(cur)!;
+      this.parent.set(cur, this.parent.get(gp)!);
+      cur = gp;
     }
-    return r;
+    return cur;
   }
   union(a: string, b: string): void {
     const ra = this.find(a), rb = this.find(b);

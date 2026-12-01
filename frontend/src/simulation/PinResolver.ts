@@ -31,7 +31,6 @@
  */
 
 import type { Wire } from '../types/wire';
-import type { Component } from '../types/components';
 import type { BoardInstance } from '../types/board';
 
 /** Default Vcc when an owner board can't be identified. Matches Arduino Uno. */
@@ -69,7 +68,13 @@ export interface PinResolver {
  */
 export interface PinResolverContext {
   /** All components currently on the canvas — used by the wire-trace logic. */
-  components: Component[];
+  components: Array<{
+    id: string;
+    metadataId?: string;
+    x: number;
+    y: number;
+    properties: Record<string, unknown>;
+  }>;
   /** All boards on the canvas. */
   boards: BoardInstance[];
   /** All wires on the canvas. */

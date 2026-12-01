@@ -12,7 +12,7 @@ import { buildInputFromStore } from '../spice/storeAdapter';
 import { boardPinGroupFor } from '../spice/boardPinGroups';
 import { pinNameToArduinoPin } from '../spice/collectPinStates';
 import { isInputOnlyPad } from '../../utils/boardPinMapping';
-import type { BoardKind } from '../../store/useSimulatorStore';
+import type { BoardKind } from '../../types/board';
 import type { PinSourceState } from '../spice/types';
 import type { StoreSnapshot } from '../spice/storeAdapter';
 import type { Wire } from '../../types/wire';
@@ -63,13 +63,13 @@ export function buildPreflightSnapshot(state: PreflightState): PreflightSnapshot
   // If the bare canvas cannot even be built, fall back to the old rule: the
   // verify below will fail the same way and the caller treats that as
   // "don't block".
-  const bareWires: Wire[] = state.wires.map((w) => ({
+  const bareWires = state.wires.map((w) => ({
     id: w.id,
     start: { componentId: w.start.componentId, pinName: w.start.pinName },
     end: { componentId: w.end.componentId, pinName: w.end.pinName },
     color: (w as { color?: string }).color ?? '#666',
     waypoints: (w as { waypoints?: Wire['waypoints'] }).waypoints ?? [],
-  }));
+  })) as unknown as Wire[];
   let occupied = new Set<string>();
   let pinNet = new Map<string, string>();
   let powered = new Map<string, string[]>();

@@ -104,8 +104,6 @@ import {
   type TimedSim,
 } from '../simulation/Interconnect';
 import {
-  SENSOR_CONTROLS,
-  getSensorControl,
   getSensorControlForComponent,
   projectSensorValues,
 } from '../simulation/sensorControlConfig';
@@ -1499,6 +1497,7 @@ const simulatorMap = new BusBoundSimulatorMap<
   | Esp32BridgeShim
   | Stm32BridgeShim
   | PiBridgeShim
+  | ProBoardSimulator
 >();
 const pinManagerMap = new Map<string, PinManager>();
 // Per-board ESP32 GPIO Matrix mirror.  Populated for boards whose kind
@@ -1951,6 +1950,7 @@ interface SimulatorState {
     | Esp32BridgeShim
     | Stm32BridgeShim
     | PiBridgeShim
+    | ProBoardSimulator
     | null;
   /** @deprecated use getBoardPinManager(activeBoardId) */
   pinManager: PinManager;
@@ -3205,7 +3205,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         return {
           boards: [...s.boards, newBoard],
           activeBoardId: nextActive,
-          simulator: simulatorMap.get(nextActive) ?? s.simulator,
+          simulator: simulatorMap.get(nextActive as string) ?? s.simulator,
         };
       });
       // Create the editor file group for this board. A board that ships its
@@ -5693,7 +5693,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
     setWires: (wires) =>
       set((state) => ({
         // Ensure every wire has waypoints (backwards-compatible with saved projects)
-        wires: wires.map((w) => ({ waypoints: [], ...w })),
+        wires: wires.map((w) => ({ ...w, waypoints: w.waypoints ?? [] })),
         // Bulk replacement clears history for the same reason as setComponents.
         history: [],
         historyIndex: -1,
@@ -6412,7 +6412,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       } else {
         let latin1 = '';
         for (const byte of bytes) latin1 += String.fromCharCode(byte);
-        getBoardSimulator(boardId)?.serialWrite(latin1);
+        (getBoardSimulator(boardId) as { serialWrite(text: string): void } | undefined)?.serialWrite(latin1);
       }
     },
 
@@ -6474,7 +6474,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           esp32Bridge.sendSerialBytes(Array.from(new TextEncoder().encode(text)));
         }
       } else {
-        getBoardSimulator(boardId)?.serialWrite(text);
+        (getBoardSimulator(boardId) as { serialWrite(text: string): void } | undefined)?.serialWrite(text);
       }
     },
 

@@ -47,7 +47,7 @@ async function getAdapter(): Promise<SolverPort> {
     const mod = await import(/* @vite-ignore */ specifier);
     singleton = new mod.NgSpiceNodeAdapter();
   }
-  return singleton;
+  return singleton!;
 }
 
 function detectAnalysis(netlist: string):
@@ -171,7 +171,6 @@ export async function runNetlist(netlist: string): Promise<SpiceResult> {
     solveMs: 0,
     warnings: [...((solved.warnings ?? []) as string[]), ...(shortfall ? [shortfall] : [])],
   };
-  const rawVecs = all.rawNames;
 
   const variableNames = Array.from(result.vectors.keys()).map(legacyNameFor);
   const getVec = (name: string): VectorValue[] => {

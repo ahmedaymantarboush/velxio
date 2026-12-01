@@ -117,9 +117,14 @@ export class IdleSpinDetector {
   private iters = 0;
   private gpioAtLastIter = -1;
 
+  private readonly threshold: number;
+  private readonly maxStride: number;
+  private readonly maxLoopSpan: number;
+  private readonly maxIterInstructions: number;
+
   constructor(
-    private readonly threshold = 32,
-    private readonly maxStride = 256,
+    threshold = 32,
+    maxStride = 256,
     /**
      * How wide the loop body may be, in bytes of PC range, and still count as
      * an idle spin.
@@ -135,7 +140,7 @@ export class IdleSpinDetector {
      * 128 bytes is comfortably more than any busy-wait and comfortably less
      * than a bytecode dispatch.
      */
-    private readonly maxLoopSpan = 128,
+    maxLoopSpan = 128,
     /**
      * How many instructions one iteration may take and still be a busy-wait.
      *
@@ -146,8 +151,13 @@ export class IdleSpinDetector {
      * compare, branch. Twenty-four leaves room for the compare-and-branch
      * variants without admitting a VM.
      */
-    private readonly maxIterInstructions = 24,
-  ) {}
+    maxIterInstructions = 24,
+  ) {
+    this.threshold = threshold;
+    this.maxStride = maxStride;
+    this.maxLoopSpan = maxLoopSpan;
+    this.maxIterInstructions = maxIterInstructions;
+  }
 
   /** Widest PC seen since this loop started, so a big loop body can be told
    *  from a tight spin. */
@@ -1404,7 +1414,7 @@ export class RP2040Simulator implements LineCapable, BusCapableSimulator {
     if (!baud || baud <= 0) return;
 
     const txPin = this.rp2040UartTxPin(uartIdx);
-    const dataBits = uart.bitsPerChar;
+    const dataBits = (uart as unknown as { bitsPerChar: number }).bitsPerChar;
     const clk = (this.rp2040 as unknown as { clock?: { nanos: number } }).clock;
     const startMs = clk ? clk.nanos / 1_000_000 : 0;
     const bitMs = 1000 / baud;
@@ -1552,8 +1562,8 @@ export class RP2040Simulator implements LineCapable, BusCapableSimulator {
     // events into the existing bus manager.  Any devices + bridges
     // registered before the firmware loaded are preserved.
     const busManager = this.i2cBuses[bus];
-    busManager.attachMaster(i2c);
-    wireRpI2cToBus(i2c, busManager);
+    busManager.attachMaster(i2c as unknown as Parameters<typeof busManager.attachMaster>[0]);
+    wireRpI2cToBus(i2c as never, busManager);
     levelTxEmpty(i2c);
   }
 
@@ -2107,7 +2117,7 @@ export class RP2040Simulator implements LineCapable, BusCapableSimulator {
   step(): number {
     if (!this.rp2040) return 0;
     const core = this.rp2040.core;
-    const clock = this.rp2040.clock;
+    const clock = this.rp2040.clock as unknown as SimClock | undefined;
     if (core.waiting) {
       // CPU is in WFE/WFI — advance clock to the next alarm so an
       // interrupt can wake it.  Without this, single-stepping a

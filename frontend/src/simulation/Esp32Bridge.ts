@@ -434,7 +434,7 @@ export class Esp32Bridge {
    * explicitly remaps via `Serial.setPins()`.
    */
   private uart0TxPin(): number {
-    switch (this.boardKind) {
+    switch (this.boardKind as string) {
       case 'esp32-s3':
       case 'esp32-s3-cam':
       case 'xiao-esp32-s3':
