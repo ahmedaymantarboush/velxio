@@ -103,6 +103,8 @@ function makeMockElement(): HTMLElement {
     dispatchEvent(): boolean { return true; },
     setAttribute(): void {},
     getAttribute(): string | null { return null; },
+    hasAttribute(): boolean { return false; },
+    removeAttribute(): void {},
     // Proxy properties so reads/writes work like a custom element
   };
   return new Proxy(el as unknown as HTMLElement, {

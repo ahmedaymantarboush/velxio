@@ -2988,7 +2988,8 @@
           "type": "string",
           "defaultValue": "0x3c",
           "control": "text",
-          "description": "I2C address (0x3C with SA0 low, 0x3D with SA0 high)"
+          "description": "I2C address (0x3C with SA0 low, 0x3D with SA0 high)",
+          "label": "I2C address"
         }
       ],
       "defaultValues": {
@@ -3130,7 +3131,8 @@
           "type": "number",
           "defaultValue": 94,
           "control": "number",
-          "description": "Sound pressure level at the capsule (dB SPL, 120 = digital full scale)"
+          "description": "Sound pressure level at the capsule (dB SPL, 120 = digital full scale)",
+          "label": "Sound level (dB SPL)"
         },
         {
           "name": "lr",
@@ -3148,7 +3150,8 @@
           "type": "boolean",
           "defaultValue": true,
           "control": "boolean",
-          "description": "Supply present (VDD at 1.8 to 3.3 V); off makes the capsule silent"
+          "description": "Supply present (VDD at 1.8 to 3.3 V); off makes the capsule silent",
+          "label": "Powered"
         }
       ],
       "defaultValues": {
