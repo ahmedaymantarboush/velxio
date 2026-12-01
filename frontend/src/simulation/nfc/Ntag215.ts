@@ -217,7 +217,14 @@ export class Ntag215 {
   readonly sink: NfcTagSink = {
     onField: (ev: NfcFieldEvent) => this.field(ev.sourceId, ev.on),
     onFrame: (ev: NfcFrameEvent) => this.receive(ev.frame),
-    card: () => (this.powered ? this.snapshot() : null),
+    // The worker's copy is built from this, and there the FIELD belongs to the
+    // worker: a QEMU PN532 turns its antenna on inside the guest, so this tab
+    // never sees the transition and `powered` stays false for ever. Gating the
+    // snapshot on it meant the reader's record carried an empty card list and
+    // the sketch read NO TAG while the tag sat plainly on the canvas. A tag on
+    // the air is on the air; whether it is powered right now is the reader
+    // copy's business (its Pn532Card starts IDLE and resets on a field cycle).
+    card: () => this.snapshot(),
   };
 
   private field(readerId: string, on: boolean): void {

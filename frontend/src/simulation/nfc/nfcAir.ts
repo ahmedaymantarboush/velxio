@@ -113,6 +113,36 @@ interface TagEntry {
 
 const tags = new Set<TagEntry>();
 
+/**
+ * Who wants to know when the room changes.
+ *
+ * A reader's copy of the cards lives in the QEMU worker, handed over in its
+ * record and refreshed when something changes. The only trigger the parts had
+ * was the reader's own field turning on, which the WORKER does for itself when
+ * it runs the firmware: the tab never sees that command, so a tag that attached
+ * after the reader (every project: parts attach in canvas order) never reached
+ * the worker at all and the sketch read NO TAG for ever. The air itself is what
+ * changed, so the air says so.
+ */
+const changeListeners = new Set<() => void>();
+
+export function onNfcAirChange(cb: () => void): () => void {
+  changeListeners.add(cb);
+  return () => {
+    changeListeners.delete(cb);
+  };
+}
+
+function notifyChange(): void {
+  for (const cb of changeListeners) {
+    try {
+      cb();
+    } catch {
+      // One broken reader must not stop the others from hearing the change.
+    }
+  }
+}
+
 /** Counters for the console and the conformance tests. Never load-bearing. */
 export const nfcAirStats = {
   exchanges: 0,
@@ -149,9 +179,11 @@ export function listenNfc(id: string, channel: () => string, sink: NfcTagSink): 
   const entry: TagEntry = { id, channel, sink };
   tags.add(entry);
   nfcAirStats.tags = tags.size;
+  notifyChange();
   return () => {
     tags.delete(entry);
     nfcAirStats.tags = tags.size;
+    notifyChange();
   };
 }
 
