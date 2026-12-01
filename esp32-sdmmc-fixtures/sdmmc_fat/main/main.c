@@ -32,6 +32,13 @@ void app_main(void)
     }
     printf("SDF_MOUNT_OK name=%s cap_sectors=%llu ssize=%d\n", card->cid.name,
            (unsigned long long)card->csd.capacity, card->csd.sector_size);
+    /* A file the host put on the card before boot (sd-files panel). */
+    {
+        FILE *sf = fopen("/sdcard/seed.txt", "r");
+        char sl[64] = {0};
+        if (sf) { fgets(sl, sizeof sl, sf); fclose(sf); printf("SDF_SEED '%s'\n", sl); }
+        else printf("SDF_SEED_MISSING\n");
+    }
     FILE *f = fopen("/sdcard/hello.txt", "w");
     if (!f) { printf("SDF_OPEN_W_FAIL\n"); for (;;) vTaskDelay(1000); }
     fprintf(f, "hello from velxio sd %d\n", 42);
