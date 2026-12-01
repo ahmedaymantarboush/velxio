@@ -1,0 +1,214 @@
+From c06508d1a5a6368a22e669b5ce30e8e0566c62ee Mon Sep 17 00:00:00 2001
+From: Ahmed Tarboush <ahmedaymantarboush@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 10:59:41 +0200
+Subject: [PATCH 1/3] hw/dma/esp_gdma: streaming cursor API for on-demand
+ peripherals
+
+A peripheral like I2S pulls/pushes frames continuously, while
+esp_gdma_do_transfer() is a one-shot call that restarts from the
+descriptor head every time. Add a per-channel streaming cursor
+(esp_gdma_stream_out/in) that keeps its place across calls, honours the
+owner bit for underrun/overrun, follows the next pointer, writes the
+descriptor back when AUTO_WRBACK is set, and latches
+OUT_SUC_EOF_DES_ADDR on an EOF descriptor - the address the driver's TX
+callback reads back to find the buffer that just completed.
+---
+ hw/dma/esp_gdma.c         | 136 ++++++++++++++++++++++++++++++++++++++
+ include/hw/dma/esp_gdma.h |  23 +++++++
+ 2 files changed, 159 insertions(+)
+
+diff --git a/hw/dma/esp_gdma.c b/hw/dma/esp_gdma.c
+index 6640fca..f4835a1 100644
+--- a/hw/dma/esp_gdma.c
++++ b/hw/dma/esp_gdma.c
+@@ -811,6 +811,9 @@ static void esp_gdma_write_chan_conf(ESPGdmaState *state, uint32_t dir, uint32_t
+             /* Check if any of the previous two bits has just been enabled */
+             if ((value & start_mask) || (value & restart_mask))
+             {
++                if (chan < 8) {
++                    state->stream[dir][chan].armed = false;
++                }
+                 esp_gdma_check_and_start_mem_transfer(state, chan);
+             }
+             break;
+@@ -1021,3 +1024,136 @@ static void esp_gdma_register_types(void)
+ }
+ 
+ type_init(esp_gdma_register_types)
++
++
++/* ── Streaming transfers (I2S) ─────────────────────────────────────────────── */
++
++static bool esp_gdma_stream_chan(ESPGdmaState *s, GdmaPeripheral periph, int dir, uint32_t *chan)
++{
++    const ESPGdmaClass *class = ESP_GDMA_GET_CLASS(s);
++    for (uint32_t i = 0; i < class->m_channel_count && i < 8; i++) {
++        DmaConfigState *c = &s->ch_conf[dir][i];
++        const uint32_t start = dir == ESP_GDMA_IN_IDX ? R_GDMA_IN_LINK_START_MASK
++                                                      : R_GDMA_OUT_LINK_START_MASK;
++        if (FIELD_EX32(c->peripheral, GDMA_PERI_SEL, PERI_SEL) == periph && (c->link & start)) {
++            *chan = i;
++            return true;
++        }
++    }
++    return false;
++}
++
++static bool esp_gdma_stream_arm(ESPGdmaState *s, int dir, uint32_t chan, GdmaLinkedList *d)
++{
++    DmaConfigState *c = &s->ch_conf[dir][chan];
++    typeof(s->stream[0][0]) *st = &s->stream[dir][chan];
++    if (!st->armed) {
++        const uint32_t head = dir == ESP_GDMA_IN_IDX ? FIELD_EX32(c->link, GDMA_IN_LINK, ADDR)
++                                                     : FIELD_EX32(c->link, GDMA_OUT_LINK, ADDR);
++        st->addr = ((ESP_GDMA_RAM_ADDR >> 20) << 20) | head;
++        st->off = 0;
++        st->armed = true;
++    }
++    return esp_gdma_read_descr(s, st->addr, d);
++}
++
++uint32_t esp_gdma_stream_out(ESPGdmaState *s, GdmaPeripheral periph, uint8_t *buf, uint32_t size)
++{
++    uint32_t chan, done = 0;
++    if (!esp_gdma_stream_chan(s, periph, ESP_GDMA_OUT_IDX, &chan)) {
++        return 0;
++    }
++    DmaConfigState *c = &s->ch_conf[ESP_GDMA_OUT_IDX][chan];
++    typeof(s->stream[0][0]) *st = &s->stream[ESP_GDMA_OUT_IDX][chan];
++    const bool owner_check = FIELD_EX32(c->conf1, GDMA_OUT_CONF1, CHECK_OWNER);
++    const bool wrback = FIELD_EX32(c->conf0, GDMA_OUT_CONF0, AUTO_WRBACK);
++
++    while (done < size) {
++        GdmaLinkedList d;
++        if (!esp_gdma_stream_arm(s, ESP_GDMA_OUT_IDX, chan, &d)) {
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
++            break;
++        }
++        if (owner_check && !d.config.owner) {
++            break;                        /* underrun: the guest has not refilled it yet */
++        }
++        const uint32_t avail = d.config.length > st->off ? d.config.length - st->off : 0;
++        const uint32_t n = MIN(avail, size - done);
++        if (n && !esp_gdma_read_guest(s, d.buf_addr + st->off, buf + done, n)) {
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
++            break;
++        }
++        done += n;
++        st->off += n;
++        if (st->off >= d.config.length) {
++            /* Descriptor fully sent: EOF/DONE, hand it back, follow the list. */
++            if (d.config.suc_eof) {
++                /* Hardware latches the address of the EOF descriptor: the driver's TX
++                 * callback reads it back from OUT_SUC_EOF_DES_ADDR to find the buffer. */
++                c->suc_eof_desc_addr = st->addr;
++                esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_OUT_EOF_MASK |
++                                                   R_GDMA_INTERRUPT_OUT_TOTAL_EOF_MASK);
++            }
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_OUT_DONE_MASK);
++            if (wrback) {
++                d.config.owner = 0;
++                esp_gdma_write_descr(s, st->addr, &d);
++            }
++            esp_gdma_push_descriptor(s, chan, ESP_GDMA_OUT_IDX, d.next_addr);
++            st->addr = d.next_addr;
++            st->off = 0;
++            if (!d.next_addr) {
++                break;                    /* end of a linear list */
++            }
++        }
++    }
++    return done;
++}
++
++uint32_t esp_gdma_stream_in(ESPGdmaState *s, GdmaPeripheral periph, const uint8_t *buf, uint32_t size)
++{
++    uint32_t chan, done = 0;
++    if (!esp_gdma_stream_chan(s, periph, ESP_GDMA_IN_IDX, &chan)) {
++        return 0;
++    }
++    DmaConfigState *c = &s->ch_conf[ESP_GDMA_IN_IDX][chan];
++    typeof(s->stream[0][0]) *st = &s->stream[ESP_GDMA_IN_IDX][chan];
++    const bool owner_check = FIELD_EX32(c->conf1, GDMA_IN_CONF1, CHECK_OWNER);
++
++    while (done < size) {
++        GdmaLinkedList d;
++        if (!esp_gdma_stream_arm(s, ESP_GDMA_IN_IDX, chan, &d)) {
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
++            break;
++        }
++        if (owner_check && !d.config.owner) {
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_IN_DSCR_EMPTY_MASK);
++            break;                        /* no free RX buffer: samples are dropped */
++        }
++        const uint32_t room = d.config.size > st->off ? d.config.size - st->off : 0;
++        const uint32_t n = MIN(room, size - done);
++        if (n && !esp_gdma_write_guest(s, d.buf_addr + st->off, (void *)(buf + done), n)) {
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_IN_DSCR_ERR_MASK);
++            break;
++        }
++        done += n;
++        st->off += n;
++        if (st->off >= d.config.size) {
++            /* Buffer full: hardware reports it as received (length, EOF, owner back to the CPU). */
++            d.config.length = d.config.size;
++            d.config.suc_eof = 1;
++            d.config.owner = 0;
++            esp_gdma_write_descr(s, st->addr, &d);
++            esp_gdma_set_status(&c->int_state, R_GDMA_INTERRUPT_IN_SUC_EOF_MASK |
++                                               R_GDMA_INTERRUPT_IN_DONE_MASK);
++            c->suc_eof_desc_addr = st->addr;
++            esp_gdma_push_descriptor(s, chan, ESP_GDMA_IN_IDX, d.next_addr);
++            st->addr = d.next_addr;
++            st->off = 0;
++            if (!d.next_addr) {
++                break;
++            }
++        }
++    }
++    return done;
++}
+diff --git a/include/hw/dma/esp_gdma.h b/include/hw/dma/esp_gdma.h
+index d555249..c3f71d4 100644
+--- a/include/hw/dma/esp_gdma.h
++++ b/include/hw/dma/esp_gdma.h
+@@ -118,6 +118,13 @@ typedef struct ESPGdmaState {
+     DmaConfigState* ch_conf[ESP_GDMA_CONF_COUNT];
+     /* Use this register mainly for enabling and disabling priorities */
+     uint32_t misc_conf;
++    /* Streaming cursors for peripherals that clock data continuously (I2S):
++     * position inside a (possibly circular) descriptor list, per direction/channel. */
++    struct {
++        bool     armed;
++        uint32_t addr;   /* guest address of the current descriptor */
++        uint32_t off;    /* bytes already consumed (out) or produced (in) in it */
++    } stream[ESP_GDMA_CONF_COUNT][8];
+     /* Keep a pointer to the SoC DRAM */
+     MemoryRegion* soc_mr;
+     AddressSpace dma_as;
+@@ -155,6 +162,22 @@ typedef struct ESPGdmaClass {
+ bool esp_gdma_get_channel_periph(ESPGdmaState *s, GdmaPeripheral periph, int dir,
+                                      uint32_t* chan);
+ 
++/**
++ * @brief Streaming transfers for peripherals that run continuously (I2S).
++ *
++ * Unlike esp_gdma_read_channel/write_channel, which restart from the head of
++ * the descriptor list on every call, these keep a cursor and follow the list
++ * (circular rings included) across calls. The channel is the one whose PERI_SEL
++ * matches `periph` and whose link START bit is set; the cursor is re-armed
++ * whenever the guest writes START/RESTART again. EOF/DONE status bits and
++ * interrupts are raised as descriptors complete.
++ *
++ * @returns bytes moved: less than `size` when the list ran out (no descriptor
++ *          owned by the DMA, or no started channel). The caller pads or drops.
++ */
++uint32_t esp_gdma_stream_out(ESPGdmaState *s, GdmaPeripheral periph, uint8_t *buf, uint32_t size);
++uint32_t esp_gdma_stream_in(ESPGdmaState *s, GdmaPeripheral periph, const uint8_t *buf, uint32_t size);
++
+ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint32_t size);
+ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint32_t size);
+ 
+-- 
+2.34.1
+

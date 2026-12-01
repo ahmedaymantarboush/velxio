@@ -1,0 +1,91 @@
+From c9f725c9617b201f11c903f10093979aad78a87d Mon Sep 17 00:00:00 2001
+From: Ahmed Tarboush <ahmedaymantarboush@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 10:59:41 +0200
+Subject: [PATCH 3/3] hw/xtensa: wire I2S0/I2S1 into the ESP32-S3 picsimlab
+ machine
+
+Map DR_REG_I2S_BASE and DR_REG_I2S1_BASE, link both to the GDMA
+I2S0/I2S1 channels, route their interrupt through the interrupt matrix,
+and add the two host callbacks at the tail of callbacks_t.
+---
+ hw/xtensa/esp32_picsimlab.c | 15 +++++++++++++++
+ hw/xtensa/esp32s3.c         | 16 ++++++++++++++++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/hw/xtensa/esp32_picsimlab.c b/hw/xtensa/esp32_picsimlab.c
+index 378c9f1..4560aeb 100644
+--- a/hw/xtensa/esp32_picsimlab.c
++++ b/hw/xtensa/esp32_picsimlab.c
+@@ -130,6 +130,14 @@ typedef struct {
+      * TFT displays (the profiled bottleneck). NULL => per-byte fallback. Appended
+      * at the end so older clients that omit it still work (see register below). */
+     void (*picsimlab_spi_event_batch)(const uint8_t id, const uint8_t *mosi, const int len);
++    /* I2S std mode (esp32s3_i2s.c). APPENDED, NULL on clients that omit them.
++     * Samples are interleaved int32, left-justified at `bits` (a 24-bit sample is
++     * the signed 24-bit value). tx: one block the guest clocked out. rx_pull:
++     * fill up to nframes frames, return how many were written (rest reads as 0). */
++    void (*picsimlab_i2s_tx_event)(uint8_t port, uint8_t bits, uint8_t channels,
++                                   uint32_t rate, const int32_t *data, int nframes);
++    int (*picsimlab_i2s_rx_pull)(uint8_t port, uint8_t bits, uint8_t channels,
++                                 uint32_t rate, int32_t *out, int nframes);
+ } callbacks_t;
+ 
+ //prototypes
+@@ -331,6 +339,11 @@ void (*picsimlab_uart_tx_event)(const uint8_t id, const uint8_t value) = place_h
+ static const short int * pinmap = NULL;
+ void (*picsimlab_rmt_event)(const uint8_t channel, const uint32_t config0, const uint32_t value) = place_holder5;
+ void (*picsimlab_gpio_matrix_cb)(int gpio, int signal_id) = place_holder6;
++/* NULL until a client registers them; esp32s3_i2s.c checks before calling. */
++void (*picsimlab_i2s_tx_event)(uint8_t port, uint8_t bits, uint8_t channels,
++                               uint32_t rate, const int32_t *data, int nframes) = NULL;
++int (*picsimlab_i2s_rx_pull)(uint8_t port, uint8_t bits, uint8_t channels,
++                             uint32_t rate, int32_t *out, int nframes) = NULL;
+ 
+ void qemu_picsimlab_register_callbacks(void * arg)
+ {
+@@ -347,6 +360,8 @@ void qemu_picsimlab_register_callbacks(void * arg)
+    * placeholder stays. Lets older clients omit the field. */
+   if (callbacks->picsimlab_gpio_matrix_cb)
+       picsimlab_gpio_matrix_cb = callbacks->picsimlab_gpio_matrix_cb;
++  picsimlab_i2s_tx_event = callbacks->picsimlab_i2s_tx_event;
++  picsimlab_i2s_rx_pull = callbacks->picsimlab_i2s_rx_pull;
+   /* Same opt-in pattern: only a client that provides this trailing field
+    * enables the batched-SPI fast path; older structs leave it NULL. */
+   if (callbacks->picsimlab_spi_event_batch)
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 0adbf08..920ef22 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -59,6 +59,7 @@
+ #include "hw/nvram/esp32s3_efuse.h"
+ #include "hw/xtensa/esp32s3_clk.h"
+ #include "hw/dma/esp32s3_gdma.h"
++#include "hw/misc/esp32s3_i2s.h"
+ #include "hw/misc/esp32s3_sha.h"
+ #include "hw/misc/esp32s3_aes.h"
+ #include "hw/misc/esp32s3_rsa.h"
+@@ -1282,6 +1283,21 @@ static void esp32s3_picsimlab_machine_init(MachineState *machine)
+         ssi_create_peripheral(gpspi_bus, "picsimlab_spi");
+     }
+ 
++    /* I2S0 (@ 0x6000F000) and I2S1 (@ 0x6002D000), standard mode over GDMA.
++     * The plain esp32s3 machine leaves both unmapped. Samples go to / come from
++     * the host through picsimlab_i2s_tx_event / picsimlab_i2s_rx_pull. */
++    for (int i2s_port = 0; i2s_port < 2; i2s_port++) {
++        DeviceState *i2s = qdev_new(TYPE_ESP32S3_I2S);
++        qdev_prop_set_uint32(i2s, "port", i2s_port);
++        object_property_set_link(OBJECT(i2s), "gdma", OBJECT(&ss->gdma), &error_abort);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(i2s), &error_fatal);
++        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(i2s), 0,
++                                i2s_port ? DR_REG_I2S1_BASE : DR_REG_I2S_BASE, 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(i2s), 0,
++            qdev_get_gpio_in(DEVICE(&ss->intmatrix),
++                             i2s_port ? ETS_I2S1_INTR_SOURCE : ETS_I2S0_INTR_SOURCE));
++    }
++
+     /* I2C controller (@ 0x60013000) for I2C sensors / OLED displays. The S3
+      * I2C is the same command-based peripheral as the C3, so reuse
+      * TYPE_ESP32_I2C with the newer-chip register map (I2C_MODEL_ESP32C3).
+-- 
+2.34.1
+
