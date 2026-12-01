@@ -54,6 +54,7 @@ struct Esp32s3LcdCamState {
     bool     cur_jpeg;
     uint32_t cur_sent;          /* bytes handed to GDMA for this frame */
     bool     in_frame;
+    int64_t  frame_start_ns;    /* earliest virtual time the armed frame's data starts */
     bool     armed;             /* a VSYNC passed; next DMA start gets a frame */
 
     /* A chunk that GDMA did not fully accept yet */

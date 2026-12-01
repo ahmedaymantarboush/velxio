@@ -30,7 +30,7 @@ was unimplemented and `esp_camera_init()` timed out waiting for frames.
 - When the guest has started its GDMA IN link (PERI_SEL 5): the latest pushed
   frame streams in `cam_rec_data_bytelen+1` byte chunks, one per ms virtual,
   each ending in IN_SUC_EOF/IN_DONE. `cam_vs_eof_en=1`: one EOF at the real
-  frame end. A short last chunk is padded (JPEG: FF D9 pairs, raw: zeros).
+  frame end. A short last chunk is delivered at its real length (no padding, no EOF on a short tail unless the frame ends there).
   A STOP of the link or a camera reset drops the frame in flight.
 - `cam_byte_order` swaps byte pairs in 2-byte mode.
 
@@ -45,3 +45,13 @@ was unimplemented and `esp_camera_init()` timed out waiting for frames.
 - `velxio_camera_export.c` is in the XTENSA_ESP32 meson list and now references
   the S3 device: a build that enables ESP32 without ESP32S3 would not link.
   The shipped libqemu-xtensa enables both.
+
+## Update 0003: frame start delay (real esp32-camera driver)
+- The driver restarts the GDMA link and resets the LCD_CAM on every VSYNC.
+  Frame data now starts `FRAME_START_DELAY_NS` (4 ms) after VSYNC, so the
+  guest ISR can stop/reset/restart first. `armed` is no longer consumed or
+  cleared while the camera is stopped; the next VSYNC starts the frame.
+- Verified with fixture `cam_ov2640_i2c0` (feat/i2s-fixtures) on the
+  fixtures harness `run_qemu_ctypes.py`, no QEMU-side OV2640 (SCCB answered by
+  the harness through picsimlab_i2c_event): 116 frames, all 320x240 JPEG,
+  no NO-EOI / timeout.

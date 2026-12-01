@@ -80,6 +80,10 @@
 
 #define VSYNC_PERIOD_NS  33333333        /* 30 fps of virtual time */
 #define DMA_TICK_NS      1000000         /* one chunk per ms */
+/* A sensor starts a frame with VSYNC and sends data later (blanking). The
+ * driver answers every VSYNC by resetting and restarting the receiver and its
+ * DMA link; data must not start before that restart has had time to run. */
+#define FRAME_START_DELAY_NS 4000000
 
 static void lc_update_irq(Esp32s3LcdCamState *s)
 {
@@ -178,13 +182,12 @@ static void lc_make_chunk(Esp32s3LcdCamState *s)
     s->cur_pos += real;
     s->stage_last = s->cur_pos >= s->cur_len;
 
-    uint32_t len = chunk;
-    if (vs_eof && s->stage_last) {
-        len = real;                         /* EOF at the true frame end */
-    } else {
-        for (uint32_t i = real; i < chunk; i++) {
-            s->stage[i] = s->cur_jpeg ? ((i & 1) ? 0xD9 : 0xFF) : 0x00;
-        }
+    /* The tail of a frame that is not a whole number of chunks never fills its
+     * chunk: real hardware leaves those bytes in the DMA buffer without EOF,
+     * and the driver collects them when the next VSYNC ends the frame. */
+    uint32_t len = real;
+    if (!vs_eof && !s->stage_last) {
+        len = chunk;
     }
     if ((regs1 & CTRL1_2BYTE_EN) && (s->regs[R_CAM_CTRL / 4] & CTRL_BYTE_ORDER)) {
         for (uint32_t i = 0; i + 1 < len; i += 2) {
@@ -203,7 +206,6 @@ static void lc_dma_tick(void *opaque)
 
     if (!lc_cam_running(s)) {
         lc_end_frame(s);
-        s->armed = false;
         return;                             /* timer re-armed by CAM_CTRL1 */
     }
     timer_mod(s->dma_timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + DMA_TICK_NS);
@@ -216,7 +218,9 @@ static void lc_dma_tick(void *opaque)
         return;
     }
     if (!s->in_frame) {
-        if (!s->armed || !lc_begin_frame(s)) {
+        if (!s->armed ||
+            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) < s->frame_start_ns ||
+            !lc_begin_frame(s)) {
             return;
         }
         s->armed = false;
@@ -239,6 +243,9 @@ static void lc_dma_tick(void *opaque)
         eof_bytes = CTRL1_BYTELEN(s->regs[R_CAM_CTRL1 / 4]) + 1;
         if ((s->regs[R_CAM_CTRL1 / 4] & CTRL1_2BYTE_EN) && (eof_bytes & 1)) {
             eof_bytes++;
+        }
+        if (s->stage_last && s->stage_len < eof_bytes) {
+            eof_bytes = 0;                  /* short tail: no EOF, see lc_make_chunk */
         }
     }
 
@@ -269,6 +276,7 @@ static void lc_vsync_tick(void *opaque)
         return;                             /* previous frame still streaming */
     }
     s->armed = true;
+    s->frame_start_ns = qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + FRAME_START_DELAY_NS;
     lc_raise(s, INT_CAM_VSYNC);
 }
 
@@ -286,7 +294,6 @@ static void lc_kick(Esp32s3LcdCamState *s)
         timer_del(s->vsync_timer);
         timer_del(s->dma_timer);
         lc_end_frame(s);
-        s->armed = false;
     }
 }
 
