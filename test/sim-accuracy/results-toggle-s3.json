@@ -1,11 +1,11 @@
 {
  "start": "GPIO_TOGGLE_START pin=4 half_us=1000 period_us=2000 hz=500 ledc_gpio=5 ledc_hz=1000 ledc_duty_pct=25",
  "g4": {
-  "n": 1537,
-  "high": 4.552472869791629,
-  "low": 4.628537533854204,
-  "period": 9.157655893089958,
-  "hz": 109.19825025906079
+  "n": 5309,
+  "high": 1.0008052569706212,
+  "low": 1.0007227490580157,
+  "period": 2.0016052891066716,
+  "hz": 499.5989995841318
  },
  "g5": {
   "n": 1,
@@ -15,11 +15,11 @@
   "hz": null
  },
  "g4wall": {
-  "n": 1537,
-  "high": 4.456249999997453,
-  "low": 4.608463541669153,
-  "period": 9.004172099087445,
-  "hz": 111.05962758101303
+  "n": 5309,
+  "high": 0.8145817633783697,
+  "low": 0.8366993217761141,
+  "period": 1.644704108556316,
+  "hz": 608.0121006554651
  },
  "g5wall": {
   "n": 1,
@@ -32,38 +32,38 @@
   {
    "name": "S3 GPIO toggle: high time = 1000 us from esp_rom_delay_us",
    "expected": 1,
-   "measured": 4.552472869791629,
+   "measured": 1.0008052569706212,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 355.2472869791629,
-   "pass": false
+   "errPct": 0.0805256970621171,
+   "pass": true
   },
   {
    "name": "S3 GPIO toggle: low time = 1000 us",
    "expected": 1,
-   "measured": 4.628537533854204,
+   "measured": 1.0007227490580157,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 362.8537533854204,
-   "pass": false
+   "errPct": 0.07227490580157259,
+   "pass": true
   },
   {
    "name": "S3 GPIO toggle: period = 2000 us",
    "expected": 2,
-   "measured": 9.157655893089958,
+   "measured": 2.0016052891066716,
    "unit": "ms",
    "tol": "5.0%",
-   "errPct": 357.8827946544979,
-   "pass": false
+   "errPct": 0.08026445533357851,
+   "pass": true
   },
   {
    "name": "S3 GPIO toggle: frequency = 500 Hz",
    "expected": 500,
-   "measured": 109.19825025906079,
+   "measured": 499.5989995841318,
    "unit": "Hz",
    "tol": "5.0%",
-   "errPct": 78.16034994818784,
-   "pass": false
+   "errPct": 0.08020008317364499,
+   "pass": true
   },
   {
    "name": "S3 LEDC output: period = 1 ms (1000 Hz)",

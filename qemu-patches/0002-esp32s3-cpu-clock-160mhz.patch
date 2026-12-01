@@ -1,0 +1,11 @@
+--- a/target/xtensa/core-esp32s3.c
++++ b/target/xtensa/core-esp32s3.c
+@@ -34,7 +34,7 @@
+         }
+     },
+     .isa_internal = &xtensa_modules,
+-    .clock_freq_khz = 40000,
++    .clock_freq_khz = 160000, /* IDF default CPU clock; was the 40 MHz XTAL, which made CCOUNT-based delays 4x long */
+     .opcode_translators = esp32s3_opcode_translators,
+     DEFAULT_SECTIONS
+ };

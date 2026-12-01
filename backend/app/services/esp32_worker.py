@@ -759,7 +759,14 @@ LINE_SENSOR_TYPES = ('dht22', 'dht11', 'hc-sr04', 'ir-nec')
 
 def icount_shift_for_run(machine: str, wifi_enabled: bool, sensors: list,
                          firmware_is_upy: bool) -> int | None:
-    """The `-icount` shift for this run, or None to leave guest time on host time."""
+    """The `-icount` shift for this run, or None to leave guest time on host time.
+
+    VELXIO_ICOUNT_SHIFT=N forces `-icount N` (0 = off) for every run: guest time then
+    advances per instruction, so host-side callbacks (pin events, UI load) cost no guest
+    time. Needed for exact edge timing (test/sim-accuracy/toggleS3.mjs)."""
+    _forced = os.environ.get('VELXIO_ICOUNT_SHIFT', '').strip()
+    if _forced.isdigit():
+        return int(_forced) or None
     if 'c3' in machine:
         return ICOUNT_SHIFT_C3
     if wifi_enabled or not firmware_is_upy:
