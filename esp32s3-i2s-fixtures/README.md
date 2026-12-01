@@ -79,3 +79,26 @@ Outputs `out/i2c_master_probe_port{0,1}.{elf,app.bin,flash.bin}`, logs `logs/i2c
 ## `cam_ov2640_i2c0`
 
 Variant of `cam_ov2640` with SCCB on I2C port 0 (legacy driver installed by the app, SDA 4 / SCL 5, `pin_sccb_sda = -1`, `sccb_i2c_port = 0`) because the QEMU S3 machine models only I2C0. No PSRAM, frame buffer in DRAM, 4MB-padded image. Output `out/cam_ov2640_i2c0.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0.compile.log`. UART lines as `cam_ov2640` (`CAM_INIT_OK`, `CAM_FRAME ...`, `CAM_FRAME_FAIL`).
+
+## Instrumented camera fixture: `cam_ov2640_i2c0_dbg`
+
+Same as `cam_ov2640_i2c0` (esp32-camera on I2C port 0, no PSRAM, DRAM fb) with a locally patched copy of esp32-camera in `cam_ov2640_i2c0_dbg/components/esp32-camera` (component manager fetch replaced by the patched tree). Two `printf`s added:
+- in `driver/cam_hal.c` `cam_task` (ISR/event loop), one line per event: `CAMDBG ev#<n> <EOF|VSYNC> state=<s> cnt=<c> frame_pos=<p> fblen=<bytes> half=<bytes> slot=<i> hb[0..3]=<hex> hb[last4]=<hex>`
+- in `cam_take` just before the EOI search: `CAMDBG take: fblen=<bytes> buf[0..3]=<hex>`
+
+Output `out/cam_ov2640_i2c0_dbg.{elf,app.bin,flash.bin}`, log `logs/cam_ov2640_i2c0_dbg.compile.log`.
+
+Observed on libqemu `a33cab3e` with the pushed 5731-byte JPEG (one run, 15 s): 343 VSYNC events, 6 EOF events, 6 takes, each take `fblen=2048 buf[0..3]=ffd8ffe0` then `cam_hal: NO-EOI - JPEG end marker missing`. Per frame: many `VSYNC state=1 cnt=0 fblen=0` events while the armed half-buffer already holds chunk 0 (`hb[0..3]=ffd8ffe0 hb[last4]=febde71f`), then exactly one `EOF state=1 cnt=0 fblen=0`, then one `VSYNC cnt=1 fblen=1024` whose half-buffer is all zeroes. So the driver advances the frame by one half-buffer per EOF and ends it on the next VSYNC: the frame stops at 2048 bytes (SOI + one zero chunk) and never reaches the FF D9 at byte 5729.
+
+## LCD_CAM descriptor dump fixture: `cam_lcdcam_dump`
+
+No SCCB, no sensor, no esp32-camera driver. Same raw receiver setup as `cam_lcdcam_raw` (clk_sel 3, 20 MHz, GDMA RX peripheral 5, `cam_rec_data_bytelen = CHUNK-1`), but it builds 16 DMA nodes of `CHUNK` bytes, starts the receiver, runs 120 ms, stops it, and dumps what the DMA left:
+- `CAMDUMP_REGS in.int_raw=.. lc_dma_int_raw=.. suc_eof_des_addr=.. desc0=.. in.state=.. in.link.addr=..`
+- per node: `CAMDUMP_NODE <i> len=.. size=.. suc_eof=.. owner=.. first4=.. last4=.. soi=<0|1> first_ffd9=<offset|-1>`
+
+Kconfig `LCD_CAM dump fixture`: `DUMP_CHUNK` (default 1024) and `DUMP_RING` (circular ring instead of a linear chain; linear chain leaves the last node's `next` NULL). Two builds: `out/cam_lcdcam_dump_ring{0,1}.{elf,app.bin,flash.bin}`, logs `logs/cam_lcdcam_dump_ring{0,1}.compile.log`.
+
+Observed on libqemu `a33cab3e` (5731-byte JPEG, 18 s, 11 dump rounds, identical every round):
+- ring=0: all 16 nodes `len=1024 suc_eof=1 owner=0`, DMA halted (`in.link.addr` unchanged, `in.int_raw=0x3`, `suc_eof_des_addr` = last node). Node 0 `first4=ffd8ffe0 last4=febde71f`; node 5 `first_ffd9=609` (EOI at byte 5*1024+609 = 5729); nodes 6..11 repeat the same frame; 12..15 the start of a third.
+- ring=1: ring wrapped, node 0 holds mid-frame bytes and nodes 6..11 hold one whole frame from SOI to `first_ffd9=609`; the ring keeps streaming across rounds (`suc_eof_des_addr` = descriptor 1).
+So every descriptor the DMA filled carries `suc_eof=1` and `len=1024`: per-chunk EOF is set on the DMA side and the byte stream is framed correctly (SOI at chunk 0, FF D9 inside chunk 5).
