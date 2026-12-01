@@ -3872,6 +3872,13 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         // Apply the rest of the saved fields that addBoard doesn't set.
         const patch: Partial<BoardInstance> = {};
         if (b.languageMode && b.languageMode !== 'arduino') patch.languageMode = b.languageMode;
+        // The board's own editor file group. addBoard minted `group-<id>` for
+        // it, but this load replaces the editor's groups with the saved ones,
+        // so `group-<id>` no longer exists: the board kept pointing at a group
+        // with no files and the code pane opened EMPTY on an imported project
+        // (Monaco mounted, one model, zero characters) until the user clicked
+        // a board. Restore the saved group id with the rest of the fields.
+        if (b.activeFileGroupId) patch.activeFileGroupId = b.activeFileGroupId;
         if (b.name && b.name.trim()) patch.name = b.name;
         if (b.rotation) patch.rotation = normalizeRotation(b.rotation);
         // A board plugged into a breadboard: its seat wires ride in `wires`,
