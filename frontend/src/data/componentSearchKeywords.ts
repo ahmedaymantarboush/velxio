@@ -24,6 +24,7 @@ const KEYWORDS: Record<string, string> = {
   // ── Sensors ─────────────────────────────────────────────────────────────
   dht22: 'temperature humidity sensor dht11 dht weather climate am2302',
   bmp280: 'pressure temperature barometer altitude weather sensor i2c bosch',
+  ov2640: 'camera ov2640 dvp sccb image vision webcam esp32-cam 2mp i2c',
   'hc-sr04': 'ultrasonic distance sensor sonar ranging proximity obstacle echo trigger',
   'pir-motion-sensor': 'pir motion sensor presence movement infrared hc-sr501',
   'ntc-temperature-sensor': 'thermistor temperature sensor ntc analog',

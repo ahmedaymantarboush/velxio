@@ -2962,6 +2962,43 @@
         "solder"
       ],
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/><path d=\"M8 32 H56 M32 32 V56\" stroke=\"#4caf50\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#4caf50\" stroke=\"#0b3d2e\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "ov2640",
+      "tagName": "velxio-ov2640",
+      "name": "OV2640 Camera",
+      "category": "sensor",
+      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Webcam frames reach the guest only on a plain ESP32 (I2S camera); the ESP32-S3 LCD_CAM DVP port is not emulated.",
+      "properties": [
+        {
+          "name": "revision",
+          "type": "string",
+          "defaultValue": "0x42",
+          "control": "select",
+          "options": [
+            "0x42",
+            "0x41"
+          ],
+          "description": "Value of the PIDL register (sensor bank 0x0B). Shipping modules report 0x42; the datasheet register list says 0x41.",
+          "label": "Chip revision (PIDL)"
+        }
+      ],
+      "defaultValues": {
+        "revision": "0x42"
+      },
+      "pinCount": 18,
+      "tags": [
+        "camera",
+        "ov2640",
+        "dvp",
+        "sccb",
+        "i2c",
+        "vision",
+        "esp32-cam",
+        "image",
+        "sensor"
+      ],
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"4\" fill=\"#0d1730\"/><rect x=\"10\" y=\"6\" width=\"44\" height=\"52\" rx=\"3\" fill=\"#16385e\"/><rect x=\"22\" y=\"14\" width=\"20\" height=\"20\" rx=\"2\" fill=\"#2b2b2b\"/><circle cx=\"32\" cy=\"24\" r=\"7\" fill=\"#0a0a12\" stroke=\"#666\" stroke-width=\"1.5\"/><circle cx=\"32\" cy=\"24\" r=\"3\" fill=\"#1d2a5a\"/><rect x=\"21\" y=\"40\" width=\"22\" height=\"8\" fill=\"#222\"/><text x=\"32\" y=\"46.5\" text-anchor=\"middle\" font-size=\"5\" fill=\"#ddd\" font-family=\"monospace\" font-weight=\"bold\">OV2640</text></svg>"
     }
   ],
   "led": {
