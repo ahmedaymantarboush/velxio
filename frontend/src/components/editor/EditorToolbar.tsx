@@ -96,7 +96,7 @@ function isQemuBoardKind(kind: BoardKind | undefined): boolean {
   return (
     isPiBoardKind(kind) ||
     kind === 'esp32' ||
-    kind === 'esp32-s3' ||
+    kind === 'esp32-s3' || kind === 'esp32-s3-cam' ||
     kind === 'esp32-cam' ||
     kind === 'esp32-c3' ||
     kind === 'esp32-devkit-c-v4' ||
@@ -138,6 +138,7 @@ const BOARD_PILL_ICON: Record<BoardKind, string> = {
   'raspberry-pi-5': '⬛',
   esp32: '⬡',
   'esp32-s3': '⬡',
+  'esp32-s3-cam': '⬡',
   'esp32-c3': '⬡',
   'stm32-bluepill': '◈',
   'stm32-blackpill': '◈',
@@ -159,6 +160,7 @@ const BOARD_PILL_COLOR: Record<BoardKind, string> = {
   'raspberry-pi-5': 'var(--color-feedback-error)',
   esp32: 'var(--color-feedback-success)',
   'esp32-s3': 'var(--color-feedback-success)',
+  'esp32-s3-cam': 'var(--color-feedback-success)',
   'esp32-c3': 'var(--color-feedback-success)',
   'stm32-bluepill': 'var(--color-accent-fg)',
   'stm32-blackpill': 'var(--wb-12)',

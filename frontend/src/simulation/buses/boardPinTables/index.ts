@@ -14,7 +14,7 @@ import {
   ESP32_DEVKIT_V1_TABLE,
   LOLIN32_LITE_TABLE,
 } from './esp32';
-import { ESP32S3_DEVKITC_TABLE, NANO_ESP32_TABLE, XIAO_ESP32S3_TABLE } from './esp32s3';
+import { ESP32S3_CAM_TABLE, ESP32S3_DEVKITC_TABLE, NANO_ESP32_TABLE, XIAO_ESP32S3_TABLE } from './esp32s3';
 import { ESP32C3_DEVKITM_TABLE, ESP32C3_SUPERMINI_TABLE, XIAO_ESP32C3_TABLE } from './esp32c3';
 import {
   BLACKPILL_F401_TABLE,
@@ -39,6 +39,7 @@ export const OSS_BOARD_PIN_TABLES: Record<BoardKind, BoardPinFunctions> = {
   'esp32-cam': ESP32_CAM_TABLE,
   'wemos-lolin32-lite': LOLIN32_LITE_TABLE,
   'esp32-s3': ESP32S3_DEVKITC_TABLE,
+  'esp32-s3-cam': ESP32S3_CAM_TABLE,
   'xiao-esp32-s3': XIAO_ESP32S3_TABLE,
   'arduino-nano-esp32': NANO_ESP32_TABLE,
   'esp32-c3': ESP32C3_DEVKITM_TABLE,

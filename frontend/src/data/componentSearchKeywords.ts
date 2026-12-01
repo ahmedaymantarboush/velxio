@@ -179,6 +179,7 @@ const BOARD_KEYWORDS: Record<string, string> = {
   'esp32-cam': 'esp32 espressif camera wifi ov2640',
   'wemos-lolin32-lite': 'esp32 espressif wifi bluetooth wemos lolin',
   'esp32-s3': 'esp32 s3 espressif wifi bluetooth xtensa usb',
+  'esp32-s3-cam': 'esp32 s3 cam camera ov2640 freenove wroom n16r8 psram microsd espressif wifi bluetooth',
   'xiao-esp32-s3': 'esp32 s3 seeed xiao espressif wifi bluetooth small',
   'arduino-nano-esp32': 'arduino nano esp32 s3 espressif wifi bluetooth',
   'esp32-c3': 'esp32 c3 espressif wifi bluetooth riscv risc-v',

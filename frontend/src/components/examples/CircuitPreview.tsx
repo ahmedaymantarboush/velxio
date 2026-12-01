@@ -122,6 +122,7 @@ const BOARD_DEFS: Record<string, CompDef> = {
   'esp32-cam': { svg: 'esp32-cam.svg', w: 102, h: 152 },
   'wemos-lolin32-lite': { svg: 'esp32-devkit-v1.svg', w: 107, h: 204 },
   'esp32-s3': { svg: 'esp32-s3.svg', w: 72, h: 199 },
+  'esp32-s3-cam': { svg: 'esp32-s3-cam.svg', w: 72, h: 147 },
   'xiao-esp32-s3': { svg: 'xiao-esp32-s3.svg', w: 68, h: 88 },
   'arduino-nano-esp32': { svg: 'arduino-nano-esp32.svg', w: 170, h: 72 },
   'esp32-c3': { svg: 'esp32-c3.svg', w: 95, h: 161 },

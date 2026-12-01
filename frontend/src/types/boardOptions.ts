@@ -69,6 +69,7 @@ export const DEFAULT_ESP32_OPTIONS: ESP32BoardOptions = {
 
 const ESP32_S3_KINDS: ReadonlySet<BoardKind> = new Set([
   'esp32-s3',
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
 ]);
@@ -144,8 +145,15 @@ export function getDefaultOptionsForKind(kind: BoardKind): ESP32BoardOptions {
 
 /** What the module physically ships with, as declared by an overlay board
  *  (`ProBoardDef.defaultBoardOptions`). Empty for every OSS board. */
+const OSS_BORN_OPTIONS: Partial<Record<BoardKind, Partial<ESP32BoardOptions>>> = {
+  // Freenove ESP32-S3-WROOM CAM, N16R8: 8 MB octal PSRAM. (The 16 MB flash is
+  // left at the default 4 MB: the simulator pads the image to 4 MB minimum and
+  // the user can raise it in the Tools menu.)
+  'esp32-s3-cam': { psram: 'opi' },
+};
+
 function boardBornOptions(kind: BoardKind): Partial<ESP32BoardOptions> {
-  return getProBoard(kind)?.defaultBoardOptions ?? {};
+  return getProBoard(kind)?.defaultBoardOptions ?? OSS_BORN_OPTIONS[kind] ?? {};
 }
 
 /**

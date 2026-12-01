@@ -68,6 +68,7 @@ export const SEATABLE_BOARD_KINDS: ReadonlySet<string> = new Set([
   'esp32',
   'esp32-devkit-c-v4',
   'esp32-s3',
+  'esp32-s3-cam',
   'esp32-c3',
   'esp32-cam',
   'wemos-lolin32-lite',

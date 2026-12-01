@@ -60,6 +60,9 @@ const ACCEPTED_UNCOVERED: ReadonlySet<BoardKind> = new Set([
   // emulator-ready but lacks a demo circuit.  Add one when product
   // wants S3 in the gallery.
   'esp32-s3',
+  // esp32-s3-cam has the 'esp32s3cam-webcam-demo' example; like esp32-cam it is
+  // not counted by this matrix.
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
 
