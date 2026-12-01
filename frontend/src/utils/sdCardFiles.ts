@@ -93,7 +93,24 @@ export function buildProjectSdImage(
     if (!name) continue;
     byName.set(name.toLowerCase(), { name, data: f.data });
   }
-  return buildFat16Image([...byName.values()], opts);
+  const files = [...byName.values()];
+  // Size the volume to what the card actually holds instead of always 8 MB.
+  // The image travels to the worker as base64 inside the start message, and a
+  // fixed 8 MB card (11 MB of base64) next to a 4 MB ESP32-S3 firmware went
+  // past the server's 16 MB WebSocket message cap: the socket closed and the
+  // board never started at all (esp32-s3-cam, whose built-in SDMMC slot builds
+  // an image on every start, silently refused to run). 1 MB holds a normal
+  // project's data with room to spare; a card that needs more gets the next
+  // megabyte up to the old 8 MB ceiling. The floor is 4 MB because FAT16 needs
+  // 4085 clusters and this builder uses one sector per cluster: below that the
+  // volume is not a FAT16 card at all and the build throws.
+  let volumeBytes = opts?.volumeBytes;
+  if (volumeBytes === undefined) {
+    const mib = 1024 * 1024;
+    const need = files.reduce((n, f) => n + f.data.length, 0);
+    volumeBytes = Math.min(8 * mib, Math.max(4 * mib, Math.ceil((need + 256 * 1024) / mib) * mib));
+  }
+  return buildFat16Image(files, { ...opts, volumeBytes });
 }
 
 /**
