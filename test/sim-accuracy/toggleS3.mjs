@@ -24,7 +24,7 @@ await page.evaluate(() => {
   window.__edges = [];
   const prev = br.onPinChangeWithTime;
   br.onPinChangeWithTime = (pin, st, t) => {
-    if (pin === 4 || pin === 5) window.__edges.push([pin, st ? 1 : 0, t, performance.now()]);
+    if (pin === 4 || pin === 5 || pin === 8 || pin === 9) window.__edges.push([pin, st ? 1 : 0, t, performance.now()]);
     if (prev) prev(pin, st, t);
   };
 });
@@ -53,5 +53,21 @@ rows.push(check('S3 GPIO toggle: low time = 1000 us', 1.0, g4.low, 0.05, 'ms'));
 rows.push(check('S3 GPIO toggle: period = 2000 us', 2.0, g4.period, 0.05, 'ms'));
 rows.push(check('S3 GPIO toggle: frequency = 500 Hz', 500, g4.hz, 0.05, 'Hz'));
 rows.push(check('S3 LEDC output: period = 1 ms (1000 Hz)', 1.0, g5.period, 0.05, 'ms'));
+// I2C pad edges (VELXIO_I2C_EDGES=1): SDA = GPIO 8, SCL = GPIO 9, 100 kHz, address 0x3C written, no slave (NACK).
+const i2c = (() => {
+  const e = edges.filter(x => x[0] === 8 || x[0] === 9).sort((a, b) => a[2] - b[2]);
+  let sda = 1, scl = 1, starts = 0, stops = 0; const rises = []; const bytes = []; let cur = null;
+  for (const [pin, st, t] of e) {
+    if (pin === 9) { if (st && !scl) { rises.push(t); if (cur) cur.push(sda); } scl = st; }
+    else { if (scl && sda && !st) { starts++; cur = []; } if (scl && !sda && st) { stops++; if (cur) bytes.push(cur); cur = null; } sda = st; }
+  }
+  const d = []; for (let i = 0; i + 1 < rises.length; i++) { const x = rises[i + 1] - rises[i]; if (x < 0.05) d.push(x); }
+  const addr = bytes.length ? bytes[0].slice(0, 8).reduce((a, b) => (a << 1) | b, 0) : NaN;
+  return { n: e.length, starts, stops, sclPeriodMs: mean(d), sclKhz: d.length ? 1 / mean(d) : NaN, addrByte: addr, ackBit: bytes.length ? bytes[0][8] : NaN, bitsPerFrame: bytes.length ? bytes[0].length : NaN };
+})();
+console.log('i2c', JSON.stringify(i2c));
+rows.push(check('S3 I2C pads: SCL frequency = 100 kHz', 100, i2c.sclKhz, 0.05, 'kHz'));
+rows.push(check('S3 I2C pads: address byte = 0x78 (0x3C write)', 0x78, i2c.addrByte, 0, 'raw'));
+rows.push(check('S3 I2C pads: START and STOP seen', 1, (i2c.starts > 0 && i2c.stops > 0) ? 1 : 0, 0, 'bool'));
 rows.push(check('S3 LEDC output: high time = 250 us at 25% duty', 0.25, g5.high, 0.05, 'ms'));
-fs.writeFileSync('results-toggle-s3.json', JSON.stringify({ start, g4, g5, g4wall, g5wall, rows }, null, 1));
+fs.writeFileSync('results-toggle-s3.json', JSON.stringify({ start, g4, g5, g4wall, g5wall, i2c, rows }, null, 1));
