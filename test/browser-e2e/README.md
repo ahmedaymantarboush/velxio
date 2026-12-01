@@ -50,6 +50,24 @@ the fixture's merged 4 MB flash image as the build result. Everything else
   firmware stays on `PN532_NO_TAG` — the canvas NTAG215 is not presented to
   the reader yet.
 
+- `cam_ov2640_i2c0.flash.bin`: boots with SCCB on SDA4/SCL5 (the `ov2640_1`
+  entry in the ws `bus_map` confirms the bus), then loops
+  `CAM_FRAME_FAIL / cam_hal: Failed to get frame: timeout`. No host frame is
+  pushed into the sensor; Chrome was started with
+  `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` and the
+  first button matching /camera|webcam/ was clicked, which is not the
+  per-part feed. Use the OV2640's own camera control
+  (components/simulator/ComponentCameraToggles.tsx) next.
+- `pn532_ntag.flash.bin`: PN532 answers on 0x24 with no I2C errors, firmware
+  stays on `PN532_NO_TAG`. `start_esp32` carries the reader in `bus_map`
+  (`{"owner":"pn532_1","sda":8,"scl":9,"addresses":[36]}`), and the tag part is
+  mounted before Run, so the attach-time `cardsOnAir()` snapshot should carry
+  it. An `nfcAir.onCardsChanged` notifier plus an `updateWorker({cards})`
+  refresh in Pn532Part did not change the result and was reverted; next step is
+  to log the i2c-slave record actually sent for `pn532_1` and, if `cards` is
+  populated there, look at the worker twin (backend
+  `esp32_i2c_slaves.py` Pn532Card / InListPassiveTarget).
+
 ## Open
 
 - N16R8 / 'opi' board option not exercised (`.vlx` carries no `boardOptions`).
