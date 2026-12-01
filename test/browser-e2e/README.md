@@ -56,6 +56,7 @@ Generic runner: `FIXTURE=<flash.bin> PROJECT=<vlx> TAG=<shot> RE=<serial regex> 
 | SH1106 | `sh1106.flash.bin` | `SH1106_ALIVE errs=0`, OLED renders; unwired image NACKs | |
 | PN532 + NTAG215 (develop 664bbbdb) | `pn532_ntag.flash.bin` | `PN532_TAG uid=04a1b2c3d4e5f6`, NTAG_VERSION, page 4 read, page 5 write + readback `deadbeef` | shots/100-nfc-develop.png |
 | INMP441 | `rx_mic.flash.bin` | `I2S_RX blk=544..550` 24-bit sine samples (peak ~594k) from the fake mic | shots/101-inmp441.png |
+| MAX98357A (I2S TX) | `tx_sine_16.flash.bin` | `I2S_TX_START bits=16 rate=16000 bclk=5 ws=6 dout=7`, then `I2S_TX_OK` every second (bytes_written 64512 -> 320512, 16 kHz stereo) | shots/103-max98357a.png |
 | OV2640 part + canvas camera | `cam_ov2640_i2c0.flash.bin`, `runFx.mjs CAM=1` | `CAM_FRAME_FAIL` until the part's Camera control is on ("OV2640: your webcam is on"), then `CAM_FRAME n=2.. 320x240 jpeg_soi=ffd8`, CRCs change | shots/102-ov2640-part.png |
 | OV3660 on S3-CAM | `cam_ov3660.flash.bin`, `cam3660shot.mjs` | board camera auto-streams, JPEG frames `ffd8`, 3.8-4.6 KB | shots/80-ov3660.png |
 | microSD (removable card) | `sdmmc_fat_esp32s3.flash.bin`, `sdReadback.mjs`, `sdRun.mjs`, `sdEject.mjs` | 16 MB card: `SDF_MOUNT_OK cap_sectors=32768`, `SDF_RW_OK`, HELLO.TXT (24 B) listed in the panel; ejected = no `if=sd`, mount fails | shots/90-sd-readback.png, shots/60-sd-run.png |
