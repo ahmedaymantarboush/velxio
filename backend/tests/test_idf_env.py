@@ -371,6 +371,62 @@ def test_velxio_idf_path_wins_for_its_major(tmp_path: Path, monkeypatch: pytest.
     assert os.path.realpath(ec.ESPIDFCompiler().idf6_path) == os.path.realpath(str(v6))
 
 
+def test_build_env_async_runs_off_the_event_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A slow env build (a consented submodule update or tool install) must not
+    freeze the event loop — while it ran, /health and the compile status polls
+    timed out and the frontend showed a generic 'Network Error'."""
+    import asyncio
+    import time
+
+    from app.services import espidf_compiler as ec
+    c = ec.ESPIDFCompiler()
+    lines: list[str] = []
+
+    def slow_build_env(*_a, **k):
+        (k.get('log') or (lambda _m: None))('[idf] updating 3 git submodule(s) (you allowed it)')
+        time.sleep(0.4)
+        return {'PATH': '/usr/bin'}
+
+    monkeypatch.setattr(c, '_build_env', slow_build_env)
+    ticks = 0
+
+    async def main() -> dict:
+        nonlocal ticks
+
+        async def ticker() -> None:
+            nonlocal ticks
+            for _ in range(6):
+                await asyncio.sleep(0.05)
+                ticks += 1
+
+        t = asyncio.ensure_future(ticker())
+        env = await c._build_env_async('esp32s3', use_idf5=True, arduino_mode=False,
+                                       pure_idf=True, progress_callback=lines.append)
+        await t
+        return env
+
+    env = asyncio.run(main())
+    assert env == {'PATH': '/usr/bin'}
+    assert ticks == 6           # the loop stayed responsive through the 0.4 s env build
+    assert any('submodule' in l for l in lines)   # the wait is visible in the build output
+
+
+def test_unhandled_backend_errors_become_json_with_the_reason() -> None:
+    """An unhandled 500 must carry the real reason so the compile console never
+    shows the generic 'The server refused the compile request.' for our own bug."""
+    import asyncio
+    import json as _json
+    from types import SimpleNamespace
+
+    from app.main import _unhandled_exception_as_json
+    req = SimpleNamespace(method='POST', url=SimpleNamespace(path='/api/compile/start'))
+    resp = asyncio.run(_unhandled_exception_as_json(req, RuntimeError('kaput')))
+    assert resp.status_code == 500
+    body = _json.loads(resp.body)
+    assert body['success'] is False
+    assert 'kaput' in body['error'] and 'RuntimeError' in body['detail']
+
+
 @pytest.mark.skipif(not REAL_IDFS, reason='no ESP-IDF tree on this machine')
 def test_build_env_strips_an_ambient_venv_and_pins_the_idf_python(tmp_path: Path) -> None:
     """Clean shell, but with a DIFFERENT venv activated (the Mac failure shape):

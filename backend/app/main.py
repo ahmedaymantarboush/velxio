@@ -11,7 +11,7 @@ if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
 from fastapi.responses import JSONResponse
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import compile, compile_chip, compile_rom, flash, idf as idf_routes, intellisense, libraries, micropython_libs
@@ -63,6 +63,20 @@ app = FastAPI(
     redoc_url="/api/redoc",
     openapi_url="/api/openapi.json",
 )
+
+
+@app.exception_handler(Exception)
+async def _unhandled_exception_as_json(request: Request, exc: Exception) -> JSONResponse:
+    """A bug must reach the compile console as its real reason, not as the
+    frontend's generic "The server refused the compile request." (Starlette's
+    default 500 is a plain-text body the client cannot map to a message).
+    HTTPException and RequestValidationError keep their own handlers."""
+    logger.exception("unhandled error on %s %s", request.method, request.url.path)
+    reason = f"{type(exc).__name__}: {exc}"
+    return JSONResponse(
+        status_code=500,
+        content={"success": False, "error": f"Server error: {reason}", "detail": reason},
+    )
 
 # CORS — local Vite dev, the prod web origin, AND the Velxio Desktop
 # Tauri origins. The desktop bundle runs from a non-http scheme so

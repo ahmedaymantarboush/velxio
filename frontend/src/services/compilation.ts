@@ -198,18 +198,28 @@ export function manifestFieldFor(libraries: string[] | null | undefined): string
  * `{detail}`, which used to reach the editor as `success === undefined`
  * and render as the literal "Compile failed". Map it to the same shape.
  */
-export function compileResultFromErrorBody(data: unknown): CompileResult {
+export function compileResultFromErrorBody(data: unknown, status?: number): CompileResult {
   if (data && typeof data === 'object' && 'success' in (data as Record<string, unknown>)) {
     return data as CompileResult;
   }
   const detail = data && typeof data === 'object' ? (data as { detail?: unknown }).detail : undefined;
-  const message =
-    typeof detail === 'string'
-      ? detail
-      : detail !== undefined
-        ? JSON.stringify(detail)
-        : 'The server refused the compile request.';
-  return { success: false, stdout: '', stderr: '', error: message } as CompileResult;
+  const http = status ? ` (HTTP ${status})` : '';
+  if (typeof detail === 'string') {
+    return { success: false, stdout: '', stderr: '', error: `${detail}${http}` } as CompileResult;
+  }
+  if (detail !== undefined) {
+    return { success: false, stdout: '', stderr: '', error: `${JSON.stringify(detail)}${http}` } as CompileResult;
+  }
+  // An unrecognized shape (a proxy's HTML, Starlette's plain-text 500): say
+  // what came back instead of only that something did.
+  const raw = typeof data === 'string' ? data.trim().slice(0, 300) : '';
+  const base = `The server refused the compile request${http}`;
+  return {
+    success: false,
+    stdout: '',
+    stderr: '',
+    error: raw ? `${base}: ${raw}` : `${base}.`,
+  } as CompileResult;
 }
 
 /** 502 (the host proxy while the backend is still in its lifespan) and 503
@@ -369,7 +379,33 @@ export async function compileCode(
       console.error('Compilation request failed:', error);
       // Server returned a structured error (422, 500, ...) — surface as a
       // failed CompileResult so the editor can show stderr/error.
-      return compileResultFromErrorBody(error.response.data);
+      return compileResultFromErrorBody(error.response.data, error.response.status);
+    }
+    if (
+      axios.isAxiosError(error) && !error.response && error.code === 'ERR_NETWORK' &&
+      Date.now() - startingSince < START_TIMEOUT_RETRY_MS
+    ) {
+      // The backend process is not listening at all yet. Self-hosted, run.sh
+      // may still be installing ESP-IDF tools or updating git submodules in
+      // the terminal before it starts the backend — that can take minutes.
+      // Not a failed compile: say so and keep waiting instead of dying with a
+      // bare "Network Error".
+      console.warn(`[compile] backend unreachable, retrying (attempt ${startAttempt})`);
+      onProgress?.({
+        state: 'pending',
+        stage: 'queued',
+        stdout: 'The backend is not reachable yet — it may still be starting ' +
+          '(an ESP-IDF tool install or submodule update in the run.sh terminal can take several minutes). Waiting...',
+        elapsedSeconds: Math.round((Date.now() - startingSince) / 1000),
+        progress: null,
+        estimatedSeconds: null,
+        buildSeconds: 0,
+        serverLoad: 'low',
+        tier: 'local',
+        priority: false,
+      });
+      await sleep(SERVER_STARTING_RETRY_MS);
+      continue;
     }
     if (
       axios.isAxiosError(error) && !error.response &&
@@ -396,6 +432,13 @@ export async function compileCode(
       continue;
     }
     console.error('Compilation request failed:', error);
+    if (axios.isAxiosError(error) && !error.response) {
+      const code = error.code ? `${error.code}: ` : '';
+      throw new Error(
+        `No response from the backend (${code}${error.message}). ` +
+        'Is it running? The run.sh terminal (or .run/backend.log) shows why.',
+      );
+    }
     throw error instanceof Error
       ? error
       : new Error('No response from server. Is the backend running?');
