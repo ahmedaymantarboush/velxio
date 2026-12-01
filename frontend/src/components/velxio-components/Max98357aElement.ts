@@ -13,6 +13,14 @@ const PINS = ['VIN', 'GND', 'SD', 'GAIN', 'DIN', 'BCLK', 'LRC'] as const;
 const RING = ['#C08540', '#B4AEAB', '#D0A02E', '#9B59B6', '#2E9E5B', '#2E7FD0', '#8F5DBF'];
 const SPK_X = W - 9;
 
+/** Tooltip for the host-audio button: what a click will do. */
+function HOST_TITLE(state: string, kind: 'speaker' | 'mic'): string {
+  if (state === 'on') return kind === 'speaker' ? 'Playing on this machine. Click to mute.' : 'Machine microphone is the capsule. Click to stop.';
+  if (state === 'starting') return 'Waiting for the browser…';
+  if (state === 'error') return 'The browser blocked it. Click to try again.';
+  return kind === 'speaker' ? 'Play this amplifier on this machine' : 'Feed this microphone from this machine';
+}
+
 function signalsFor(n: string) {
   if (n === 'VIN') return [{ type: 'power', signal: 'VCC' }];
   if (n === 'GND') return [{ type: 'power', signal: 'GND' }];
@@ -33,6 +41,8 @@ class Max98357aElement extends HTMLElement {
   loadOhms = 4;
   /** Last decoded block (AmpOutput), set by the part. */
   lastOutput: unknown = null;
+  /** Host speaker state ('off' | 'starting' | 'on' | 'error'), set by the part. */
+  hostAudio = 'off';
 
   constructor() {
     super();
@@ -58,6 +68,19 @@ class Max98357aElement extends HTMLElement {
     }));
     return [...left, ...spk];
   }
+  /**
+   * Show the host speaker switch. `label` is what the part's adapter reports
+   * (SPK when playing, ERR when the browser refused), so the button says what
+   * the machine is actually doing rather than what was clicked.
+   */
+  setHostAudio(state: string, label: string): void {
+    this.hostAudio = state;
+    const b = this.shadowRoot?.querySelector('[data-host]');
+    if (!b) return;
+    b.textContent = label;
+    b.setAttribute('data-state', state);
+    b.setAttribute('title', HOST_TITLE(state, 'speaker'));
+  }
   /** Output meter: peak volts and whether the output clips. */
   setLevel(peakV: number, clipped: boolean): void {
     const bar = this.shadowRoot?.querySelector('[data-meter]');
@@ -69,7 +92,13 @@ class Max98357aElement extends HTMLElement {
   private render(): void {
     if (!this.shadowRoot) return;
     this.shadowRoot.innerHTML = `
-      <style>:host{display:inline-block;line-height:0} svg{display:block;user-select:none}</style>
+      <style>:host{display:inline-block;line-height:0} svg{display:block;user-select:none}
+        button{display:block;margin:2px auto 0;padding:0 5px;font:6px/1.6 monospace;letter-spacing:.5px;
+          color:#BBB;background:#1B1E23;border:1px solid #4A4F57;border-radius:3px;cursor:pointer}
+        button:hover{color:#FFF;border-color:#7A8088}
+        button[data-state=on]{color:#0F1A12;background:#3BD16F;border-color:#3BD16F}
+        button[data-state=starting]{color:#1A1A0F;background:#D0A02E;border-color:#D0A02E}
+        button[data-state=error]{color:#FFF;background:#B3352C;border-color:#B3352C}</style>
       <svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
         <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="6" fill="#222" stroke="#BE9B72"/>
         <rect x="50" y="22" width="30" height="30" rx="2" fill="#20242B" stroke="#555"/>
@@ -86,7 +115,11 @@ class Max98357aElement extends HTMLElement {
           ${PINS.map((_, i) => `<circle stroke="${RING[i]}" cx="${PIN_X}" cy="${PIN_Y0 + i * SP}" r="3.5"/>`).join('')}
           <circle stroke="#C08540" cx="${SPK_X}" cy="40" r="3.5"/><circle stroke="#B4AEAB" cx="${SPK_X}" cy="60" r="3.5"/>
         </g>
-      </svg>`;
+      </svg>
+      <button data-host data-state="off" type="button" title="${HOST_TITLE('off', 'speaker')}">SPK</button>`;
+    this.shadowRoot.querySelector('[data-host]')?.addEventListener('click', () => {
+      this.dispatchEvent(new CustomEvent('host-audio-toggle'));
+    });
   }
 }
 

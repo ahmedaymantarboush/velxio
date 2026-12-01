@@ -33,6 +33,7 @@
 
 import { PartSimulationRegistry } from './PartSimulationRegistry';
 import { attachI2sEndpoint, type I2sBits, type I2sFrame } from './i2sSynthetic';
+import { HostMic, HostSpeaker, hostStateLabel, MIC_FULL_SCALE } from '../audio/hostAudio';
 
 // ─── INMP441 model ───────────────────────────────────────────────────────────
 
@@ -289,6 +290,40 @@ PartSimulationRegistry.register('inmp441', {
     if (!componentId) return () => {};
     const rng = new Prng();
     let cursor = 0;
+    // The machine's microphone (or a tone, or a file) when the user turns it on
+    // with the part's button; the capsule's own model otherwise.
+    const hostMic = new HostMic();
+    const showHost = (): void => {
+      try {
+        (el as { setHostAudio?: (s: string, l: string, m?: string) => void }).setHostAudio?.(
+          hostMic.state,
+          hostStateLabel('mic', hostMic.state, hostMic.mode),
+          hostMic.mode,
+        );
+      } catch {
+        /* headless */
+      }
+    };
+    /** Turn the current source off, or switch to `mode` and turn that on. */
+    const pick = async (mode: 'mic' | 'tone' | 'file'): Promise<void> => {
+      if (hostMic.enabled && hostMic.mode === mode) hostMic.disable();
+      else {
+        hostMic.setMode(mode);
+        await hostMic.enable();
+      }
+      showHost();
+    };
+    const onToggle = (): Promise<void> => pick('mic');
+    const onTone = (): Promise<void> => pick('tone');
+    const onFile = async (e: Event): Promise<void> => {
+      const file = (e as CustomEvent<{ file?: Blob }>).detail?.file;
+      if (!file) return;
+      await hostMic.setFile(file);
+      showHost();
+    };
+    el.addEventListener?.('host-audio-toggle', onToggle);
+    el.addEventListener?.('host-audio-tone', onTone);
+    el.addEventListener?.('host-audio-file', onFile as EventListener);
     const state = (): MicState => ({
       source: str(el.source, 'tone') as MicSource,
       frequency: num(el.frequency, 1000),
@@ -304,9 +339,30 @@ PartSimulationRegistry.register('inmp441', {
       },
       {
         pull: (n, fs, bits) => {
-          const f = micFrames(state(), n, fs, cursor, rng, bits);
-          if (f) cursor += n;
-          else cursor = 0;
+          const st = state();
+          const fromHost = hostMic.enabled && st.powered && micClockValid(fs) ? hostMic.read(n, fs) : null;
+          let f: I2sFrame | null;
+          if (fromHost) {
+            // The same slot the capsule's own samples take: the machine's
+            // microphone is now the sound at the capsule, at its full scale.
+            const left = new Int32Array(n);
+            const right = new Int32Array(n);
+            const target = st.lr ? right : left;
+            const startupSamples = Math.ceil(INMP441_STARTUP_CYCLES / 64);
+            for (let i = 0; i < n; i++) {
+              const idx = cursor + i;
+              target[i] =
+                idx < startupSamples
+                  ? 0
+                  : codeAtBits(Math.round(fromHost[i] * MIC_FULL_SCALE), bits);
+            }
+            cursor += n;
+            f = { sampleRate: fs, bits, channels: 2, left, right };
+          } else {
+            f = micFrames(st, n, fs, cursor, rng, bits);
+            if (f) cursor += n;
+            else cursor = 0;
+          }
           try {
             (el as { level?: number }).level = f ? Math.abs(f.left[n - 1] || f.right[n - 1]) / 2 ** (f.bits - 1) : 0;
           } catch {
@@ -316,7 +372,13 @@ PartSimulationRegistry.register('inmp441', {
         },
       },
     );
-    return () => handle.dispose();
+    return () => {
+      el.removeEventListener?.('host-audio-toggle', onToggle);
+      el.removeEventListener?.('host-audio-tone', onTone);
+      el.removeEventListener?.('host-audio-file', onFile as EventListener);
+      hostMic.disable();
+      handle.dispose();
+    };
   },
 });
 
@@ -324,6 +386,26 @@ PartSimulationRegistry.register('max98357a', {
   attachEvents: (element, _sim, getPin, componentId) => {
     const el = element as unknown as Record<string, unknown> & HTMLElement;
     if (!componentId) return () => {};
+    // The machine's speakers, opened by the part's own button: browsers only
+    // start an AudioContext from a gesture, and a part nobody switched on has
+    // no business making noise.
+    const speaker = new HostSpeaker();
+    const showHost = (): void => {
+      try {
+        (el as { setHostAudio?: (s: string, l: string) => void }).setHostAudio?.(
+          speaker.state,
+          hostStateLabel('speaker', speaker.state),
+        );
+      } catch {
+        /* headless */
+      }
+    };
+    const onToggle = async (): Promise<void> => {
+      if (speaker.enabled) speaker.disable();
+      else await speaker.enable();
+      showHost();
+    };
+    el.addEventListener?.('host-audio-toggle', onToggle);
     const handle = attachI2sEndpoint(
       {
         owner: componentId,
@@ -350,9 +432,16 @@ PartSimulationRegistry.register('max98357a', {
           } catch {
             /* headless */
           }
+          // The speaker is a load on the amplifier: what it decoded is what
+          // leaves it. Silent blocks (shutdown, bad supply) are not scheduled.
+          if (out.active) speaker.push(out.volts, out.sampleRate);
         },
       },
     );
-    return () => handle.dispose();
+    return () => {
+      el.removeEventListener?.('host-audio-toggle', onToggle);
+      speaker.disable();
+      handle.dispose();
+    };
   },
 });

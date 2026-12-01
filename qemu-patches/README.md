@@ -44,3 +44,28 @@ can do, without starting a board:
 export table on Linux rather than loading the emulator into the API process;
 `check_lib_i2s.py` does the same check by loading it, for a build you are
 testing directly.
+
+## Hearing the MAX98357A and speaking into the INMP441
+
+The I2S library only carries samples between the guest and the worker. Two more
+pieces put them on the machine you are sitting at, and both are switches you
+turn on in the app:
+
+1. A patched `libqemu-xtensa` with the I2S ABI (see above). Without it the
+   amplifier and the capsule still model their pins, clocks and sample slots,
+   but nothing is ever clocked out or pulled in, so there is nothing to hear.
+2. The part's own button under the symbol:
+   - **SPK** on the MAX98357A opens an `AudioContext` and plays every block the
+     amplifier decodes. It lights green while playing, amber while the browser
+     is opening the device, red if the browser refused (a blocked autoplay
+     policy, or no audio device).
+   - **MIC / TONE / FILE** on the INMP441 choose what the capsule hears: the
+     machine's microphone through `getUserMedia`, a 1 kHz test tone, or an audio
+     file you pick, looped. The live one is lit; clicking it again stops it and
+     the capsule falls back to its own synthetic signal.
+
+Both are off until clicked, because browsers only allow an `AudioContext` or a
+microphone to start from a user gesture. A part placed on the canvas is silent.
+The simulation keeps its own timing: blocks are scheduled against the audio
+clock with a 60 ms lead, and a block that arrives with more than half a second
+already queued is dropped rather than played late.
