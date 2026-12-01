@@ -959,6 +959,10 @@ def _configure_may_fetch(project_dir: Path, build_dir: Path, manifest_changed: b
 # definition" linker lines after a full build, for an archive that would have
 # kept time in whole seconds had it linked. The verdict comes from the archive
 # itself: the toolchain each object records in .comment, and what it defines.
+class ToolchainMissingError(Exception):
+    """The compiler version the chosen ESP-IDF pins is not installed."""
+
+
 class PrecompiledLibraryError(Exception):
     """A library's precompiled archive cannot be part of this build. str() is
     the one-line summary; `details` says what the archive is and why."""
@@ -6091,6 +6095,9 @@ class ESPIDFCompiler:
                                        + env.get('PATH', ''))
                         env['VIRTUAL_ENV'] = str(venv)
                         break
+                _missing = idf_discovery.missing_toolchain(idf_path, tools_path, idf_target)
+                if _missing:
+                    raise ToolchainMissingError(_missing)
                 extra_paths: list[str] = []
                 # Xtensa toolchain: ESP32/S2 -> xtensa-esp32-elf,
                 # ESP32-S3 -> xtensa-esp32s3-elf (IDF 4.4), unified on 5.x.
@@ -7860,10 +7867,14 @@ class ESPIDFCompiler:
             # explicit path below creates and reconfigures it.
             configure_skipped = False
 
-        env = self._build_env(
-            idf_target, use_idf5=use_idf5, arduino_mode=arduino_mode,
-            pure_idf=pure_idf,
-        )
+        try:
+            env = self._build_env(
+                idf_target, use_idf5=use_idf5, arduino_mode=arduino_mode,
+                pure_idf=pure_idf,
+            )
+        except ToolchainMissingError as exc:
+            logger.error(f'[espidf] {exc}')
+            return {'success': False, 'error': str(exc), 'stdout': '', 'stderr': str(exc)}
         if for_hardware:
             # The objects of this build hold the user's network: ccache
             # serves the ones it has (the core, the libraries) and keeps none.

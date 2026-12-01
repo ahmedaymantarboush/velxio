@@ -170,6 +170,17 @@ fi
 if [ -n "$IDF_EXPORT" ]; then
   eval "$IDF_EXPORT"
   say "ESP-IDF: ${IDF_PATH:-?}"
+  TC_MISSING="$(idf_probe --check-toolchain)"
+  if [ -n "$TC_MISSING" ]; then
+    warn "$(echo "$TC_MISSING" | head -1)"
+    if [ "${VELXIO_INSTALL_IDF:-0}" != 0 ]; then
+      say "Installing the missing toolchains (VELXIO_INSTALL_IDF is set)"
+      ( cd "$IDF_PATH" && ./install.sh esp32,esp32s3,esp32c3 ) || warn "install.sh failed; run it by hand."
+      IDF_EXPORT="$(idf_probe --export-sh)"; eval "$IDF_EXPORT"
+    else
+      warn "Set VELXIO_INSTALL_IDF=1 in .env to install them automatically on the next run."
+    fi
+  fi
 else
   warn "No ESP-IDF found; ESP32 compile unavailable. Install v5.x or v6.x, set VELXIO_IDF_PATH in .env, or rerun with VELXIO_INSTALL_IDF=5 (or 6)."
 fi

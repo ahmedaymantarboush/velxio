@@ -433,6 +433,45 @@ def _idf_tools_export(inst: IdfInstall) -> list[str]:
     return []
 
 
+_RISCV_TARGETS = ('esp32c2', 'esp32c3', 'esp32c5', 'esp32c6', 'esp32h2', 'esp32p4')
+
+
+def _recommended_version(idf_path: str, tool_name: str) -> Optional[str]:
+    try:
+        data = json.loads((Path(idf_path) / 'tools' / 'tools.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    for tool in data.get('tools', []):
+        if tool.get('name') != tool_name:
+            continue
+        for v in tool.get('versions', []):
+            if v.get('status') == 'recommended' and v.get('name'):
+                return str(v['name'])
+    return None
+
+
+def missing_toolchain(idf_path: str, tools_path: Optional[str], idf_target: str) -> Optional[str]:
+    """A short message when the compiler this IDF tree pins is not installed, else None.
+
+    Each IDF release pins one toolchain version in tools/tools.json (v5.x esp-14.x, v6.1
+    esp-16.x). Another installed version cannot stand in for it: cmake rejects it.
+    """
+    if not idf_path or not tools_path:
+        return None
+    names = ('riscv32-esp-elf',) if idf_target in _RISCV_TARGETS else (
+        'xtensa-esp-elf', 'xtensa-esp32s3-elf' if idf_target == 'esp32s3' else 'xtensa-esp32-elf')
+    for name in names:
+        ver = _recommended_version(idf_path, name)
+        if not ver:
+            continue
+        if (Path(tools_path) / 'tools' / name / ver).is_dir():
+            return None
+        label = Path(idf_path).name if Path(idf_path).name != 'esp-idf' else Path(idf_path).parent.name
+        return (f'ESP-IDF {label} needs toolchain {ver} ({name}) which is not installed in '
+                f'{tools_path}. Run: cd {idf_path} && ./install.sh {idf_target}')
+    return None
+
+
 def _path_entries(inst: IdfInstall) -> list[str]:
     """Directories to prepend to PATH so cmake finds the cross-compilers."""
     out: list[str] = _idf_tools_export(inst)
@@ -454,6 +493,11 @@ def _path_entries(inst: IdfInstall) -> list[str]:
                 hits = [str(p) for p in sorted(t.glob(pattern)) if p.is_dir()]
             except (OSError, ValueError):
                 continue
+            # Only the version this IDF pins; any other version fails cmake's check.
+            tool = pattern.split('/')[1]
+            want = _recommended_version(inst.path, tool)
+            if want:
+                hits = [h for h in hits if f'/{tool}/{want}/' in h.replace('\\', '/')]
             if hits:
                 out.append(hits[-1])
     if inst.python_env:
@@ -502,6 +546,15 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     installs = discover()
     chosen = best(want_major)
+
+    if '--check-toolchain' in argv:
+        # Prints one message per missing pinned toolchain (empty = all present).
+        if chosen:
+            for tgt in ('esp32s3', 'esp32c3'):
+                msg = missing_toolchain(chosen.path, chosen.tools_path, tgt)
+                if msg:
+                    print(msg)
+        return 0
 
     if shell:
         text = export_sh(chosen)
