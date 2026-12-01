@@ -6,7 +6,7 @@ src/data/esp32S3CamHeader.ts (a test checks it). Units: px at 5 px/mm (140 x 210
 """
 import sys
 W, H = 140, 210
-L = ['3V3', 'GND', 'IO0', 'IO4', 'IO5', 'IO6', 'IO6?', 'IO7', 'IO10', '3V3']
+L = ['3V3', 'GND', 'IO0', 'IO4', 'IO5', 'IO6', 'IO6', 'IO7', 'IO10', '3V3']
 R = ['IO48', 'IO47', 'IO38', 'IO39', 'IO40', 'IO41', 'IO42', 'RXD', 'TXD', 'GND']
 PX_L, PX_R, Y0, DY = 6, 134, 60, 12.7
 o = []
