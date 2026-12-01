@@ -40,6 +40,18 @@ describe('refusal bodies', () => {
     expect(compileResultFromErrorBody({ detail: [{ loc: ['body', 'files'], msg: 'field required' }] }).error).toContain('field required');
     expect(compileResultFromErrorBody('nonsense')).toMatchObject({ success: false });
   });
+  it('includes the HTTP status and the raw body when the shape is unknown', () => {
+    expect(compileResultFromErrorBody({ detail: 'Server error: RuntimeError: kaput' }, 500).error)
+      .toBe('Server error: RuntimeError: kaput (HTTP 500)');
+    // Starlette's default plain-text 500 body used to render as the bare
+    // "The server refused the compile request." with no hint at the reason.
+    expect(compileResultFromErrorBody('Internal Server Error', 500).error)
+      .toBe('The server refused the compile request (HTTP 500): Internal Server Error');
+    expect(compileResultFromErrorBody(undefined, 502).error)
+      .toBe('The server refused the compile request (HTTP 502).');
+    expect(compileResultFromErrorBody('nonsense').error)
+      .toBe('The server refused the compile request: nonsense');
+  });
   it('knows which statuses mean "starting"', () => {
     expect(isServerStarting(502)).toBe(true);
     expect(isServerStarting(503)).toBe(true);

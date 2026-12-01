@@ -5955,6 +5955,7 @@ class ESPIDFCompiler:
         use_idf5: Optional[bool] = None,
         arduino_mode: Optional[bool] = None,
         pure_idf: bool = False,
+        log=None,
     ) -> dict:
         """Build environment dict for ESP-IDF subprocess.
 
@@ -6246,7 +6247,7 @@ class ESPIDFCompiler:
         # IDF >= 5 only; the 4.4 trees use the legacy branch above.
         if idf_major >= 5 and str(os.name) != 'nt' and idf_path:
             try:
-                derived = idf_discovery.idf_env_auto(idf_path, idf_target, log=logger.info)
+                derived = idf_discovery.idf_env_auto(idf_path, idf_target, log=log or logger.info)
             except idf_discovery.IdfEnvError as exc:
                 raise ToolchainMissingError(str(exc)) from exc
             derived_path = derived.pop('PATH', '')
@@ -6262,10 +6263,44 @@ class ESPIDFCompiler:
                 env['VIRTUAL_ENV'] = py_env
             else:
                 env.pop('VIRTUAL_ENV', None)
-            idf_discovery.ensure_submodules(idf_path, log=logger.warning)
+            idf_discovery.ensure_submodules(idf_path, log=log or logger.warning)
 
         _pin_component_cache(env)
         return env
+
+    async def _build_env_async(
+        self,
+        idf_target: str,
+        use_idf5: Optional[bool] = None,
+        arduino_mode: Optional[bool] = None,
+        pure_idf: bool = False,
+        progress_callback=None,
+    ) -> dict:
+        """``_build_env`` off the event loop, with its questions in the build output.
+
+        Deriving the env runs idf_tools.py export, and a consented tool install
+        or git submodule update can download for minutes. Run synchronously on
+        the loop it froze every other request — /health and the compile status
+        polls timed out and the frontend reported a generic "Network Error" /
+        refused compile. The log lines ("updating N git submodule(s)...", the
+        consent question) stream to the compile console so the wait is visible.
+        """
+        def _env_log(msg: str) -> None:
+            logger.info(msg)
+            if progress_callback is not None:
+                try:
+                    progress_callback(f'{msg}\n')
+                except Exception:
+                    pass
+
+        return await asyncio.to_thread(
+            self._build_env,
+            idf_target,
+            use_idf5=use_idf5,
+            arduino_mode=arduino_mode,
+            pure_idf=pure_idf,
+            log=_env_log,
+        )
 
     # ── Board options → sdkconfig / partition translation ───────────────
     # Per-board ESP32 build options arrive as a loose dict from the
@@ -7981,9 +8016,9 @@ class ESPIDFCompiler:
             configure_skipped = False
 
         try:
-            env = self._build_env(
+            env = await self._build_env_async(
                 idf_target, use_idf5=use_idf5, arduino_mode=arduino_mode,
-                pure_idf=pure_idf,
+                pure_idf=pure_idf, progress_callback=progress_callback,
             )
         except ToolchainMissingError as exc:
             logger.error(f'[espidf] {exc}')
