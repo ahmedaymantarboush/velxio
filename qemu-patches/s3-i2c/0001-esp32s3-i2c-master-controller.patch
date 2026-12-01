@@ -1,7 +1,7 @@
 diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 --- a/hw/i2c/esp32s3_i2c.c	1970-01-01 02:00:00.000000000 +0200
-+++ b/hw/i2c/esp32s3_i2c.c	2026-12-01 11:28:04.288540919 +0200
-@@ -0,0 +1,590 @@
++++ b/hw/i2c/esp32s3_i2c.c	2026-12-01 11:36:40.150103158 +0200
+@@ -0,0 +1,614 @@
 +/*
 + * ESP32-S3 I2C master controller (two instances: I2C0, I2C1).
 + *
@@ -136,9 +136,19 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +    return true;
 +}
 +
-+static void update_irq(Esp32S3I2CState *s)
++#include <stdarg.h>
++static void tfprintf(const char *fmt, ...)
 +{
-+    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++    static FILE *f;
++    va_list ap;
++    if (!f) {
++        f = fopen("/tmp/s3i2c.trace", "a");
++        if (!f) { f = stderr; }
++        setvbuf(f, NULL, _IOLBF, 0);
++    }
++    va_start(ap, fmt);
++    vfprintf(f, fmt, ap);
++    va_end(ap);
 +}
 +
 +static int i2c_trace(void)
@@ -150,10 +160,18 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +    return v;
 +}
 +
++static void update_irq(Esp32S3I2CState *s)
++{
++    if (i2c_trace()) {
++        tfprintf("[s3i2c %p] irq=%d raw=%x ena=%x\n", s, !!(s->int_raw & s->int_ena), s->int_raw, s->int_ena);
++    }
++    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++}
++
 +static void raise_int(Esp32S3I2CState *s, uint32_t bits)
 +{
 +    if (i2c_trace()) {
-+        fprintf(stderr, "[s3i2c %p] raise 0x%x raw=0x%x ena=0x%x\n", s, bits, s->int_raw | bits, s->int_ena);
++        tfprintf("[s3i2c %p] raise 0x%x raw=0x%x ena=0x%x\n", s, bits, s->int_raw | bits, s->int_ena);
 +    }
 +    s->int_raw |= bits;
 +    update_irq(s);
@@ -309,6 +327,9 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +                    rv = i2c_send(s->bus, byte);
 +                }
 +                s->last_nack = (rv != 0);
++                if (i2c_trace()) {
++                    tfprintf("[s3i2c %p] wr byte=%02x rv=%d open=%d\n", s, byte, rv, s->xfer_open);
++                }
 +                raise_int(s, INT_BYTE_TRANS);
 +                if (CMD_ACK_CHECK(c) && (rv != 0) != (bool)CMD_ACK_EXP(c)) {
 +                    raise_int(s, INT_NACK);
@@ -385,7 +406,7 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +    }
 +    s->busy = true;
 +    if (i2c_trace()) {
-+        fprintf(stderr, "[s3i2c %p] start cmds %x %x %x %x txcnt=%d\n", s, *rg(s, R_COMD0), *rg(s, R_COMD0 + 4), *rg(s, R_COMD0 + 8), *rg(s, R_COMD0 + 12), s->tx.cnt);
++        tfprintf("[s3i2c %p] start cmds %x %x %x %x txcnt=%d\n", s, *rg(s, R_COMD0), *rg(s, R_COMD0 + 4), *rg(s, R_COMD0 + 8), *rg(s, R_COMD0 + 12), s->tx.cnt);
 +    }
 +    raise_int(s, INT_TRANS_START);
 +    timer_mod(s->timer, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
@@ -413,7 +434,7 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +        return s->rxram[(addr - R_RXRAM) / 4];
 +    }
 +    if (i2c_trace() && (addr == R_INT_ST || addr == R_INT_RAW)) {
-+        fprintf(stderr, "[s3i2c %p] read %x raw=%x ena=%x\n", s, (unsigned)addr, s->int_raw, s->int_ena);
++        tfprintf("[s3i2c %p] read %x raw=%x ena=%x ret=%x sz=%u\n", s, (unsigned)addr, s->int_raw, s->int_ena, addr == R_INT_ST ? (s->int_raw & s->int_ena) : s->int_raw, size);
 +    }
 +    switch (addr) {
 +    case R_SR:
@@ -454,8 +475,11 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +    if (addr >= R_RXRAM && addr < R_RXRAM + 4 * ESP32S3_I2C_FIFO_LEN) {
 +        return; /* RX RAM is read only */
 +    }
++    if (i2c_trace() && addr >= R_COMD0 && addr <= R_COMD7) {
++        tfprintf("[s3i2c %p] cmd%d=%x ptr=%d\n", s, (int)((addr - R_COMD0) / 4), v, s->cmd_ptr);
++    }
 +    if (i2c_trace() && (addr == R_CTR || addr == R_INT_CLR || addr == R_INT_ENA)) {
-+        fprintf(stderr, "[s3i2c %p] write %x=%x\n", s, (unsigned)addr, v);
++        tfprintf("[s3i2c %p] write %x=%x\n", s, (unsigned)addr, v);
 +    }
 +    switch (addr) {
 +    case R_CTR:
@@ -594,7 +618,7 @@ diff -urN a/hw/i2c/esp32s3_i2c.c b/hw/i2c/esp32s3_i2c.c
 +type_init(esp32s3_i2c_register_types)
 diff -urN a/hw/i2c/meson.build b/hw/i2c/meson.build
 --- a/hw/i2c/meson.build	2026-12-01 11:28:04.284292998 +0200
-+++ b/hw/i2c/meson.build	2026-12-01 11:28:04.288466944 +0200
++++ b/hw/i2c/meson.build	2026-12-01 11:36:40.169994164 +0200
 @@ -17,7 +17,7 @@
  i2c_ss.add(when: 'CONFIG_PPC4XX', if_true: files('ppc4xx_i2c.c'))
  i2c_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32_i2c.c', 'esp32_ov2640.c'))
@@ -606,7 +630,7 @@ diff -urN a/hw/i2c/meson.build b/hw/i2c/meson.build
  i2c_ss.add(when: 'CONFIG_BCM2835_I2C', if_true: files('bcm2835_i2c.c'))
 diff -urN a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
 --- a/hw/xtensa/esp32s3.c	2026-12-01 11:28:04.279890033 +0200
-+++ b/hw/xtensa/esp32s3.c	2026-12-01 11:28:04.286974697 +0200
++++ b/hw/xtensa/esp32s3.c	2026-12-01 11:36:40.167750658 +0200
 @@ -25,6 +25,7 @@
  #include "hw/irq.h"
  #include "hw/i2c/i2c.h"
@@ -658,7 +682,7 @@ diff -urN a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
      /* LEDC (PWM @ 0x60019000) for analogWrite / ledcWrite / servo / tone. The
 diff -urN a/include/hw/i2c/esp32s3_i2c.h b/include/hw/i2c/esp32s3_i2c.h
 --- a/include/hw/i2c/esp32s3_i2c.h	1970-01-01 02:00:00.000000000 +0200
-+++ b/include/hw/i2c/esp32s3_i2c.h	2026-12-01 11:28:04.289405836 +0200
++++ b/include/hw/i2c/esp32s3_i2c.h	2026-12-01 11:36:40.165475930 +0200
 @@ -0,0 +1,60 @@
 +/*
 + * ESP32-S3 I2C master controller (I2C0 @ 0x60013000, I2C1 @ 0x60027000).

@@ -17,3 +17,8 @@ Not modelled: slave mode, arbitration, stretching, timeouts. Pin routing stays i
 
 Tests (harness/run_fw.py with EARLY=1, sensor_attach ov2640 bus 0/1): fixture_i2c_probe (legacy driver, both
 controllers: bank select, PID 0x26 0x42, write/readback, absent address NACK) passes.
+
+## Status (11:36)
+- Passing on I2C0 and I2C1: IDF legacy driver fixture, IDF 5.3.6 i2c_master_probe (ACK/NACK probes, SCCB reads PID 0x26/0x42, write+readback, transmit_receive), esp32-camera cam_ov2640 SCCB probe on port 1 ("Camera PID=0x26 VER=0x42", OV2640 detected).
+- Known: IDF 5.3.6 i2c_master leaves contains_read set after a NACKed read; the next TRANS_COMPLETE runs i2c_isr_receive_handler with a NULL buffer and panics (StoreProhibited, i2c_master.c:709). It is the driver state, not the model: the model raises only NACK for the failed read. A NACKed i2c_master_receive on its own is the only trigger.
+- VELXIO_I2C_TRACE=1 writes a register/interrupt trace to /tmp/s3i2c.trace.
