@@ -2962,6 +2962,50 @@
         "solder"
       ],
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" fill=\"#1a2332\" rx=\"4\"/><path d=\"M8 32 H56 M32 32 V56\" stroke=\"#4caf50\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"32\" cy=\"32\" r=\"7\" fill=\"#4caf50\" stroke=\"#0b3d2e\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+      "id": "pn532",
+      "tagName": "velxio-pn532",
+      "name": "PN532 NFC/RFID Reader (I2C)",
+      "category": "sensor",
+      "description": "NXP PN532 13.56 MHz NFC reader/writer on I2C at 0x24. It speaks the chip's own framed protocol (ACK, SAMConfiguration, InListPassiveTarget, InDataExchange, InCommunicateThru) and does the ISO/IEC 14443-3A activation on the air, so a tag part in the same RF channel answers it and a sketch reads a real UID.",
+      "properties": [
+        {
+          "name": "i2cAddress",
+          "type": "string",
+          "defaultValue": "0x24",
+          "control": "select",
+          "options": [
+            "0x24"
+          ],
+          "description": "I2C address. Fixed at 0x24 (0x48 as the datasheet writes the 8-bit form): the PN532 has no address pin.",
+          "label": "I2C address"
+        },
+        {
+          "name": "channel",
+          "type": "string",
+          "defaultValue": "",
+          "description": "RF channel. Empty means the reader hears every tag on the canvas; a name means it talks only to tags carrying the same name, for projects with two readers.",
+          "label": "RF channel"
+        }
+      ],
+      "defaultValues": {
+        "i2cAddress": "0x24",
+        "channel": ""
+      },
+      "pinCount": 6,
+      "tags": [
+        "sensor",
+        "i2c",
+        "nfc",
+        "rfid",
+        "pn532",
+        "tag",
+        "reader",
+        "13.56mhz",
+        "nfc reader"
+      ],
+      "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"4\" fill=\"#1a2332\"/><rect x=\"10\" y=\"10\" width=\"44\" height=\"44\" rx=\"3\" fill=\"#B32222\" stroke=\"#8E1F1F\"/><g fill=\"none\" stroke=\"#D8D8D2\" stroke-width=\"1.4\"><path d=\"M15 15 H49 V49 H15 Z\"/><path d=\"M18 18 H46 V46 H18 Z\" stroke-width=\"1\"/></g><rect x=\"24\" y=\"24\" width=\"16\" height=\"13\" rx=\"1\" fill=\"#15151A\" stroke=\"#3A3A44\"/><text x=\"32\" y=\"33\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4.5\" fill=\"#DDD\">PN532</text><circle cx=\"47\" cy=\"47\" r=\"2.2\" fill=\"#7CFF6B\" stroke=\"#C8FFBC\" stroke-width=\"0.5\"/><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4\" fill=\"#F3D9D9\">NFC</text></svg>"
     }
   ],
   "led": {

@@ -123,6 +123,7 @@ try:
         rtc_slave as _rtc_slave,
         bmp280_slave as _bmp280_slave,
         mpu6050_slave as _mpu6050_slave,
+        pn532_slave as _pn532_slave,
     )
 except ImportError:
     # Fallback: direct import when running from backend/ directory as subprocess
@@ -143,6 +144,7 @@ except ImportError:
     _rtc_slave = _mod.rtc_slave  # type: ignore[assignment]
     _bmp280_slave = _mod.bmp280_slave  # type: ignore[assignment]
     _mpu6050_slave = _mod.mpu6050_slave  # type: ignore[assignment]
+    _pn532_slave = _mod.pn532_slave  # type: ignore[assignment]
 
 # The table those slaves answer from, by (controller, address) and removed by
 # identity (project board-buses-2026-09, F5). Same fallback dance.
@@ -3242,6 +3244,16 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 _i2c_add(gpio, s, slave, i2c_addr)
                 sensor_data['i2c_addr'] = i2c_addr
                 sensor_data['slave'] = slave
+            elif sensor_type == 'pn532':
+                i2c_addr = int(s.get('addr', 0x24))
+                # The record carries the cards the tab says are in this
+                # reader's field (docs/nfc-air-spec.md §8): the twin answers
+                # the guest from them, and a write the guest makes comes back
+                # to the tab as nfc_tag_write.
+                slave = _pn532_slave(s, _emit)
+                _i2c_add(gpio, s, slave, i2c_addr)
+                sensor_data['i2c_addr'] = i2c_addr
+                sensor_data['slave'] = slave
             elif sensor_type in ('ssd1306', 'pcf8574', 'i2c-write-sink'):
                 # 'i2c-write-sink' is the generic form: any write-only device
                 # whose rendering lives in the browser (the Grove display
@@ -3603,6 +3615,12 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                     sensor_data['slave'] = slave
                 elif sensor_type == 'custom-chip':
                     _attach_custom_chip_sensor(gpio, cmd, sensor_data)
+                elif sensor_type == 'pn532':
+                    i2c_addr = int(cmd.get('addr', 0x24))
+                    slave = _pn532_slave(cmd, _emit)
+                    _i2c_add(gpio, cmd, slave, i2c_addr)
+                    sensor_data['i2c_addr'] = i2c_addr
+                    sensor_data['slave'] = slave
                 elif sensor_type in ('ssd1306', 'pcf8574', 'i2c-write-sink'):
                     sink = _I2CWriteSink.from_record(sensor_type, cmd, _emit)
                     i2c_addr = sink.addr
@@ -3670,6 +3688,10 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                     elif stype in ('ds1307', 'ds3231') and slave is not None:
                         # Only what this update names: the temperature the
                         # slider moved to, or the tab's clock sent again.
+                        slave.update(**cmd)
+                    elif stype == 'pn532' and slave is not None:
+                        # The field's contents when the tab re-sends them: a
+                        # tag placed or removed, or one the guest wrote.
                         slave.update(**cmd)
                     elif stype == 'custom-chip':
                         # Live control values (chip.json `controls`) land on

@@ -2244,3 +2244,534 @@ class I2CWriteSink:
                 self._emit(msg)
                 self._buf = []
             return 0
+
+
+# ── PN532 NFC reader (I2C) ───────────────────────────────────────────────────
+#
+# The chip the tab models in frontend/src/simulation/parts/Pn532Part.ts, as the
+# worker needs it: an ESP32 guest asks its I2C bus from inside QEMU, one ACK and
+# one byte at a time, so the answer has to come from this process and cannot be
+# a round trip to the tab. The interface is UM0701-02 §6.2.4 (frames, ACK,
+# status byte) and §7 (the commands); the tag it reads comes from the part's
+# record, because the tab owns the tag's memory and cannot be asked mid-read
+# (docs/nfc-air-spec.md §8).
+#
+# Two copies of one chip have to stay one chip: this twin and the tab model both
+# replay test/fixtures/i2c-vectors/pn532.json, and the parity gates
+# (frontend/src/__tests__/i2c-vector-parity.test.ts and
+# test/backend/unit/test_i2c_vector_parity.py) hold their rules tables together.
+
+PN532_RULES = {
+    # The 7-bit address in I2C mode (UM0701-02 §6.1.1.3 writes it 0x48, 8-bit).
+    'address': 0x24,
+    # RDY, the bit of the status byte that opens every read (§6.2.4).
+    'status_ready': 0x01,
+    'ack_frame': [0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00],        # §6.2.1.3
+    'nack_frame': [0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00],       # §6.2.1.4
+    'error_frame': [0x00, 0x00, 0xFF, 0x01, 0xFF, 0x7F, 0x81, 0x00],  # §6.2.1.5
+    'firmware': [0x32, 0x01, 0x06, 0x07],                     # §7.2.2: IC, Ver, Rev, Support
+    'tfi_host': 0xD4,
+    'tfi_pn532': 0xD5,
+    'commands': {
+        'get_firmware_version': 0x02,
+        'sam_configuration': 0x14,
+        'rf_configuration': 0x32,
+        'in_list_passive_target': 0x4A,
+        'in_data_exchange': 0x40,
+        'in_communicate_thru': 0x42,
+        'in_deselect': 0x44,
+        'in_release': 0x52,
+    },
+    'status': {'ok': 0x00, 'timeout': 0x01, 'checksum': 0x13, 'invalid_context': 0x27},
+    'sam_modes': [0x01, 0x02, 0x03, 0x04],
+    'brty_type_a_106': 0x00,
+}
+
+
+def _pn532_crc_a(data) -> int:
+    """CRC_A of ISO/IEC 14443-3 Annex B: 0x8408 reflected, seed 0x6363,
+    complemented. Not the 0x1021 CRC-16 of the serial world."""
+    crc = 0x6363
+    for byte in data:
+        crc ^= byte & 0xFF
+        for _ in range(8):
+            crc = (crc >> 1) ^ 0x8408 if crc & 1 else crc >> 1
+    return (~crc) & 0xFFFF
+
+
+def _pn532_with_crc_a(data) -> bytes:
+    """The frame with its CRC_A appended, low byte first, as the wire carries it."""
+    body = bytes(data)
+    crc = _pn532_crc_a(body)
+    return body + bytes([crc & 0xFF, (crc >> 8) & 0xFF])
+
+
+def _pn532_crc_a_ok(frame) -> bool:
+    """Whether the last two bytes are the CRC_A of the ones before them."""
+    if len(frame) < 2:
+        return False
+    body = bytes(frame[:-2])
+    return _pn532_with_crc_a(body)[-2:] == bytes(frame[-2:])
+
+
+def _pn532_bcc(data) -> int:
+    """The BCC that closes an anticollision frame: an exclusive-or of four bytes."""
+    out = 0
+    for byte in data:
+        out ^= byte & 0xFF
+    return out
+
+
+def _pn532_frame(tfi: int, data) -> list:
+    """00 00 FF LEN LCS TFI data DCS 00 (§6.2.1.1)."""
+    body = [tfi & 0xFF] + [b & 0xFF for b in data]
+    length = len(body)
+    lcs = (0x100 - length) & 0xFF
+    dcs = (0x100 - (sum(body) & 0xFF)) & 0xFF
+    return [0x00, 0x00, 0xFF, length, lcs] + body + [dcs, 0x00]
+
+
+class Pn532Card:
+    """One tag in the twin's field, built from the part's record.
+
+    The snapshot format is docs/nfc-air-spec.md §8: `uid` (7 bytes, hex),
+    `atqa`, `sak`, `pages` (4-byte pages, index = page number, hex), `pwd`,
+    `pack`, `auth`. This class answers the ISO/IEC 14443-3A frames a PN532
+    sends and the NTAG21x commands an InDataExchange carries. The NTAG215 part
+    owns the real model; when it lands, its twin takes this role and must
+    replay the same vectors, which is why nothing here is invented beyond what
+    the snapshot says.
+    """
+
+    # NTAG21x GET_VERSION (product data sheet NTAG213/215/216, 11.6): header,
+    # vendor NXP, product type NTAG, subtype 215, major, minor, storage 0x0F
+    # (215 bytes' worth of pages), protocol ISO/IEC 14443-3.
+    GET_VERSION = [0x00, 0x04, 0x04, 0x02, 0x01, 0x00, 0x0F, 0x03]
+
+    def __init__(self, card: dict) -> None:
+        self.uid = bytes.fromhex(str(card.get('uid', '')).replace(' ', ''))
+        atqa = bytes.fromhex(str(card.get('atqa', '4400')).replace(' ', ''))
+        self.atqa = atqa if len(atqa) == 2 else bytes([0x00, 0x44])
+        sak = bytes.fromhex(str(card.get('sak', '00')).replace(' ', ''))
+        self.sak = sak[0] if sak else 0x00
+        self.pages = [bytes.fromhex(str(p)) for p in (card.get('pages') or [])]
+        self.pwd = bytes.fromhex(str(card.get('pwd', ''))) if card.get('pwd') else b''
+        self.pack = bytes.fromhex(str(card.get('pack', ''))) if card.get('pack') else b''
+        self.auth = bool(card.get('auth'))
+        # IDLE at power-on, READY after REQA/WUPA, ACTIVE after SELECT, HALT
+        # after HLTA (ISO/IEC 14443-3 §6). The field cycle resets all of it.
+        self.state = 'IDLE'
+
+    # ── The UID's cascade ────────────────────────────────────────────────────
+
+    @property
+    def cascade(self) -> bool:
+        """Whether the UID needs cascade level 2, which every seven-byte one does."""
+        return len(self.uid) > 4
+
+    def _cl_bytes(self, level: int) -> bytes:
+        """The four bytes an anticollision at `level` resolves."""
+        if level == 1:
+            return (b'\x88' + self.uid[:3]) if self.cascade else self.uid[:4]
+        return self.uid[3:7]
+
+    def _cl_frame(self, level: int) -> bytes:
+        four = self._cl_bytes(level)
+        return four + bytes([_pn532_bcc(four)])
+
+    def _sak_at(self, level: int) -> int:
+        """Cascade level 1 answers 0x04 (UID not complete); the last level
+        answers the tag's own SAK (0x00 on an NTAG21x)."""
+        if self.cascade and level == 1:
+            return 0x04
+        return self.sak
+
+    # ── What crosses the air ─────────────────────────────────────────────────
+
+    def answer(self, frame) -> 'bytes | None':
+        """The frame this tag transmits, or None when it stays silent."""
+        f = bytes(frame)
+        if not f:
+            return None
+        if f == b'\x26':                       # REQA
+            if self.state == 'HALT':
+                return None
+            self.state = 'READY'
+            return self.atqa
+        if f == b'\x52':                       # WUPA
+            self.state = 'READY'
+            return self.atqa
+        if f[:2] == b'\x93\x20':               # ANTICOLLISION CL1
+            if self.state not in ('READY', 'ACTIVE'):
+                return None
+            return self._cl_frame(1)
+        if f[:2] == b'\x95\x20':               # ANTICOLLISION CL2
+            if self.state not in ('READY', 'ACTIVE') or not self.cascade:
+                return None
+            return self._cl_frame(2)
+        if f[:2] == b'\x93\x70':               # SELECT CL1
+            if self.state not in ('READY', 'ACTIVE') or len(f) < 7:
+                return None
+            four = f[2:6]
+            if four != self._cl_bytes(1) or f[6] != _pn532_bcc(four):
+                return None
+            if not self.cascade:
+                self.state = 'ACTIVE'
+            return _pn532_with_crc_a(bytes([self._sak_at(1)]))
+        if f[:2] == b'\x95\x70':               # SELECT CL2
+            if self.state not in ('READY', 'ACTIVE') or not self.cascade or len(f) < 7:
+                return None
+            four = f[2:6]
+            if four != self._cl_bytes(2) or f[6] != _pn532_bcc(four):
+                return None
+            self.state = 'ACTIVE'
+            return _pn532_with_crc_a(bytes([self._sak_at(2)]))
+        if self.state != 'ACTIVE':
+            return None
+        if not _pn532_crc_a_ok(f):
+            return None
+        return self._command(f[:-2])
+
+    def _command(self, body: bytes) -> 'bytes | None':
+        """An NTAG21x command, with the CRC the tag adds to every answer."""
+        cmd = body[0]
+        if cmd == 0x30:                        # READ, one page, 16 bytes back
+            page = body[1]
+            return _pn532_with_crc_a(self._read(page, 4))
+        if cmd == 0x3A:                        # FAST_READ, an inclusive page range
+            if len(body) < 3:
+                return _pn532_with_crc_a(b'\x00')
+            start, end = body[1], body[2]
+            if end < start:
+                return _pn532_with_crc_a(b'\x00')
+            return _pn532_with_crc_a(self._read(start, end - start + 1))
+        if cmd == 0xA2:                        # WRITE, one page
+            if len(body) < 6:
+                return _pn532_with_crc_a(b'\x00')
+            page, data = body[1], body[2:6]
+            if page >= len(self.pages):
+                return _pn532_with_crc_a(b'\x00')   # out of the map: NAK
+            self.pages[page] = bytes(data)
+            self.dirty = (page, bytes(data))
+            return _pn532_with_crc_a(b'\x0A')       # ACK
+        if cmd == 0x60:                        # GET_VERSION
+            return _pn532_with_crc_a(bytes(self.GET_VERSION))
+        if cmd == 0x1B:                        # PWD_AUTH
+            if self.pwd and body[1:5] == self.pwd:
+                self.auth = True
+                return _pn532_with_crc_a(self.pack or b'\x00\x00')
+            return _pn532_with_crc_a(b'\x00')       # NAK
+        if cmd == 0x50:                        # HALT
+            self.state = 'HALT'
+            return None
+        return _pn532_with_crc_a(b'\x00')           # anything else: NAK
+
+    def _read(self, page: int, count: int) -> bytes:
+        """`count` pages from `page`, wrapping at the end of the memory as the
+        silicon does, and zero for a page the snapshot does not have."""
+        out = bytearray()
+        for i in range(count):
+            index = page + i
+            if index >= len(self.pages):
+                out += b'\x00\x00\x00\x00'
+            else:
+                out += self.pages[index].ljust(4, b'\x00')[:4]
+        return bytes(out)
+
+
+class Pn532Slave:
+    """PN532 in I2C mode (address 0x24): the framed protocol, the ACK, and the
+    commands a sketch reaches a tag with (UM0701-02 §6.2.4, §7).
+
+    - Every read begins with a status byte: RDY = 1 when a frame is waiting,
+      0 when none is (§6.2.4). A STOP before a frame has been read throws the
+      rest of it away, so a host that polls the status byte alone (one byte,
+      STOP) keeps the frame for the read that follows.
+    - A frame with a bad LCS or DCS is not acknowledged at all: the host times
+      out waiting for its ACK, which is what the bench does.
+    - An ACK from the host aborts what is pending; a NACK asks for the last
+      response again (§6.2.1.3, §6.2.1.4).
+    - InListPassiveTarget, InDataExchange and InCommunicateThru do the same
+      ISO/IEC 14443-3A sequence the tab model does, against the card in the
+      record. A write the guest makes lands on the card and is echoed to the
+      tab, which owns the tag's memory (`nfc_tag_write`).
+    """
+
+    def __init__(self, addr: int = 0x24, cards=None, owner=None, emit_fn=None) -> None:
+        self.addr = addr
+        self.owner = owner
+        self._emit = emit_fn
+        self.cards = [Pn532Card(c) for c in (cards or []) if isinstance(c, dict)]
+        self._rx: list = []
+        self._pending: list = []
+        self._last_response = None
+        self._read_buf = None
+        self._read_pos = 0
+        self._read_from_pending = False
+        self.field_on = False
+        self.target = None
+        self.sam_mode = 0x01
+
+    # ── The record's live half ───────────────────────────────────────────────
+
+    def update(self, **values) -> None:
+        """Only what the update names: `cards` replaces the field's contents."""
+        if 'cards' in values:
+            self.cards = [Pn532Card(c) for c in (values.get('cards') or [])
+                          if isinstance(c, dict)]
+            self.target = None
+
+    @property
+    def field_is_on(self) -> bool:
+        return self.field_on
+
+    # ── I2C events, as the worker delivers them ──────────────────────────────
+
+    def handle_event(self, event: int) -> int:
+        op = event & 0xFF
+        data = (event >> 8) & 0xFF
+        if op == I2C_START_SEND:
+            # A new write phase: a new frame begins.
+            self._rx = []
+            return 0
+        if op == I2C_START_RECV:
+            self._begin_read()
+            return 0
+        if op == I2C_WRITE:
+            self._rx.append(data)
+            self._pump()
+            return 0
+        if op == I2C_READ:
+            return self._read_byte()
+        # I2C_FINISH
+        self._end_read()
+        return 0
+
+    def _begin_read(self) -> None:
+        self._read_from_pending = bool(self._pending)
+        self._read_buf = ([PN532_RULES['status_ready']] + list(self._pending[0])
+                          if self._read_from_pending else [0x00])
+        self._read_pos = 0
+
+    def _read_byte(self) -> int:
+        if self._read_buf is None:
+            self._begin_read()
+        if self._read_pos < len(self._read_buf):
+            value = self._read_buf[self._read_pos] & 0xFF
+            self._read_pos += 1
+            return value
+        return 0x00
+
+    def _end_read(self) -> None:
+        # "If an I2C STOP condition is sent before a complete frame is read,
+        # the remaining bytes are lost" (§6.2.4). A status-only poll (one
+        # byte) is not a frame read and keeps the frame.
+        if self._read_from_pending and self._read_pos > 1 and self._pending:
+            self._pending.pop(0)
+        self._read_buf = None
+        self._read_pos = 0
+        self._read_from_pending = False
+
+    # ── The frame parser (§6.2.1) ────────────────────────────────────────────
+
+    def _pump(self) -> None:
+        sync = -1
+        for i in range(len(self._rx) - 1):
+            if self._rx[i] == 0x00 and self._rx[i + 1] == 0xFF:
+                sync = i
+                break
+        if sync < 0:
+            if len(self._rx) > 1:
+                self._rx = self._rx[-1:]
+            return
+        rest = self._rx[sync + 2:]
+        if len(rest) < 2:
+            return
+        length, lcs = rest[0], rest[1]
+        if length == 0x00 and lcs == 0xFF:      # ACK from the host: abort
+            self._rx = []
+            self._pending = []
+            return
+        if length == 0xFF and lcs == 0x00:      # NACK: send the last response again
+            self._rx = []
+            if self._last_response is not None:
+                self._pending.append(list(self._last_response))
+            return
+        if (length + lcs) & 0xFF:
+            self._rx = []                        # a frame the chip cannot trust
+            return
+        if len(rest) < 2 + length + 1:
+            return                               # still arriving
+        body = rest[2:2 + length]
+        dcs = rest[2 + length]
+        if (sum(body) + dcs) & 0xFF:
+            self._rx = []
+            return
+        self._rx = []
+        if len(body) < 2 or body[0] != PN532_RULES['tfi_host']:
+            return
+        self._command(body[1:])
+
+    # ── Commands (§7) ────────────────────────────────────────────────────────
+
+    def _command(self, params) -> None:
+        code = params[0]
+        args = list(params[1:])
+        self._push([list(PN532_RULES['ack_frame'])])
+        self._push([self._execute(code, args)])
+
+    def _push(self, frames) -> None:
+        for frame in frames:
+            self._pending.append(list(frame))
+            is_error = len(frame) > 3 and frame[2] == 0xFF and frame[3] == 0x01
+            if not is_error:
+                self._last_response = list(frame)
+
+    def _execute(self, code: int, args) -> list:
+        commands = PN532_RULES['commands']
+        if code == commands['get_firmware_version']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], [0x03] + PN532_RULES['firmware'])
+        if code == commands['sam_configuration']:
+            return self._sam_configuration(args)
+        if code == commands['rf_configuration']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], [0x33])
+        if code == commands['in_list_passive_target']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], self._list_passive_target(args))
+        if code == commands['in_data_exchange']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], self._data_exchange(args))
+        if code == commands['in_communicate_thru']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], self._communicate_thru(args))
+        if code == commands['in_deselect']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], self._deselect(args))
+        if code == commands['in_release']:
+            return _pn532_frame(PN532_RULES['tfi_pn532'], self._release(args))
+        return list(PN532_RULES['error_frame'])
+
+    def _sam_configuration(self, args) -> list:
+        mode = args[0] if args else None
+        if mode not in PN532_RULES['sam_modes']:
+            return list(PN532_RULES['error_frame'])
+        if mode == 0x02 and len(args) < 2:
+            return list(PN532_RULES['error_frame'])
+        self.sam_mode = mode
+        return _pn532_frame(PN532_RULES['tfi_pn532'], [0x15])
+
+    def _ask(self, frame) -> 'bytes | None':
+        """The answer of the one card in the field, or None for silence.
+
+        Two cards answer a REQA with the same two bytes and nothing tells them
+        apart at byte level: the twin reports no target rather than pick one,
+        as the tab model does.
+        """
+        if not self.cards:
+            return None
+        if len(self.cards) > 1:
+            return None
+        return self.cards[0].answer(frame)
+
+    def _list_passive_target(self, args) -> list:
+        brty = args[1] if len(args) > 1 else PN532_RULES['brty_type_a_106']
+        if brty != PN532_RULES['brty_type_a_106']:
+            self.target = None
+            return [0x4B, 0x00]
+        self.field_on = True
+        if len(self.cards) > 1:
+            self.target = None
+            return [0x4B, 0x00]
+        card = self.cards[0] if self.cards else None
+        if card is None:
+            self.target = None
+            return [0x4B, 0x00]
+
+        atqa = self._ask(b'\x26')
+        if atqa is None:
+            atqa = self._ask(b'\x52')
+        if atqa is None or len(atqa) < 2:
+            self.target = None
+            return [0x4B, 0x00]
+
+        f1 = self._ask(b'\x93\x20')
+        if f1 is None or len(f1) < 5 or _pn532_bcc(f1[:4]) != f1[4]:
+            self.target = None
+            return [0x4B, 0x00]
+        s1 = self._ask(b'\x93\x70' + f1[:4] + bytes([f1[4]]))
+        if s1 is None or not _pn532_crc_a_ok(s1):
+            self.target = None
+            return [0x4B, 0x00]
+        sak = s1[0]
+        uid = list(f1[:4])
+        if f1[0] == 0x88:
+            f2 = self._ask(b'\x95\x20')
+            if f2 is None or len(f2) < 5 or _pn532_bcc(f2[:4]) != f2[4]:
+                self.target = None
+                return [0x4B, 0x00]
+            s2 = self._ask(b'\x95\x70' + f2[:4] + bytes([f2[4]]))
+            if s2 is None or not _pn532_crc_a_ok(s2):
+                self.target = None
+                return [0x4B, 0x00]
+            sak = s2[0]
+            uid = list(f1[1:4]) + list(f2[:4])
+        self.target = {'tg': 1, 'uid': uid, 'atqa': list(atqa[:2]), 'sak': sak}
+        return [0x4B, 0x01, 0x01, atqa[0], atqa[1], sak, len(uid)] + uid
+
+    def _data_exchange(self, args) -> list:
+        tg = (args[0] if args else 0) & 0x3F
+        if self.target is None or tg != self.target['tg']:
+            return [0x41, PN532_RULES['status']['invalid_context']]
+        answer = self._ask(_pn532_with_crc_a(bytes(args[1:])))
+        if answer is None:
+            return [0x41, PN532_RULES['status']['timeout']]
+        if not _pn532_crc_a_ok(answer):
+            return [0x41, PN532_RULES['status']['checksum']]
+        self._echo_write(bytes(args[1:]))
+        return [0x41, PN532_RULES['status']['ok']] + list(answer[:-2])
+
+    def _communicate_thru(self, args) -> list:
+        if not self.field_on:
+            return [0x43, PN532_RULES['status']['timeout']]
+        answer = self._ask(_pn532_with_crc_a(bytes(args)))
+        if answer is None:
+            return [0x43, PN532_RULES['status']['timeout']]
+        if not _pn532_crc_a_ok(answer):
+            return [0x43, PN532_RULES['status']['checksum']]
+        self._echo_write(bytes(args))
+        return [0x43, PN532_RULES['status']['ok']] + list(answer[:-2])
+
+    def _deselect(self, args) -> list:
+        tg = (args[0] if args else 0) & 0xFF
+        if tg != 0x00 and (self.target is None or tg != self.target['tg']):
+            return [0x45, PN532_RULES['status']['invalid_context']]
+        self._ask(_pn532_with_crc_a(b'\x50\x00'))
+        return [0x45, PN532_RULES['status']['ok']]
+
+    def _release(self, args) -> list:
+        tg = (args[0] if args else 0) & 0xFF
+        if tg != 0x00 and (self.target is None or tg != self.target['tg']):
+            return [0x53, PN532_RULES['status']['invalid_context']]
+        self.target = None
+        self.field_on = False
+        return [0x53, PN532_RULES['status']['ok']]
+
+    def _echo_write(self, frame: bytes) -> None:
+        """A WRITE the guest made, back to the tab, which owns the tag's memory
+        (docs/nfc-air-spec.md §8: the tab is the truth)."""
+        if self._emit is None or not frame or frame[0] != 0xA2 or len(frame) < 6:
+            return
+        card = self.cards[0] if self.cards else None
+        if card is None:
+            return
+        msg = {'type': 'nfc_tag_write', 'uid': card.uid.hex().upper(),
+               'page': frame[1], 'data': bytes(frame[2:6]).hex().upper()}
+        if self.owner:
+            msg['owner'] = self.owner
+        self._emit(msg)
+
+
+def pn532_slave(record: dict, emit_fn=None) -> Pn532Slave:
+    """The worker's copy of a PN532, from the part's record: at `addr` and with
+    the cards the tab says are in its field."""
+    owner = record.get('owner')
+    return Pn532Slave(int(record.get('addr', 0x24)),
+                      cards=record.get('cards') or [],
+                      owner=str(owner) if owner else None,
+                      emit_fn=emit_fn)
