@@ -31,38 +31,53 @@ configures it, then `cam_hal` waits for frames that never arrive (timeout,
 
 ## Requirements for an LCD_CAM camera model
 
-Verify every register name and bit against the ESP32-S3 Technical Reference
-Manual, LCD_CAM chapter, before coding; the list is the shape of the work.
+Sources read for this list: ESP32-S3 Technical Reference Manual v1.8, chapter 29
+"LCD and Camera Controller (LCD_CAM)" (documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf;
+the register bit semantics inside the chapter still need a read before coding),
+esp-hal's `lcd_cam::cam` docs (DVP 8 or 16 bit, master or slave, DMA mandatory),
+and esp32-camera `target/esp32s3/ll_cam.c` (raw.githubusercontent.com/espressif/esp32-camera/master/target/esp32s3/ll_cam.c),
+which is the driver the sketches run. The registers below are the ones that
+driver touches, so they are the minimum a model must accept.
 
-1. LCD_CAM register block on the S3 machine, camera half: control registers
-   for camera mode, bus width (8 or 16 bit), VSYNC / HREF (H_ENABLE) polarity
-   and filtering, frame/line size in bytes, `cam_start`, `cam_reset`, and
-   `cam_clk` divider. The firmware (esp32-camera `ll_cam.c` for S3) writes
-   these.
-2. Interrupts: the camera VSYNC and "frame done" style interrupts the driver
-   enables, routed to the interrupt matrix.
-3. GDMA link: the camera is a GDMA peripheral (IN direction). The model needs
-   a way to write received bytes into the descriptor chain the driver set up
-   (the same descriptor walk `esp32_i2s_cam.c` does for I2S0), raising the
-   GDMA in-done and in-suc-eof events. Descriptor ownership and EOF handling
-   must match the driver's expectations or `cam_hal` drops frames.
-4. Frame source: expose the same `velxio_push_camera_frame(buf, len)` symbol
-   the worker already calls, so no host-side change is needed. JPEG mode:
-   deliver the JPEG bytes as the DVP stream and end with an EOI the driver can
-   find; the 23000-byte host bound (`OV2640_MAX_FRAME_BYTES`, same as the
-   ESP32-CAM path) was chosen for the 32 KiB ESP32 walker; the S3 driver
-   allocates a smaller JPEG frame buffer, so the bound may need to be tighter
-   (`useWebcamFrames` already notes width*height/5 for the S3 build).
-5. Sensor-side coupling: the model should read the SCCB registers the guest
-   programmed (output format via IMAGE_MODE 0xDA, size via ZMOW/ZMOH/ZMHH) from
-   the worker twin or the QEMU-side OV2640, so a RGB565 or YUV422 request gets
-   raw frames, not a JPEG. Today the host path only carries JPEG.
-6. Clock: the XCLK the S3 outputs (LEDC or LCD_CAM clock out) is not checked
-   by the model today; the OV2640 needs 6 to 24 MHz (datasheet fOSC). A
-   realistic model could report "no XCLK" as no frames.
-7. Test: a compiled `esp32-camera` sketch on ESP32-S3 that reads one frame and
-   prints its size and the JPEG SOI/EOI bytes, run against the rebuilt library
-   (skip when the library is absent, like `test_esp32_gpio25_no_phantom_vsync`).
+1. LCD_CAM camera register block on the S3 machine:
+   - `cam_ctrl`: `cam_clk_sel`, `cam_clkm_div_num/a/b` (camera clock divider),
+     `cam_vsync_filter_thres`, `cam_vs_eof_en`, `cam_stop_en`,
+     `cam_line_int_en`, `cam_byte_order`, `cam_bit_order`, `cam_update`.
+   - `cam_ctrl1`: `cam_start`, `cam_reset`, `cam_afifo_reset`,
+     `cam_rec_data_bytelen`, `cam_2byte_en` (8 vs 16 bit bus),
+     `cam_vsync_filter_en`, `cam_vsync_inv`, `cam_hsync_inv`, `cam_de_inv`,
+     `cam_clk_inv`, `cam_vh_de_mode_en`, `cam_line_int_num`.
+   - `cam_rgb_yuv`: the converter (`cam_conv_bypass`, `cam_conv_mode_8bits_on`,
+     `cam_conv_*_mode`), needed when the sketch asks for RGB565 or YUV output
+     converted on chip.
+2. Interrupts: `lc_dma_int_ena/st/clr` with `cam_vsync_int` (the driver's
+   frame-start event) routed through the interrupt matrix.
+3. GDMA IN link: the camera is a GDMA peripheral. The driver reads
+   `GDMA.channel[n].in.int_st` and waits for `in_suc_eof`. The model must walk
+   the descriptor chain the driver set up (as `esp32_i2s_cam.c` does for I2S0),
+   write the stream, clear descriptor ownership, and raise `in_done` and
+   `in_suc_eof`. With `cam_vs_eof_en = 0` the end of a frame comes from
+   `cam_rec_data_bytelen`, not from VSYNC, so the byte count must follow the
+   register.
+4. Frame source: reuse the symbol the worker already calls,
+   `velxio_push_camera_frame(buf, len)`, so no host-side change is needed. In
+   JPEG mode deliver the JPEG bytes and end with an EOI the driver can find.
+   The 23000-byte host bound (`OV2640_MAX_FRAME_BYTES`) was chosen for the
+   32 KiB ESP32 walker; the S3 driver allocates a smaller JPEG frame buffer
+   (`useWebcamFrames` notes width*height/5), so the bound may need to be
+   tighter for S3.
+5. Sensor-side coupling: read the SCCB registers the guest programmed (output
+   format IMAGE_MODE 0xDA, size ZMOW/ZMOH/ZMHH) from the worker twin, so an
+   RGB565 or YUV422 request gets raw frames and not a JPEG. Today the host path
+   only carries JPEG.
+6. Camera clock: the S3 supplies XCLK in master mode (esp-hal documents
+   `with_master_clock`; the driver sets `cam_clk_sel` and the divider). The
+   OV2640 needs 6 to 24 MHz (datasheet fOSC). A realistic model reports no
+   frames when no XCLK is produced.
+7. Test: a compiled `esp32-camera` sketch on ESP32-S3 that grabs one frame and
+   prints its length and the JPEG SOI/EOI bytes, run against the rebuilt
+   library and skipped when the library is absent (pattern:
+   `test/backend/integration/test_esp32_gpio25_no_phantom_vsync.py`).
 
 ## Order of work
 
