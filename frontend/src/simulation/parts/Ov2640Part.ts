@@ -17,7 +17,7 @@ import { Ov2640, OV2640_ADDRESS } from '../ov2640/Ov2640Model';
 import { attachOv2640Camera, hasCameraSink } from '../ov2640/Ov2640Camera';
 
 PartSimulationRegistry.register('ov2640', {
-  attachEvents: (element, simulator, getPin, componentId) => {
+  attachEvents: (element, simulator, _getPin, componentId, getPinResolver) => {
     const el = element as unknown as Record<string, unknown>;
     // The chip has one SCCB ID (0x60/0x61); the property exists so a test
     // can move it, the catalog offers only 0x30.
@@ -35,7 +35,7 @@ PartSimulationRegistry.register('ov2640', {
 
     // RESET is active low (datasheet: RESETB, internal pull-up).
     let unResetWatch: (() => void) | null = null;
-    const resetPin = getPin?.('RESET') ?? null;
+    const resetPin = getPinResolver?.('RESET') ?? null;
     if (resetPin) {
       let last = resetPin.getCurrentState();
       unResetWatch = resetPin.onChange((state) => {
