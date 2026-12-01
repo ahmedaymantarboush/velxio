@@ -622,8 +622,14 @@ class _CallbacksT(ctypes.Structure):
         ('picsimlab_rmt_event',         _RMT_EVENT),
         ('picsimlab_gpio_matrix_cb',    _GPIO_MATRIX_CB),
         ('picsimlab_spi_event_batch',   _SPI_BATCH),
-        # I2S std-mode host hooks (esp32_i2s.py). APPENDED: an older libqemu
-        # reads only the fields it knows, so the extra tail is harmless.
+    ]
+
+
+class _CallbacksI2sT(_CallbacksT):
+    """_CallbacksT plus the I2S tail (esp32s3_i2s.c). Field order is ABI: both
+    callbacks are APPENDED after picsimlab_spi_event_batch. Only handed to a
+    libqemu that exports qemu_picsimlab_i2s_abi; a stock lib gets _CallbacksT."""
+    _fields_ = [
         ('picsimlab_i2s_tx_event',      _I2S_TX_EVENT),
         ('picsimlab_i2s_rx_pull',       _I2S_RX_PULL),
     ]
@@ -2849,7 +2855,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     _i2s_host = _I2sHost(_emit, _read_out_sel, _GPIO_COUNT)
 
     # Keep callback struct alive (prevent GC from freeing ctypes closures)
-    _cbs_ref = _CallbacksT(
+    _cb_kwargs = dict(
         picsimlab_write_pin      = _WRITE_PIN(_on_pin_change),
         picsimlab_dir_pin        = _DIR_PIN(_on_dir_change),
         picsimlab_i2c_event      = _I2C_EVENT(_on_i2c_event),
@@ -2859,9 +2865,19 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         picsimlab_rmt_event      = _RMT_EVENT(_on_rmt_event),
         picsimlab_gpio_matrix_cb = _GPIO_MATRIX_CB(_on_gpio_matrix),
         picsimlab_spi_event_batch = _SPI_BATCH(_on_spi_batch),
-        picsimlab_i2s_tx_event   = _i2s_host.tx_cb,
-        picsimlab_i2s_rx_pull    = _i2s_host.rx_cb,
     )
+    # Symbol guard: the I2S tail is only passed to a libqemu built with the I2S
+    # wiring (it exports qemu_picsimlab_i2s_abi). A stock lib gets the legacy
+    # struct, so I2S degrades to unavailable instead of reading past its ABI.
+    _i2s_abi = hasattr(lib, 'qemu_picsimlab_i2s_abi')
+    if _i2s_abi:
+        _cbs_ref = _CallbacksI2sT(
+            picsimlab_i2s_tx_event = _i2s_host.tx_cb,
+            picsimlab_i2s_rx_pull  = _i2s_host.rx_cb,
+            **_cb_kwargs)
+    else:
+        _cbs_ref = _CallbacksT(**_cb_kwargs)
+        _log('[i2s] libqemu has no qemu_picsimlab_i2s_abi; I2S host hooks disabled')
     lib.qemu_picsimlab_register_callbacks(ctypes.byref(_cbs_ref))
     # Log whether the new symbol is present in this libqemu build.
     # Older binaries (pre-1.1.0) silently fall back to the 100 ms

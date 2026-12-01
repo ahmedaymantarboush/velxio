@@ -108,3 +108,31 @@ export function bytesToB64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
   return btoa(s);
 }
+
+/**
+ * Fit a source's block to the channel count the guest clocked in. A guest that
+ * reads one slot (mono RX, e.g. an INMP441 on the left slot) takes one int32
+ * per frame from the worker's ring; a stereo block pushed unchanged would be
+ * read as L,R,L,R... at half rate with zeros between the samples. The mono
+ * slot is the one the source drives: left, or right when left is silent.
+ */
+export function fitChannels(frame: I2sFrame, channels: 1 | 2): I2sFrame {
+  if (frame.channels === channels) return frame;
+  if (channels === 1) {
+    const rightOnly = frame.right.length > 0 && frame.left.every((v) => v === 0);
+    return {
+      sampleRate: frame.sampleRate,
+      bits: frame.bits,
+      channels: 1,
+      left: rightOnly ? frame.right : frame.left,
+      right: new Int32Array(0),
+    };
+  }
+  return {
+    sampleRate: frame.sampleRate,
+    bits: frame.bits,
+    channels: 2,
+    left: frame.left,
+    right: frame.left.slice(),
+  };
+}
