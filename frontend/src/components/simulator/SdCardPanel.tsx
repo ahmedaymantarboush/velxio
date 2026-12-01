@@ -193,22 +193,22 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
               {cardInserted ? 'Eject card' : 'Insert card'}
             </button>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>Capacity</span>
+              <span>Card size</span>
               <select
                 value={cardSize}
                 disabled={cardInserted}
                 onChange={(e) => onCardChange({ inserted: false, sizeBytes: Number(e.target.value) })}
               >
-                <option value={4 * 1024 * 1024}>4 MB</option>
-                <option value={8 * 1024 * 1024}>8 MB</option>
-                <option value={16 * 1024 * 1024}>16 MB</option>
+                <option value={4 * 1024 * 1024}>4 MB card</option>
+                <option value={8 * 1024 * 1024}>8 MB card</option>
+                <option value={16 * 1024 * 1024}>16 MB card</option>
               </select>
             </label>
           </div>
           <div className="sd-card-hint">
             {cardInserted
-              ? 'Card inserted. Its image is built from the files below when the run starts.'
-              : 'No card inserted: the board mount fails, as it does with an empty slot. Pick a capacity, then insert.'}
+              ? 'Card inserted. Its image is built from the files below when the run starts. Eject to change the card size.'
+              : 'No card inserted: the board mount fails, as it does with an empty slot. Pick the card size (the total space the sketch sees), then insert.'}
           </div>
         </div>
       )}
@@ -266,8 +266,11 @@ export const SdCardPanel: React.FC<SdCardPanelProps> = ({
             + Add folder
           </button>
         </span>
-        <span className="sd-card-total">
-          {humanSize(total)} / {humanSize(SD_UPLOAD_MAX_BYTES)}
+        <span
+          className="sd-card-total"
+          title="Total size of the files you uploaded, and the most you can upload (separate from the card size)"
+        >
+          Upload limit: {humanSize(total)} used of {humanSize(SD_UPLOAD_MAX_BYTES)}
         </span>
       </div>
       <input
