@@ -3142,13 +3142,21 @@
             "right"
           ],
           "description": "L/R pin: GND = left slot, VDD = right slot"
+        },
+        {
+          "name": "powered",
+          "type": "boolean",
+          "defaultValue": true,
+          "control": "boolean",
+          "description": "Supply present (VDD at 1.8 to 3.3 V); off makes the capsule silent"
         }
       ],
       "defaultValues": {
         "source": "tone",
         "frequency": 1000,
         "spl": 94,
-        "lr": "left"
+        "lr": "left",
+        "powered": true
       },
       "pinCount": 6,
       "tags": [
