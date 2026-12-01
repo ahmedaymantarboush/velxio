@@ -188,6 +188,7 @@ export const ADC_PIN_MAP: Partial<Record<BoardKind, Array<{ pinName: string; cha
   'wemos-lolin32-lite': classicEsp32Adc('GPIO', true),
   // S3: ADC1 GPIO1-10 (ch0-9) and ADC2 GPIO11-20 (10 + ch0-9).
   'esp32-s3': [...adcRange('', 1, 10), ...adcRange('', 11, 10, 10)],
+  'esp32-s3-cam': [...adcRange('', 1, 10), ...adcRange('', 11, 10, 10)],
   'xiao-esp32-s3': adcRange('D', 0, 9),
   'arduino-nano-esp32': adcRange('A', 0, 8),
   'esp32-c3': adcRange('', 0, 6),
@@ -237,6 +238,7 @@ const ADC_PIN_TO_GPIO: Partial<Record<BoardKind, (pinName: string, channel: numb
   'esp32-cam': gpioPinFromName,
   'wemos-lolin32-lite': gpioPinFromName,
   'esp32-s3': gpioPinFromName,
+  'esp32-s3-cam': gpioPinFromName,
   'xiao-esp32-s3': gpioPinFromName,
   'arduino-nano-esp32': avrPinFromName,
   'esp32-c3': gpioPinFromName,

@@ -69,7 +69,7 @@ export function toQemuBoardType(kind: BoardKind): 'esp32' | 'esp32-s3' | 'esp32-
     );
   }
   if (proFam) return proFam;
-  if (kind === 'esp32-s3' || kind === 'xiao-esp32-s3' || kind === 'arduino-nano-esp32')
+  if (kind === 'esp32-s3' || kind === 'esp32-s3-cam' || kind === 'xiao-esp32-s3' || kind === 'arduino-nano-esp32')
     return 'esp32-s3';
   if (kind === 'esp32-c3' || kind === 'xiao-esp32-c3' || kind === 'aitewinrobot-esp32c3-supermini')
     return 'esp32-c3';
@@ -378,6 +378,7 @@ export class Esp32Bridge {
   private uart0TxPin(): number {
     switch (this.boardKind) {
       case 'esp32-s3':
+      case 'esp32-s3-cam':
       case 'xiao-esp32-s3':
       case 'arduino-nano-esp32':
         return 43;

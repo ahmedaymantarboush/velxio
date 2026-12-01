@@ -1,4 +1,5 @@
 import { effectiveBoardOptions } from '../types/boardOptions';
+import { getBuiltInSd } from '../lib/builtInSd';
 import { deviceFiles } from '../utils/projectOnlyFiles';
 import { create } from 'zustand';
 import { decideEngine, getInstantEngine } from '../lib/instantEngine';
@@ -498,7 +499,7 @@ export class Esp32BridgeShim {
       this.sdImageBytes = 0;
       return;
     }
-    const slot = getProBoard(this.bridge.boardKind)?.builtInSd;
+    const slot = getBuiltInSd(this.bridge.boardKind);
     const pins =
       slot && slot.bus === 'spi' && slot.sck !== undefined
         ? { sck: slot.sck, mosi: slot.mosi, miso: slot.miso, cs: slot.csPin }
@@ -734,7 +735,7 @@ export class Esp32BridgeShim {
     const b = this.bridge as unknown as { adcChannelForGpio?: (gpio: number) => number };
     if (typeof b.adcChannelForGpio === 'function') return b.adcChannelForGpio(pin);
     const kind = this.bridge.boardKind as string;
-    if (kind === 'esp32-s3' || kind === 'xiao-esp32-s3' || kind === 'arduino-nano-esp32') {
+    if (kind === 'esp32-s3' || kind === 'esp32-s3-cam' || kind === 'xiao-esp32-s3' || kind === 'arduino-nano-esp32') {
       if (pin >= 1 && pin <= 10) return pin - 1;
       if (pin >= 11 && pin <= 20) return 10 + (pin - 11);
       return -1;
@@ -1640,6 +1641,7 @@ const ESP32_KINDS = new Set<BoardKind>([
   'esp32-cam',
   'wemos-lolin32-lite',
   'esp32-s3',
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
 ]);
@@ -4586,7 +4588,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           // travels in the bus map, where ONE portable model answers beside
           // the guest (project board-buses-2026-09, D-004).
           const sdCard = components.find((c) => c.metadataId === 'microsd-card');
-          const builtInSd = getProBoard(board.boardKind)?.builtInSd;
+          const builtInSd = getBuiltInSd(board.boardKind);
           if (builtInSd !== undefined) {
             try {
               // Uploads come from the card component when one is on the

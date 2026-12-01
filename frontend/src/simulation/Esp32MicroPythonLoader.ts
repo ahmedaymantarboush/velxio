@@ -67,7 +67,7 @@ function overlayFlashOffset(boardKind: BoardKind | undefined): number | null {
 /** Map any ESP32-family board kind to firmware variant key */
 export function toFirmwareVariant(boardKind: BoardKind): 'esp32' | 'esp32-s3' | 'esp32-c3' {
   if (
-    boardKind === 'esp32-s3' ||
+    boardKind === 'esp32-s3' || boardKind === 'esp32-s3-cam' ||
     boardKind === 'xiao-esp32-s3' ||
     boardKind === 'arduino-nano-esp32'
   ) {

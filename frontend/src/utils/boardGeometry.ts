@@ -43,6 +43,7 @@ export const BOARD_SIZE: Record<string, { w: number; h: number }> = {
   'raspberry-pi-5': { w: 330, h: 220 }, // RaspberryPi5Element — real board photo (1024×681 @ scale)
   esp32: { w: 141, h: 265 }, // esp32-devkit-v1: 28.2 × 53 mm
   'esp32-s3': { w: 128, h: 350 }, // esp32-s3-devkitc-1: 25.5 × 70 mm
+  'esp32-s3-cam': { w: 139, h: 284 }, // Freenove ESP32-S3-WROOM CAM: 27.8 x 56.7 mm
   'esp32-c3': { w: 127, h: 215 }, // esp32-c3-devkitm-1: 25.4 × 42.9 mm
   'pi-pico-w': { w: 105, h: 264 },
   'esp32-devkit-c-v4': { w: 140, h: 283 },

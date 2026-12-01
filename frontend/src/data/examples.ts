@@ -10861,6 +10861,99 @@ void loop() {
   },
 
   {
+    id: 'esp32s3cam-webcam-demo',
+    title: 'ESP32-S3-CAM: Webcam Demo',
+    description:
+      'Freenove ESP32-S3-WROOM CAM (N16R8, OV2640 on the S3 LCD_CAM path). Init the camera with the Freenove pinout, then loop on esp_camera_fb_get() and print frame metadata to Serial. Click Camera in the canvas header to stream your webcam.',
+    category: 'sensors',
+    difficulty: 'beginner',
+    boardType: 'esp32-s3-cam',
+    boardFilter: 'esp32-s3-cam',
+    code: `// Velxio ESP32-S3-CAM (Freenove ESP32-S3-WROOM CAM) webcam demo
+// Camera pins: Freenove pinout (docs.freenove.com/projects/fnk0085, "Cam Pin").
+// Board options: PSRAM = OPI PSRAM (N16R8), already the default for this board.
+
+#include "esp_camera.h"
+
+#define PWDN_GPIO_NUM -1
+#define RESET_GPIO_NUM -1
+#define XCLK_GPIO_NUM 15
+#define SIOD_GPIO_NUM 4
+#define SIOC_GPIO_NUM 5
+#define Y9_GPIO_NUM 16
+#define Y8_GPIO_NUM 17
+#define Y7_GPIO_NUM 18
+#define Y6_GPIO_NUM 12
+#define Y5_GPIO_NUM 10
+#define Y4_GPIO_NUM 8
+#define Y3_GPIO_NUM 9
+#define Y2_GPIO_NUM 11
+#define VSYNC_GPIO_NUM 6
+#define HREF_GPIO_NUM 7
+#define PCLK_GPIO_NUM 13
+
+void setup() {
+  Serial.begin(115200);
+  delay(1000);
+  Serial.println("=== Velxio ESP32-S3-CAM webcam demo ===");
+
+  camera_config_t cfg = {};
+  cfg.ledc_channel = LEDC_CHANNEL_0;
+  cfg.ledc_timer = LEDC_TIMER_0;
+  cfg.pin_d0 = Y2_GPIO_NUM;
+  cfg.pin_d1 = Y3_GPIO_NUM;
+  cfg.pin_d2 = Y4_GPIO_NUM;
+  cfg.pin_d3 = Y5_GPIO_NUM;
+  cfg.pin_d4 = Y6_GPIO_NUM;
+  cfg.pin_d5 = Y7_GPIO_NUM;
+  cfg.pin_d6 = Y8_GPIO_NUM;
+  cfg.pin_d7 = Y9_GPIO_NUM;
+  cfg.pin_xclk = XCLK_GPIO_NUM;
+  cfg.pin_pclk = PCLK_GPIO_NUM;
+  cfg.pin_vsync = VSYNC_GPIO_NUM;
+  cfg.pin_href = HREF_GPIO_NUM;
+  cfg.pin_sccb_sda = SIOD_GPIO_NUM;
+  cfg.pin_sccb_scl = SIOC_GPIO_NUM;
+  cfg.pin_pwdn = PWDN_GPIO_NUM;
+  cfg.pin_reset = RESET_GPIO_NUM;
+  cfg.xclk_freq_hz = 20000000;
+  cfg.pixel_format = PIXFORMAT_JPEG;
+  cfg.frame_size = FRAMESIZE_QVGA;
+  cfg.jpeg_quality = 12;
+  cfg.fb_count = 1;
+  cfg.fb_location = CAMERA_FB_IN_DRAM;
+
+  esp_err_t err = esp_camera_init(&cfg);
+  if (err != ESP_OK) {
+    Serial.printf("camera_init FAIL: 0x%x\\n", err);
+    while (1) delay(1000);
+  }
+  Serial.println("camera_init OK");
+
+  sensor_t* s = esp_camera_sensor_get();
+  if (s) {
+    Serial.printf("OV2640 PID=0x%02X VER=0x%02X\\n", s->id.PID, s->id.VER);
+  }
+}
+
+void loop() {
+  static uint32_t n = 0;
+  camera_fb_t* fb = esp_camera_fb_get();
+  if (!fb) {
+    delay(200);
+    return;
+  }
+  n++;
+  Serial.printf("frame %u: %u bytes %ux%u fmt=%d\\n", n, fb->len, fb->width, fb->height, fb->format);
+  esp_camera_fb_return(fb);
+  delay(100);
+}
+`,
+    components: [],
+    wires: [],
+  },
+
+  {
     id: 'esp32cam-lcd-preview',
     title: 'ESP32-CAM + ILI9341 Live Preview',
     description:

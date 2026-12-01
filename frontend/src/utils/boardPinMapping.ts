@@ -245,6 +245,7 @@ const ESP32_PIN_MAP: Record<string, number> = {
 const ESP32_UART0_PADS: Record<string, { TX: number; RX: number }> = {
   esp32: { TX: 1, RX: 3 },
   'esp32-s3': { TX: 43, RX: 44 },
+  'esp32-s3-cam': { TX: 43, RX: 44 },
   'esp32-c3': { TX: 21, RX: 20 },
 };
 
@@ -293,6 +294,7 @@ export const BOARD_COMPONENT_IDS = [
   'esp32-cam',
   'wemos-lolin32-lite',
   'esp32-s3',
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
   'esp32-c3',

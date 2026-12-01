@@ -17,6 +17,7 @@ export type BoardKind =
   | 'esp32-cam' // ESP32-CAM, QEMU (esp32)
   | 'wemos-lolin32-lite' // Wemos Lolin32 Lite, QEMU (esp32)
   | 'esp32-s3' // Xtensa LX7, QEMU backend
+  | 'esp32-s3-cam' // Freenove ESP32-S3-WROOM CAM (ESP32-S3 N16R8 + OV2640), QEMU (esp32-s3)
   | 'xiao-esp32-s3' // Seeed XIAO ESP32-S3, QEMU (esp32-s3)
   | 'arduino-nano-esp32' // Arduino Nano ESP32 (S3), QEMU (esp32-s3)
   | 'esp32-c3' // RISC-V RV32IMC, QEMU backend
@@ -70,6 +71,7 @@ export const BOARD_SUPPORTS_MICROPYTHON = new Set<BoardKind>([
   'wemos-lolin32-lite',
   // ESP32-S3 Xtensa (QEMU bridge)
   'esp32-s3',
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
   // ESP32-C3 RISC-V (QEMU bridge)
@@ -90,6 +92,7 @@ export const BOARD_SUPPORTS_ESPIDF = new Set<BoardKind>([
   'wemos-lolin32-lite',
   // ESP32-S3 Xtensa (QEMU bridge)
   'esp32-s3',
+  'esp32-s3-cam',
   'xiao-esp32-s3',
   'arduino-nano-esp32',
   // ESP32-C3 RISC-V (QEMU bridge)
@@ -271,6 +274,7 @@ export const BOARD_KIND_LABELS: Record<BoardKind, string> = {
   'esp32-cam': 'ESP32-CAM',
   'wemos-lolin32-lite': 'Wemos Lolin32 Lite',
   'esp32-s3': 'ESP32-S3 DevKit',
+  'esp32-s3-cam': 'ESP32-S3-CAM (Freenove WROOM, OV2640)',
   'xiao-esp32-s3': 'XIAO ESP32-S3',
   'arduino-nano-esp32': 'Arduino Nano ESP32',
   'esp32-c3': 'ESP32-C3 DevKit',
@@ -311,6 +315,9 @@ export const BOARD_KIND_FQBN: Record<BoardKind, string | null> = {
   'esp32-cam': 'esp32:esp32:esp32cam',
   'wemos-lolin32-lite': 'esp32:esp32:lolin32-lite',
   'esp32-s3': 'esp32:esp32:esp32s3',
+  // No Freenove entry exists in arduino-esp32's boards.txt: Freenove's own docs
+  // build this board as "ESP32S3 Dev Module" with PSRAM = OPI PSRAM (N16R8).
+  'esp32-s3-cam': 'esp32:esp32:esp32s3',
   'xiao-esp32-s3': 'esp32:esp32:XIAO_ESP32S3',
   'arduino-nano-esp32': 'esp32:esp32:nano_nora',
   'esp32-c3': 'esp32:esp32:esp32c3',
@@ -434,6 +441,8 @@ export const BOARD_ONBOARD_LEDS: Record<BoardKind, readonly OnboardLed[]> = {
   // PIN_RGB_LED 48, LED_BUILTIN = SOC_GPIO_PIN_COUNT + 48, which is how the
   // core sends digitalWrite(LED_BUILTIN) through rgbLedWrite).
   'esp32-s3': [{ id: 'rgb', kind: 'ws2812', pin: 48 }],
+  // Freenove ESP32-S3-WROOM: the WS2812 on GPIO48 (Freenove pinout: "WS2812").
+  'esp32-s3-cam': [{ id: 'rgb', kind: 'ws2812', pin: 48 }],
   // Seeed XIAO ESP32S3: LED_BUILTIN = 21 (variants/XIAO_ESP32S3); the Seeed
   // wiki: "it will only turn on when the pin is set to a low level".
   'xiao-esp32-s3': [{ id: 'led', kind: 'gpio', pin: 21, activeLow: true }],

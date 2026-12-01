@@ -232,6 +232,7 @@ const BOARD_FAMILY: Record<string, LogicFamilyId> = {
   esp32:               'LVCMOS33',
   'esp32-c3':          'LVCMOS33',
   'esp32-s3':          'LVCMOS33',
+  'esp32-s3-cam':          'LVCMOS33',
   'esp32-cam':         'LVCMOS33',
   'xiao-esp32-c3':     'LVCMOS33',
   'xiao-esp32-s3':     'LVCMOS33',

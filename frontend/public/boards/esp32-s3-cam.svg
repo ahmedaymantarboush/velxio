@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="139" height="284" viewBox="0 0 139 284">
+<defs><linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1b1f"/><stop offset="1" stop-color="#0c0c0f"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dadc"/><stop offset="1" stop-color="#9a9ca0"/></linearGradient><radialGradient id="lens" cx=".4" cy=".4" r=".7"><stop offset="0" stop-color="#3b4a7a"/><stop offset=".5" stop-color="#10131f"/><stop offset="1" stop-color="#000"/></radialGradient></defs>
+<rect x="0.5" y="0.5" width="138" height="283" rx="6" fill="url(#pcb)" stroke="#2c2c33"/>
+<rect x="38" y="2" width="63" height="34" fill="#e8e6dc" opacity=".92"/>
+<path d="M44 30 V10 H52 V28 H60 V10 H68 V28 H76 V10 H84 V28 H92 V8 H96" fill="none" stroke="#c8a24a" stroke-width="2.2"/>
+<rect x="32" y="36" width="75" height="92" rx="2" fill="url(#metal)" stroke="#777"/>
+<text x="69.5" y="66" font-family="Arial" font-size="7" font-weight="bold" fill="#444" text-anchor="middle">ESP32-S3-WROOM-1</text>
+<text x="69.5" y="76" font-family="Arial" font-size="5.5" fill="#555" text-anchor="middle">N16R8</text>
+<rect x="32.0" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="38.3" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="44.6" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="50.9" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="57.2" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="63.5" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="69.8" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="76.1" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="82.4" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="88.7" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="95.0" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="101.3" y="127" width="3.2" height="4" fill="#c9a24a"/>
+<rect x="31" y="40.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="46.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="52.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="58.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="64.8" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="71.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="77.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="83.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="89.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="95.8" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="102.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="108.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="114.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="31" y="120.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="40.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="46.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="52.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="58.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="64.8" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="71.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="77.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="83.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="89.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="95.8" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="102.0" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="108.2" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="114.4" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="108" y="120.6" width="2" height="3.2" fill="#c9a24a"/>
+<rect x="35" y="168" width="69" height="23" rx="1.5" fill="#e9e5da" stroke="#999"/>
+<rect x="40" y="171" width="59" height="8" fill="#222"/>
+<rect x="40" y="183" width="59" height="4" fill="#bbb"/>
+<rect x="58" y="140" width="23" height="30" fill="#b7791f" opacity=".95"/>
+<rect x="46" y="96" width="47" height="46" rx="2" fill="#0f5a2d" stroke="#0a3c1e"/>
+<rect x="54" y="101" width="31" height="31" rx="2" fill="#222" stroke="#111"/>
+<circle cx="69.5" cy="116.5" r="12.5" fill="url(#lens)" stroke="#666" stroke-width="1.4"/>
+<circle cx="65" cy="112" r="2.6" fill="#fff" opacity=".35"/>
+<text x="69.5" y="138" font-family="Arial" font-size="5" fill="#cfe" text-anchor="middle">OV2640</text>
+<rect x="35" y="250" width="24" height="33" fill="#c9cbd0" stroke="#777"/><rect x="39" y="278" width="16" height="5" fill="#444"/>
+<rect x="80" y="250" width="24" height="33" fill="#c9cbd0" stroke="#777"/><rect x="84" y="278" width="16" height="5" fill="#444"/>
+<rect id="sd-slot" x="62" y="256" width="15" height="27" rx="1" fill="#b9bcc2" stroke="#6b6e75"/>
+<rect x="64" y="259" width="11" height="17" fill="#2b2f36"/>
+<rect id="sd-card" x="65" y="263" width="9" height="13" fill="#1d3a6e" stroke="#0e1f3d"/>
+<text x="69.5" y="254" font-family="Arial" font-size="3.6" fill="#ddd" text-anchor="middle">microSD</text>
+<text x="69.5" y="208" font-family="Arial" font-size="8" font-weight="bold" fill="#eee" text-anchor="middle">ESP32-S3-CAM</text>
+<rect x="30" y="226" width="10" height="12" fill="#444" stroke="#777"/><text x="35" y="246" font-family="Arial" font-size="4" fill="#ddd" text-anchor="middle">EN/RST</text>
+<rect x="98" y="226" width="10" height="12" fill="#444" stroke="#777"/><text x="103" y="246" font-family="Arial" font-size="4" fill="#ddd" text-anchor="middle">BOOT</text>
+<rect x="49" y="228" width="4" height="6" fill="#2a2a2a" id="led-on"/><text x="51" y="241" font-family="Arial" font-size="3.4" fill="#ddd" text-anchor="middle">ON</text>
+<rect x="56" y="228" width="4" height="6" fill="#2a2a2a" id="led-rx"/><text x="58" y="241" font-family="Arial" font-size="3.4" fill="#ddd" text-anchor="middle">RX</text>
+<rect x="63" y="228" width="4" height="6" fill="#2a2a2a" id="led-tx"/><text x="65" y="241" font-family="Arial" font-size="3.4" fill="#ddd" text-anchor="middle">TX</text>
+<rect x="70" y="228" width="4" height="6" fill="#2a2a2a" id="led-io2"/><text x="72" y="241" font-family="Arial" font-size="3.4" fill="#ddd" text-anchor="middle">IO2</text>
+<rect id="rgb" x="85" y="229" width="8" height="8" fill="#e8e8e8" stroke="#777"/><text x="89" y="244" font-family="Arial" font-size="3.4" fill="#ddd" text-anchor="middle">48</text>
+<circle cx="6" cy="37.0" r="3.4" fill="#f5c518"/><circle cx="6" cy="37.0" r="1.5" fill="#111"/>
+<text x="14" y="39.0" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">3V3</text>
+<circle cx="6" cy="49.7" r="3.4" fill="#f5c518"/><circle cx="6" cy="49.7" r="1.5" fill="#111"/>
+<text x="14" y="51.7" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">EN</text>
+<circle cx="6" cy="62.4" r="3.4" fill="#f5c518"/><circle cx="6" cy="62.4" r="1.5" fill="#111"/>
+<text x="14" y="64.4" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">4</text>
+<circle cx="6" cy="75.1" r="3.4" fill="#f5c518"/><circle cx="6" cy="75.1" r="1.5" fill="#111"/>
+<text x="14" y="77.1" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">5</text>
+<circle cx="6" cy="87.8" r="3.4" fill="#f5c518"/><circle cx="6" cy="87.8" r="1.5" fill="#111"/>
+<text x="14" y="89.8" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">6</text>
+<circle cx="6" cy="100.5" r="3.4" fill="#f5c518"/><circle cx="6" cy="100.5" r="1.5" fill="#111"/>
+<text x="14" y="102.5" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">7</text>
+<circle cx="6" cy="113.2" r="3.4" fill="#f5c518"/><circle cx="6" cy="113.2" r="1.5" fill="#111"/>
+<text x="14" y="115.2" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">15</text>
+<circle cx="6" cy="125.9" r="3.4" fill="#f5c518"/><circle cx="6" cy="125.9" r="1.5" fill="#111"/>
+<text x="14" y="127.9" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">16</text>
+<circle cx="6" cy="138.6" r="3.4" fill="#f5c518"/><circle cx="6" cy="138.6" r="1.5" fill="#111"/>
+<text x="14" y="140.6" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">17</text>
+<circle cx="6" cy="151.3" r="3.4" fill="#f5c518"/><circle cx="6" cy="151.3" r="1.5" fill="#111"/>
+<text x="14" y="153.3" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">18</text>
+<circle cx="6" cy="164.0" r="3.4" fill="#f5c518"/><circle cx="6" cy="164.0" r="1.5" fill="#111"/>
+<text x="14" y="166.0" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">8</text>
+<circle cx="6" cy="176.7" r="3.4" fill="#f5c518"/><circle cx="6" cy="176.7" r="1.5" fill="#111"/>
+<text x="14" y="178.7" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">3</text>
+<circle cx="6" cy="189.4" r="3.4" fill="#f5c518"/><circle cx="6" cy="189.4" r="1.5" fill="#111"/>
+<text x="14" y="191.4" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">46</text>
+<circle cx="6" cy="202.1" r="3.4" fill="#f5c518"/><circle cx="6" cy="202.1" r="1.5" fill="#111"/>
+<text x="14" y="204.1" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">9</text>
+<circle cx="6" cy="214.8" r="3.4" fill="#f5c518"/><circle cx="6" cy="214.8" r="1.5" fill="#111"/>
+<text x="14" y="216.8" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">10</text>
+<circle cx="6" cy="227.5" r="3.4" fill="#f5c518"/><circle cx="6" cy="227.5" r="1.5" fill="#111"/>
+<text x="14" y="229.5" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">11</text>
+<circle cx="6" cy="240.2" r="3.4" fill="#f5c518"/><circle cx="6" cy="240.2" r="1.5" fill="#111"/>
+<text x="14" y="242.2" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">12</text>
+<circle cx="6" cy="252.9" r="3.4" fill="#f5c518"/><circle cx="6" cy="252.9" r="1.5" fill="#111"/>
+<text x="14" y="254.9" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">13</text>
+<circle cx="6" cy="265.6" r="3.4" fill="#f5c518"/><circle cx="6" cy="265.6" r="1.5" fill="#111"/>
+<text x="14" y="267.6" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">14</text>
+<circle cx="6" cy="278.3" r="3.4" fill="#f5c518"/><circle cx="6" cy="278.3" r="1.5" fill="#111"/>
+<text x="14" y="280.3" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="start">5V</text>
+<circle cx="133" cy="37.0" r="3.4" fill="#f5c518"/><circle cx="133" cy="37.0" r="1.5" fill="#111"/>
+<text x="125" y="39.0" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">TX</text>
+<circle cx="133" cy="49.7" r="3.4" fill="#f5c518"/><circle cx="133" cy="49.7" r="1.5" fill="#111"/>
+<text x="125" y="51.7" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">RX</text>
+<circle cx="133" cy="62.4" r="3.4" fill="#f5c518"/><circle cx="133" cy="62.4" r="1.5" fill="#111"/>
+<text x="125" y="64.4" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">1</text>
+<circle cx="133" cy="75.1" r="3.4" fill="#f5c518"/><circle cx="133" cy="75.1" r="1.5" fill="#111"/>
+<text x="125" y="77.1" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">2</text>
+<circle cx="133" cy="87.8" r="3.4" fill="#f5c518"/><circle cx="133" cy="87.8" r="1.5" fill="#111"/>
+<text x="125" y="89.8" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">42</text>
+<circle cx="133" cy="100.5" r="3.4" fill="#f5c518"/><circle cx="133" cy="100.5" r="1.5" fill="#111"/>
+<text x="125" y="102.5" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">41</text>
+<circle cx="133" cy="113.2" r="3.4" fill="#f5c518"/><circle cx="133" cy="113.2" r="1.5" fill="#111"/>
+<text x="125" y="115.2" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">40</text>
+<circle cx="133" cy="125.9" r="3.4" fill="#f5c518"/><circle cx="133" cy="125.9" r="1.5" fill="#111"/>
+<text x="125" y="127.9" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">39</text>
+<circle cx="133" cy="138.6" r="3.4" fill="#f5c518"/><circle cx="133" cy="138.6" r="1.5" fill="#111"/>
+<text x="125" y="140.6" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">38</text>
+<circle cx="133" cy="151.3" r="3.4" fill="#f5c518"/><circle cx="133" cy="151.3" r="1.5" fill="#111"/>
+<text x="125" y="153.3" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">37</text>
+<circle cx="133" cy="164.0" r="3.4" fill="#f5c518"/><circle cx="133" cy="164.0" r="1.5" fill="#111"/>
+<text x="125" y="166.0" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">36</text>
+<circle cx="133" cy="176.7" r="3.4" fill="#f5c518"/><circle cx="133" cy="176.7" r="1.5" fill="#111"/>
+<text x="125" y="178.7" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">35</text>
+<circle cx="133" cy="189.4" r="3.4" fill="#f5c518"/><circle cx="133" cy="189.4" r="1.5" fill="#111"/>
+<text x="125" y="191.4" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">0</text>
+<circle cx="133" cy="202.1" r="3.4" fill="#f5c518"/><circle cx="133" cy="202.1" r="1.5" fill="#111"/>
+<text x="125" y="204.1" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">45</text>
+<circle cx="133" cy="214.8" r="3.4" fill="#f5c518"/><circle cx="133" cy="214.8" r="1.5" fill="#111"/>
+<text x="125" y="216.8" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">48</text>
+<circle cx="133" cy="227.5" r="3.4" fill="#f5c518"/><circle cx="133" cy="227.5" r="1.5" fill="#111"/>
+<text x="125" y="229.5" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">47</text>
+<circle cx="133" cy="240.2" r="3.4" fill="#f5c518"/><circle cx="133" cy="240.2" r="1.5" fill="#111"/>
+<text x="125" y="242.2" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">21</text>
+<circle cx="133" cy="252.9" r="3.4" fill="#f5c518"/><circle cx="133" cy="252.9" r="1.5" fill="#111"/>
+<text x="125" y="254.9" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">20</text>
+<circle cx="133" cy="265.6" r="3.4" fill="#f5c518"/><circle cx="133" cy="265.6" r="1.5" fill="#111"/>
+<text x="125" y="267.6" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">19</text>
+<circle cx="133" cy="278.3" r="3.4" fill="#f5c518"/><circle cx="133" cy="278.3" r="1.5" fill="#111"/>
+<text x="125" y="280.3" font-family="Arial" font-size="5.6" fill="#f2f2f2" text-anchor="end">GND</text>
+</svg>

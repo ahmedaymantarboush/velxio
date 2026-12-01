@@ -138,6 +138,7 @@ const PREFERRED_BLINK_EXAMPLE: Record<string, string> = {
   'esp32-cam': 'esp32cam-webcam-demo',
   esp32: 'esp32-blink-led',
   'esp32-s3': 'esp32s3-blink-led',
+  'esp32-s3-cam': 'esp32s3-blink-led',
   'esp32-c3': 'c3-blink',
   'esp32-c6': 'c6-blink',
   'raspberry-pi-pico': 'pico-blink',
@@ -264,6 +265,7 @@ export function buildStarterSections(defs: ProBoardDef[]): StarterSection[] {
       entries: [
         oss('esp32'),
         oss('esp32-cam'),
+        oss('esp32-s3-cam'),
         oss('xiao-esp32-s3'),
         ...pro('xiao-esp32s3-sense'),
         oss('xiao-esp32-c3'),

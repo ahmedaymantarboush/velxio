@@ -89,6 +89,23 @@ export const ESP32S3_DEVKITC_TABLE: BoardPinFunctions = matrixTable({
   source: `${SOURCE}, variants/esp32s3/pins_arduino.h (FQBN esp32:esp32:esp32s3, CDC off).`,
 });
 
+/**
+ * Freenove ESP32-S3-WROOM CAM: the 2 x 20 header breaks out GPIO0-19, 21, 35-48
+ * minus none (pinout image ESP32S3_Pinout.png). 4,5,6,7,8,9,10,11,12,13,15,16,17,18
+ * also carry the OV2640 (SIOD/SIOC/VSYNC/HREF/Y4/Y3/Y5/Y2/Y6/PCLK/XCLK/Y9/Y8/Y7),
+ * 38/39/40 the SD_MMC lines. The Arduino build is the generic esp32s3 variant
+ * (I2C0 default 8/9, SPI2 default 10-13), same as the DevKitC-1.
+ */
+export const ESP32S3_CAM_TABLE: BoardPinFunctions = matrixTable({
+  controllers: esp32s3Controllers({ sda: 8, scl: 9, sck: 12, miso: 13, mosi: 11, ss: 10 }, false),
+  ioMux: ESP32S3_IO_MUX,
+  boardPins: [
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 35, 36, 37, 38,
+    39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+  ],
+  source: `${SOURCE}, Freenove_ESP32_S3_WROOM_Board ESP32S3_Pinout.png (FQBN esp32:esp32:esp32s3, CDC off).`,
+});
+
 /** XIAO ESP32-S3: D0-D10 = GPIO1-6, 43, 44, 7-9, and the JTAG pads on the back
  *  GPIO39-42. SS = 44 is the variant's (D7). */
 export const XIAO_ESP32S3_TABLE: BoardPinFunctions = matrixTable({

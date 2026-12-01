@@ -22,6 +22,7 @@ const esp32C3SvgUrl = '/boards/esp32-c3.svg';
 const esp32DevkitCV4SvgUrl = '/boards/esp32-devkit-c-v4.svg';
 const esp32CamSvgUrl = '/boards/esp32-cam.svg';
 const wemosLolin32SvgUrl = '/boards/wemos-lolin32-lite.svg';
+const esp32S3CamSvgUrl = '/boards/esp32-s3-cam.svg';
 const xiaoEsp32S3SvgUrl = '/boards/xiao-esp32-s3.svg';
 const arduinoNanoEsp32SvgUrl = '/boards/arduino-nano-esp32.svg';
 const xiaoEsp32C3SvgUrl = '/boards/xiao-esp32-c3.svg';
@@ -200,6 +201,51 @@ const PINS_ESP32_DEVKIT_C_V4 = [
   { name: 'D1', x: 133, y: 241 },
   { name: 'D0', x: 133, y: 254 },
   { name: 'CLK', x: 133, y: 267 },
+];
+
+// Freenove ESP32-S3-WROOM CAM: 27.8 mm x 56.7 mm -> 139 x 284 px (5 px/mm)
+// Header order from Freenove's pinout image (ESP32S3_Pinout.png): 20 pins a side, 2.54 mm pitch, rows 25.4 mm apart.
+const PINS_ESP32_S3_CAM = [
+  { name: '3V3', x: 6, y: 37 },
+  { name: 'EN', x: 6, y: 50 },
+  { name: '4', x: 6, y: 62 },
+  { name: '5', x: 6, y: 75 },
+  { name: '6', x: 6, y: 88 },
+  { name: '7', x: 6, y: 100 },
+  { name: '15', x: 6, y: 113 },
+  { name: '16', x: 6, y: 126 },
+  { name: '17', x: 6, y: 139 },
+  { name: '18', x: 6, y: 151 },
+  { name: '8', x: 6, y: 164 },
+  { name: '3', x: 6, y: 177 },
+  { name: '46', x: 6, y: 189 },
+  { name: '9', x: 6, y: 202 },
+  { name: '10', x: 6, y: 215 },
+  { name: '11', x: 6, y: 228 },
+  { name: '12', x: 6, y: 240 },
+  { name: '13', x: 6, y: 253 },
+  { name: '14', x: 6, y: 266 },
+  { name: '5V', x: 6, y: 278 },
+  { name: 'TX', x: 133, y: 37 },
+  { name: 'RX', x: 133, y: 50 },
+  { name: '1', x: 133, y: 62 },
+  { name: '2', x: 133, y: 75 },
+  { name: '42', x: 133, y: 88 },
+  { name: '41', x: 133, y: 100 },
+  { name: '40', x: 133, y: 113 },
+  { name: '39', x: 133, y: 126 },
+  { name: '38', x: 133, y: 139 },
+  { name: '37', x: 133, y: 151 },
+  { name: '36', x: 133, y: 164 },
+  { name: '35', x: 133, y: 177 },
+  { name: '0', x: 133, y: 189 },
+  { name: '45', x: 133, y: 202 },
+  { name: '48', x: 133, y: 215 },
+  { name: '47', x: 133, y: 228 },
+  { name: '21', x: 133, y: 240 },
+  { name: '20', x: 133, y: 253 },
+  { name: '19', x: 133, y: 266 },
+  { name: 'GND', x: 133, y: 278 },
 ];
 
 // ESP32-CAM: 27.2 mm × 40.42 mm → 136 × 202 px
@@ -385,6 +431,8 @@ const ONBOARD_LED_FOOTPRINTS: Record<string, Record<string, LedFootprint>> = {
   'wemos-lolin32-lite': { led: { x: 105.8, y: 43, size: 8, color: LED_BLUE } },
   // The 5050 body under the "RGB" silk.
   'esp32-s3': { rgb: { x: 37.9, y: 200.1, size: 12 } },
+  // The WS2812 square between the BOOT and IO2 LEDs (esp32-s3-cam.svg id="rgb").
+  'esp32-s3-cam': { rgb: { x: 85, y: 229, size: 8 } },
   'xiao-esp32-s3': { led: { x: 82.5, y: 15, size: 6, color: '#ffb020' } },
   // The 0603 at the corner by the D13 pad (Arduino's top view puts
   // LED_BUILTIN at that corner of the USB-C), the 5050 dome right of the
@@ -419,6 +467,7 @@ interface BoardConfig {
 const BOARD_CONFIGS: Record<string, BoardConfig> = {
   esp32: { svgUrl: esp32SvgUrl, w: 141, h: 265, pins: PINS_ESP32 },
   'esp32-s3': { svgUrl: esp32S3SvgUrl, w: 128, h: 350, pins: PINS_ESP32_S3 },
+  'esp32-s3-cam': { svgUrl: esp32S3CamSvgUrl, w: 139, h: 284, pins: PINS_ESP32_S3_CAM },
   'esp32-c3': { svgUrl: esp32C3SvgUrl, w: 127, h: 215, pins: PINS_ESP32_C3 },
   'esp32-devkit-c-v4': {
     svgUrl: esp32DevkitCV4SvgUrl,

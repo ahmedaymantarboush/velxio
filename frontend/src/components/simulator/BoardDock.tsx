@@ -18,6 +18,7 @@
  * screen size at any zoom — scaled with the world they were unreadable when
  * zoomed out and huge when zoomed in.
  */
+import { getBuiltInSd } from '../../lib/builtInSd';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { getProBoard } from '../../lib/proBoardRegistry';
@@ -48,6 +49,8 @@ interface BoardDockProps {
  *  whose def declares builtInCamera. */
 function cameraFor(boardKind: string): { maxFrameBytes?: number } | null {
   if (boardKind === 'esp32-cam') return {};
+  // Freenove ESP32-S3-WROOM CAM: same S3 esp32-camera frame limit as the Sense.
+  if (boardKind === 'esp32-s3-cam') return { maxFrameBytes: 14000 };
   // The S3 esp32-camera build allocates width*height/5 bytes for a QVGA JPEG
   // frame (15360) and stops copying at fb_size - one 1 KiB DMA half-buffer:
   // frames must stay under ~14336 or the EOI marker is truncated (NO-EOI).
@@ -72,7 +75,7 @@ export const BoardDock: React.FC<BoardDockProps> = ({
 }) => {
   const { t } = useTranslation();
   const def = getProBoard(board.boardKind);
-  const sd = def?.builtInSd !== undefined;
+  const sd = getBuiltInSd(board.boardKind) !== undefined;
   const camera = cameraFor(board.boardKind);
   const mic = def?.builtInMicrophone === true;
   const imu = def?.builtInImu === true;

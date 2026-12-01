@@ -181,6 +181,7 @@ export const BoardOnCanvas = ({
       case 'esp32-cam':
       case 'wemos-lolin32-lite':
       case 'esp32-s3':
+      case 'esp32-s3-cam':
       case 'xiao-esp32-s3':
       case 'arduino-nano-esp32':
       case 'esp32-c3':

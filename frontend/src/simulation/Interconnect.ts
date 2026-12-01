@@ -191,7 +191,7 @@ function isBrowserSim(boardKind: string): boolean {
 function isEsp32Bridge(boardKind: string): boolean {
   return (
     boardKind === 'esp32' ||
-    boardKind === 'esp32-s3' ||
+    boardKind === 'esp32-s3' || boardKind === 'esp32-s3-cam' ||
     boardKind === 'esp32-devkit-c-v4' ||
     boardKind === 'esp32-cam' ||
     boardKind === 'wemos-lolin32-lite' ||

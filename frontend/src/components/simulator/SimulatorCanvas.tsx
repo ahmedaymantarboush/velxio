@@ -7,6 +7,7 @@ import {
   observeBoardWs2812,
   scopeSeedFor,
 } from '../../store/useSimulatorStore';
+import { getBuiltInSd } from '../../lib/builtInSd';
 import { attachOnboardLeds, sameLedVisual } from '../../simulation/onboardLeds';
 import type { BoardLedVisuals } from '../../types/board';
 import {
@@ -920,7 +921,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
         b.boardKind === 'raspberry-pi-4' ||
         b.boardKind === 'raspberry-pi-5' ||
         b.boardKind === 'esp32' ||
-        b.boardKind === 'esp32-s3' ||
+        b.boardKind === 'esp32-s3' || b.boardKind === 'esp32-s3-cam' || boardKind === 'esp32-s3-cam' ||
         b.boardKind === 'esp32-c3',
     );
     const { start, stop } = remoteBoardActions(running, remoteBoards, autoStartedRef.current);
@@ -4203,7 +4204,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   // component slot gets; the files live on board.sdFiles and
                   // feed the card image on Run. The BUS is the bridge's
                   // problem, not the panel's.
-                  sdSlot: getProBoard(board.boardKind)?.builtInSd !== undefined,
+                  sdSlot: getBuiltInSd(board.boardKind) !== undefined,
                 } as unknown as ComponentMetadata
               }
               componentProperties={{ sdFiles: board.sdFiles }}
