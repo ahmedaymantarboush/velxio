@@ -1,0 +1,8 @@
+menu "LCD_CAM dump fixture"
+    config DUMP_RING
+        bool "Circular descriptor ring (like esp32-camera) instead of linear chain"
+        default n
+    config DUMP_CHUNK
+        int "Bytes per EOF chunk and per node"
+        default 1024
+endmenu
