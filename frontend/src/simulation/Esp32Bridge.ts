@@ -47,6 +47,7 @@ import { MicroPythonSession, type MpyProgram } from './micropythonSession';
 import { getProBoard } from '../lib/proBoardRegistry';
 import { sensorRecordOwnsPin as recordOwnsPin } from './sensorModels';
 import { withHostClock } from './parts/hostClock';
+import { getBuiltInCamera, BUILTIN_CAMERA_PIN } from '../lib/builtInCamera';
 import type { LineSupport } from './line/LineHost';
 import { recordPartGap } from './line/requestLine';
 import { generateUUID } from '../utils/uuid';
@@ -377,6 +378,37 @@ export class Esp32Bridge {
   }
 
   /**
+   * The sensor records this start carries: the parts' own, plus one for a
+   * camera the BOARD carries.
+   *
+   * A board camera has no part on the canvas, so nothing in the tab ever
+   * registers it and the guest's camera driver probes address 0x30 on its SCCB
+   * controller, finds no one home, and fails with ESP_ERR_NOT_SUPPORTED
+   * (0x106) on a board whose camera is plainly there. The record gives the
+   * worker an OV2640 twin to answer with; the pixels themselves keep coming
+   * through sendCameraFrame from the header toggle.
+   */
+  private startSensors(): Record<string, unknown>[] {
+    const sensors = withHostClock(this._pendingSensors);
+    const cam = getBuiltInCamera(this.boardKind);
+    if (!cam) return sensors;
+    const hasOv2640 = sensors.some(
+      (s) => String((s as Record<string, unknown>).type ?? '') === 'ov2640',
+    );
+    if (hasOv2640) return sensors;
+    sensors.push({
+      type: 'ov2640',
+      sensor_type: 'ov2640',
+      pin: BUILTIN_CAMERA_PIN,
+      addr: cam.addr,
+      bus: cam.bus,
+      pidLow: cam.pidLow,
+      owner: 'builtin-camera',
+    });
+    return sensors;
+  }
+
+  /**
    * Default UART0 TX GPIO for each ESP32 family variant.  The actual pin
    * is selectable via the GPIO Matrix at runtime, but exposing the live
    * matrix state across the WebSocket isn't worth it — these defaults
@@ -504,7 +536,7 @@ export class Esp32Bridge {
           bus_map: this.startBusMap(),
           ...(this._pendingFirmware ? { firmware_b64: this._pendingFirmware } : {}),
           // A clock chip's record says the tab's time as of this start.
-          sensors: withHostClock(this._pendingSensors),
+          sensors: this.startSensors(),
           wifi_enabled: this.wifiEnabled,
           ...(this.psramMode === 'opi' ? { psram: 'opi' } : {}),
           // Onboard microSD on the chip's own SDMMC host: the card image rides
