@@ -140,23 +140,29 @@ Fixture `esp32s3-i2s-fixtures/gpio_toggle`, built with ESP-IDF v5.3.2 (`build_gp
 GPIO 4 toggles with `esp_rom_delay_us(1000)`; GPIO 5 is LEDC at 1000 Hz, 25% duty.
 Edge times are QEMU virtual-clock stamps: the worker adds `vt_ns` (`qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)`)
 to each `gpio_change` message and `Esp32Bridge.ts` uses it for `onPinChangeWithTime`, anchored to
-`performance.now()` at the first edge. The libqemu export already existed, so no QEMU patch was needed.
-1537 GPIO 4 edges in 10 s, run on the rebuilt patched libqemu (same patch set, same 18,967,848 byte size as the published one).
+`performance.now()` at the first edge. Run with `VELXIO_ICOUNT_SHIFT=4` and a libqemu built with
+`qemu-patches/0002-esp32s3-cpu-clock-160mhz.patch`. 5309 GPIO 4 edges in 10 s.
 
 | Check | Expected (from main.c) | Measured | Tolerance | Result |
 |---|---|---|---|---|
-| GPIO 4 high time | 1.000 ms | 4.552 ms (355% high) | 5% | FAIL |
-| GPIO 4 low time | 1.000 ms | 4.629 ms (363% high) | 5% | FAIL |
-| GPIO 4 period | 2.000 ms | 9.158 ms | 5% | FAIL |
-| GPIO 4 frequency | 500 Hz | 109.2 Hz | 5% | FAIL |
+| GPIO 4 high time | 1.000 ms | 1.0008 ms (0.08% high) | 5% | pass |
+| GPIO 4 low time | 1.000 ms | 1.0007 ms | 5% | pass |
+| GPIO 4 period | 2.000 ms | 2.0016 ms | 5% | pass |
+| GPIO 4 frequency | 500 Hz | 499.6 Hz | 5% | pass |
 | GPIO 5 LEDC period | 1.000 ms | no edges | 5% | FAIL (not measurable) |
 | GPIO 5 LEDC high time | 0.250 ms | no edges | 5% | FAIL (not measurable) |
 
-The same edges timed by host arrival give a 9.004 ms period, so the virtual stamps and the host
-clock agree here (guest time runs on host time without `-icount`). The deviation is in the guest,
-not in the measurement: `esp_rom_delay_us(1000)` takes about 4.5 ms of guest time. LEDC edges are
-not emitted at all: the LEDC peripheral drives the pad through the GPIO matrix inside QEMU and
-`picsimlab_write_pin` is not called for it (same as I2C SDA/SCL, zero edges).
+How it got there (same firmware, same edges):
+
+| Setup | GPIO 4 high time |
+|---|---|
+| Published libqemu, no -icount | 4.55 ms (CCOUNT ran at 40 MHz, firmware assumes 160 MHz) |
+| 160 MHz CPU clock patch, no -icount | 1.74 ms (pin-event callbacks run on host time that the guest clock counts) |
+| 160 MHz patch + `-icount 4` | 1.0008 ms |
+
+Timing the same edges by host arrival time under `-icount 4` gives 0.81 ms high, so the virtual stamps are what make the measurement honest.
+LEDC edges are not emitted: the LEDC peripheral drives the pad through the GPIO matrix inside QEMU and
+`picsimlab_write_pin` is not called for it (same for I2C SDA/SCL, zero edges).
 
 ## Deviations and failures
 
@@ -169,11 +175,8 @@ not emitted at all: the LEDC peripheral drives the pad through the GPIO matrix i
 2. **INMP441 peak code reads 1.9% high at low SPL.** Explained by the 33 dBA equivalent input
    noise that the model adds on purpose; not a scaling error (RMS matches to 0.001 dB at all four
    levels).
-3. **ESP32-S3 GPIO toggle runs about 4.5x slow, and peripheral pins emit no edges.** Measured
-   on virtual-clock stamps (see the S3 section): the 1 ms delay loop takes about 4.5 ms of guest
-   time. Cause not yet found. Hypotheses, unverified: the QEMU CCOUNT frequency does not match the
-   ROM's ticks-per-us assumption, or the machine's CPU clock model differs from 160/240 MHz.
-   LEDC and I2C pads produce no `gpio_change` events, so those rows cannot be measured until QEMU
+3. **ESP32-S3 peripheral pins emit no edges.** GPIO toggle timing passes (see the S3 section). LEDC
+   and I2C pads produce no `gpio_change` events, so those rows cannot be measured until QEMU
    reports peripheral-driven pad levels.
 4. **Frame dimensions are reported by the driver, not decoded from the JPEG.** The width/height
    in `CAM_FRAME` come from the frame buffer the driver filled from the sensor's configured

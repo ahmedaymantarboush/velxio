@@ -82,3 +82,10 @@ Checked with `check_lib_i2s.py`: `abi = 1`, `register_callbacks with I2S tail:
 ok (sizeof 88)`. Point `VELXIO_QEMU_I2S_LIB` at it (see above). The
 `lcd-cam/0001` patch is regenerated from `lcd-cam/src/`, so a build made from
 the patch files alone carries the same frame fix as this binary.
+
+## CPU clock patch
+
+`0002-esp32s3-cpu-clock-160mhz.patch` (top-level, apply after the combined series): the S3 core
+declared `clock_freq_khz = 40000` (the XTAL), so CCOUNT ticked at 40 MHz while IDF and the ROM
+delay loop assume 160 MHz. Every CCOUNT-based delay ran 4x long (`esp_rom_delay_us(1000)` took
+4.5 ms; FreeRTOS tick delays likewise). Now 160000. `scripts/build-qemu.sh` applies it by default.
