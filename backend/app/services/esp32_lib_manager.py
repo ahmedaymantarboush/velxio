@@ -700,6 +700,16 @@ class EspLibManager:
         if inst and inst.running and inst.process.returncode is None:
             self._write_cmd(inst, {'cmd': 'camera_detach'})
 
+    # ── I2S RX audio (INMP441 and friends) ────────────────────────────────────
+
+    def i2s_rx(self, client_id: str, port: int, rate: int, channels: int, pcm_b64: str) -> None:
+        """Push interleaved int32 samples for the guest's I2S RX path (see esp32_i2s.py)."""
+        with self._instances_lock:
+            inst = self._instances.get(client_id)
+        if inst and inst.running and inst.process.returncode is None:
+            self._write_cmd(inst, {'cmd': 'i2s_rx', 'port': port, 'rate': rate,
+                                   'channels': channels, 'pcm': pcm_b64})
+
     # ── LEDC polling (no-op: worker polls automatically) ─────────────────────
 
     async def poll_ledc(self, client_id: str) -> None:

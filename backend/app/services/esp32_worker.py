@@ -79,6 +79,20 @@ except ImportError:
     _dht11_payload_bytes = _mod_dht.dht11_payload  # type: ignore[assignment]
     _dht22_phases = _mod_dht.dht22_phases        # type: ignore[assignment]
 
+# I2S std-mode host bridge (ABI types + ring buffers): esp32_i2s.py.
+try:
+    from app.services.esp32_i2s import I2sHost as _I2sHost, I2S_TX_EVENT as _I2S_TX_EVENT, I2S_RX_PULL as _I2S_RX_PULL
+except ImportError:
+    import importlib.util as _ilu_i2s, pathlib as _pl_i2s, sys as _sys_i2s
+    _spec_i2s = _ilu_i2s.spec_from_file_location(
+        'esp32_i2s', _pl_i2s.Path(__file__).parent / 'esp32_i2s.py')
+    _mod_i2s = _ilu_i2s.module_from_spec(_spec_i2s)  # type: ignore[arg-type]
+    _sys_i2s.modules['esp32_i2s'] = _mod_i2s
+    _spec_i2s.loader.exec_module(_mod_i2s)  # type: ignore[union-attr]
+    _I2sHost = _mod_i2s.I2sHost
+    _I2S_TX_EVENT = _mod_i2s.I2S_TX_EVENT
+    _I2S_RX_PULL = _mod_i2s.I2S_RX_PULL
+
 # Membrane keypad: the matrix as a circuit, not a scan (issue #327).
 try:
     from app.services.matrix_keypad import MatrixKeypad as _MatrixKeypad
@@ -595,6 +609,10 @@ class _CallbacksT(ctypes.Structure):
         ('picsimlab_rmt_event',         _RMT_EVENT),
         ('picsimlab_gpio_matrix_cb',    _GPIO_MATRIX_CB),
         ('picsimlab_spi_event_batch',   _SPI_BATCH),
+        # I2S std-mode host hooks (esp32_i2s.py). APPENDED: an older libqemu
+        # reads only the fields it knows, so the extra tail is harmless.
+        ('picsimlab_i2s_tx_event',      _I2S_TX_EVENT),
+        ('picsimlab_i2s_rx_pull',       _I2S_RX_PULL),
     ]
 
 
@@ -2811,6 +2829,12 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             if len(_spi_byte_buf) >= _SPI_BATCH_FLUSH_AT:
                 _flush_spi_batch_locked()
 
+    def _read_out_sel():
+        ptr = lib.qemu_picsimlab_get_internals(2)
+        return (ctypes.c_uint32 * _GPIO_COUNT).from_address(ptr) if ptr else None
+
+    _i2s_host = _I2sHost(_emit, _read_out_sel, _GPIO_COUNT)
+
     # Keep callback struct alive (prevent GC from freeing ctypes closures)
     _cbs_ref = _CallbacksT(
         picsimlab_write_pin      = _WRITE_PIN(_on_pin_change),
@@ -2822,6 +2846,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         picsimlab_rmt_event      = _RMT_EVENT(_on_rmt_event),
         picsimlab_gpio_matrix_cb = _GPIO_MATRIX_CB(_on_gpio_matrix),
         picsimlab_spi_event_batch = _SPI_BATCH(_on_spi_batch),
+        picsimlab_i2s_tx_event   = _i2s_host.tx_cb,
+        picsimlab_i2s_rx_pull    = _i2s_host.rx_cb,
     )
     lib.qemu_picsimlab_register_callbacks(ctypes.byref(_cbs_ref))
     # Log whether the new symbol is present in this libqemu build.
@@ -3752,6 +3778,11 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 _log(f'camera_frame #{n} received ({len(payload)} bytes payload)')
             if payload:
                 _push_camera_frame(payload)
+
+        # ── I2S RX audio for the guest (INMP441 and friends) ─────────────
+        elif c == 'i2s_rx':
+            _i2s_host.push_rx(int(cmd.get('port', 0)), int(cmd.get('rate', 16000)),
+                              int(cmd.get('channels', 2)), cmd.get('pcm', ''))
 
         elif c == 'camera_detach':
             _push_camera_frame(b'')   # NULL/0 detaches in the C side
