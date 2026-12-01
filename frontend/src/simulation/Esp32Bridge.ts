@@ -23,7 +23,7 @@
  *
  *   Backend → Frontend
  *     { type: 'serial_output', data: { data: string, uart?: number } }
- *     { type: 'gpio_change',   data: { pin: number, state: 0 | 1 } }
+ *     { type: 'gpio_change',   data: { pin: number, state: 0 | 1, vt_ns?: number } }
  *     { type: 'gpio_dir',      data: { pin: number, dir: 0 | 1 } }
  *     { type: 'gpio_pull',     data: { pin: number, pull: 0 | 1 | 2 } }  // 0=none 1=up 2=down
  *     { type: 'ledc_duty',     data: { channel: number, duty_pct: number } }
@@ -269,6 +269,8 @@ export class Esp32Bridge {
    * is invisible on any practical sweep.
    */
   onPinChangeWithTime: ((gpioPin: number, state: boolean, timeMs: number) => void) | null = null;
+  /** Maps QEMU virtual ns (gpio_change vt_ns) onto performance.now() ms. */
+  private _vtAnchor: { vt: number; perf: number } | null = null;
   onPinDir: ((gpioPin: number, dir: 0 | 1) => void) | null = null;
   /**
    * A custom chip on this board drove a chip-to-chip net that also has members
@@ -651,9 +653,22 @@ export class Esp32Bridge {
           this.onPinChange?.(pin, state);
           // Also feed the scope path so ESP32 digital pin activity shows
           // up on the oscilloscope at parity with AVR / RP2040 boards.
-          // Wall-clock timestamp is good enough at 1× sim speed; QEMU
-          // virtual time isn't surfaced across the WebSocket today.
-          this.onPinChangeWithTime?.(pin, state, performance.now());
+          // The worker stamps each edge with QEMU's virtual clock (vt_ns).
+          // Intervals come from that clock, so WebSocket and main-thread jitter
+          // do not enter them; the first stamped edge anchors it to
+          // performance.now() so the scope keeps one time base. Old workers
+          // send no vt_ns and fall back to wall-clock time.
+          {
+            const vt = msg.data.vt_ns as number | undefined;
+            let t = performance.now();
+            if (typeof vt === 'number') {
+              if (this._vtAnchor === null || vt < this._vtAnchor.vt) {
+                this._vtAnchor = { vt, perf: t };
+              }
+              t = this._vtAnchor.perf + (vt - this._vtAnchor.vt) / 1e6;
+            }
+            this.onPinChangeWithTime?.(pin, state, t);
+          }
           break;
         }
         case 'chip_net': {

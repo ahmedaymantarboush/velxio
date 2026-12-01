@@ -25,7 +25,7 @@ stdout        : JSON event lines (one per line, flushed immediately)
                {"type": "system",       "event": "booted"}
                {"type": "system",       "event": "crash",  "reason": "...", ...}
                {"type": "system",       "event": "reboot", "count": N}
-               {"type": "gpio_change",  "pin": N,  "state": V}
+               {"type": "gpio_change",  "pin": N,  "state": V, "vt_ns": T}  (vt_ns: QEMU virtual clock, optional)
                {"type": "gpio_dir",     "pin": N,  "dir": V}
                {"type": "gpio_pull",    "pin": N,  "pull": V}   # 0=none 1=up 2=down
                {"type": "uart_tx",      "uart": N, "byte": V}
@@ -1953,7 +1953,12 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         # single WS channel (the per-CS flush used to do it).
         with _spi_buf_lock:
             _flush_spi_batch_locked()
-        _emit({'type': 'gpio_change', 'pin': gpio, 'state': value})
+        _msg = {'type': 'gpio_change', 'pin': gpio, 'state': value}
+        if _guest_clock_ns is not None:
+            # QEMU virtual time of this edge, in ns: the guest's own clock, so
+            # edge-to-edge intervals do not carry WebSocket or host scheduling jitter.
+            _msg['vt_ns'] = _guest_clock_ns()
+        _emit(_msg)
 
         # Dispatch to any custom-chip runtime that has a vx_pin_watch on this
         # GPIO. We're called from QEMU's GPIO state-change path which holds the
