@@ -38,6 +38,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
@@ -49,6 +50,11 @@ __all__ = [
     'idf_version',
     'idf_major',
     'export_sh',
+    'idf_export_env',
+    'ensure_submodules',
+    'idf_env_auto',
+    'install_tools',
+    'IdfEnvError',
     'main',
 ]
 
@@ -188,6 +194,11 @@ def _scan_candidates() -> list[tuple[Path, str]]:
         if value:
             found.append((Path(value).expanduser(), f'env:{var}'))
 
+    # The ESP-IDF Installation Manager (EIM) records installs in eim_idf.json.
+    for entry in _eim_installs():
+        if entry.get('path'):
+            found.append((Path(entry['path']), 'eim_idf.json'))
+
     # The Espressif installer records every install in esp_idf.json.
     for root in _espressif_roots():
         cfg = root / 'esp_idf.json'
@@ -209,6 +220,7 @@ def _scan_candidates() -> list[tuple[Path, str]]:
         str(home / 'esp-idf'),
         str(home / 'esp-idf-*'),
         str(home / '.espressif' / 'frameworks' / 'esp-idf-*'),
+        str(home / '.espressif' / 'v*' / 'esp-idf'),       # ESP-IDF Installation Manager (EIM)
         '/opt/esp-idf',
         '/opt/esp-idf-*',
         '/usr/share/esp-idf',
@@ -236,6 +248,17 @@ def _scan_candidates() -> list[tuple[Path, str]]:
                     continue
 
     return found
+
+
+def _eim_installs() -> list[dict]:
+    """Entries of ``~/.espressif/eim_idf.json`` (EIM): path, idfToolsPath, python."""
+    cfg = _home() / '.espressif' / 'eim_idf.json'
+    try:
+        data = json.loads(cfg.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return []
+    items = data.get('idfInstalled') if isinstance(data, dict) else None
+    return [i for i in (items or []) if isinstance(i, dict)]
 
 
 def _espressif_roots() -> list[Path]:
@@ -272,8 +295,19 @@ def _espressif_roots() -> list[Path]:
 def _tools_path(root: Path) -> Optional[str]:
     """The IDF_TOOLS_PATH that belongs to this tree (toolchains live here)."""
     env = os.environ.get('IDF_TOOLS_PATH')
-    if env and Path(env).is_dir():
-        return str(Path(env))
+    if env:
+        # Honoured even before it exists: the first auto-install creates it there.
+        return str(Path(env).expanduser())
+
+    # EIM records the tools dir of each install.
+    for entry in _eim_installs():
+        try:
+            if entry.get('path') and os.path.realpath(entry['path']) == os.path.realpath(str(root)):
+                tools = entry.get('idfToolsPath')
+                if tools and Path(tools).is_dir():
+                    return str(Path(tools))
+        except OSError:
+            pass
 
     # Installer layout: <root>/frameworks/esp-idf-vX with esp_idf.json above.
     for base in (root.parent.parent, root.parent):
@@ -433,6 +467,174 @@ def _idf_tools_export(inst: IdfInstall) -> list[str]:
     return []
 
 
+class IdfEnvError(RuntimeError):
+    """The IDF environment could not be derived (tools not installed, bad tree)."""
+
+
+def _install_for(idf_path: str) -> IdfInstall:
+    root = Path(idf_path)
+    version = idf_version(root)
+    major = int(version.split('.', 1)[0]) if version else None
+    tools = _tools_path(root)
+    return IdfInstall(path=str(root), version=version, major=major, source='explicit',
+                      tools_path=tools, python_env=_python_env(tools, major),
+                      has_export=(root / 'export.sh').is_file())
+
+
+def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str]:
+    """The environment ``export.sh`` would set for one IDF tree, derived fresh.
+
+    Runs ``idf_tools.py export --format key-value`` with the tree's own python and
+    tools root, so a build never depends on a shell having sourced ``export.sh``:
+    returns ``PATH`` (the tool dirs plus ``$PATH`` already expanded), ``IDF_PATH``,
+    ``IDF_TOOLS_PATH``, ``IDF_PYTHON_ENV_PATH``, ``ESP_ROM_ELF_DIR``,
+    ``OPENOCD_SCRIPTS``, ``ESP_IDF_VERSION``. Nothing is cached.
+
+    Raises ``IdfEnvError`` with the fix (run install.sh) when tools are missing.
+    """
+    if isinstance(inst, str):
+        inst = _install_for(inst)
+    script = Path(inst.path) / 'tools' / 'idf_tools.py'
+    if not script.is_file():
+        raise IdfEnvError(f'{inst.path} is not an ESP-IDF tree (tools/idf_tools.py is missing). '
+                          'Check VELXIO_IDF_PATH.')
+    py = sys.executable
+    if inst.python_env:
+        cand = Path(inst.python_env) / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
+        if cand.exists():
+            py = str(cand)
+    env = {**os.environ, 'IDF_PATH': inst.path}
+    if inst.tools_path:
+        env['IDF_TOOLS_PATH'] = inst.tools_path
+    env.pop('MSYSTEM', None)
+    install_cmd = f'cd {inst.path} && ./install.sh esp32,esp32s3'
+    try:
+        out = subprocess.run([py, str(script), 'export', '--format', 'key-value'],
+                             capture_output=True, text=True, timeout=timeout, env=env)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise IdfEnvError(f'Could not run idf_tools.py for {inst.path}: {exc}. Run: {install_cmd}') from exc
+    result: dict[str, str] = {}
+    for line in out.stdout.splitlines():
+        if '=' in line and not line.startswith(('Using', 'However', 'WARNING', 'ERROR')):
+            k, _, v = line.partition('=')
+            if k.isidentifier():
+                result[k] = v
+    if out.returncode != 0 or 'PATH' not in result:
+        errs = [l for l in (out.stderr + '\n' + out.stdout).splitlines() if l.startswith('ERROR')]
+        detail = '; '.join(e.replace('ERROR: ', '') for e in errs[:2]) or (out.stderr or 'no output').strip()[:200]
+        raise IdfEnvError(f'ESP-IDF tools for {inst.path} are not installed ({detail}). Run: {install_cmd}')
+    parts = [x for x in result['PATH'].split(os.pathsep) if x and x not in ('$PATH', '%PATH%')]
+    result['PATH'] = os.pathsep.join(parts)
+    result['IDF_PATH'] = inst.path
+    if inst.tools_path:
+        result.setdefault('IDF_TOOLS_PATH', inst.tools_path)
+    result.pop('IDF_DEACTIVATE_FILE_PATH', None)
+    return result
+
+
+_INSTALL_LOCK = threading.Lock()
+_DEFAULT_TARGETS = ('esp32', 'esp32s3', 'esp32c3')
+
+
+def auto_install_enabled() -> bool:
+    return (os.environ.get('VELXIO_AUTO_INSTALL_IDF') or 'on').strip().lower() not in ('off', '0', 'no', 'false')
+
+
+def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int = 3600) -> None:
+    """Do what ``install.sh <targets>`` does: install the pinned tools and the python venv.
+
+    Raises ``IdfEnvError`` when a step fails (offline, disk full).
+    """
+    if isinstance(inst, str):
+        inst = _install_for(inst)
+    script = Path(inst.path) / 'tools' / 'idf_tools.py'
+    tg = ','.join(dict.fromkeys([*_DEFAULT_TARGETS, *[t for t in targets if t]]))
+    env = {**os.environ, 'IDF_PATH': inst.path}
+    if inst.tools_path:
+        env['IDF_TOOLS_PATH'] = inst.tools_path
+    else:
+        env.setdefault('IDF_TOOLS_PATH', str(_home() / '.espressif'))
+    env.pop('MSYSTEM', None)
+    steps = [
+        ('tools', [sys.executable, str(script), 'install', '--targets', tg]),
+        ('python env', [sys.executable, str(script), 'install-python-env']),
+    ]
+    for label, cmd in steps:
+        log(f'[idf] installing ESP-IDF {label} for {inst.path} (targets {tg}); first run only, may download a few hundred MB')
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise IdfEnvError(f'ESP-IDF {label} install failed for {inst.path}: {exc}') from exc
+        if r.returncode != 0:
+            tail = ((r.stderr or '') + (r.stdout or '')).strip()[-300:]
+            raise IdfEnvError(f'ESP-IDF {label} install failed for {inst.path} (exit {r.returncode}): {tail}')
+    log(f'[idf] ESP-IDF tools installed for {inst.path}')
+
+
+def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
+    """``idf_export_env`` that installs whatever is missing first (default on).
+
+    Order: derive the env; when the tools are not installed, run the install for the build
+    target (``VELXIO_AUTO_INSTALL_IDF=off`` turns that into the clear error instead);
+    update git submodules; derive again. One install at a time per process.
+    """
+    try:
+        return idf_export_env(idf_path)
+    except IdfEnvError as first:
+        if not auto_install_enabled():
+            raise IdfEnvError(f'{first} (auto-install is off: VELXIO_AUTO_INSTALL_IDF)') from first
+        with _INSTALL_LOCK:
+            try:
+                return idf_export_env(idf_path)      # another build installed it meanwhile
+            except IdfEnvError:
+                pass
+            install_tools(idf_path, (target,), log=log)
+            return idf_export_env(idf_path)
+
+
+_SUBMODULES_DONE: set[str] = set()
+
+
+def ensure_submodules(idf_path: str, log=print) -> bool:
+    """Initialise / update IDF's git submodules when they are missing or out of date.
+
+    IDF's cmake warns "Git submodule ... out of date" and some components then fail
+    to build. ``git submodule status`` marks such entries with ``-`` (not
+    initialised) or ``+`` (different commit). On those it runs
+    ``git submodule update --init --recursive`` once per process, logging what it does.
+    Never fatal: a failed update (offline) is logged and the build goes on.
+    Disable with ``VELXIO_IDF_SUBMODULES=off``. Returns True when it ran an update.
+    """
+    if (os.environ.get('VELXIO_IDF_SUBMODULES') or 'auto').strip().lower() in ('off', '0', 'no', 'false'):
+        return False
+    key = os.path.realpath(idf_path)
+    if key in _SUBMODULES_DONE or not (Path(idf_path) / '.git').exists():
+        return False
+    _SUBMODULES_DONE.add(key)
+    genv = {**os.environ, 'GIT_TERMINAL_PROMPT': '0'}
+    try:
+        st = subprocess.run(['git', '-C', idf_path, 'submodule', 'status'],
+                            capture_output=True, text=True, timeout=30, env=genv)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    stale = [l for l in st.stdout.splitlines() if l[:1] in ('-', '+')]
+    if st.returncode != 0 or not stale:
+        return False
+    log(f'[idf] {len(stale)} git submodule(s) of {idf_path} are missing or out of date; '
+        'running git submodule update --init --recursive (one time, may download)')
+    try:
+        up = subprocess.run(['git', '-C', idf_path, 'submodule', 'update', '--init', '--recursive'],
+                            capture_output=True, text=True, timeout=1800, env=genv)
+    except (OSError, subprocess.SubprocessError) as exc:
+        log(f'[idf] submodule update failed ({exc}); continuing. Run it by hand in {idf_path}')
+        return False
+    if up.returncode != 0:
+        log(f'[idf] submodule update failed: {(up.stderr or "").strip()[-200:]}; continuing')
+        return False
+    log('[idf] submodules updated')
+    return True
+
+
 _RISCV_TARGETS = ('esp32c2', 'esp32c3', 'esp32c5', 'esp32c6', 'esp32h2', 'esp32p4')
 
 
@@ -517,6 +719,18 @@ def export_sh(inst: Optional[IdfInstall]) -> str:
     if inst is None:
         return ''
     lines = []
+    try:
+        full = idf_export_env(inst)
+    except IdfEnvError as exc:
+        print(f'[velxio] {exc}', file=sys.stderr)
+        full = None
+    if full:
+        # Same variables export.sh sets (ESP_ROM_ELF_DIR, OPENOCD_SCRIPTS, tool PATH, ...).
+        for k, v in full.items():
+            if k != 'PATH':
+                lines.append(f'export {k}={_sh(v)}')
+        lines.append(f'export PATH={_sh(os.pathsep.join([e for e in [full["PATH"], clean_path(full["PATH"].split(os.pathsep))] if e]))}')
+        return '\n'.join(lines)
     if inst.path:
         lines.append(f'export IDF_PATH={_sh(inst.path)}')
     if inst.tools_path:

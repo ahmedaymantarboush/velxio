@@ -6096,8 +6096,9 @@ class ESPIDFCompiler:
                         env['VIRTUAL_ENV'] = str(venv)
                         break
                 _missing = idf_discovery.missing_toolchain(idf_path, tools_path, idf_target)
-                if _missing:
+                if _missing and not (idf_major >= 5 and idf_discovery.auto_install_enabled()):
                     raise ToolchainMissingError(_missing)
+                # (IDF >= 5 with auto-install on: the block at the end installs the tools.)
                 extra_paths: list[str] = []
                 # Xtensa toolchain: ESP32/S2 -> xtensa-esp32-elf,
                 # ESP32-S3 -> xtensa-esp32s3-elf (IDF 4.4), unified on 5.x.
@@ -6151,6 +6152,25 @@ class ESPIDFCompiler:
                         key=lambda p: 0 if any(v in p for v in preferred_versions) else 1)
                 if extra_paths:
                     env['PATH'] = os.pathsep.join(extra_paths) + os.pathsep + env.get('PATH', '')
+
+        # Derive the full export.sh environment for THIS tree on every build (ESP_ROM_ELF_DIR,
+        # OPENOCD_SCRIPTS, IDF_PYTHON_ENV_PATH, pinned tool PATH): a fresh shell, a restarted
+        # backend or a reopened laptop must not need a manual `. export.sh`. Nothing is cached.
+        # IDF >= 5 only; the 4.4 trees use the legacy branch above.
+        if idf_major >= 5 and str(os.name) != 'nt' and idf_path:
+            try:
+                derived = idf_discovery.idf_env_auto(idf_path, idf_target, log=logger.info)
+            except idf_discovery.IdfEnvError as exc:
+                raise ToolchainMissingError(str(exc)) from exc
+            derived_path = derived.pop('PATH', '')
+            env.update(derived)
+            if derived_path:
+                have = set(env.get('PATH', '').split(os.pathsep))
+                lead = [p for p in derived_path.split(os.pathsep) if p]
+                env['PATH'] = os.pathsep.join(lead + [p for p in env.get('PATH', '').split(os.pathsep) if p and p not in lead])
+            if derived.get('IDF_PYTHON_ENV_PATH'):
+                env['VIRTUAL_ENV'] = derived['IDF_PYTHON_ENV_PATH']
+            idf_discovery.ensure_submodules(idf_path, log=logger.info)
 
         return env
 
