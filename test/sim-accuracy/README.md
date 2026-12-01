@@ -134,34 +134,29 @@ ESP32-S3-CAM board, OV3660 over the LCD_CAM peripheral, QVGA JPEG request.
 | JPEG start-of-image marker | 0xFFD8 | 0xFFD8 | exact | pass |
 | Frame payload non-empty | > 100 B | 4139-4484 B | - | pass |
 
-### ESP32-S3 GPIO toggle timing (toggleS3.mjs) - NOT RUN, fixture unbuilt
+### ESP32-S3 GPIO toggle timing (results-toggle-s3.json) - screenshot T11-s3-gpio-toggle
 
-A fixture for this case was written (`esp32s3-i2s-fixtures/gpio_toggle`) but could not be built
-here: this environment has no ESP-IDF and no `xtensa-esp32s3-elf` toolchain (`which idf.py` is
-empty; nothing named `esp-idf`, `export.sh` or `xtensa-esp32s3-elf-gcc` exists on disk), so
-`build_gpio_toggle.sh` has not produced `out/gpio_toggle.flash.bin`. `toggleS3.mjs` refuses to run
-without that image and exits 2, so there are no rows for this case.
+Fixture `esp32s3-i2s-fixtures/gpio_toggle`, built with ESP-IDF v5.3.2 (`build_gpio_toggle.sh`).
+GPIO 4 toggles with `esp_rom_delay_us(1000)`; GPIO 5 is LEDC at 1000 Hz, 25% duty.
+Edge times are QEMU virtual-clock stamps: the worker adds `vt_ns` (`qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)`)
+to each `gpio_change` message and `Esp32Bridge.ts` uses it for `onPinChangeWithTime`, anchored to
+`performance.now()` at the first edge. The libqemu export already existed, so no QEMU patch was needed.
+1537 GPIO 4 edges in 10 s, run on the rebuilt patched libqemu (same patch set, same 18,967,848 byte size as the published one).
 
-The fixture toggles GPIO 4 with `esp_rom_delay_us(1000)` - expected 1 ms high, 1 ms low, 2 ms
-period, 500 Hz - and drives GPIO 5 from LEDC at 1000 Hz / 25% duty, expected 1 ms period and
-250 us high. It prints those constants on UART0 (`GPIO_TOGGLE_START ...`). Once the image exists,
-`node toggleS3.mjs` measures the edges the simulator reports and fills the same table format as
-the cases above.
+| Check | Expected (from main.c) | Measured | Tolerance | Result |
+|---|---|---|---|---|
+| GPIO 4 high time | 1.000 ms | 4.552 ms (355% high) | 5% | FAIL |
+| GPIO 4 low time | 1.000 ms | 4.629 ms (363% high) | 5% | FAIL |
+| GPIO 4 period | 2.000 ms | 9.158 ms | 5% | FAIL |
+| GPIO 4 frequency | 500 Hz | 109.2 Hz | 5% | FAIL |
+| GPIO 5 LEDC period | 1.000 ms | no edges | 5% | FAIL (not measurable) |
+| GPIO 5 LEDC high time | 0.250 ms | no edges | 5% | FAIL (not measurable) |
 
-A fixture alone would not make the number trustworthy yet: S3 GPIO edges do reach the scope feed,
-but they are stamped with the host's wall clock, not simulated time.
-`frontend/src/simulation/Esp32Bridge.ts` handles `gpio_change` with
-`this.onPinChangeWithTime?.(pin, state, performance.now())`, and its comment there says "QEMU
-virtual time isn't surfaced across the WebSocket today". AVR edges are stamped from the emulated
-CPU's cycle count, which is why the AVR rows above agree to 0.001%. Host jitter is larger than the
-1 ms half period this case wants to measure, so the S3 measurement needs a virtual timestamp
-carried in the `gpio_change` message from the QEMU side and used in the bridge - a QEMU and
-backend change, not a frontend-only one.
-
-Peripheral-driven pins emit no edges at all today: with the I2C master fixture running on the S3
-and its transactions completing, a 10 s run recorded zero edges on SDA 8 and SCL 9, and the LEDC
-motor fixture recorded zero edges on GPIO 5 over 9 s at 20 kHz. The hook itself works - the same
-runs recorded edges on pins 27-32, 43 and 44.
+The same edges timed by host arrival give a 9.004 ms period, so the virtual stamps and the host
+clock agree here (guest time runs on host time without `-icount`). The deviation is in the guest,
+not in the measurement: `esp_rom_delay_us(1000)` takes about 4.5 ms of guest time. LEDC edges are
+not emitted at all: the LEDC peripheral drives the pad through the GPIO matrix inside QEMU and
+`picsimlab_write_pin` is not called for it (same as I2C SDA/SCL, zero edges).
 
 ## Deviations and failures
 
@@ -174,11 +169,12 @@ runs recorded edges on pins 27-32, 43 and 44.
 2. **INMP441 peak code reads 1.9% high at low SPL.** Explained by the 33 dBA equivalent input
    noise that the model adds on purpose; not a scaling error (RMS matches to 0.001 dB at all four
    levels).
-3. **ESP32-S3 GPIO toggle timing is not measured.** The fixture is written but could not be
-   built here (no ESP-IDF or Xtensa toolchain), and even with it the S3 edge timestamps are host
-   wall clock rather than simulated time. Details and the code references are in the S3 toggle
-   section above. GPIO toggle timing is covered on the AVR path instead, where the timestamps are
-   exact.
+3. **ESP32-S3 GPIO toggle runs about 4.5x slow, and peripheral pins emit no edges.** Measured
+   on virtual-clock stamps (see the S3 section): the 1 ms delay loop takes about 4.5 ms of guest
+   time. Cause not yet found. Hypotheses, unverified: the QEMU CCOUNT frequency does not match the
+   ROM's ticks-per-us assumption, or the machine's CPU clock model differs from 160/240 MHz.
+   LEDC and I2C pads produce no `gpio_change` events, so those rows cannot be measured until QEMU
+   reports peripheral-driven pad levels.
 4. **Frame dimensions are reported by the driver, not decoded from the JPEG.** The width/height
    in `CAM_FRAME` come from the frame buffer the driver filled from the sensor's configured
    window; the test does not decode the JPEG's SOF0 to confirm 320x240 independently.
