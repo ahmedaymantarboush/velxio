@@ -452,3 +452,104 @@ def test_build_env_strips_an_ambient_venv_and_pins_the_idf_python(tmp_path: Path
     assert e['PATH'].split(os.pathsep)[0] == str(Path(py_env) / 'bin')
     assert e['VIRTUAL_ENV'] == py_env
     assert str(fake) not in e['PATH']
+
+
+# ── Per-tree tools root / python env pairing (multi-install boxes) ─────────
+#
+# Field report (Ahmed's Mac): run.sh exports best()'s environment, so the
+# backend process carries the NEWEST tree's IDF_TOOLS_PATH and
+# IDF_PYTHON_ENV_PATH. A pure-IDF build for the v5.5.6 tree then exported
+# with IDF_TOOLS_PATH pointing at the v6.1 tools root, and idf_tools.py —
+# which keeps an existing IDF_PYTHON_ENV_PATH unchanged — passed the v6
+# interpreter through: the v5.5.6 build configured with
+# -DPYTHON=.../python_env/idf6.2_py3.15_env. Per-tree records must beat the
+# ambient variables, and a stale ambient python env must never survive an
+# export for another tree.
+
+def _eim_home(tmp_path: Path, pairs: list) -> Path:
+    """A fake HOME whose EIM registry pairs each IDF tree with its tools root."""
+    home = tmp_path / 'home'
+    esp = home / '.espressif'
+    esp.mkdir(parents=True)
+    entries = [{'path': str(tree), 'idfToolsPath': str(tools)} for tree, tools in pairs]
+    (esp / 'eim_idf.json').write_text(json.dumps({'idfInstalled': entries}), encoding='utf-8')
+    return home
+
+
+def _venv(tools: Path, name: str) -> Path:
+    v = tools / 'python_env' / name
+    (v / 'bin').mkdir(parents=True)
+    (v / 'bin' / 'python').symlink_to(sys.executable)
+    return v
+
+
+def _fake_idf_passthrough_py_env(tmp_path: Path, version: str = 'v5.5.6') -> Path:
+    """An IDF-shaped tree whose idf_tools.py mimics the real pass-through:
+    an existing IDF_PYTHON_ENV_PATH is kept unchanged; unset, the name is
+    derived under IDF_TOOLS_PATH for THIS tree."""
+    idf = tmp_path / f'esp-idf-{version}'
+    (idf / 'tools').mkdir(parents=True)
+    (idf / 'version.txt').write_text(version + '\n')
+    (idf / 'tools' / 'idf.py').write_text('')
+    (idf / 'tools' / 'idf_tools.py').write_text(textwrap.dedent('''
+        import os, sys
+        if sys.argv[1] == "export":
+            t = os.environ["IDF_TOOLS_PATH"]
+            print("ESP_ROM_ELF_DIR=" + t + "/rom/")
+            print("PATH=" + t + "/bin:$PATH")
+            p = os.environ.get("IDF_PYTHON_ENV_PATH")
+            if p:
+                print("IDF_PYTHON_ENV_PATH=" + p)
+            else:
+                print("IDF_PYTHON_ENV_PATH=" + t + "/python_env/idf5.5_py3.15_env")
+    '''))
+    return idf
+
+
+def test_tools_path_prefers_the_tree_record_over_ambient_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tree5, tools5 = tmp_path / 'esp-idf-v5.5.6', tmp_path / 'tools55'
+    tree6, tools6 = tmp_path / 'esp-idf-v6.1', tmp_path / 'tools61'
+    for d in (tree5, tools5, tree6, tools6):
+        d.mkdir(parents=True)
+    monkeypatch.setenv('HOME', str(_eim_home(tmp_path, [(tree5, tools5), (tree6, tools6)])))
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools6))   # ambient: the newest tree's tools
+    assert idf_discovery._tools_path(tree5) == str(tools5)
+    assert idf_discovery._tools_path(tree6) == str(tools6)
+
+
+def test_tools_path_falls_back_to_ambient_env_without_a_record(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A plain git clone has no EIM/installer record: IDF_TOOLS_PATH stays the
+    auto-install target, honoured even before it exists."""
+    tree = tmp_path / 'esp-idf-v5.9.0'
+    tree.mkdir()
+    monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tmp_path / 'not-created-yet'))
+    assert idf_discovery._tools_path(tree) == str(tmp_path / 'not-created-yet')
+
+
+def test_export_env_replaces_a_stale_ambient_python_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools5, tools6 = tmp_path / 'tools55', tmp_path / 'tools61'
+    tools5.mkdir(); tools6.mkdir()
+    idf = _fake_idf_passthrough_py_env(tmp_path)
+    venv5 = _venv(tools5, 'idf5.5_py3.10_env')
+    venv6 = _venv(tools6, 'idf6.2_py3.15_env')
+    monkeypatch.setenv('HOME', str(_eim_home(tmp_path, [(idf, tools5)])))
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools6))        # run.sh exported the v6 tree
+    monkeypatch.setenv('IDF_PYTHON_ENV_PATH', str(venv6))    # ... and its python env
+    env = idf_discovery.idf_export_env(str(idf))
+    assert env['IDF_TOOLS_PATH'] == str(tools5)
+    assert env['IDF_PYTHON_ENV_PATH'] == str(venv5)
+
+
+def test_export_env_drops_ambient_python_env_when_the_tree_has_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No venv for this tree yet: the ambient one is removed so idf_tools.py
+    derives the name for THIS tree instead of passing the other tree's through."""
+    tools5, tools6 = tmp_path / 'tools55', tmp_path / 'tools61'
+    tools5.mkdir(); tools6.mkdir()
+    idf = _fake_idf_passthrough_py_env(tmp_path)
+    venv6 = _venv(tools6, 'idf6.2_py3.15_env')
+    monkeypatch.setenv('HOME', str(_eim_home(tmp_path, [(idf, tools5)])))
+    monkeypatch.setenv('IDF_TOOLS_PATH', str(tools6))
+    monkeypatch.setenv('IDF_PYTHON_ENV_PATH', str(venv6))
+    env = idf_discovery.idf_export_env(str(idf))
+    assert env['IDF_PYTHON_ENV_PATH'] == str(tools5 / 'python_env' / 'idf5.5_py3.15_env')
