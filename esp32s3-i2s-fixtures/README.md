@@ -134,3 +134,9 @@ addresses, chip ID 0x3660 at 0x300A/0x300B). Initialises the esp32-camera
 driver in JPEG/QVGA and logs `CAM_INIT_OK` and per-frame `CAM_FRAME` lines.
 Run on the patched QEMU with `harness/run_cam_ov3660.py <flash.bin> <seconds>`.
 The model is derived from the esp32-camera driver (the datasheet is NDA).
+
+cam_ov3660 options (Kconfig): formats JPEG/RGB565/YUV422, sizes QVGA/VGA/SVGA/UXGA/QXGA,
+`CAM_FB_PSRAM` puts the frame buffer in PSRAM. UXGA and QXGA need it, with
+`CONFIG_SPIRAM=y`, `CONFIG_SPIRAM_MODE_OCT=y` and QEMU run with
+`CAM_PSRAM_MB=8 python3 harness/run_cam_ov3660.py <flash.bin> <secs> <frame file>`.
+Raw formats need a raw frame file as the third argument (JPEG is the default).

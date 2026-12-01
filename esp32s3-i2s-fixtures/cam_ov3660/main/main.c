@@ -32,9 +32,18 @@
 #elif CONFIG_CAM_SIZE_SVGA
 #define FIX_FRAMESIZE FRAMESIZE_SVGA
 #define FIX_SIZENAME  "SVGA"
+#elif CONFIG_CAM_SIZE_QXGA
+#define FIX_FRAMESIZE FRAMESIZE_QXGA
+#define FIX_SIZENAME  "QXGA"
 #else
 #define FIX_FRAMESIZE FRAMESIZE_UXGA
 #define FIX_SIZENAME  "UXGA"
+#endif
+
+#if CONFIG_CAM_FB_PSRAM
+#define FIX_FBLOC CAMERA_FB_IN_PSRAM
+#else
+#define FIX_FBLOC CAMERA_FB_IN_DRAM
 #endif
 
 void app_main(void)
@@ -51,7 +60,7 @@ void app_main(void)
         .frame_size = FIX_FRAMESIZE,
         .jpeg_quality = 12,
         .fb_count = 1,
-        .fb_location = CAMERA_FB_IN_DRAM,
+        .fb_location = FIX_FBLOC,
         .grab_mode = CAMERA_GRAB_LATEST,
     };
     printf("CAM_START sensor=OV3660 size=%s fmt=%s xclk=15 sda=4 scl=5 vsync=6 href=7 pclk=13\n",

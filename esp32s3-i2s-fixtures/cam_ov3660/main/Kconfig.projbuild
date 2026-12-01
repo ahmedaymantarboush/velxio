@@ -22,6 +22,12 @@ menu "OV3660 camera fixture"
             bool "SVGA 800x600"
         config CAM_SIZE_UXGA
             bool "UXGA 1600x1200"
+        config CAM_SIZE_QXGA
+            bool "QXGA 2048x1536 (needs PSRAM)"
     endchoice
+
+    config CAM_FB_PSRAM
+        bool "Frame buffer in PSRAM (needs CONFIG_SPIRAM, octal 8 MB)"
+        default n
 
 endmenu
