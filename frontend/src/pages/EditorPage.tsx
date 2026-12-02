@@ -16,6 +16,7 @@ import { FileExplorer } from '../components/editor/FileExplorer';
 import { CompilationConsole } from '../components/editor/CompilationConsole';
 import { CompileProgressCard } from '../components/editor/CompileProgressCard';
 import { SimulatorCanvas } from '../components/simulator/SimulatorCanvas';
+import { FirmwareWorkspacePanel } from '../components/simulator/FirmwareWorkspacePanel';
 import { SerialMonitor } from '../components/simulator/SerialMonitor';
 import { Oscilloscope } from '../components/simulator/Oscilloscope';
 import { tradeHeight } from '../utils/panelSplit';
@@ -95,6 +96,12 @@ export const EditorPage: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const resizingRef = useRef(false);
   const serialMonitorOpen = useSimulatorStore((s) => s.serialMonitorOpen);
+  // A board running an uploaded ready-made firmware has no project code
+  // behind what it executes: the code editor and file explorer hide, and
+  // the firmware panel says what is on the chip instead.
+  const activeUploadedFirmware = useSimulatorStore(
+    (s) => s.boards.find((b) => b.id === s.activeBoardId)?.uploadedFirmware,
+  );
   const oscilloscopeOpen = useOscilloscopeStore((s) => s.open);
   const [consoleOpen, setConsoleOpen] = useState(false);
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
@@ -703,7 +710,7 @@ export const EditorPage: React.FC = () => {
           }}
         >
           {/* File explorer sidebar + resize handle */}
-          {explorerOpen && (
+          {explorerOpen && !activeUploadedFirmware && (
             <>
               <div
                 style={{
@@ -730,7 +737,7 @@ export const EditorPage: React.FC = () => {
             </>
           )}
 
-          {!explorerOpen && accountBlock && (
+          {!explorerOpen && !activeUploadedFirmware && accountBlock && (
             <div className="editor-corner-box">{accountBlock}</div>
           )}
 
@@ -787,7 +794,7 @@ export const EditorPage: React.FC = () => {
               className="editor-wrapper"
               style={{ flex: 1, overflow: 'hidden', minHeight: 0, position: 'relative' }}
             >
-              <CodeEditor />
+              {activeUploadedFirmware ? <FirmwareWorkspacePanel /> : <CodeEditor />}
               {/* The compile card lives over the simulator canvas, which is
                   where the build's result appears. In code-only view (and on
                   a phone showing the editor) that pane is display:none, so it

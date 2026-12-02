@@ -1926,7 +1926,17 @@ interface SimulatorState {
     buildSettings?: BoardBuildSettings;
     sourceFiles?: readonly FingerprintFile[];
     sourceHash?: string | null;
+    /**
+     * Set when the program is a ready-made firmware file the user uploaded
+     * (BoardInstance.uploadedFirmware). Any compile without it — code built
+     * in the editor — clears that state, so the code pane comes back.
+     */
+    uploadedFirmware?: import('../types/firmware').UploadedFirmwareInfo;
   }) => void;
+  /** Forget the uploaded-firmware state (Back to code). Does not touch the
+   *  loaded program: the simulator keeps running the firmware until the
+   *  user compiles their code again. */
+  clearUploadedFirmware: (boardId: string) => void;
   loadMicroPythonProgram: (
     boardId: string,
     files: Array<{ name: string; content: string }>,
@@ -4132,6 +4142,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
                 compiledProgram: program,
                 compiledSourceHash,
                 wifiRewritten: extras?.wifiRewritten,
+                uploadedFirmware: extras?.uploadedFirmware,
               }
             : b,
         );
@@ -4141,6 +4152,14 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           ...(isActive ? { compiledHex: program, hexEpoch: s.hexEpoch + 1 } : {}),
         };
       });
+    },
+
+    clearUploadedFirmware: (boardId) => {
+      set((s) => ({
+        boards: s.boards.map((b) =>
+          b.id === boardId ? { ...b, uploadedFirmware: undefined } : b,
+        ),
+      }));
     },
 
     loadMicroPythonProgram: async (
@@ -4419,7 +4438,9 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
 
       set((s) => {
         const boards = s.boards.map((b) =>
-          b.id === boardId ? { ...b, compiledProgram: 'micropython-loaded' } : b,
+          b.id === boardId
+            ? { ...b, compiledProgram: 'micropython-loaded', uploadedFirmware: undefined }
+            : b,
         );
         const isActive = s.activeBoardId === boardId;
         return {

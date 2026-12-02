@@ -1,0 +1,37 @@
+/* The pane that replaces the code editor while a board runs an uploaded
+   ready-made firmware. */
+
+.fw-workspace {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
+.fw-workspace-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 560px;
+}
+
+.fw-workspace-badge {
+  color: var(--color-action-primary);
+  margin-bottom: 12px;
+}
+
+.fw-workspace-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--wb-13, #f0f0f0);
+}
+
+.fw-workspace-sub {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--wb-12, #ccc);
+}

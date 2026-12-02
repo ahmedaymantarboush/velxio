@@ -287,6 +287,7 @@ export const FlashBoardSettings = ({
           currentOptions={board.boardOptions}
           spiffsFiles={board.spiffsFiles ?? []}
           zIndex={optionsZIndex}
+          showFirmwareTab={false}
           onClose={() => setOptionsOpen(false)}
           onApply={(opts) => {
             save(opts);

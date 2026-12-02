@@ -22,6 +22,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { isEsp32Family } from '../../types/boardOptions';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
 import { useEditorStore, type EditorViewMode } from '../../store/useEditorStore';
 import { useThemeMode } from '../../hooks/useTheme';
@@ -98,6 +99,13 @@ export const EditorMenuBar: React.FC = () => {
   const redo = useSimulatorStore((s) => s.redo);
   const history = useSimulatorStore((s) => s.history);
   const historyIndex = useSimulatorStore((s) => s.historyIndex);
+  // ESP32-family boards upload ready-made firmware from the MCU's own
+  // configuration (board inspector > Board Options > Firmware), so the
+  // File-menu entry is kept only for the boards that panel does not cover.
+  const activeBoardIsEsp32 = useSimulatorStore((s) => {
+    const b = s.boards.find((x) => x.id === s.activeBoardId);
+    return b ? isEsp32Family(b.boardKind) : false;
+  });
 
   const codeHistory = viewMode === 'code' || (viewMode === 'both' && getEditingPane() === 'code');
 
@@ -174,7 +182,15 @@ export const EditorMenuBar: React.FC = () => {
       // row in builds where connecting an external agent cannot exist.
       optional: true,
     },
-    { kind: 'command', id: 'firmware.upload', label: t('editor.toolbar.uploadFirmwareLabel', 'Upload firmware') },
+    ...(!activeBoardIsEsp32
+      ? ([
+          {
+            kind: 'command',
+            id: 'firmware.upload',
+            label: t('editor.toolbar.uploadFirmwareLabel', 'Upload firmware'),
+          },
+        ] as Item[])
+      : []),
     { kind: 'command', id: 'sim.record', label: t('editor.toolbar.recordLabel', 'Record simulation'), pro: true },
   ];
 

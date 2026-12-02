@@ -22,6 +22,9 @@ import {
 } from '../../types/boardOptions';
 import { showConfirmDialog, useMessageDialogStore } from '../../store/useMessageDialogStore';
 import { useDialogFocus } from '../../hooks/useDialogFocus';
+import { useFirmwareUpload } from '../../hooks/useFirmwareUpload';
+import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { FirmwareDetailsCard } from './FirmwareDetailsCard';
 import './BoardOptionsModal.css';
 
 interface BoardOptionsModalProps {
@@ -38,9 +41,14 @@ interface BoardOptionsModalProps {
   /** Stacking layer of the overlay. Default: the stylesheet's (1100). The
    *  Flash dialog opens this one above itself (it sits at 9600). */
   zIndex?: number;
+  /** Show the Firmware tab (upload a ready-made .bin/.hex/.elf). Default
+   *  true. The Flash dialog's embedded settings hide it: uploading a
+   *  firmware into the SIMULATOR from inside the real-board flashing flow
+   *  would read as flashing the board. */
+  showFirmwareTab?: boolean;
 }
 
-type TabKey = 'options' | 'files';
+type TabKey = 'options' | 'files' | 'firmware';
 
 const PARTITION_SCHEMES: (keyof typeof PARTITION_SCHEME_LABELS)[] = [
   'default',
@@ -86,8 +94,14 @@ export const BoardOptionsModal = ({
   onApply,
   onSpiffsChange,
   zIndex,
+  showFirmwareTab = true,
 }: BoardOptionsModalProps) => {
   const { t } = useTranslation();
+  const uploadedFirmware = useSimulatorStore(
+    (s) => s.boards.find((b) => b.id === boardId)?.uploadedFirmware,
+  );
+  const clearUploadedFirmware = useSimulatorStore((s) => s.clearUploadedFirmware);
+  const firmwareUpload = useFirmwareUpload(boardId, boardKind);
   const seed = useMemo(
     // What the build really uses (effectiveBoardOptions: the stored options,
     // which may name only some keys, or the module's when none are stored,
@@ -226,10 +240,74 @@ export const BoardOptionsModal = ({
           >
             Filesystem Files ({spiffsFiles.length})
           </button>
+          {showFirmwareTab && (
+            <button
+              className={`bom-tab ${tab === 'firmware' ? 'active' : ''}`}
+              onClick={() => setTab('firmware')}
+            >
+              {t('editor.boardOptions.firmwareTab', 'Firmware')}
+            </button>
+          )}
         </div>
 
         <div className="bom-body">
-          {tab === 'options' ? (
+          {tab === 'firmware' && showFirmwareTab ? (
+            <section className="bom-section">
+              <h4 className="bom-section-title">
+                {t('editor.boardOptions.firmwareTitle', 'Ready-made firmware')}
+              </h4>
+              {firmwareUpload.fileInput}
+              {uploadedFirmware ? (
+                <>
+                  <p className="fw-hint">
+                    {t(
+                      'editor.boardOptions.firmwareRunning',
+                      'This board is running a firmware file, not code from the editor. The code editor is hidden until you go back to code. Compiling your code replaces the firmware.',
+                    )}
+                  </p>
+                  <FirmwareDetailsCard info={uploadedFirmware} />
+                  <div className="fw-actions">
+                    <button
+                      className="fw-btn fw-btn-primary"
+                      onClick={firmwareUpload.pickFile}
+                      disabled={firmwareUpload.busy}
+                    >
+                      {t('editor.boardOptions.firmwareUploadDifferent', 'Upload a different file...')}
+                    </button>
+                    <button
+                      className="fw-btn"
+                      onClick={() => clearUploadedFirmware(boardId)}
+                    >
+                      {t('editor.boardOptions.firmwareBackToCode', 'Back to code')}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="fw-hint">
+                    {t(
+                      'editor.boardOptions.firmwareHint',
+                      'Run a firmware built outside the editor: a merged flash image or an app .bin from "idf.py build", an Intel HEX, or an ELF. Uploading one hides the code editor and runs the file as-is.',
+                    )}
+                  </p>
+                  <div className="fw-actions">
+                    <button
+                      className="fw-btn fw-btn-primary"
+                      onClick={firmwareUpload.pickFile}
+                      disabled={firmwareUpload.busy}
+                    >
+                      {t('editor.toolbar.uploadFirmwareLabel', 'Upload firmware')}
+                    </button>
+                  </div>
+                </>
+              )}
+              {firmwareUpload.notice && (
+                <p className={`fw-notice fw-notice-${firmwareUpload.notice.type}`}>
+                  {firmwareUpload.notice.text}
+                </p>
+              )}
+            </section>
+          ) : tab === 'options' ? (
             <>
               <section className="bom-section">
                 <h4 className="bom-section-title">Memory</h4>
@@ -472,14 +550,24 @@ export const BoardOptionsModal = ({
           )}
         </div>
 
-        <div className="bom-footer">
-          <button className="bom-btn bom-btn-secondary" onClick={onClose}>
-            Cancel
-          </button>
-          <button className="bom-btn bom-btn-primary" onClick={handleApply}>
-            Apply
-          </button>
-        </div>
+        {/* The firmware tab applies nothing here — its upload acts on its
+            own, so offering "Apply" (board options) would mislabel it. */}
+        {tab !== 'firmware' ? (
+          <div className="bom-footer">
+            <button className="bom-btn bom-btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button className="bom-btn bom-btn-primary" onClick={handleApply}>
+              Apply
+            </button>
+          </div>
+        ) : (
+          <div className="bom-footer">
+            <button className="bom-btn bom-btn-secondary" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
