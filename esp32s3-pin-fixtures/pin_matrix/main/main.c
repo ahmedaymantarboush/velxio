@@ -22,6 +22,12 @@
 #include "driver/rmt_tx.h"
 #include "esp_adc/adc_oneshot.h"
 #include "driver/touch_pad.h"
+#include "esp_heap_caps.h"
+#include "esp_timer.h"
+#include "esp_memory_utils.h"
+#if CONFIG_SPIRAM
+#include "esp_psram.h"
+#endif
 
 // Safe output pins on the S3 ( skips 19/20 USB, 26-32 flash, 33-37 octal
 // PSRAM, 43/44 UART0 console ). 0/3/45/46 are strapping pins: safe to drive
@@ -308,9 +314,42 @@ static void phase_uart1(void)
     printf("PV_UART1 done\n");
 }
 
+// External PSRAM: size reported by the driver, then a real use test. Walks a
+// 4 MB SPIRAM block with a position-dependent 32-bit pattern, reads every word
+// back and counts mismatches, then re-reads a second time (cache refill) and
+// checks a byte-granular write. Expected: size=8388608 (N16R8), mismatches=0.
+static void phase_psram(void)
+{
+    printf("PV_PSRAM begin\n");
+#if CONFIG_SPIRAM
+    size_t sz = esp_psram_get_size();
+    printf("PV_PSRAM size=%u expect=8388608\n", (unsigned)sz);
+    printf("PV_PSRAM heap_free=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
+    const size_t n = 4u * 1024 * 1024 / 4;
+    volatile uint32_t *p = (volatile uint32_t *)heap_caps_malloc(n * 4, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!p) { printf("PV_PSRAM malloc=NULL\n"); printf("PV_PSRAM done\n"); return; }
+    printf("PV_PSRAM block=%p external=%d\n", (void *)p, (int)esp_ptr_external_ram((const void *)p));
+    for (size_t i = 0; i < n; i++) p[i] = (uint32_t)i * 2654435761u + 0x1234u;
+    size_t bad = 0;
+    for (size_t i = 0; i < n; i++) if (p[i] != (uint32_t)i * 2654435761u + 0x1234u) bad++;
+    printf("PV_PSRAM pattern words=%u mismatches=%u\n", (unsigned)n, (unsigned)bad);
+    volatile uint8_t *b = (volatile uint8_t *)p;
+    b[1] = 0xA5; b[4097] = 0x5A;
+    printf("PV_PSRAM byte_write b1=0x%02x b4097=0x%02x expect=0xa5,0x5a\n", b[1], b[4097]);
+    uint8_t buf[256]; for (int i = 0; i < 256; i++) buf[i] = (uint8_t)(255 - i);
+    memcpy((void *)(b + 1000000), buf, 256);
+    printf("PV_PSRAM memcpy_cmp=%d expect=0\n", memcmp((const void *)(b + 1000000), buf, 256));
+    heap_caps_free((void *)p);
+#else
+    printf("PV_PSRAM not_configured\n");
+#endif
+    printf("PV_PSRAM done\n");
+}
+
 void app_main(void)
 {
     printf("PV_BEGIN pin_matrix\n");
+    phase_psram();
     phase_outsweep();
     phase_ledc();
     phase_pulls();

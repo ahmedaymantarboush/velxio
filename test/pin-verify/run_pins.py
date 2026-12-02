@@ -35,6 +35,10 @@ def main() -> int:
     ap.add_argument('--inject-on-uart', default='',
                     help='start the injection script when this UART marker appears '
                          '(script times become relative to the marker, not boot)')
+    ap.add_argument('--psram-mb', type=int, default=0,
+                    help='attach external PSRAM of this size (QEMU -m), like the worker cfg psram.mb')
+    ap.add_argument('--psram-octal', action='store_true',
+                    help='PSRAM is octal (ssi_psram.is_octal), like the worker cfg psram.octal')
     a = ap.parse_args()
 
     script = json.loads(Path(a.script).read_text()) if a.script else []
@@ -123,6 +127,10 @@ def main() -> int:
     args = [b'qemu', b'-M', a.machine.encode(), b'-nographic',
             b'-L', str(a.rom_dir).encode(),
             b'-drive', f'file={a.flash},if=mtd,format=raw'.encode()]
+    if a.psram_mb > 0:
+        args += [b'-m', f'{a.psram_mb}M'.encode()]
+        if a.psram_octal:
+            args += [b'-global', b'driver=ssi_psram,property=is_octal,value=true']
     argv = (ctypes.c_char_p * len(args))(*args)
 
     def run():
