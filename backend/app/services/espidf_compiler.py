@@ -842,7 +842,10 @@ def _cmake_failure_summary(stdout: str | None, stderr: str | None, limit: int = 
         t = line.strip()
         if t and any(k in t.lower() for k in keys) and t not in picked:
             picked.append(t[:300])
-    return '\n'.join(picked[-limit:])
+    if len(picked) > limit:
+        # The root cause is often the earliest line; the last ones are its fallout.
+        picked = picked[:3] + picked[-(limit - 3):]
+    return '\n'.join(picked)
 
 
 def _pin_component_cache(env) -> None:

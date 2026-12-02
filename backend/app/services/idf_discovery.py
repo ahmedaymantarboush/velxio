@@ -359,7 +359,7 @@ def _tools_path(root: Path) -> Optional[str]:
     return None
 
 
-def _python_env(tools_path: Optional[str], major: Optional[int]) -> Optional[str]:
+def _python_env(tools_path: Optional[str], major: Optional[int], version: Optional[str] = None) -> Optional[str]:
     """The python venv IDF's cmake expects for this tree.
 
     IDF names them ``python_env/idf<major>.<minor>_py3.<x>_env``. Several can
@@ -372,6 +372,12 @@ def _python_env(tools_path: Optional[str], major: Optional[int]) -> Optional[str
         return None
     pattern = f'idf{major}.*_env' if major else 'idf*_env'
     candidates = sorted(env_root.glob(pattern), reverse=True)
+    parts = (version or '').split('.')
+    if major and len(parts) >= 2 and parts[1].isdigit():
+        # Prefer the venv named for this tree's own minor (idf6.1_* for a v6.1
+        # tree), then the newest of the major.
+        same = [c for c in candidates if c.name.startswith(f'idf{major}.{int(parts[1])}_')]
+        candidates = same + [c for c in candidates if c not in same]
     for venv in candidates:
         exe = venv / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
         if exe.exists():
@@ -405,7 +411,7 @@ def discover() -> list[IdfInstall]:
             major=major,
             source=source,
             tools_path=tools,
-            python_env=_python_env(tools, major),
+            python_env=_python_env(tools, major, version),
             has_export=(resolved / 'export.sh').is_file()
             or (resolved / 'export.ps1').is_file(),
         )
@@ -529,7 +535,7 @@ def _install_for(idf_path: str) -> IdfInstall:
     major = int(version.split('.', 1)[0]) if version else None
     tools = _tools_path(root)
     return IdfInstall(path=str(root), version=version, major=major, source='explicit',
-                      tools_path=tools, python_env=_python_env(tools, major),
+                      tools_path=tools, python_env=_python_env(tools, major, version),
                       has_export=(root / 'export.sh').is_file())
 
 
@@ -698,19 +704,52 @@ def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int 
     log(f'[idf] ESP-IDF tools installed for {inst.path}')
 
 
+def _strip_own_venvs(path: str) -> str:
+    """PATH minus Velxio's own venv (sys.prefix when it is a venv) and $VIRTUAL_ENV."""
+    ours: set[str] = set()
+    try:
+        if sys.prefix and os.path.realpath(sys.prefix) != os.path.realpath(sys.base_prefix):
+            ours.add(os.path.realpath(sys.prefix))
+    except AttributeError:
+        pass
+    ve = (os.environ.get('VIRTUAL_ENV') or '').strip()
+    if ve:
+        ours.add(os.path.realpath(ve))
+
+    def _is_ours(entry: str) -> bool:
+        r = os.path.realpath(entry)
+        return any(r == v or r.startswith(v + os.sep) for v in ours)
+
+    return os.pathsep.join(e for e in path.split(os.pathsep) if e and not _is_ours(e))
+
+
+_PROBE_CACHE: dict[tuple, bool] = {}
+
+
 def _path_python_has_component_manager(env: dict[str, str]) -> bool:
+    """Would the bare ``python`` cmake pins (then ``python3``) import the component manager?
+
+    Our own venv is stripped from PATH first: the backend runs from one and it
+    has no idf_component_manager, which would be a false "missing".
+    """
     import shutil
-    path = env.get('PATH') or os.environ.get('PATH', '')
-    for name in ('python3', 'python'):
+    path = _strip_own_venvs(env.get('PATH') or os.environ.get('PATH', ''))
+    for name in ('python', 'python3'):
         exe = shutil.which(name, path=path)
         if not exe:
             continue
         try:
-            r = subprocess.run([exe, '-c', 'import idf_component_manager'],
-                               capture_output=True, timeout=20)
-        except (OSError, subprocess.SubprocessError):
+            key = (exe, os.stat(exe).st_mtime)
+        except OSError:
             continue
-        return r.returncode == 0
+        if key not in _PROBE_CACHE:
+            try:
+                r = subprocess.run([exe, '-c', 'import idf_component_manager'],
+                                   capture_output=True, timeout=20)
+            except (OSError, subprocess.SubprocessError):
+                continue
+            _PROBE_CACHE[key] = r.returncode == 0
+        return _PROBE_CACHE[key]
     return False
 
 

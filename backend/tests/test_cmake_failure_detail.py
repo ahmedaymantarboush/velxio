@@ -56,3 +56,12 @@ def test_pin_falls_back_when_cache_is_half_root_owned(tmp_path: Path, monkeypatc
     env = {"HOME": str(home)}
     mod._pin_component_cache(env)
     assert env["IDF_COMPONENT_CACHE_PATH"] == str(tmp_path / "state" / "component-cache")
+
+
+def test_summary_keeps_first_three_and_last_nine() -> None:
+    from app.services import espidf_compiler as c
+    out = "\n".join(f"error {i}" for i in range(30))
+    lines = c._cmake_failure_summary(out, "").splitlines()
+    assert lines[:3] == ["error 0", "error 1", "error 2"]
+    assert lines[3:] == [f"error {i}" for i in range(21, 30)]
+    assert len(lines) == 12
