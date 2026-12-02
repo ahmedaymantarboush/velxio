@@ -94,7 +94,9 @@ export const ESP32S3_DEVKITC_TABLE: BoardPinFunctions = matrixTable({
  * ESP32-S3-CAM N16R8 (owner's board): the 2 x 8 header pads are GPIO0, 14, 19, 20,
  * 38-41, 47, 43 (TXD), 44 (RXD) plus EN, GND, 3V3, 5V. The camera lines are internal
  * and 38/39/40 are also the SD_MMC CMD/CLK/D0 lines. See src/data/esp32S3CamHeader.ts.
- * Arduino build: generic esp32s3 variant.
+ * Only chip functions are claimed (ESP32-S3 datasheet IO MUX): UART0 on 43/44,
+ * U1RTS/U1CTS on 19/20. USB D-/D+ (19/20) and strapping (0/3/45/46) are not
+ * modeled. Arduino build: generic esp32s3 variant.
  */
 export const ESP32S3_CAM_TABLE: BoardPinFunctions = matrixTable({
   controllers: esp32s3Controllers({ sda: 8, scl: 9, sck: 12, miso: 13, mosi: 11, ss: 10 }, false),
