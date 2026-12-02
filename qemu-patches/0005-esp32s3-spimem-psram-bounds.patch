@@ -1,0 +1,96 @@
+From: Velxio <dev@velxio.local>
+Subject: [PATCH] esp32s3: bounds-check SPI mem buffer offsets and signed PSRAM address
+
+ESP32-S3 SPI mem-slave emulator and octal PSRAM model fixes:
+1. esp32s3_spi: guard buffer copies with the loop index i (not the always-0 byte),
+   and clamp guest-programmed MOSI/MISO lengths to the 64-byte data_reg window.
+2. ssi_psram: treat the model address as uint32 with uint64 math; a 4-byte octal
+   address has its top bit set, and the signed int check let reads/writes go wild.
+Both corrupt host memory during an ESP32-S3-CAM (octal PSRAM) boot, crashing the
+emulator right after the ROM "entry" line.
+
+--- a/hw/ssi/esp32s3_spi.c
++++ b/hw/ssi/esp32s3_spi.c
+@@ -142,12 +142,12 @@
+     int bytes = MAX(tx_bytes, rx_bytes);
+     for (int i = 0; i < bytes; ++i) {
+         uint8_t byte = 0;
+-        if (byte < tx_bytes) {
+-            memcpy(&byte, tx + i, 1);
++        if (i < tx_bytes) {
++            memcpy(&byte, (const uint8_t *) tx + i, 1);
+         }
+         uint32_t res = ssi_transfer(s->spi, byte);
+-        if (byte < rx_bytes) {
+-            memcpy(rx + i, &res, 1);
++        if (i < rx_bytes) {
++            memcpy((uint8_t *) rx + i, &res, 1);
+         }
+     }
+ }
+@@ -178,6 +178,21 @@
+ 
+ static void esp32s3_spi_perform_transaction(ESP32S3SpiState *s, ESP32S3SpiTransaction *t)
+ {
++    /* The SPI_MEM data buffer is 16 words (64 bytes); a guest-set DLEN of
++     * more than that would read/write past data_reg into the rest of the
++     * device state and beyond (heap corruption). Octal-PSRAM boot code
++     * programs larger DLENs than quad boots ever do, which is how the S3-CAM
++     * (N16R8) boot corrupted the host and segfaulted the UART callback. */
++    if (t->data == s->data_reg) {
++        const uint32_t buf_max = ESP32S3_SPI_BUF_WORDS * sizeof(uint32_t);
++        if (t->tx_bytes > buf_max) {
++            t->tx_bytes = buf_max;
++        }
++        if (t->rx_bytes > buf_max) {
++            t->rx_bytes = buf_max;
++        }
++    }
++
+     if (s->xts_aes != NULL)
+     {
+         ESP32S3XtsAesClass *xts_aes_class = ESP32S3_XTS_AES_GET_CLASS(s->xts_aes);
+--- a/hw/misc/ssi_psram.c
++++ b/hw/misc/ssi_psram.c
+@@ -133,8 +133,11 @@
+ static void psram_write_data(SsiPsramState *s, off_t offset, uint8_t byte)
+ {
+     uint8_t* ptr = (uint8_t*) memory_region_get_ram_ptr(&s->data_mr);
+-    const uint32_t size_bytes = s->size_mbytes * 1024 * 1024;
+-    off_t destination = s->addr + offset;
++    const uint64_t size_bytes = (uint64_t) s->size_mbytes * 1024 * 1024;
++    /* s->addr is a guest-controlled 32-bit value stored in a signed int;
++     * treat it as unsigned and compare in 64 bits so a high-bit address
++     * cannot wrap negative and index before the RAM buffer. */
++    uint64_t destination = (uint32_t) s->addr + (uint64_t) offset;
+     if (destination < size_bytes) {
+         ptr[destination] = byte;
+     }
+@@ -148,8 +151,11 @@
+ static uint8_t psram_read_data(SsiPsramState *s, off_t offset)
+ {
+     uint8_t* ptr = (uint8_t*) memory_region_get_ram_ptr(&s->data_mr);
+-    const uint32_t size_bytes = s->size_mbytes * 1024 * 1024;
+-    off_t destination = s->addr + offset;
++    const uint64_t size_bytes = (uint64_t) s->size_mbytes * 1024 * 1024;
++    /* s->addr is a guest-controlled 32-bit value stored in a signed int;
++     * treat it as unsigned and compare in 64 bits so a high-bit address
++     * cannot wrap negative and index before the RAM buffer. */
++    uint64_t destination = (uint32_t) s->addr + (uint64_t) offset;
+     if (destination < size_bytes) {
+         return ptr[destination];
+     }
+@@ -453,7 +459,12 @@
+         /* If data were written to the cache via the MemoryRegion, we need to
+          * mark the area as dirty since the ESP target's `cache` also uses it. */
+         if (s->state == ST_PROCESSING && psram_is_write_command(s)) {
+-            memory_region_set_dirty(&s->data_mr, s->addr, s->byte_count);
++            const uint64_t size_bytes = (uint64_t) s->size_mbytes * 1024 * 1024;
++            uint64_t start = (uint32_t) s->addr;
++            if (start < size_bytes) {
++                memory_region_set_dirty(&s->data_mr, start,
++                                        MIN((uint64_t) s->byte_count, size_bytes - start));
++            }
+         }
+         s->state = ST_IDLE;
+         s->byte_count = 0;
