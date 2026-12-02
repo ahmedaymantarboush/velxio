@@ -32,6 +32,9 @@ def main() -> int:
     ap.add_argument('--out', default='')
     ap.add_argument('--gpio-count', type=int, default=49)
     ap.add_argument('--machine', default='esp32s3-picsimlab')
+    ap.add_argument('--inject-on-uart', default='',
+                    help='start the injection script when this UART marker appears '
+                         '(script times become relative to the marker, not boot)')
     a = ap.parse_args()
 
     script = json.loads(Path(a.script).read_text()) if a.script else []
@@ -129,8 +132,14 @@ def main() -> int:
     threading.Thread(target=run, daemon=True).start()
 
     def injector():
+        base = t0
+        if a.inject_on_uart:
+            marker = a.inject_on_uart.encode('latin1')
+            while time.monotonic() - t0 < a.seconds and marker not in bytes(uart):
+                time.sleep(0.05)
+            base = time.monotonic()
         for step in sorted(script, key=lambda s: s['t']):
-            dt = step['t'] - (time.monotonic() - t0)
+            dt = base + step['t'] - time.monotonic()
             if dt > 0:
                 time.sleep(dt)
             lib.qemu_picsimlab_set_pin(step['pin'] + 1, step['level'])
