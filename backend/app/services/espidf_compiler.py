@@ -402,7 +402,7 @@ def _cmake_unsafe_name_part(rel_path: Path) -> str | None:
     return None
 
 
-def _idf_version_signature() -> str:
+def _idf_version_signature(idf_root: str = '') -> str:
     """Snapshot of the ESP-IDF + arduino-esp32 toolchain version. Used to
     invalidate persistent build dirs after an upstream submodule bump (the
     cached object files on disk are no longer ABI-compatible).
@@ -432,6 +432,11 @@ def _idf_version_signature() -> str:
     # esp-14.x to esp-16.x), so a different IDF_PATH or compiler dir must bust the cache.
     if os.environ.get('IDF_PATH'):
         parts.append(f"IDF_PATH={os.environ['IDF_PATH']}")
+    # The tree this compile actually selects (VELXIO_IDF_MAJOR can flip it between v5 and v6
+    # while discovery and IDF_PATH stay the same): a build/ configured against the other
+    # major must not be reused.
+    if idf_root:
+        parts.append(f'IDF_ROOT={idf_root}={idf_discovery.idf_version(idf_root) or "unknown"}')
     for exe in ('xtensa-esp-elf-gcc', 'xtensa-esp32s3-elf-gcc', 'riscv32-esp-elf-gcc'):
         found = shutil.which(exe)
         if found:
@@ -1713,6 +1718,7 @@ def _prepare_persistent_project_dir(
     idf_target: str,
     variant_key: str = 'default',
     replica: int = 0,
+    idf_root: str = '',
 ) -> Path:
     """Return a persistent project dir for (idf_target, variant_key), created
     from the template on first use and with the per-compile parts (main/,
@@ -1735,7 +1741,7 @@ def _prepare_persistent_project_dir(
     # files are no longer ABI-compatible).
     with _TARGET_SENTINEL_GUARD:
         sentinel = target_dir / '.idf_version'
-        current_signature = _idf_version_signature()
+        current_signature = _idf_version_signature(idf_root)
         if sentinel.exists() and sentinel.read_text(encoding='utf-8').strip() != current_signature:
             logger.info(f'[espidf] toolchain version changed; wiping {target_dir}')
             shutil.rmtree(target_dir, ignore_errors=True)
@@ -2756,6 +2762,17 @@ class ESPIDFCompiler:
             return self.idf_path
         if arduino_mode:
             return self.idf5_path or self.idf6_path or self.idf_path
+        # VELXIO_IDF_MAJOR=5 / 6 pins the major for pure-IDF builds (the run
+        # script and idf_discovery already honour it; the compiler used to
+        # ignore it and always took v6 when one was installed).
+        pin = os.environ.get('VELXIO_IDF_MAJOR', '').strip()
+        if pin == '5' and self.idf5_path:
+            return self.idf5_path
+        if pin == '6' and self.idf6_path:
+            return self.idf6_path
+        if pin in ('5', '6'):
+            logger.warning(f'[espidf] VELXIO_IDF_MAJOR={pin} but no ESP-IDF v{pin} tree was found; '
+                           f'using the newest installed one instead')
         return self.idf6_path or self.idf5_path or self.idf_path
 
     def _use_idf5(self, idf_target: str, arduino_mode: bool) -> bool:
@@ -7187,9 +7204,10 @@ class ESPIDFCompiler:
             and not pure_idf
         )
         use_idf5 = self._use_idf5(idf_target, arduino_mode)
+        _actual_root = self._idf_root(use_idf5, arduino_mode) if use_idf5 else self.idf_path
         logger.info(
             f'[espidf] mode={"arduino" if arduino_mode else "pure-idf"} '
-            f'idf={"v5 (" + self.idf5_path + ")" if use_idf5 else "v4.4 (" + self.idf_path + ")"}'
+            f'building with ESP-IDF {idf_discovery.idf_version(_actual_root) or "?"} ({_actual_root})'
         )
 
         async def _attempt(
@@ -7283,6 +7301,7 @@ class ESPIDFCompiler:
                         # WebSocket frame on the box stalls behind it.
                         project_dir = await asyncio.to_thread(
                             _prepare_persistent_project_dir, idf_target, eff_hash, replica,
+                            self._idf_root(use_idf5, arduino_mode) if use_idf5 else self.idf_path,
                         )
                         logger.info(f'[espidf] Using persistent build dir: {project_dir}')
                         try:
