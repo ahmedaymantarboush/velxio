@@ -204,6 +204,27 @@ static void phase_touch(void)
     printf("PV_TOUCH done\n");
 }
 
+
+static void phase_uart2(void)
+{
+    printf("PV_UART2 begin tx_gpio=17\n");
+    uart_config_t uc = {
+        .baud_rate = 115200, .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE, .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+    };
+    esp_err_t r = uart_param_config(UART_NUM_2, &uc);
+    esp_err_t r2 = uart_set_pin(UART_NUM_2, 17, -1, -1, -1);
+    esp_err_t r3 = uart_driver_install(UART_NUM_2, 256, 0, 0, NULL, 0);
+    printf("PV_UART2 cfg=%d pin=%d install=%d\n", (int)r, (int)r2, (int)r3);
+    if (r3 == ESP_OK) {
+        const char *msg = "PV_UART2_WIRE_OK\n";
+        int n = uart_write_bytes(UART_NUM_2, msg, strlen(msg));
+        printf("PV_UART2 wrote=%d\n", n);
+    }
+    printf("PV_UART2 done\n");
+}
+
 // WS2812 timing in RMT ticks at 10 MHz: 0 = 400/850 ns, 1 = 800/450 ns.
 static void phase_rmt(void)
 {
@@ -297,6 +318,7 @@ void app_main(void)
     phase_touch();
     phase_rmt();
     phase_uart1();
+    phase_uart2();
     phase_input();
     // SPI master last: the emulated SPI2/GPSPI2 never completes a polling
     // transfer (S3 emits no bytes at all), so a hang here must not block

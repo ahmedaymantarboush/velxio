@@ -1,7 +1,7 @@
 {
     "version":            "1.2",
     "project_name":       "pin_matrix",
-    "project_version":    "qemu-assets-linux-x86_64-676f4b8c-46-g555ad7c8-dirty",
+    "project_version":    "qemu-assets-linux-x86_64-676f4b8c-47-gea8b21b6-dirty",
     "project_path":       "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix",
     "idf_path":           "/tmp/esp-idf-v5",
     "build_dir":          "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3",
