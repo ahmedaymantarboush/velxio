@@ -762,6 +762,11 @@ class EspLibManager:
         with self._instances_lock:
             inst = self._instances.get(client_id)
         if inst and inst.running and inst.process.returncode is None:
+            # Pads that exist: S3 T1..T14, classic T0..T9, none on the C3.
+            bt = str(getattr(inst, 'board_type', '') or '')
+            top = 14 if 's3' in bt else 9 if bt.startswith('esp32') and 'c3' not in bt else -1
+            if not 0 <= pad <= top or (top == 14 and pad == 0):
+                return
             self._write_cmd(inst, {'cmd': 'set_touch', 'pad': int(pad), 'raw': int(raw)})
 
     def set_adc_waveform(self, client_id: str, channel: int, samples_b64: str,

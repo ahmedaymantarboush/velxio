@@ -12,7 +12,7 @@
  * than idle (idle model value 20000), on the classic ESP32 it reads LOWER
  * (idle ~1500). "Release" returns a pad to its idle reading.
  */
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getEsp32Bridge, useSimulatorStore } from '../../store/useSimulatorStore';
 import { toQemuBoardType } from '../../simulation/Esp32Bridge';
 import type { BoardKind } from '../../types/board';
@@ -101,6 +101,7 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
   const touchPads = touchPadsFor(chip);
   const touchMax = chip === 'esp32-s3' ? 100000 : 65535;
   const touchIdleHint = chip === 'esp32-s3' ? 20000 : 1500;
+  const touchMin = chip === 'esp32-s3' ? 0 : 1; // classic: raw 0 means idle in QEMU
   const touchStart = chip === 'esp32-s3' ? 40000 : 500;
 
   const [open, setOpen] = useState(false);
@@ -111,6 +112,15 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const place = usePopoverInView(open, rootRef, popoverRef, boardId);
   const running = useSimulatorStore((s) => s.boards.find((b) => b.id === boardId)?.running ?? false);
+
+  // A run starts from the guest's defaults, so what the panel shows is cleared
+  // when the simulation stops: panel and guest never disagree.
+  useEffect(() => {
+    if (!running) {
+      setAdcState({});
+      setTouchState({});
+    }
+  }, [running]);
 
   const bridge = useCallback(
     () => getEsp32Bridge(boardId) as unknown as InputBridge | undefined,
@@ -123,7 +133,7 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
     bridge()?.setAdc?.(p.channel, v);
   };
   const sendTouch = (t: TouchPad, raw: number) => {
-    const v = Math.max(0, Math.min(touchMax, Math.round(Number.isFinite(raw) ? raw : 0)));
+    const v = Math.max(touchMin, Math.min(touchMax, Math.round(Number.isFinite(raw) ? raw : 0)));
     setTouchState((s) => ({ ...s, [t.pad]: v }));
     bridge()?.setTouch?.(t.pad, v);
   };
@@ -235,7 +245,7 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
             <>
               <div style={{ marginBottom: 6, opacity: 0.7 }}>
                 Raw counter. Idle ~{touchIdleHint}
-                {chip === 'esp32-s3' ? '; touched reads higher.' : '; touched reads lower.'}
+                {chip === 'esp32-s3' ? '; touched reads higher.' : '; touched reads lower. Min 1 (0 means idle).'}
               </div>
               {touchPads.map((t) => {
                 const v = touch[t.pad];
@@ -245,7 +255,7 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
                     <span style={{ width: 88, fontSize: 11 }}>{t.label}</span>
                     <input
                       type="range"
-                      min={0}
+                      min={touchMin}
                       max={touchMax}
                       step={100}
                       value={v ?? touchIdleHint}
@@ -255,7 +265,7 @@ export const Esp32InputInjector: React.FC<Props> = ({ boardId, boardKind }) => {
                     />
                     <input
                       type="number"
-                      min={0}
+                      min={touchMin}
                       max={touchMax}
                       value={v ?? ''}
                       placeholder="idle"

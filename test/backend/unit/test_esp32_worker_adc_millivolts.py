@@ -152,8 +152,11 @@ def test_the_route_hands_a_touch_value_to_the_lib_manager(monkeypatch):
         with client.websocket_connect('/ws/touch') as ws:
             for data in ({'pad': 5, 'raw': 40000}, {'pad': 5, 'raw': 0xFFFFFFFF},
                          {'pad': 99, 'raw': 1}, {'pad': 1, 'raw': -1},
-                         {'pad': 'x', 'raw': 1}, {'pad': 1, 'raw': None}):
-                ws.send_text(json.dumps({'type': 'esp32_touch_set', 'data': data}))
+                         {'pad': 'x', 'raw': 1}, {'pad': 1, 'raw': None},
+                         {'pad': 1, 'raw': float('inf')}, {'pad': 1, 'raw': 1.5},
+                         {'pad': True, 'raw': 1}, {'pad': 1, 'raw': False},
+                         {'pad': 2, 'raw': 7.0}):
+                ws.send_text(json.dumps({'type': 'esp32_touch_set', 'data': data}))  # inf -> Infinity
             ws.send_text(json.dumps({'type': 'esp32_status', 'data': {}}))
             assert json.loads(ws.receive_text())['type'] == 'esp32_status'
-    assert calls == [(5, 40000), (5, 0xFFFFFFFF)]
+    assert calls == [(5, 40000), (5, 0xFFFFFFFF), (2, 7)]

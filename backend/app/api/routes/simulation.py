@@ -41,6 +41,18 @@ async def esp32_capabilities():
     }
 
 
+def _strict_int(v):
+    """An integer from a JSON value, or None. Accepts int and integral finite
+    floats (5.0); rejects bool, str, None, NaN, Infinity and 1.5."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float) and v == v and v not in (float('inf'), float('-inf')) and v.is_integer():
+        return int(v)
+    return None
+
+
 # Per-client count of chip_net edges received from the browser (diagnostics).
 _chip_net_in_counts: dict[str, int] = {}
 logger = logging.getLogger(__name__)
@@ -272,13 +284,13 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
 
             # ── ESP32 touch pad (host-set raw counter, qemu-patches 0008) ──
             elif msg_type == 'esp32_touch_set':
-                # {pad: int, raw: int}; a value that is no number is dropped.
-                try:
-                    pad = int(msg_data['pad'])
-                    raw = int(msg_data['raw'])
-                except (KeyError, TypeError, ValueError):
-                    pad = raw = None
-                if pad is not None and 0 <= pad <= 14 and 0 <= raw <= 0xFFFFFFFF and _use_lib():
+                # {pad: int, raw: int}. Strict: a bool, string, null, NaN/Infinity
+                # (json.loads yields inf, and int(inf) raises OverflowError) or a
+                # non-integer float is dropped; a bad frame never ends the session.
+                pad = _strict_int(msg_data.get('pad'))
+                raw = _strict_int(msg_data.get('raw'))
+                if (pad is not None and raw is not None and 0 <= pad <= 14
+                        and 0 <= raw <= 0xFFFFFFFF and _use_lib()):
                     esp_lib_manager.set_touch(client_id, pad, raw)
 
             # ── ESP32 ADC waveform LUT (periodic sampling for AC sources) ──

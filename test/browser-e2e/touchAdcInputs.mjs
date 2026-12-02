@@ -57,4 +57,11 @@ console.log('T6 31000  :', await last());
 await page.click('[data-testid="touch-release-5"]'); await sleep(1800);
 console.log('T5 release:', await last());
 await page.screenshot({ path: SHOT + '-5-touch-released.png' });
+// Stop: the panel must forget what it injected (guest restarts from defaults)
+const before = await page.$eval('[data-testid="touch-input-6"]', (e) => e.value);
+await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^Stop\b/i.test((x.getAttribute('title') || '').trim())); if (b) b.click(); });
+await sleep(2500);
+const after = await page.$eval('[data-testid="touch-input-6"]', (e) => e.value);
+console.log('PANEL touch6 before stop:', JSON.stringify(before), ' after stop:', JSON.stringify(after));
+await page.screenshot({ path: SHOT + '-6-after-stop.png' });
 await browser.close();
