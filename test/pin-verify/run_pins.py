@@ -11,6 +11,10 @@ Usage:
   python3 run_pins.py FLASH.BIN SECONDS [--script script.json] [--rom-dir DIR] [--out result.json]
 
 script.json: [{"t": 1.0, "pin": 9, "level": 0}, ...]  # seconds after boot
+             An entry {"t": 0.1, "apin": 3, "value": 2048} instead injects an
+             analog code (0..4095 on the 0-3300 mV scale) for an ADC channel
+             through qemu_picsimlab_set_apin. Channel numbering: classic
+             ESP32 = ADC1 0..7 then ADC2 8..17; S3 = ADC1 0..9 then ADC2 10..19.
 The JSON result is compared by compare.py against an expectations file; both
 sides keep raw evidence so the final table can say works / partial / not
 emulated per pin and per peripheral, with numbers, not impressions.
@@ -142,7 +146,10 @@ def main() -> int:
             dt = base + step['t'] - time.monotonic()
             if dt > 0:
                 time.sleep(dt)
-            lib.qemu_picsimlab_set_pin(step['pin'] + 1, step['level'])
+            if 'apin' in step:
+                lib.qemu_picsimlab_set_apin(int(step['apin']), int(step['value']))
+            else:
+                lib.qemu_picsimlab_set_pin(step['pin'] + 1, step['level'])
 
     threading.Thread(target=injector, daemon=True).start()
 

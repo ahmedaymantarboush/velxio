@@ -110,3 +110,46 @@ instantly (the interrupt does not wait for the waveform), so the waveform lags t
 the transfer; no clock stretching and no arbitration; the SDA level during an ACK is what the
 modelled slave answered (low = ACK), not a wired-AND of a real bus. Measured: 100 kHz driver
 setting gives 100.2 kHz on SCL, address byte 0x78 (0x3C write).
+
+## Input pull-up / pull-down reads
+
+`0007-esp32-input-pull-reads.patch` (top-level, applied after `0006-esp32s3-gpspi-trans-done-irq.patch`): GPIO_IN reads on the
+picsimlab machines now apply the configured internal pull when nothing drives the
+pad. Before this, `gpio_get_level()` on a floating `INPUT_PULLUP` pin read 0
+(measured: GPIO15 on both chips, pin_matrix PULLS phase). The GPIO device
+(hw/gpio/esp32_gpio.c, shared by both chips) tracks host-driven pads
+(`qemu_picsimlab_set_pin`) and output-enabled pads — both keep their real level;
+every other pad reads 1 with a pull-up and 0 with a pull-down. Where the pull
+configuration comes from is per machine, through a hook the machine installs:
+
+- classic `esp32-picsimlab`: RTC-capable pads from the RTC_IO backing store
+  (RUE bit 27 / RDE bit 28; X32P bits 22/23), because IDF routes those pulls
+  through RTC_IO (measured `RTC_IO_TOUCH_PAD3 = 0x8000000` for
+  `gpio_pullup_en(15)`); all other pads from IO_MUX FUN_WPU/FUN_WPD (bits 8/7).
+- `esp32s3-picsimlab`: all pads from the S3 IO_MUX per-GPIO storage (bits 8/7).
+
+Limits: a pad the host has driven stays "driven" (there is no release call), so a
+later pull no longer changes its read; on the S3, pulls set only through the
+rtc_gpio_* API (RTC_IO_TOUCH_PADn regs, not modelled) do not apply — the
+gpio_config() path does; open-drain interaction is not modelled; plain (non
+picsimlab) machines see no behaviour change.
+
+The same patch fixes two host-injection bugs found while verifying the pulls:
+
+- `qemu_picsimlab_set_pin()` now runs under the BQL. It is called from the
+  simulator's host thread, and with GPIO interrupts armed it used to abort
+  QEMU (`tcg_handle_interrupt: assertion failed: (bql_locked())`), killing
+  any run that injected a pin edge (same pattern as the existing
+  esp32s3_picsimlab_uart_receive path).
+- Edge detection on a pulled pad now starts from the pulled level. Before,
+  the latch sat at 0 while a pulled-up pad read 1, so the first host-driven
+  edge opposite the pull was silently dropped (measured: pin_matrix INPUT
+  phase saw isr_count=1 for expect=2; after the fix isr_count=2).
+
+ADC note (no patch needed): host-injected analog already works on both chips
+through `qemu_picsimlab_set_apin` / `qemu_picsimlab_set_apin_waveform` (exported
+by the pinned prebuilt lib). The classic SENS device and the S3 RTC-SENS stub
+both convert the injected 0-3300 mV code through the IDF v5.5.4 calibration
+curves (esp_adc_cal.c). A pin_matrix run with per-channel injections matched the
+curve's expected raws within +/-1 code on every channel (see
+esp32s3-pin-fixtures/README.md). Channels with nothing injected read 0.
