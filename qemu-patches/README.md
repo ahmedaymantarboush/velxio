@@ -110,3 +110,22 @@ instantly (the interrupt does not wait for the waveform), so the waveform lags t
 the transfer; no clock stretching and no arbitration; the SDA level during an ACK is what the
 modelled slave answered (low = ACK), not a wired-AND of a real bus. Measured: 100 kHz driver
 setting gives 100.2 kHz on SCL, address byte 0x78 (0x3C write).
+
+## 0006-esp32s3-gpspi-trans-done-irq.patch
+
+ESP32-S3 GPSPI2 (IDF `spi_master`) never completed a transaction. Three causes, all fixed here:
+
+1. `esp32s3_gpspi.c` had the interrupt registers at the wrong offsets. Per IDF v5.5.4
+   `spi_struct.h`: DMA_INT_ENA 0x34, DMA_INT_CLR 0x38, DMA_INT_RAW 0x3C, DMA_INT_ST 0x40,
+   DMA_INT_SET 0x44, TRANS_DONE = bit 12. The model returned 0 for RAW, so
+   `spi_ll_usr_is_done()` was never true. It now sets TRANS_DONE when a transaction ends and
+   drives a level IRQ from `RAW & ENA`.
+2. GPSPI2's IRQ was not connected. It now goes to `ETS_SPI2_INTR_SOURCE` (21).
+3. `esp32s3_intc.c` lost level interrupts raised while their source was disabled
+   (`esp_intr_disable` parks the source on the "unmapped" line, and the later map write did not
+   re-evaluate the pending level). It now remembers each source's level and re-routes it when
+   the map entry changes. The IDF SPI driver kicks its ISR through INT_SET while the interrupt
+   is disabled, so this was the reason `spi_device_transmit()` hung forever.
+
+Limits: CPU-buffer (non-DMA) transfers up to 64 bytes only; no GDMA mode, no command/address/
+dummy phases on the wire, no real MISO (reads 0xFF), SPI3 (HSPI) is not instantiated.

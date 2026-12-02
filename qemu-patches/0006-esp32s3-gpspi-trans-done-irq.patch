@@ -1,0 +1,170 @@
+diff -ruN a/hw/ssi/esp32s3_gpspi.c b/hw/ssi/esp32s3_gpspi.c
+--- a/hw/ssi/esp32s3_gpspi.c	2026-12-02 06:46:07.674948367 +0200
++++ b/hw/ssi/esp32s3_gpspi.c	2026-12-02 06:46:07.677815197 +0200
+@@ -46,8 +46,12 @@
+ REG32(S3SPI_MISC,  0x20)
+     FIELD(S3SPI_MISC, CS0_DIS, 0, 1)
+ REG32(S3SPI_DMA_CONF, 0x30)
+-REG32(S3SPI_DMA_INT_RAW, 0x38)
++REG32(S3SPI_DMA_INT_ENA, 0x34)
++REG32(S3SPI_DMA_INT_CLR, 0x38)
++REG32(S3SPI_DMA_INT_RAW, 0x3C)
+ REG32(S3SPI_DMA_INT_ST,  0x40)
++REG32(S3SPI_DMA_INT_SET, 0x44)
++#define S3SPI_INT_TRANS_DONE  (1u << 12)    /* spi_dma_int_*.trans_done (IDF v5.5 spi_struct.h) */
+ REG32(S3SPI_W0,   0x98)
+ REG32(S3SPI_W15,  0xD4)
+ 
+@@ -68,6 +72,8 @@
+     uint32_t ms_dlen_reg;
+     uint32_t misc_reg;
+     uint32_t dma_conf_reg;
++    uint32_t int_ena;
++    uint32_t int_raw;
+     uint32_t data_reg[ESP32S3_GPSPI_BUF_WORDS];
+ } Esp32s3GpspiState;
+ 
+@@ -105,6 +111,12 @@
+     }
+ }
+ 
++static void esp32s3_gpspi_update_irq(Esp32s3GpspiState *s)
++{
++    /* Level interrupt, as ETS_SPI2_INTR_SOURCE is a level source. */
++    qemu_set_irq(s->irq, (s->int_raw & s->int_ena) != 0);
++}
++
+ static void esp32s3_gpspi_cs_set(Esp32s3GpspiState *s, int level)
+ {
+     /* CS0 active unless disabled; drive it through the GPIO-matrix path so the
+@@ -147,10 +159,11 @@
+         memcpy(s->data_reg, buf, nbytes);
+     }
+ 
+-    /* USR is self-clearing; signal transaction done. */
+-    if (s->irq) {
+-        qemu_irq_pulse(s->irq);
+-    }
++    /* USR is self-clearing; the hardware sets SPI_TRANS_DONE in INT_RAW when
++     * the transaction ends. IDF polls it (spi_ll_usr_is_done) and the ISR path
++     * of spi_device_transmit waits for the level interrupt it raises. */
++    s->int_raw |= S3SPI_INT_TRANS_DONE;
++    esp32s3_gpspi_update_irq(s);
+ }
+ 
+ static uint64_t esp32s3_gpspi_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -169,9 +182,9 @@
+     case A_S3SPI_MS_DLEN:  return s->ms_dlen_reg;
+     case A_S3SPI_MISC:     return s->misc_reg;
+     case A_S3SPI_DMA_CONF: return s->dma_conf_reg;
+-    case A_S3SPI_DMA_INT_RAW:
+-    case A_S3SPI_DMA_INT_ST:
+-        return 0;
++    case A_S3SPI_DMA_INT_ENA: return s->int_ena;
++    case A_S3SPI_DMA_INT_RAW: return s->int_raw;
++    case A_S3SPI_DMA_INT_ST:  return s->int_raw & s->int_ena;
+     default:
+         return 0;
+     }
+@@ -194,6 +207,18 @@
+     case A_S3SPI_MS_DLEN:  s->ms_dlen_reg = value; break;
+     case A_S3SPI_MISC:     s->misc_reg = value; break;
+     case A_S3SPI_DMA_CONF: s->dma_conf_reg = value; break;
++    case A_S3SPI_DMA_INT_ENA:
++        s->int_ena = value;
++        esp32s3_gpspi_update_irq(s);
++        break;
++    case A_S3SPI_DMA_INT_CLR:
++        s->int_raw &= ~(uint32_t) value;
++        esp32s3_gpspi_update_irq(s);
++        break;
++    case A_S3SPI_DMA_INT_SET:
++        s->int_raw |= (uint32_t) value;
++        esp32s3_gpspi_update_irq(s);
++        break;
+     case A_S3SPI_CMD:      esp32s3_gpspi_do_command(s, value); break;
+     default:
+         break;
+diff -ruN a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+--- a/hw/xtensa/esp32s3.c	2026-12-02 06:46:07.675657508 +0200
++++ b/hw/xtensa/esp32s3.c	2026-12-02 06:46:07.678602739 +0200
+@@ -1320,6 +1320,8 @@
+         DeviceState *gpspi = qdev_new(TYPE_ESP32S3_GPSPI);
+         sysbus_realize_and_unref(SYS_BUS_DEVICE(gpspi), &error_fatal);
+         sysbus_mmio_map_overlap(SYS_BUS_DEVICE(gpspi), 0, DR_REG_SPI2_BASE, 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(gpspi), 0,
++            qdev_get_gpio_in(DEVICE(&ss->intmatrix), ETS_SPI2_INTR_SOURCE));
+         SSIBus *gpspi_bus = (SSIBus *) qdev_get_child_bus(gpspi, "spi");
+         ssi_create_peripheral(gpspi_bus, "picsimlab_spi");
+     }
+diff -ruN a/hw/xtensa/esp32s3_intc.c b/hw/xtensa/esp32s3_intc.c
+--- a/hw/xtensa/esp32s3_intc.c	2026-12-02 06:46:07.676338392 +0200
++++ b/hw/xtensa/esp32s3_intc.c	2026-12-02 06:46:07.678656842 +0200
+@@ -26,9 +26,25 @@
+ 
+ #define IRQ_MAP(cpu, input) s->irq_map[cpu][input]
+ 
++/* Drive the CPU interrupt line that the xtensa core exposes as `out_index`. */
++static void esp32s3_intmatrix_drive(Esp32s3IntMatrixState *s, int cpu,
++                                    int out_index, int level)
++{
++    if (s->outputs[cpu] == NULL) {
++        return;
++    }
++    for (int int_index = 0; int_index < s->cpu[cpu]->env.config->nextint; ++int_index) {
++        if (s->cpu[cpu]->env.config->extint[int_index] == out_index) {
++            qemu_set_irq(s->outputs[cpu][int_index], level);
++            break;
++        }
++    }
++}
++
+ static void esp32s3_intmatrix_irq_handler(void *opaque, int n, int level)
+ {
+     Esp32s3IntMatrixState *s = ESP32S3_INTMATRIX(opaque);
++    s->in_level[n] = !!level;
+     for (int i = 0; i < ESP32S3_CPU_COUNT; ++i) {
+         if (s->outputs[i] == NULL) {
+             continue;
+@@ -72,7 +88,22 @@
+     Esp32s3IntMatrixState *s = ESP32S3_INTMATRIX(opaque);
+     uint8_t* map_entry = get_map_entry(s, addr);
+     if (map_entry != NULL) {
++        uint8_t old_map = *map_entry;
+         *map_entry = value & 0x1f;
++        /* A level source that is already asserted when its routing changes
++         * (esp_intr_disable parks it on the "unmapped" value, esp_intr_enable
++         * maps it again) must follow the new route: real hardware keeps the
++         * level and the interrupt fires as soon as the source is enabled. */
++        int src = (addr / sizeof(uint32_t)) % ESP32S3_INT_MATRIX_INPUTS;
++        int cpu = (addr / sizeof(uint32_t)) / ESP32S3_INT_MATRIX_INPUTS;
++        if (cpu < ESP32S3_CPU_COUNT && s->in_level[src] && old_map != *map_entry) {
++            if (old_map != INTMATRIX_UNINT_VALUE) {
++                esp32s3_intmatrix_drive(s, cpu, old_map, 0);
++            }
++            if (*map_entry != INTMATRIX_UNINT_VALUE) {
++                esp32s3_intmatrix_drive(s, cpu, *map_entry, 1);
++            }
++        }
+     }
+ }
+ 
+@@ -86,6 +117,7 @@
+ {
+     Esp32s3IntMatrixState *s = ESP32S3_INTMATRIX(obj);
+     memset(s->irq_map, INTMATRIX_UNINT_VALUE, sizeof(s->irq_map));
++    memset(s->in_level, 0, sizeof(s->in_level));
+     for (int i = 0; i < ESP32S3_CPU_COUNT; ++i) {
+         if (s->outputs[i] == NULL) {
+             continue;
+diff -ruN a/include/hw/xtensa/esp32s3_intc.h b/include/hw/xtensa/esp32s3_intc.h
+--- a/include/hw/xtensa/esp32s3_intc.h	2026-12-02 06:46:07.677098038 +0200
++++ b/include/hw/xtensa/esp32s3_intc.h	2026-12-02 06:46:07.679314086 +0200
+@@ -142,6 +142,7 @@
+     MemoryRegion iomem;
+     qemu_irq *outputs[ESP32S3_CPU_COUNT];
+     uint8_t irq_map[ESP32S3_CPU_COUNT][ESP32S3_INT_MATRIX_INPUTS];
++    uint8_t in_level[ESP32S3_INT_MATRIX_INPUTS];   /* last level seen per source */
+ 
+     /* properties */
+     XtensaCPU *cpu[ESP32S3_CPU_COUNT];
