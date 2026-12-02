@@ -219,7 +219,7 @@ set(CMAKE_MAKEFILE_DEPENDS
   "/tmp/esp-idf-v5/tools/kconfig_new/confgen.py"
   "/tmp/esp-idf-v5/tools/kconfig_new/config.env.in"
   "/tmp/velxio/.git/HEAD"
-  "/tmp/velxio/.git/refs/heads/develop-int"
+  "/tmp/velxio/.git/logs/refs/heads/develop-int"
   "../CMakeLists.txt"
   "CMakeFiles/3.22.1/CMakeASMCompiler.cmake"
   "CMakeFiles/3.22.1/CMakeCCompiler.cmake"

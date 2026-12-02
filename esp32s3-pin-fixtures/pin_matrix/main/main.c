@@ -296,9 +296,12 @@ void app_main(void)
     phase_adc();
     phase_touch();
     phase_rmt();
-    phase_spi();
     phase_uart1();
-    phase_input();      // last: waits for host injection
+    phase_input();
+    // SPI master last: the emulated SPI2/GPSPI2 never completes a polling
+    // transfer (S3 emits no bytes at all), so a hang here must not block
+    // the UART1/INPUT phases.
+    phase_spi();
     printf("PV_END pin_matrix\n");
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(1000));
