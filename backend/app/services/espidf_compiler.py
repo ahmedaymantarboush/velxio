@@ -2752,11 +2752,13 @@ class ESPIDFCompiler:
     def _idf_root(self, use_idf5: bool, arduino_mode: bool = False) -> str:
         """The ESP-IDF tree a compile builds against.
 
-        Modern builds (``use_idf5``, i.e. anything v5+) resolve to the newest
-        installed major — v6 when present, else v5 — except Arduino-as-
-        component builds, whose arduino-esp32 3.x core is built for IDF 5.x
-        and would refuse to configure against v6. Legacy builds keep the
-        pinned v4 tree in ``idf_path``.
+        Modern builds (``use_idf5``, i.e. anything v5+) resolve to v5 when it
+        is installed, else v6. v5 is the major the QEMU machine is verified
+        against (blink, camera, PSRAM boards); a v6 image on the same machine
+        boots to the MSPI timing warning and then goes silent. VELXIO_IDF_MAJOR=6
+        opts into v6. Arduino-as-component builds always use v5 (arduino-esp32
+        3.x refuses to configure against v6). Legacy builds keep the pinned v4
+        tree in ``idf_path``.
         """
         if not use_idf5:
             return self.idf_path
@@ -2773,7 +2775,16 @@ class ESPIDFCompiler:
         if pin in ('5', '6'):
             logger.warning(f'[espidf] VELXIO_IDF_MAJOR={pin} but no ESP-IDF v{pin} tree was found; '
                            f'using the newest installed one instead')
-        return self.idf6_path or self.idf5_path or self.idf_path
+        if self.idf5_path:
+            return self.idf5_path
+        if self.idf6_path:
+            logger.warning(
+                '[espidf] only ESP-IDF v6 is installed. The QEMU machine is verified against '
+                'v5.x: a v6 image may boot and then stay silent. Install ESP-IDF v5.5.x for '
+                'reliable simulation.'
+            )
+            return self.idf6_path
+        return self.idf_path
 
     def _use_idf5(self, idf_target: str, arduino_mode: bool) -> bool:
         """Decide which IDF major this compile builds against.
