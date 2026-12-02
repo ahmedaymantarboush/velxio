@@ -755,6 +755,15 @@ class EspLibManager:
         if inst and inst.running and inst.process.returncode is None:
             self._write_cmd(inst, {'cmd': 'set_adc_raw', 'channel': channel, 'raw': raw})
 
+    def set_touch(self, client_id: str, pad: int, raw: int) -> None:
+        """Set a touch pad's raw counter (S3 pads T1..T14, classic T0..T9).
+        The idle value (S3 0xffffffff, classic 0) returns the pad to its
+        default reading."""
+        with self._instances_lock:
+            inst = self._instances.get(client_id)
+        if inst and inst.running and inst.process.returncode is None:
+            self._write_cmd(inst, {'cmd': 'set_touch', 'pad': int(pad), 'raw': int(raw)})
+
     def set_adc_waveform(self, client_id: str, channel: int, samples_b64: str,
                          period_ns: int) -> None:
         """

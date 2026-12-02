@@ -12,6 +12,7 @@ stdin  line 2+: JSON commands
                {"cmd": "set_pin",          "pin": N,       "value": V}
                {"cmd": "set_adc",          "channel": N,   "millivolts": V}
                {"cmd": "set_adc_raw",      "channel": N,   "raw": V}
+               {"cmd": "set_touch",        "pad": N,       "raw": V}
                {"cmd": "set_adc_waveform", "channel": N,   "samples_u12_b64": "<base64-LE-uint16>", "period_ns": P}
                {"cmd": "uart_send",        "uart": N,      "data": "<base64>"}
                {"cmd": "set_i2c_response", "addr": N,      "response": V}
@@ -3725,7 +3726,9 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 if _lock_iothread:
                     _lock_iothread(b'esp32_worker.py:set_touch', 0)
                 try:
-                    lib.qemu_picsimlab_set_touch(int(cmd['pad']), int(cmd['raw']))
+                    lib.qemu_picsimlab_set_touch(
+                        ctypes.c_int(int(cmd['pad'])),
+                        ctypes.c_uint32(int(cmd['raw']) & 0xFFFFFFFF))
                 finally:
                     if _unlock_iothread:
                         _unlock_iothread()

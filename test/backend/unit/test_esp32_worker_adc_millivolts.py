@@ -128,3 +128,32 @@ def test_a_millivolt_value_that_is_no_number_is_dropped_not_raised():
     assert adc_millivolts('1650') == 1650.0
     for bad in (None, 'x', float('nan'), float('inf'), [], {}):
         assert adc_millivolts(bad) is None
+
+
+def test_the_route_hands_a_touch_value_to_the_lib_manager(monkeypatch):
+    """`esp32_touch_set` from the Inputs panel reaches the lib manager; a pad
+    or counter out of range, or no number, is dropped."""
+    pytest.importorskip('fastapi')
+    import json
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.api.routes import simulation
+
+    calls: list[tuple[int, int]] = []
+    monkeypatch.setattr(simulation.esp_lib_manager, 'is_available', lambda: True)
+    monkeypatch.setattr(simulation.esp_lib_manager, 'set_touch',
+                        lambda _cid, pad, raw: calls.append((pad, raw)), raising=False)
+    monkeypatch.setattr(simulation.esp_lib_manager, 'get_status', lambda _cid: {'ok': True})
+    app = FastAPI()
+    app.include_router(simulation.router)
+    with TestClient(app) as client:
+        with client.websocket_connect('/ws/touch') as ws:
+            for data in ({'pad': 5, 'raw': 40000}, {'pad': 5, 'raw': 0xFFFFFFFF},
+                         {'pad': 99, 'raw': 1}, {'pad': 1, 'raw': -1},
+                         {'pad': 'x', 'raw': 1}, {'pad': 1, 'raw': None}):
+                ws.send_text(json.dumps({'type': 'esp32_touch_set', 'data': data}))
+            ws.send_text(json.dumps({'type': 'esp32_status', 'data': {}}))
+            assert json.loads(ws.receive_text())['type'] == 'esp32_status'
+    assert calls == [(5, 40000), (5, 0xFFFFFFFF)]

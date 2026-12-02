@@ -270,6 +270,17 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                             client_id, channel, int(msg_data['raw'])
                         )
 
+            # ── ESP32 touch pad (host-set raw counter, qemu-patches 0008) ──
+            elif msg_type == 'esp32_touch_set':
+                # {pad: int, raw: int}; a value that is no number is dropped.
+                try:
+                    pad = int(msg_data['pad'])
+                    raw = int(msg_data['raw'])
+                except (KeyError, TypeError, ValueError):
+                    pad = raw = None
+                if pad is not None and 0 <= pad <= 14 and 0 <= raw <= 0xFFFFFFFF and _use_lib():
+                    esp_lib_manager.set_touch(client_id, pad, raw)
+
             # ── ESP32 ADC waveform LUT (periodic sampling for AC sources) ──
             # Frontend pushes a 12-bit sample array + period; QEMU interpolates
             # on every MMIO read using its virtual clock. This matches the

@@ -12,6 +12,7 @@
  *     { type: 'esp32_serial_input', data: { bytes: number[], uart?: number } }
  *     { type: 'esp32_gpio_in',      data: { pin: number, state: 0 | 1 } }
  *     { type: 'esp32_adc_set',      data: { channel: number, millivolts: number } }
+ *     { type: 'esp32_touch_set',    data: { pad: number, raw: number } }
  *     { type: 'esp32_i2c_response', data: { addr: number, response: number } }
  *     { type: 'esp32_bus_map',       data: { spi?: BusMapEntry[], i2c?: I2cMapEntry[],
  *                                          uart?: UartMapEntry[], pulls?: PullEntry[] } }
@@ -1028,6 +1029,21 @@ export class Esp32Bridge {
       type: 'esp32_adc_set',
       data: { channel: this.workerAdcSlot(channel), millivolts },
     });
+  }
+
+  /**
+   * Set a touch pad's raw counter (qemu-patches 0008). S3 pads are T1..T14
+   * (GPIO1..14), 22-bit counter, idle = 0xffffffff; classic pads T0..T9,
+   * 16-bit counter, idle = 0. Touched reads higher than idle on the S3 and
+   * lower on the classic part, as on the silicon.
+   */
+  setTouch(pad: number, raw: number): void {
+    this._send({ type: 'esp32_touch_set', data: { pad, raw } });
+  }
+
+  /** Return a touch pad to its default (idle) reading. */
+  releaseTouch(pad: number): void {
+    this.setTouch(pad, toQemuBoardType(this.boardKind) === 'esp32-s3' ? 0xffffffff : 0);
   }
 
   /**

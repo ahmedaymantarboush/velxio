@@ -27,6 +27,7 @@ import type { BoardInstance } from '../../types/board';
 import { CameraToggle } from './CameraToggle';
 import { MicrophoneToggle } from './MicrophoneToggle';
 import { BoardSensorControls } from './BoardSensorControls';
+import { Esp32InputInjector, supportsInputInjection } from './Esp32InputInjector';
 import './BoardDock.css';
 
 interface BoardDockProps {
@@ -124,6 +125,9 @@ export const BoardDock: React.FC<BoardDockProps> = ({
         <span data-velxio-slot="board-dock" data-board-id={board.id} className="board-dock-slot" />
         {camera && <CameraToggle boardId={board.id} maxFrameBytes={camera.maxFrameBytes} />}
         {mic && <MicrophoneToggle boardId={board.id} />}
+        {supportsInputInjection(board.boardKind) && (
+          <Esp32InputInjector boardId={board.id} boardKind={board.boardKind} />
+        )}
         {(imu || battery) && (
           <BoardSensorControls boardId={board.id} showImu={imu} showBattery={battery} />
         )}
