@@ -8,24 +8,24 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/tmp/esp-idf-v5/components/xtensa/eri.c" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/eri.c.obj" "gcc" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/eri.c.obj.d"
-  "/tmp/esp-idf-v5/components/xtensa/xt_trax.c" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/xt_trax.c.obj" "gcc" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/xt_trax.c.obj.d"
+  "/home/sandbox/work/idfsrc/components/xtensa/eri.c" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/eri.c.obj" "gcc" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/eri.c.obj.d"
+  "/home/sandbox/work/idfsrc/components/xtensa/xt_trax.c" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/xt_trax.c.obj" "gcc" "esp-idf/xtensa/CMakeFiles/__idf_xtensa.dir/xt_trax.c.obj.d"
   )
 
 # Targets to which this target links.
 set(CMAKE_TARGET_LINKED_INFO_FILES
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/log/CMakeFiles/__idf_log.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_rom/CMakeFiles/__idf_esp_rom.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_common/CMakeFiles/__idf_esp_common.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_hw_support/CMakeFiles/__idf_esp_hw_support.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/hal/CMakeFiles/__idf_hal.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/soc/CMakeFiles/__idf_soc.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/efuse/CMakeFiles/__idf_efuse.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/bootloader_support/CMakeFiles/__idf_bootloader_support.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/spi_flash/CMakeFiles/__idf_spi_flash.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_system/CMakeFiles/__idf_esp_system.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/micro-ecc/CMakeFiles/__idf_micro-ecc.dir/DependInfo.cmake"
-  "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_bootloader_format/CMakeFiles/__idf_esp_bootloader_format.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/log/CMakeFiles/__idf_log.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_rom/CMakeFiles/__idf_esp_rom.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_common/CMakeFiles/__idf_esp_common.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_hw_support/CMakeFiles/__idf_esp_hw_support.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/hal/CMakeFiles/__idf_hal.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/soc/CMakeFiles/__idf_soc.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/efuse/CMakeFiles/__idf_efuse.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/bootloader_support/CMakeFiles/__idf_bootloader_support.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/spi_flash/CMakeFiles/__idf_spi_flash.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_system/CMakeFiles/__idf_esp_system.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/micro-ecc/CMakeFiles/__idf_micro-ecc.dir/DependInfo.cmake"
+  "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/esp-idf/esp_bootloader_format/CMakeFiles/__idf_esp_bootloader_format.dir/DependInfo.cmake"
   )
 
 # Fortran module output directory.

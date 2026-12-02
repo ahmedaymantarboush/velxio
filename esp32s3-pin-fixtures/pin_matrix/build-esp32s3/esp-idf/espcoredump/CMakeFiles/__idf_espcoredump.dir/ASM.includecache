@@ -6,7 +6,7 @@
 
 #IncludeRegexTransform: 
 
-/tmp/esp-idf-v5/components/espcoredump/src/port/xtensa/core_dump_stack_switch.S
+/home/sandbox/work/idfsrc/components/espcoredump/src/port/xtensa/core_dump_stack_switch.S
 xtensa/coreasm.h
 -
 xtensa/corebits.h
@@ -14,25 +14,25 @@ xtensa/corebits.h
 xtensa/xtruntime.h
 -
 xt_asm_utils.h
-/tmp/esp-idf-v5/components/espcoredump/src/port/xtensa/xt_asm_utils.h
+/home/sandbox/work/idfsrc/components/espcoredump/src/port/xtensa/xt_asm_utils.h
 xt_instr_macros.h
-/tmp/esp-idf-v5/components/espcoredump/src/port/xtensa/xt_instr_macros.h
+/home/sandbox/work/idfsrc/components/espcoredump/src/port/xtensa/xt_instr_macros.h
 sdkconfig.h
-/tmp/esp-idf-v5/components/espcoredump/src/port/xtensa/sdkconfig.h
+/home/sandbox/work/idfsrc/components/espcoredump/src/port/xtensa/sdkconfig.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/core-isa.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/core-isa.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/core-matmap.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/core-matmap.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/core.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/core.h
 xtensa/hal.h
 -
 xtensa/xtensa-versions.h
 -
 ../hal.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/hal.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/hal.h
 ../xtensa-versions.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/xtensa-versions.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/xtensa-versions.h
 xtensa/config/core-isa.h
 -
 xtensa/config/core-matmap.h
@@ -40,33 +40,33 @@ xtensa/config/core-matmap.h
 xtensa/config/tie.h
 -
 core-isa.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/core-isa.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/core-isa.h
 core-matmap.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/core-matmap.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/core-matmap.h
 tie.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/tie.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/tie.h
 xtensa/config/tie-asm.h
 -
 tie-asm.h
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/tie-asm.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/tie-asm.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/specreg.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/specreg.h
 xtensa/corebits.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/system.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/system.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/tie-asm.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/tie-asm.h
 
-/tmp/esp-idf-v5/components/xtensa/esp32s3/include/xtensa/config/tie.h
+/home/sandbox/work/idfsrc/components/xtensa/esp32s3/include/xtensa/config/tie.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xt_asm_utils.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xt_asm_utils.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xt_instr_macros.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xt_instr_macros.h
 xtensa/xtruntime.h
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/xtruntime.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/xtruntime.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/coreasm.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/coreasm.h
 xtensa/config/core.h
 -
 xtensa/config/specreg.h
@@ -74,17 +74,17 @@ xtensa/config/specreg.h
 xtensa/config/system.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/corebits.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/corebits.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/hal.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/hal.h
 stdint.h
 -
 stddef.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/xtensa-versions.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/xtensa-versions.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/xtruntime-core-state.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/xtruntime-core-state.h
 xtensa/xtruntime-frames.h
 -
 xtensa/config/core.h
@@ -94,11 +94,11 @@ xtensa/config/tie.h
 xtensa/idma.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/xtruntime-frames.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/xtruntime-frames.h
 xtensa/config/core.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/xtruntime.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/xtruntime.h
 xtensa/config/core.h
 -
 xtensa/config/specreg.h

@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -132,14 +132,14 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/touch_element//CMakeFiles/progress.marks
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/touch_element//CMakeFiles/progress.marks
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/clean
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/clean
 .PHONY : clean
 
 # The main clean target
@@ -148,22 +148,22 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
 esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/rule:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/rule
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/rule
 .PHONY : esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/rule
 
 # Convenience name for target.
@@ -172,7 +172,7 @@ __idf_touch_element: esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/ru
 
 # fast build rule for target.
 __idf_touch_element/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build
 .PHONY : __idf_touch_element/fast
 
 touch_button.obj: touch_button.c.obj
@@ -180,7 +180,7 @@ touch_button.obj: touch_button.c.obj
 
 # target to build an object file
 touch_button.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.obj
 .PHONY : touch_button.c.obj
 
 touch_button.i: touch_button.c.i
@@ -188,7 +188,7 @@ touch_button.i: touch_button.c.i
 
 # target to preprocess a source file
 touch_button.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.i
 .PHONY : touch_button.c.i
 
 touch_button.s: touch_button.c.s
@@ -196,7 +196,7 @@ touch_button.s: touch_button.c.s
 
 # target to generate assembly for a file
 touch_button.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_button.c.s
 .PHONY : touch_button.c.s
 
 touch_element.obj: touch_element.c.obj
@@ -204,7 +204,7 @@ touch_element.obj: touch_element.c.obj
 
 # target to build an object file
 touch_element.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.obj
 .PHONY : touch_element.c.obj
 
 touch_element.i: touch_element.c.i
@@ -212,7 +212,7 @@ touch_element.i: touch_element.c.i
 
 # target to preprocess a source file
 touch_element.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.i
 .PHONY : touch_element.c.i
 
 touch_element.s: touch_element.c.s
@@ -220,7 +220,7 @@ touch_element.s: touch_element.c.s
 
 # target to generate assembly for a file
 touch_element.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_element.c.s
 .PHONY : touch_element.c.s
 
 touch_matrix.obj: touch_matrix.c.obj
@@ -228,7 +228,7 @@ touch_matrix.obj: touch_matrix.c.obj
 
 # target to build an object file
 touch_matrix.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.obj
 .PHONY : touch_matrix.c.obj
 
 touch_matrix.i: touch_matrix.c.i
@@ -236,7 +236,7 @@ touch_matrix.i: touch_matrix.c.i
 
 # target to preprocess a source file
 touch_matrix.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.i
 .PHONY : touch_matrix.c.i
 
 touch_matrix.s: touch_matrix.c.s
@@ -244,7 +244,7 @@ touch_matrix.s: touch_matrix.c.s
 
 # target to generate assembly for a file
 touch_matrix.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_matrix.c.s
 .PHONY : touch_matrix.c.s
 
 touch_slider.obj: touch_slider.c.obj
@@ -252,7 +252,7 @@ touch_slider.obj: touch_slider.c.obj
 
 # target to build an object file
 touch_slider.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.obj
 .PHONY : touch_slider.c.obj
 
 touch_slider.i: touch_slider.c.i
@@ -260,7 +260,7 @@ touch_slider.i: touch_slider.c.i
 
 # target to preprocess a source file
 touch_slider.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.i
 .PHONY : touch_slider.c.i
 
 touch_slider.s: touch_slider.c.s
@@ -268,7 +268,7 @@ touch_slider.s: touch_slider.c.s
 
 # target to generate assembly for a file
 touch_slider.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/build.make esp-idf/touch_element/CMakeFiles/__idf_touch_element.dir/touch_slider.c.s
 .PHONY : touch_slider.c.s
 
 # Help Target
@@ -307,6 +307,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -132,9 +132,9 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32//CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32//CMakeFiles/progress.marks
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles 0
 .PHONY : all
 
 # The main clean target

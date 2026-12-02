@@ -1,4 +1,4 @@
-/* * Data converted from /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/mbedtls/x509_crt_bundle
+/* * Data converted from /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/mbedtls/x509_crt_bundle
  */
 .data
 #if !defined (__APPLE__) && !defined (__linux__)

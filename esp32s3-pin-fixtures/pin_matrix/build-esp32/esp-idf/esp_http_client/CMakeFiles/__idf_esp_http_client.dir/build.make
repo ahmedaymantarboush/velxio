@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Include any dependencies generated for this target.
 include esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/depend.make
@@ -70,60 +70,60 @@ include esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/progress.ma
 include esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/flags.make
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/flags.make
-esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj: /tmp/esp-idf-v5/components/esp_http_client/esp_http_client.c
+esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj: /home/sandbox/work/idfsrc/components/esp_http_client/esp_http_client.c
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj -c /tmp/esp-idf-v5/components/esp_http_client/esp_http_client.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.obj -c /home/sandbox/work/idfsrc/components/esp_http_client/esp_http_client.c
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/esp_http_client/esp_http_client.c > CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/esp_http_client/esp_http_client.c > CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.i
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/esp_http_client/esp_http_client.c -o CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/esp_http_client/esp_http_client.c -o CMakeFiles/__idf_esp_http_client.dir/esp_http_client.c.s
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/flags.make
-esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj: /tmp/esp-idf-v5/components/esp_http_client/lib/http_auth.c
+esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj: /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_auth.c
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj -c /tmp/esp-idf-v5/components/esp_http_client/lib/http_auth.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.obj -c /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_auth.c
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/esp_http_client/lib/http_auth.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_auth.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.i
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/esp_http_client/lib/http_auth.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_auth.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_auth.c.s
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/flags.make
-esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj: /tmp/esp-idf-v5/components/esp_http_client/lib/http_header.c
+esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj: /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_header.c
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj -c /tmp/esp-idf-v5/components/esp_http_client/lib/http_header.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.obj -c /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_header.c
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/esp_http_client/lib/http_header.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_header.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.i
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/esp_http_client/lib/http_header.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_header.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_header.c.s
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/flags.make
-esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj: /tmp/esp-idf-v5/components/esp_http_client/lib/http_utils.c
+esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj: /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_utils.c
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj -c /tmp/esp-idf-v5/components/esp_http_client/lib/http_utils.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj -MF CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj.d -o CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj -c /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_utils.c
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/esp_http_client/lib/http_utils.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_utils.c > CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.i
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/esp_http_client/lib/http_utils.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/esp_http_client/lib/http_utils.c -o CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.s
 
 # Object files for target __idf_esp_http_client
 __idf_esp_http_client_OBJECTS = \
@@ -141,19 +141,19 @@ esp-idf/esp_http_client/libesp_http_client.a: esp-idf/esp_http_client/CMakeFiles
 esp-idf/esp_http_client/libesp_http_client.a: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/lib/http_utils.c.obj
 esp-idf/esp_http_client/libesp_http_client.a: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/build.make
 esp-idf/esp_http_client/libesp_http_client.a: esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking C static library libesp_http_client.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -P CMakeFiles/__idf_esp_http_client.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_esp_http_client.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Linking C static library libesp_http_client.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -P CMakeFiles/__idf_esp_http_client.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_esp_http_client.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/build: esp-idf/esp_http_client/libesp_http_client.a
 .PHONY : esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/build
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -P CMakeFiles/__idf_esp_http_client.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client && $(CMAKE_COMMAND) -P CMakeFiles/__idf_esp_http_client.dir/cmake_clean.cmake
 .PHONY : esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/clean
 
 esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/esp_http_client /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/esp_http_client /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/esp_http_client/CMakeFiles/__idf_esp_http_client.dir/depend
 

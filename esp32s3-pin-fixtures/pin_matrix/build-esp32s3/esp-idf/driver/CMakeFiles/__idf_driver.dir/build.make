@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 # Include any dependencies generated for this target.
 include esp-idf/driver/CMakeFiles/__idf_driver.dir/depend.make
@@ -70,186 +70,186 @@ include esp-idf/driver/CMakeFiles/__idf_driver.dir/progress.make
 include esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/adc_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/adc_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/adc_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/adc_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/adc_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/adc_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/adc_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/adc_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/adc_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/adc_dma_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/adc_dma_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/adc_dma_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/adc_dma_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/adc_dma_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/adc_dma_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/adc_dma_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/adc_dma_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/adc_dma_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/timer_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/timer_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/timer_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/timer_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/timer_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/timer_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/timer_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/timer_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/timer_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj: /tmp/esp-idf-v5/components/driver/i2c/i2c.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj: /home/sandbox/work/idfsrc/components/driver/i2c/i2c.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj -MF CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj.d -o CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj -c /tmp/esp-idf-v5/components/driver/i2c/i2c.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj -MF CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj.d -o CMakeFiles/__idf_driver.dir/i2c/i2c.c.obj -c /home/sandbox/work/idfsrc/components/driver/i2c/i2c.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/i2c/i2c.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/i2c/i2c.c > CMakeFiles/__idf_driver.dir/i2c/i2c.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/i2c/i2c.c > CMakeFiles/__idf_driver.dir/i2c/i2c.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/i2c/i2c.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/i2c/i2c.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/i2c/i2c.c -o CMakeFiles/__idf_driver.dir/i2c/i2c.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/i2c/i2c.c -o CMakeFiles/__idf_driver.dir/i2c/i2c.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/i2s_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/i2s_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/i2s_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/i2s_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/i2s_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/i2s_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/i2s_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/i2s_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/i2s_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/mcpwm_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/mcpwm_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/mcpwm_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/mcpwm_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/mcpwm_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/mcpwm_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/mcpwm_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/mcpwm_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/mcpwm_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/pcnt_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/pcnt_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/pcnt_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/pcnt_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/pcnt_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/pcnt_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/pcnt_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/pcnt_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/pcnt_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/rmt_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/rmt_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/rmt_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/rmt_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/rmt_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/rmt_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/rmt_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/rmt_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/rmt_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/sigma_delta_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/sigma_delta_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/sigma_delta_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/sigma_delta_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/sigma_delta_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/sigma_delta_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/sigma_delta_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/sigma_delta_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/sigma_delta_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj: /tmp/esp-idf-v5/components/driver/deprecated/rtc_temperature_legacy.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj: /home/sandbox/work/idfsrc/components/driver/deprecated/rtc_temperature_legacy.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj -c /tmp/esp-idf-v5/components/driver/deprecated/rtc_temperature_legacy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj -MF CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj.d -o CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.obj -c /home/sandbox/work/idfsrc/components/driver/deprecated/rtc_temperature_legacy.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/deprecated/rtc_temperature_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/deprecated/rtc_temperature_legacy.c > CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/deprecated/rtc_temperature_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/deprecated/rtc_temperature_legacy.c -o CMakeFiles/__idf_driver.dir/deprecated/rtc_temperature_legacy.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj: /tmp/esp-idf-v5/components/driver/touch_sensor/touch_sensor_common.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj: /home/sandbox/work/idfsrc/components/driver/touch_sensor/touch_sensor_common.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj -MF CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj.d -o CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj -c /tmp/esp-idf-v5/components/driver/touch_sensor/touch_sensor_common.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj -MF CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj.d -o CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.obj -c /home/sandbox/work/idfsrc/components/driver/touch_sensor/touch_sensor_common.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/touch_sensor/touch_sensor_common.c > CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/touch_sensor/touch_sensor_common.c > CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/touch_sensor/touch_sensor_common.c -o CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/touch_sensor/touch_sensor_common.c -o CMakeFiles/__idf_driver.dir/touch_sensor/touch_sensor_common.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj: /tmp/esp-idf-v5/components/driver/touch_sensor/esp32s3/touch_sensor.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj: /home/sandbox/work/idfsrc/components/driver/touch_sensor/esp32s3/touch_sensor.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj -MF CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj.d -o CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj -c /tmp/esp-idf-v5/components/driver/touch_sensor/esp32s3/touch_sensor.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj -MF CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj.d -o CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.obj -c /home/sandbox/work/idfsrc/components/driver/touch_sensor/esp32s3/touch_sensor.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/touch_sensor/esp32s3/touch_sensor.c > CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/touch_sensor/esp32s3/touch_sensor.c > CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/touch_sensor/esp32s3/touch_sensor.c -o CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/touch_sensor/esp32s3/touch_sensor.c -o CMakeFiles/__idf_driver.dir/touch_sensor/esp32s3/touch_sensor.c.s
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/flags.make
-esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj: /tmp/esp-idf-v5/components/driver/twai/twai.c
+esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj: /home/sandbox/work/idfsrc/components/driver/twai/twai.c
 esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj: esp-idf/driver/CMakeFiles/__idf_driver.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj -MF CMakeFiles/__idf_driver.dir/twai/twai.c.obj.d -o CMakeFiles/__idf_driver.dir/twai/twai.c.obj -c /tmp/esp-idf-v5/components/driver/twai/twai.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj -MF CMakeFiles/__idf_driver.dir/twai/twai.c.obj.d -o CMakeFiles/__idf_driver.dir/twai/twai.c.obj -c /home/sandbox/work/idfsrc/components/driver/twai/twai.c
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_driver.dir/twai/twai.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/driver/twai/twai.c > CMakeFiles/__idf_driver.dir/twai/twai.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/driver/twai/twai.c > CMakeFiles/__idf_driver.dir/twai/twai.c.i
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_driver.dir/twai/twai.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/driver/twai/twai.c -o CMakeFiles/__idf_driver.dir/twai/twai.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/driver/twai/twai.c -o CMakeFiles/__idf_driver.dir/twai/twai.c.s
 
 # Object files for target __idf_driver
 __idf_driver_OBJECTS = \
@@ -285,19 +285,19 @@ esp-idf/driver/libdriver.a: esp-idf/driver/CMakeFiles/__idf_driver.dir/touch_sen
 esp-idf/driver/libdriver.a: esp-idf/driver/CMakeFiles/__idf_driver.dir/twai/twai.c.obj
 esp-idf/driver/libdriver.a: esp-idf/driver/CMakeFiles/__idf_driver.dir/build.make
 esp-idf/driver/libdriver.a: esp-idf/driver/CMakeFiles/__idf_driver.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Linking C static library libdriver.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -P CMakeFiles/__idf_driver.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_driver.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Linking C static library libdriver.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -P CMakeFiles/__idf_driver.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_driver.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/driver/CMakeFiles/__idf_driver.dir/build: esp-idf/driver/libdriver.a
 .PHONY : esp-idf/driver/CMakeFiles/__idf_driver.dir/build
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -P CMakeFiles/__idf_driver.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver && $(CMAKE_COMMAND) -P CMakeFiles/__idf_driver.dir/cmake_clean.cmake
 .PHONY : esp-idf/driver/CMakeFiles/__idf_driver.dir/clean
 
 esp-idf/driver/CMakeFiles/__idf_driver.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/driver /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver/CMakeFiles/__idf_driver.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/driver /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/driver/CMakeFiles/__idf_driver.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/driver/CMakeFiles/__idf_driver.dir/depend
 

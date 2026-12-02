@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
 
 # Include any dependencies generated for this target.
 include esp-idf/main/CMakeFiles/__idf_main.dir/depend.make
@@ -70,18 +70,18 @@ include esp-idf/main/CMakeFiles/__idf_main.dir/progress.make
 include esp-idf/main/CMakeFiles/__idf_main.dir/flags.make
 
 esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj: esp-idf/main/CMakeFiles/__idf_main.dir/flags.make
-esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj: /tmp/esp-idf-v5/components/bootloader/subproject/main/bootloader_start.c
+esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj: /home/sandbox/work/idfsrc/components/bootloader/subproject/main/bootloader_start.c
 esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj: esp-idf/main/CMakeFiles/__idf_main.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj -MF CMakeFiles/__idf_main.dir/bootloader_start.c.obj.d -o CMakeFiles/__idf_main.dir/bootloader_start.c.obj -c /tmp/esp-idf-v5/components/bootloader/subproject/main/bootloader_start.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj -MF CMakeFiles/__idf_main.dir/bootloader_start.c.obj.d -o CMakeFiles/__idf_main.dir/bootloader_start.c.obj -c /home/sandbox/work/idfsrc/components/bootloader/subproject/main/bootloader_start.c
 
 esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_main.dir/bootloader_start.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/bootloader/subproject/main/bootloader_start.c > CMakeFiles/__idf_main.dir/bootloader_start.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/bootloader/subproject/main/bootloader_start.c > CMakeFiles/__idf_main.dir/bootloader_start.c.i
 
 esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_main.dir/bootloader_start.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/bootloader/subproject/main/bootloader_start.c -o CMakeFiles/__idf_main.dir/bootloader_start.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/bootloader/subproject/main/bootloader_start.c -o CMakeFiles/__idf_main.dir/bootloader_start.c.s
 
 # Object files for target __idf_main
 __idf_main_OBJECTS = \
@@ -93,19 +93,19 @@ __idf_main_EXTERNAL_OBJECTS =
 esp-idf/main/libmain.a: esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj
 esp-idf/main/libmain.a: esp-idf/main/CMakeFiles/__idf_main.dir/build.make
 esp-idf/main/libmain.a: esp-idf/main/CMakeFiles/__idf_main.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C static library libmain.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -P CMakeFiles/__idf_main.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_main.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking C static library libmain.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -P CMakeFiles/__idf_main.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_main.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/main/CMakeFiles/__idf_main.dir/build: esp-idf/main/libmain.a
 .PHONY : esp-idf/main/CMakeFiles/__idf_main.dir/build
 
 esp-idf/main/CMakeFiles/__idf_main.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -P CMakeFiles/__idf_main.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main && $(CMAKE_COMMAND) -P CMakeFiles/__idf_main.dir/cmake_clean.cmake
 .PHONY : esp-idf/main/CMakeFiles/__idf_main.dir/clean
 
 esp-idf/main/CMakeFiles/__idf_main.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/esp-idf-v5/components/bootloader/subproject /tmp/esp-idf-v5/components/bootloader/subproject/main /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main/CMakeFiles/__idf_main.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/work/idfsrc/components/bootloader/subproject/main /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main/CMakeFiles/__idf_main.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/main/CMakeFiles/__idf_main.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Include any dependencies generated for this target.
 include CMakeFiles/pin_matrix.elf.dir/depend.make
@@ -70,22 +70,22 @@ include CMakeFiles/pin_matrix.elf.dir/progress.make
 include CMakeFiles/pin_matrix.elf.dir/flags.make
 
 project_elf_src_esp32.c:
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating project_elf_src_esp32.c"
-	/usr/bin/cmake -E touch /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating project_elf_src_esp32.c"
+	/usr/bin/cmake -E touch /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c
 
 CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj: CMakeFiles/pin_matrix.elf.dir/flags.make
 CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj: project_elf_src_esp32.c
 CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj: CMakeFiles/pin_matrix.elf.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj"
-	/home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj -MF CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj.d -o CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj -c /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj"
+	/home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj -MF CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj.d -o CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.obj -c /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c
 
 CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.i"
-	/home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c > CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.i
+	/home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c > CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.i
 
 CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.s"
-	/home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c -o CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.s
+	/home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/project_elf_src_esp32.c -o CMakeFiles/pin_matrix.elf.dir/project_elf_src_esp32.c.s
 
 # Object files for target pin_matrix.elf
 pin_matrix_elf_OBJECTS = \
@@ -275,13 +275,13 @@ pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedcrypto.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedx509.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/everest/libeverest.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/p256-m/libp256m.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libcore.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libespnow.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libmesh.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libnet80211.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libpp.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libsmartconfig.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libwapi.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libcore.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libespnow.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libmesh.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libnet80211.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libpp.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libsmartconfig.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libwapi.a
 pin_matrix.elf: esp-idf/xtensa/libxtensa.a
 pin_matrix.elf: esp-idf/esp_driver_gpio/libesp_driver_gpio.a
 pin_matrix.elf: esp-idf/esp_pm/libesp_pm.a
@@ -350,13 +350,13 @@ pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedcrypto.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedx509.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/everest/libeverest.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/p256-m/libp256m.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libcore.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libespnow.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libmesh.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libnet80211.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libpp.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libsmartconfig.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libwapi.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libcore.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libespnow.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libmesh.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libnet80211.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libpp.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libsmartconfig.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libwapi.a
 pin_matrix.elf: esp-idf/xtensa/libxtensa.a
 pin_matrix.elf: esp-idf/esp_driver_gpio/libesp_driver_gpio.a
 pin_matrix.elf: esp-idf/esp_pm/libesp_pm.a
@@ -425,13 +425,13 @@ pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedcrypto.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedx509.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/everest/libeverest.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/p256-m/libp256m.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libcore.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libespnow.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libmesh.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libnet80211.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libpp.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libsmartconfig.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libwapi.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libcore.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libespnow.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libmesh.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libnet80211.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libpp.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libsmartconfig.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libwapi.a
 pin_matrix.elf: esp-idf/xtensa/libxtensa.a
 pin_matrix.elf: esp-idf/esp_driver_gpio/libesp_driver_gpio.a
 pin_matrix.elf: esp-idf/esp_pm/libesp_pm.a
@@ -500,13 +500,13 @@ pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedcrypto.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedx509.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/everest/libeverest.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/p256-m/libp256m.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libcore.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libespnow.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libmesh.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libnet80211.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libpp.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libsmartconfig.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libwapi.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libcore.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libespnow.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libmesh.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libnet80211.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libpp.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libsmartconfig.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libwapi.a
 pin_matrix.elf: esp-idf/xtensa/libxtensa.a
 pin_matrix.elf: esp-idf/esp_driver_gpio/libesp_driver_gpio.a
 pin_matrix.elf: esp-idf/esp_pm/libesp_pm.a
@@ -575,31 +575,31 @@ pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedcrypto.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/library/libmbedx509.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/everest/libeverest.a
 pin_matrix.elf: esp-idf/mbedtls/mbedtls/3rdparty/p256-m/libp256m.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libcore.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libespnow.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libmesh.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libnet80211.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libpp.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libsmartconfig.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_wifi/lib/esp32/libwapi.a
-pin_matrix.elf: /tmp/esp-idf-v5/components/xtensa/esp32/libxt_hal.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libcore.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libespnow.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libmesh.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libnet80211.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libpp.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libsmartconfig.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_wifi/lib/esp32/libwapi.a
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/xtensa/esp32/libxt_hal.a
 pin_matrix.elf: esp-idf/pthread/libpthread.a
 pin_matrix.elf: esp-idf/newlib/libnewlib.a
 pin_matrix.elf: esp-idf/cxx/libcxx.a
 pin_matrix.elf: esp-idf/esp_phy/libesp_phy.a
 pin_matrix.elf: esp-idf/esp_phy/libesp_phy.a
 pin_matrix.elf: esp-idf/esp_system/ld/memory.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.api.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.libgcc.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.newlib-data.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.syscalls.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.libc-funcs.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/esp_rom/esp32/ld/esp32.rom.newlib-reent-funcs.ld
-pin_matrix.elf: /tmp/esp-idf-v5/components/soc/esp32/ld/esp32.peripherals.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.api.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.libgcc.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.newlib-data.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.syscalls.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.libc-funcs.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.newlib-reent-funcs.ld
+pin_matrix.elf: /home/sandbox/work/idfsrc/components/soc/esp32/ld/esp32.peripherals.ld
 pin_matrix.elf: esp-idf/esp_system/ld/sections.ld
 pin_matrix.elf: CMakeFiles/pin_matrix.elf.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable pin_matrix.elf"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Linking CXX executable pin_matrix.elf"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/pin_matrix.elf.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
@@ -611,6 +611,6 @@ CMakeFiles/pin_matrix.elf.dir/clean:
 .PHONY : CMakeFiles/pin_matrix.elf.dir/clean
 
 CMakeFiles/pin_matrix.elf.dir/depend: project_elf_src_esp32.c
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/pin_matrix.elf.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/pin_matrix.elf.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/pin_matrix.elf.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Utility rule file for bootloader-flash.
 
@@ -67,7 +67,7 @@ include esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/compiler_depend.make
 include esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/progress.make
 
 esp-idf/bootloader/CMakeFiles/bootloader-flash:
-	cd /tmp/esp-idf-v5/components/bootloader && /usr/bin/cmake -D IDF_PATH=/tmp/esp-idf-v5 -D "SERIAL_TOOL=/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python;;/tmp/esp-idf-v5/components/esptool_py/esptool/esptool.py;--chip;esp32" -D "SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@bootloader-flash_args" -D WORKING_DIRECTORY=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 -P /tmp/esp-idf-v5/components/esptool_py/run_serial_tool.cmake
+	cd /home/sandbox/work/idfsrc/components/bootloader && /usr/bin/cmake -D IDF_PATH=/home/sandbox/work/idfsrc -D "SERIAL_TOOL=/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python;;/home/sandbox/work/idfsrc/components/esptool_py/esptool/esptool.py;--chip;esp32" -D "SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@bootloader-flash_args" -D WORKING_DIRECTORY=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 -P /home/sandbox/work/idfsrc/components/esptool_py/run_serial_tool.cmake
 
 bootloader-flash: esp-idf/bootloader/CMakeFiles/bootloader-flash
 bootloader-flash: esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/build.make
@@ -78,10 +78,10 @@ esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/build: bootloader-flash
 .PHONY : esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/build
 
 esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader && $(CMAKE_COMMAND) -P CMakeFiles/bootloader-flash.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader && $(CMAKE_COMMAND) -P CMakeFiles/bootloader-flash.dir/cmake_clean.cmake
 .PHONY : esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/clean
 
 esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/bootloader/CMakeFiles/bootloader-flash.dir/depend
 

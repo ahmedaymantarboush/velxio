@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Utility rule file for efuse-common-table.
 
@@ -67,7 +67,7 @@ include esp-idf/efuse/CMakeFiles/efuse-common-table.dir/compiler_depend.make
 include esp-idf/efuse/CMakeFiles/efuse-common-table.dir/progress.make
 
 esp-idf/efuse/CMakeFiles/efuse-common-table:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse && /home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/components/efuse/efuse_table_gen.py /tmp/esp-idf-v5/components/efuse/esp32/esp_efuse_table.csv -t esp32 --max_blk_len 192
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse && /home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/components/efuse/efuse_table_gen.py /home/sandbox/work/idfsrc/components/efuse/esp32/esp_efuse_table.csv -t esp32 --max_blk_len 192
 
 efuse-common-table: esp-idf/efuse/CMakeFiles/efuse-common-table
 efuse-common-table: esp-idf/efuse/CMakeFiles/efuse-common-table.dir/build.make
@@ -78,10 +78,10 @@ esp-idf/efuse/CMakeFiles/efuse-common-table.dir/build: efuse-common-table
 .PHONY : esp-idf/efuse/CMakeFiles/efuse-common-table.dir/build
 
 esp-idf/efuse/CMakeFiles/efuse-common-table.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse && $(CMAKE_COMMAND) -P CMakeFiles/efuse-common-table.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse && $(CMAKE_COMMAND) -P CMakeFiles/efuse-common-table.dir/cmake_clean.cmake
 .PHONY : esp-idf/efuse/CMakeFiles/efuse-common-table.dir/clean
 
 esp-idf/efuse/CMakeFiles/efuse-common-table.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/efuse /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse/CMakeFiles/efuse-common-table.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/efuse /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/efuse/CMakeFiles/efuse-common-table.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/efuse/CMakeFiles/efuse-common-table.dir/depend
 

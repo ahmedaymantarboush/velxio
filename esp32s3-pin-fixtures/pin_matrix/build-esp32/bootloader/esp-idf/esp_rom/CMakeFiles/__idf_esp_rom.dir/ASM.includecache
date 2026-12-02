@@ -6,13 +6,13 @@
 
 #IncludeRegexTransform: 
 
-/tmp/esp-idf-v5/components/esp_rom/patches/esp_rom_longjmp.S
+/home/sandbox/work/idfsrc/components/esp_rom/patches/esp_rom_longjmp.S
 xtensa/corebits.h
 -
 sdkconfig.h
 -
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/corebits.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/corebits.h
 
 config/sdkconfig.h
 

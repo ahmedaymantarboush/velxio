@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -132,14 +132,14 @@ install/strip/fast: preinstall/fast
 
 # The main all target
 all: cmake_check_build_system
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/esp_driver_sdmmc//CMakeFiles/progress.marks
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/esp_driver_sdmmc//CMakeFiles/progress.marks
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/clean
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/clean
 .PHONY : clean
 
 # The main clean target
@@ -148,22 +148,22 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
 esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/rule:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/rule
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/rule
 .PHONY : esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/rule
 
 # Convenience name for target.
@@ -172,7 +172,7 @@ __idf_esp_driver_sdmmc: esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdm
 
 # fast build rule for target.
 __idf_esp_driver_sdmmc/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build
 .PHONY : __idf_esp_driver_sdmmc/fast
 
 src/sdmmc_host.obj: src/sdmmc_host.c.obj
@@ -180,7 +180,7 @@ src/sdmmc_host.obj: src/sdmmc_host.c.obj
 
 # target to build an object file
 src/sdmmc_host.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.obj
 .PHONY : src/sdmmc_host.c.obj
 
 src/sdmmc_host.i: src/sdmmc_host.c.i
@@ -188,7 +188,7 @@ src/sdmmc_host.i: src/sdmmc_host.c.i
 
 # target to preprocess a source file
 src/sdmmc_host.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.i
 .PHONY : src/sdmmc_host.c.i
 
 src/sdmmc_host.s: src/sdmmc_host.c.s
@@ -196,7 +196,7 @@ src/sdmmc_host.s: src/sdmmc_host.c.s
 
 # target to generate assembly for a file
 src/sdmmc_host.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_host.c.s
 .PHONY : src/sdmmc_host.c.s
 
 src/sdmmc_transaction.obj: src/sdmmc_transaction.c.obj
@@ -204,7 +204,7 @@ src/sdmmc_transaction.obj: src/sdmmc_transaction.c.obj
 
 # target to build an object file
 src/sdmmc_transaction.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.obj
 .PHONY : src/sdmmc_transaction.c.obj
 
 src/sdmmc_transaction.i: src/sdmmc_transaction.c.i
@@ -212,7 +212,7 @@ src/sdmmc_transaction.i: src/sdmmc_transaction.c.i
 
 # target to preprocess a source file
 src/sdmmc_transaction.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.i
 .PHONY : src/sdmmc_transaction.c.i
 
 src/sdmmc_transaction.s: src/sdmmc_transaction.c.s
@@ -220,7 +220,7 @@ src/sdmmc_transaction.s: src/sdmmc_transaction.c.s
 
 # target to generate assembly for a file
 src/sdmmc_transaction.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(MAKE) $(MAKESILENT) -f esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/build.make esp-idf/esp_driver_sdmmc/CMakeFiles/__idf_esp_driver_sdmmc.dir/src/sdmmc_transaction.c.s
 .PHONY : src/sdmmc_transaction.c.s
 
 # Help Target
@@ -253,6 +253,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

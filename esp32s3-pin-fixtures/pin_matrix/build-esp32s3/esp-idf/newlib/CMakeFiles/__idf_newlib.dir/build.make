@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 # Include any dependencies generated for this target.
 include esp-idf/newlib/CMakeFiles/__idf_newlib.dir/depend.make
@@ -70,298 +70,298 @@ include esp-idf/newlib/CMakeFiles/__idf_newlib.dir/progress.make
 include esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj: /tmp/esp-idf-v5/components/newlib/src/init.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/init.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/init.c.obj -c /tmp/esp-idf-v5/components/newlib/src/init.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/init.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/init.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/init.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/init.c > CMakeFiles/__idf_newlib.dir/src/init.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/init.c > CMakeFiles/__idf_newlib.dir/src/init.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/init.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/init.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/init.c -o CMakeFiles/__idf_newlib.dir/src/init.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/init.c -o CMakeFiles/__idf_newlib.dir/src/init.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj: /tmp/esp-idf-v5/components/newlib/src/abort.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/abort.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj -MF CMakeFiles/__idf_newlib.dir/src/abort.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/abort.c.obj -c /tmp/esp-idf-v5/components/newlib/src/abort.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.obj -MF CMakeFiles/__idf_newlib.dir/src/abort.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/abort.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/abort.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/abort.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/abort.c > CMakeFiles/__idf_newlib.dir/src/abort.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/abort.c > CMakeFiles/__idf_newlib.dir/src/abort.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/abort.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/abort.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/abort.c -o CMakeFiles/__idf_newlib.dir/src/abort.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/abort.c -o CMakeFiles/__idf_newlib.dir/src/abort.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj: /tmp/esp-idf-v5/components/newlib/src/assert.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/assert.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj -MF CMakeFiles/__idf_newlib.dir/src/assert.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/assert.c.obj -c /tmp/esp-idf-v5/components/newlib/src/assert.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.obj -MF CMakeFiles/__idf_newlib.dir/src/assert.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/assert.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/assert.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/assert.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/assert.c > CMakeFiles/__idf_newlib.dir/src/assert.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/assert.c > CMakeFiles/__idf_newlib.dir/src/assert.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/assert.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/assert.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/assert.c -o CMakeFiles/__idf_newlib.dir/src/assert.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/assert.c -o CMakeFiles/__idf_newlib.dir/src/assert.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj: /tmp/esp-idf-v5/components/newlib/src/heap.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/heap.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj -MF CMakeFiles/__idf_newlib.dir/src/heap.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/heap.c.obj -c /tmp/esp-idf-v5/components/newlib/src/heap.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.obj -MF CMakeFiles/__idf_newlib.dir/src/heap.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/heap.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/heap.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/heap.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/heap.c > CMakeFiles/__idf_newlib.dir/src/heap.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/heap.c > CMakeFiles/__idf_newlib.dir/src/heap.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/heap.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/heap.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/heap.c -o CMakeFiles/__idf_newlib.dir/src/heap.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/heap.c -o CMakeFiles/__idf_newlib.dir/src/heap.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj: /tmp/esp-idf-v5/components/newlib/src/locks.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/locks.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj -MF CMakeFiles/__idf_newlib.dir/src/locks.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/locks.c.obj -c /tmp/esp-idf-v5/components/newlib/src/locks.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.obj -MF CMakeFiles/__idf_newlib.dir/src/locks.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/locks.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/locks.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/locks.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/locks.c > CMakeFiles/__idf_newlib.dir/src/locks.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/locks.c > CMakeFiles/__idf_newlib.dir/src/locks.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/locks.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/locks.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/locks.c -o CMakeFiles/__idf_newlib.dir/src/locks.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/locks.c -o CMakeFiles/__idf_newlib.dir/src/locks.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj: /tmp/esp-idf-v5/components/newlib/src/poll.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/poll.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj -MF CMakeFiles/__idf_newlib.dir/src/poll.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/poll.c.obj -c /tmp/esp-idf-v5/components/newlib/src/poll.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.obj -MF CMakeFiles/__idf_newlib.dir/src/poll.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/poll.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/poll.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/poll.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/poll.c > CMakeFiles/__idf_newlib.dir/src/poll.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/poll.c > CMakeFiles/__idf_newlib.dir/src/poll.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/poll.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/poll.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/poll.c -o CMakeFiles/__idf_newlib.dir/src/poll.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/poll.c -o CMakeFiles/__idf_newlib.dir/src/poll.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj: /tmp/esp-idf-v5/components/newlib/src/pthread.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/pthread.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj -MF CMakeFiles/__idf_newlib.dir/src/pthread.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/pthread.c.obj -c /tmp/esp-idf-v5/components/newlib/src/pthread.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.obj -MF CMakeFiles/__idf_newlib.dir/src/pthread.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/pthread.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/pthread.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/pthread.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/pthread.c > CMakeFiles/__idf_newlib.dir/src/pthread.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/pthread.c > CMakeFiles/__idf_newlib.dir/src/pthread.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/pthread.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/pthread.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/pthread.c -o CMakeFiles/__idf_newlib.dir/src/pthread.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/pthread.c -o CMakeFiles/__idf_newlib.dir/src/pthread.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj: /tmp/esp-idf-v5/components/newlib/src/random.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/random.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj -MF CMakeFiles/__idf_newlib.dir/src/random.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/random.c.obj -c /tmp/esp-idf-v5/components/newlib/src/random.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.obj -MF CMakeFiles/__idf_newlib.dir/src/random.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/random.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/random.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/random.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/random.c > CMakeFiles/__idf_newlib.dir/src/random.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/random.c > CMakeFiles/__idf_newlib.dir/src/random.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/random.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/random.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/random.c -o CMakeFiles/__idf_newlib.dir/src/random.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/random.c -o CMakeFiles/__idf_newlib.dir/src/random.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj: /tmp/esp-idf-v5/components/newlib/src/getentropy.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/getentropy.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj -MF CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj -c /tmp/esp-idf-v5/components/newlib/src/getentropy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj -MF CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/getentropy.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/getentropy.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/getentropy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/getentropy.c > CMakeFiles/__idf_newlib.dir/src/getentropy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/getentropy.c > CMakeFiles/__idf_newlib.dir/src/getentropy.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/getentropy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/getentropy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/getentropy.c -o CMakeFiles/__idf_newlib.dir/src/getentropy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/getentropy.c -o CMakeFiles/__idf_newlib.dir/src/getentropy.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj: /tmp/esp-idf-v5/components/newlib/src/termios.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/termios.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj -MF CMakeFiles/__idf_newlib.dir/src/termios.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/termios.c.obj -c /tmp/esp-idf-v5/components/newlib/src/termios.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.obj -MF CMakeFiles/__idf_newlib.dir/src/termios.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/termios.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/termios.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/termios.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/termios.c > CMakeFiles/__idf_newlib.dir/src/termios.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/termios.c > CMakeFiles/__idf_newlib.dir/src/termios.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/termios.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/termios.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/termios.c -o CMakeFiles/__idf_newlib.dir/src/termios.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/termios.c -o CMakeFiles/__idf_newlib.dir/src/termios.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj: /tmp/esp-idf-v5/components/newlib/src/stdatomic.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/stdatomic.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj -MF CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj -c /tmp/esp-idf-v5/components/newlib/src/stdatomic.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj -MF CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/stdatomic.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/stdatomic.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/stdatomic.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/stdatomic.c > CMakeFiles/__idf_newlib.dir/src/stdatomic.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/stdatomic.c > CMakeFiles/__idf_newlib.dir/src/stdatomic.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/stdatomic.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/stdatomic.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/stdatomic.c -o CMakeFiles/__idf_newlib.dir/src/stdatomic.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/stdatomic.c -o CMakeFiles/__idf_newlib.dir/src/stdatomic.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj: /tmp/esp-idf-v5/components/newlib/src/time.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/time.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj -MF CMakeFiles/__idf_newlib.dir/src/time.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/time.c.obj -c /tmp/esp-idf-v5/components/newlib/src/time.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.obj -MF CMakeFiles/__idf_newlib.dir/src/time.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/time.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/time.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/time.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/time.c > CMakeFiles/__idf_newlib.dir/src/time.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/time.c > CMakeFiles/__idf_newlib.dir/src/time.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/time.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/time.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/time.c -o CMakeFiles/__idf_newlib.dir/src/time.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/time.c -o CMakeFiles/__idf_newlib.dir/src/time.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj: /tmp/esp-idf-v5/components/newlib/src/sysconf.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/sysconf.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj -MF CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj -c /tmp/esp-idf-v5/components/newlib/src/sysconf.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj -MF CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/sysconf.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/sysconf.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/sysconf.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/sysconf.c > CMakeFiles/__idf_newlib.dir/src/sysconf.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/sysconf.c > CMakeFiles/__idf_newlib.dir/src/sysconf.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/sysconf.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/sysconf.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/sysconf.c -o CMakeFiles/__idf_newlib.dir/src/sysconf.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/sysconf.c -o CMakeFiles/__idf_newlib.dir/src/sysconf.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj: /tmp/esp-idf-v5/components/newlib/src/realpath.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/realpath.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj -MF CMakeFiles/__idf_newlib.dir/src/realpath.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/realpath.c.obj -c /tmp/esp-idf-v5/components/newlib/src/realpath.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.obj -MF CMakeFiles/__idf_newlib.dir/src/realpath.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/realpath.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/realpath.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/realpath.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/realpath.c > CMakeFiles/__idf_newlib.dir/src/realpath.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/realpath.c > CMakeFiles/__idf_newlib.dir/src/realpath.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/realpath.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/realpath.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/realpath.c -o CMakeFiles/__idf_newlib.dir/src/realpath.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/realpath.c -o CMakeFiles/__idf_newlib.dir/src/realpath.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj: /tmp/esp-idf-v5/components/newlib/src/scandir.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/scandir.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj -MF CMakeFiles/__idf_newlib.dir/src/scandir.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/scandir.c.obj -c /tmp/esp-idf-v5/components/newlib/src/scandir.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.obj -MF CMakeFiles/__idf_newlib.dir/src/scandir.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/scandir.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/scandir.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/scandir.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/scandir.c > CMakeFiles/__idf_newlib.dir/src/scandir.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/scandir.c > CMakeFiles/__idf_newlib.dir/src/scandir.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/scandir.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/scandir.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/scandir.c -o CMakeFiles/__idf_newlib.dir/src/scandir.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/scandir.c -o CMakeFiles/__idf_newlib.dir/src/scandir.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj: /tmp/esp-idf-v5/components/newlib/src/syscalls.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/syscalls.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj -MF CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj -c /tmp/esp-idf-v5/components/newlib/src/syscalls.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj -MF CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/syscalls.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/syscalls.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/syscalls.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/syscalls.c > CMakeFiles/__idf_newlib.dir/src/syscalls.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/syscalls.c > CMakeFiles/__idf_newlib.dir/src/syscalls.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/syscalls.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/syscalls.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/syscalls.c -o CMakeFiles/__idf_newlib.dir/src/syscalls.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/syscalls.c -o CMakeFiles/__idf_newlib.dir/src/syscalls.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj: /tmp/esp-idf-v5/components/newlib/src/reent_syscalls.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/reent_syscalls.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj -MF CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj -c /tmp/esp-idf-v5/components/newlib/src/reent_syscalls.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj -MF CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/reent_syscalls.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/reent_syscalls.c > CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/reent_syscalls.c > CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/reent_syscalls.c -o CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/reent_syscalls.c -o CMakeFiles/__idf_newlib.dir/src/reent_syscalls.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj: /tmp/esp-idf-v5/components/newlib/src/port/esp_time_impl.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/port/esp_time_impl.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj -MF CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj -c /tmp/esp-idf-v5/components/newlib/src/port/esp_time_impl.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj -MF CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/port/esp_time_impl.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/port/esp_time_impl.c > CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/port/esp_time_impl.c > CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/port/esp_time_impl.c -o CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/port/esp_time_impl.c -o CMakeFiles/__idf_newlib.dir/src/port/esp_time_impl.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj: /tmp/esp-idf-v5/components/newlib/src/flockfile.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/flockfile.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj -MF CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj -c /tmp/esp-idf-v5/components/newlib/src/flockfile.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj -MF CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/flockfile.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/flockfile.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/flockfile.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/flockfile.c > CMakeFiles/__idf_newlib.dir/src/flockfile.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/flockfile.c > CMakeFiles/__idf_newlib.dir/src/flockfile.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/flockfile.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/flockfile.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/flockfile.c -o CMakeFiles/__idf_newlib.dir/src/flockfile.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/flockfile.c -o CMakeFiles/__idf_newlib.dir/src/flockfile.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj: /tmp/esp-idf-v5/components/newlib/src/reent_init.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/reent_init.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj -c /tmp/esp-idf-v5/components/newlib/src/reent_init.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/reent_init.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/reent_init.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/reent_init.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/reent_init.c > CMakeFiles/__idf_newlib.dir/src/reent_init.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/reent_init.c > CMakeFiles/__idf_newlib.dir/src/reent_init.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent_init.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/reent_init.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/reent_init.c -o CMakeFiles/__idf_newlib.dir/src/reent_init.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/reent_init.c -o CMakeFiles/__idf_newlib.dir/src/reent_init.c.s
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/flags.make
-esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj: /tmp/esp-idf-v5/components/newlib/src/newlib_init.c
+esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj: /home/sandbox/work/idfsrc/components/newlib/src/newlib_init.c
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj -c /tmp/esp-idf-v5/components/newlib/src/newlib_init.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj -MF CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj.d -o CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj -c /home/sandbox/work/idfsrc/components/newlib/src/newlib_init.c
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_newlib.dir/src/newlib_init.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/newlib/src/newlib_init.c > CMakeFiles/__idf_newlib.dir/src/newlib_init.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/newlib/src/newlib_init.c > CMakeFiles/__idf_newlib.dir/src/newlib_init.c.i
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_newlib.dir/src/newlib_init.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/newlib/src/newlib_init.c -o CMakeFiles/__idf_newlib.dir/src/newlib_init.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/newlib/src/newlib_init.c -o CMakeFiles/__idf_newlib.dir/src/newlib_init.c.s
 
 # Object files for target __idf_newlib
 __idf_newlib_OBJECTS = \
@@ -413,19 +413,19 @@ esp-idf/newlib/libnewlib.a: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/reent
 esp-idf/newlib/libnewlib.a: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/src/newlib_init.c.obj
 esp-idf/newlib/libnewlib.a: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/build.make
 esp-idf/newlib/libnewlib.a: esp-idf/newlib/CMakeFiles/__idf_newlib.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Linking C static library libnewlib.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -P CMakeFiles/__idf_newlib.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_newlib.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Linking C static library libnewlib.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -P CMakeFiles/__idf_newlib.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_newlib.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/build: esp-idf/newlib/libnewlib.a
 .PHONY : esp-idf/newlib/CMakeFiles/__idf_newlib.dir/build
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -P CMakeFiles/__idf_newlib.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib && $(CMAKE_COMMAND) -P CMakeFiles/__idf_newlib.dir/cmake_clean.cmake
 .PHONY : esp-idf/newlib/CMakeFiles/__idf_newlib.dir/clean
 
 esp-idf/newlib/CMakeFiles/__idf_newlib.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/newlib /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib/CMakeFiles/__idf_newlib.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/newlib /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/newlib/CMakeFiles/__idf_newlib.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/newlib/CMakeFiles/__idf_newlib.dir/depend
 

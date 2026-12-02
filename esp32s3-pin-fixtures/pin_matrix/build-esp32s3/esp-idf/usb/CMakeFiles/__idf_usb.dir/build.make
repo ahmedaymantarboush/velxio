@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 # Include any dependencies generated for this target.
 include esp-idf/usb/CMakeFiles/__idf_usb.dir/depend.make
@@ -70,116 +70,116 @@ include esp-idf/usb/CMakeFiles/__idf_usb.dir/progress.make
 include esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj: /tmp/esp-idf-v5/components/usb/hcd_dwc.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj: /home/sandbox/work/idfsrc/components/usb/hcd_dwc.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj -MF CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj.d -o CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj -c /tmp/esp-idf-v5/components/usb/hcd_dwc.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj -MF CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj.d -o CMakeFiles/__idf_usb.dir/hcd_dwc.c.obj -c /home/sandbox/work/idfsrc/components/usb/hcd_dwc.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/hcd_dwc.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/hcd_dwc.c > CMakeFiles/__idf_usb.dir/hcd_dwc.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/hcd_dwc.c > CMakeFiles/__idf_usb.dir/hcd_dwc.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hcd_dwc.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/hcd_dwc.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/hcd_dwc.c -o CMakeFiles/__idf_usb.dir/hcd_dwc.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/hcd_dwc.c -o CMakeFiles/__idf_usb.dir/hcd_dwc.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj: /tmp/esp-idf-v5/components/usb/enum.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj: /home/sandbox/work/idfsrc/components/usb/enum.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj -MF CMakeFiles/__idf_usb.dir/enum.c.obj.d -o CMakeFiles/__idf_usb.dir/enum.c.obj -c /tmp/esp-idf-v5/components/usb/enum.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.obj -MF CMakeFiles/__idf_usb.dir/enum.c.obj.d -o CMakeFiles/__idf_usb.dir/enum.c.obj -c /home/sandbox/work/idfsrc/components/usb/enum.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/enum.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/enum.c > CMakeFiles/__idf_usb.dir/enum.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/enum.c > CMakeFiles/__idf_usb.dir/enum.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/enum.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/enum.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/enum.c -o CMakeFiles/__idf_usb.dir/enum.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/enum.c -o CMakeFiles/__idf_usb.dir/enum.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj: /tmp/esp-idf-v5/components/usb/hub.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj: /home/sandbox/work/idfsrc/components/usb/hub.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj -MF CMakeFiles/__idf_usb.dir/hub.c.obj.d -o CMakeFiles/__idf_usb.dir/hub.c.obj -c /tmp/esp-idf-v5/components/usb/hub.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.obj -MF CMakeFiles/__idf_usb.dir/hub.c.obj.d -o CMakeFiles/__idf_usb.dir/hub.c.obj -c /home/sandbox/work/idfsrc/components/usb/hub.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/hub.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/hub.c > CMakeFiles/__idf_usb.dir/hub.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/hub.c > CMakeFiles/__idf_usb.dir/hub.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/hub.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/hub.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/hub.c -o CMakeFiles/__idf_usb.dir/hub.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/hub.c -o CMakeFiles/__idf_usb.dir/hub.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj: /tmp/esp-idf-v5/components/usb/usb_helpers.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj: /home/sandbox/work/idfsrc/components/usb/usb_helpers.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj -MF CMakeFiles/__idf_usb.dir/usb_helpers.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_helpers.c.obj -c /tmp/esp-idf-v5/components/usb/usb_helpers.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.obj -MF CMakeFiles/__idf_usb.dir/usb_helpers.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_helpers.c.obj -c /home/sandbox/work/idfsrc/components/usb/usb_helpers.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/usb_helpers.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/usb_helpers.c > CMakeFiles/__idf_usb.dir/usb_helpers.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/usb_helpers.c > CMakeFiles/__idf_usb.dir/usb_helpers.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_helpers.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/usb_helpers.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/usb_helpers.c -o CMakeFiles/__idf_usb.dir/usb_helpers.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/usb_helpers.c -o CMakeFiles/__idf_usb.dir/usb_helpers.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj: /tmp/esp-idf-v5/components/usb/usb_host.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj: /home/sandbox/work/idfsrc/components/usb/usb_host.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj -MF CMakeFiles/__idf_usb.dir/usb_host.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_host.c.obj -c /tmp/esp-idf-v5/components/usb/usb_host.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.obj -MF CMakeFiles/__idf_usb.dir/usb_host.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_host.c.obj -c /home/sandbox/work/idfsrc/components/usb/usb_host.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/usb_host.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/usb_host.c > CMakeFiles/__idf_usb.dir/usb_host.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/usb_host.c > CMakeFiles/__idf_usb.dir/usb_host.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_host.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/usb_host.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/usb_host.c -o CMakeFiles/__idf_usb.dir/usb_host.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/usb_host.c -o CMakeFiles/__idf_usb.dir/usb_host.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj: /tmp/esp-idf-v5/components/usb/usb_private.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj: /home/sandbox/work/idfsrc/components/usb/usb_private.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj -MF CMakeFiles/__idf_usb.dir/usb_private.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_private.c.obj -c /tmp/esp-idf-v5/components/usb/usb_private.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.obj -MF CMakeFiles/__idf_usb.dir/usb_private.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_private.c.obj -c /home/sandbox/work/idfsrc/components/usb/usb_private.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/usb_private.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/usb_private.c > CMakeFiles/__idf_usb.dir/usb_private.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/usb_private.c > CMakeFiles/__idf_usb.dir/usb_private.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_private.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/usb_private.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/usb_private.c -o CMakeFiles/__idf_usb.dir/usb_private.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/usb_private.c -o CMakeFiles/__idf_usb.dir/usb_private.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj: /tmp/esp-idf-v5/components/usb/usbh.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj: /home/sandbox/work/idfsrc/components/usb/usbh.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj -MF CMakeFiles/__idf_usb.dir/usbh.c.obj.d -o CMakeFiles/__idf_usb.dir/usbh.c.obj -c /tmp/esp-idf-v5/components/usb/usbh.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj -MF CMakeFiles/__idf_usb.dir/usbh.c.obj.d -o CMakeFiles/__idf_usb.dir/usbh.c.obj -c /home/sandbox/work/idfsrc/components/usb/usbh.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/usbh.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/usbh.c > CMakeFiles/__idf_usb.dir/usbh.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/usbh.c > CMakeFiles/__idf_usb.dir/usbh.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/usbh.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/usbh.c -o CMakeFiles/__idf_usb.dir/usbh.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/usbh.c -o CMakeFiles/__idf_usb.dir/usbh.c.s
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/flags.make
-esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj: /tmp/esp-idf-v5/components/usb/usb_phy.c
+esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj: /home/sandbox/work/idfsrc/components/usb/usb_phy.c
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj: esp-idf/usb/CMakeFiles/__idf_usb.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj -MF CMakeFiles/__idf_usb.dir/usb_phy.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_phy.c.obj -c /tmp/esp-idf-v5/components/usb/usb_phy.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj -MF CMakeFiles/__idf_usb.dir/usb_phy.c.obj.d -o CMakeFiles/__idf_usb.dir/usb_phy.c.obj -c /home/sandbox/work/idfsrc/components/usb/usb_phy.c
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_usb.dir/usb_phy.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/usb/usb_phy.c > CMakeFiles/__idf_usb.dir/usb_phy.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/usb/usb_phy.c > CMakeFiles/__idf_usb.dir/usb_phy.c.i
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_usb.dir/usb_phy.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/usb/usb_phy.c -o CMakeFiles/__idf_usb.dir/usb_phy.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/usb/usb_phy.c -o CMakeFiles/__idf_usb.dir/usb_phy.c.s
 
 # Object files for target __idf_usb
 __idf_usb_OBJECTS = \
@@ -205,19 +205,19 @@ esp-idf/usb/libusb.a: esp-idf/usb/CMakeFiles/__idf_usb.dir/usbh.c.obj
 esp-idf/usb/libusb.a: esp-idf/usb/CMakeFiles/__idf_usb.dir/usb_phy.c.obj
 esp-idf/usb/libusb.a: esp-idf/usb/CMakeFiles/__idf_usb.dir/build.make
 esp-idf/usb/libusb.a: esp-idf/usb/CMakeFiles/__idf_usb.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking C static library libusb.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -P CMakeFiles/__idf_usb.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_usb.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Linking C static library libusb.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -P CMakeFiles/__idf_usb.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_usb.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/usb/CMakeFiles/__idf_usb.dir/build: esp-idf/usb/libusb.a
 .PHONY : esp-idf/usb/CMakeFiles/__idf_usb.dir/build
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -P CMakeFiles/__idf_usb.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb && $(CMAKE_COMMAND) -P CMakeFiles/__idf_usb.dir/cmake_clean.cmake
 .PHONY : esp-idf/usb/CMakeFiles/__idf_usb.dir/clean
 
 esp-idf/usb/CMakeFiles/__idf_usb.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/usb /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb/CMakeFiles/__idf_usb.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/usb /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/esp-idf/usb/CMakeFiles/__idf_usb.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/usb/CMakeFiles/__idf_usb.dir/depend
 

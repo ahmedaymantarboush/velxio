@@ -15,10 +15,10 @@
 
 set(HEAD_HASH)
 
-file(READ "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/HEAD" HEAD_CONTENTS LIMIT 1024)
+file(READ "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/HEAD" HEAD_CONTENTS LIMIT 1024)
 
 string(STRIP "${HEAD_CONTENTS}" HEAD_CONTENTS)
-set(GIT_DIR "/tmp/esp-idf-v5/.git")
+set(GIT_DIR "/home/sandbox/work/idfsrc/.git")
 # handle git-worktree
 if(EXISTS "${GIT_DIR}/commondir")
 	file(READ "${GIT_DIR}/commondir" GIT_DIR_NEW LIMIT 1024)
@@ -34,17 +34,17 @@ if(HEAD_CONTENTS MATCHES "ref")
 	# named branch
 	string(REPLACE "ref: " "" HEAD_REF "${HEAD_CONTENTS}")
 	if(EXISTS "${GIT_DIR}/${HEAD_REF}")
-		configure_file("${GIT_DIR}/${HEAD_REF}" "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
+		configure_file("${GIT_DIR}/${HEAD_REF}" "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
 	elseif(EXISTS "${GIT_DIR}/logs/${HEAD_REF}")
-		configure_file("${GIT_DIR}/logs/${HEAD_REF}" "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
+		configure_file("${GIT_DIR}/logs/${HEAD_REF}" "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
 		set(HEAD_HASH "${HEAD_REF}")
 	endif()
 else()
 	# detached HEAD
-	configure_file("${GIT_DIR}/HEAD" "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
+	configure_file("${GIT_DIR}/HEAD" "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" COPYONLY)
 endif()
 
 if(NOT HEAD_HASH)
-	file(READ "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" HEAD_HASH LIMIT 1024)
+	file(READ "/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/git-data/head-ref" HEAD_HASH LIMIT 1024)
 	string(STRIP "${HEAD_HASH}" HEAD_HASH)
 endif()

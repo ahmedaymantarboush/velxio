@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Utility rule file for confserver.
 
@@ -67,8 +67,8 @@ include CMakeFiles/confserver.dir/compiler_depend.make
 include CMakeFiles/confserver.dir/progress.make
 
 CMakeFiles/confserver:
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python -m kconfserver --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env --kconfig /tmp/esp-idf-v5/Kconfig --sdkconfig-rename /tmp/esp-idf-v5/sdkconfig.rename --config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -m kconfserver --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env --kconfig /home/sandbox/work/idfsrc/Kconfig --sdkconfig-rename /home/sandbox/work/idfsrc/sdkconfig.rename --config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig
 
 confserver: CMakeFiles/confserver
 confserver: CMakeFiles/confserver.dir/build.make
@@ -83,6 +83,6 @@ CMakeFiles/confserver.dir/clean:
 .PHONY : CMakeFiles/confserver.dir/clean
 
 CMakeFiles/confserver.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/confserver.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/confserver.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/confserver.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader
 
 # Utility rule file for menuconfig.
 
@@ -67,11 +67,11 @@ include CMakeFiles/menuconfig.dir/compiler_depend.make
 include CMakeFiles/menuconfig.dir/progress.make
 
 CMakeFiles/menuconfig:
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /tmp/esp-idf-v5/Kconfig --sdkconfig-rename /tmp/esp-idf-v5/sdkconfig.rename --config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --env IDF_TARGET=esp32s3 --env IDF_TOOLCHAIN=gcc --env IDF_ENV_FPGA= --env IDF_INIT_VERSION=5.5.4 --dont-write-deprecated --output config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/tools/check_term.py
-	/usr/bin/cmake -E env COMPONENT_KCONFIGS_SOURCE_FILE=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/kconfigs.in COMPONENT_KCONFIGS_PROJBUILD_SOURCE_FILE=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/kconfigs_projbuild.in KCONFIG_CONFIG=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig IDF_TARGET=esp32s3 IDF_TOOLCHAIN=gcc IDF_ENV_FPGA= IDF_INIT_VERSION=5.5.4 IDF_MINIMAL_BUILD=n /home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python -m menuconfig /tmp/esp-idf-v5/Kconfig
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /tmp/esp-idf-v5/Kconfig --sdkconfig-rename /tmp/esp-idf-v5/sdkconfig.rename --config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --env IDF_TARGET=esp32s3 --env IDF_TOOLCHAIN=gcc --env IDF_ENV_FPGA= --env IDF_INIT_VERSION=5.5.4 --output header /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.h --output cmake /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.cmake --output json /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.json --output json_menus /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/kconfig_menus.json
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /home/sandbox/work/idfsrc/Kconfig --sdkconfig-rename /home/sandbox/work/idfsrc/sdkconfig.rename --config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --env IDF_TARGET=esp32s3 --env IDF_TOOLCHAIN=gcc --env IDF_ENV_FPGA= --env IDF_INIT_VERSION=5.5.4 --dont-write-deprecated --output config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/tools/check_term.py
+	/usr/bin/cmake -E env COMPONENT_KCONFIGS_SOURCE_FILE=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/kconfigs.in COMPONENT_KCONFIGS_PROJBUILD_SOURCE_FILE=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/kconfigs_projbuild.in KCONFIG_CONFIG=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig IDF_TARGET=esp32s3 IDF_TOOLCHAIN=gcc IDF_ENV_FPGA= IDF_INIT_VERSION=5.5.4 IDF_MINIMAL_BUILD=n /home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -m menuconfig /home/sandbox/work/idfsrc/Kconfig
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /home/sandbox/work/idfsrc/Kconfig --sdkconfig-rename /home/sandbox/work/idfsrc/sdkconfig.rename --config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --env IDF_TARGET=esp32s3 --env IDF_TOOLCHAIN=gcc --env IDF_ENV_FPGA= --env IDF_INIT_VERSION=5.5.4 --output header /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.h --output cmake /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.cmake --output json /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/sdkconfig.json --output json_menus /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config/kconfig_menus.json
 
 menuconfig: CMakeFiles/menuconfig
 menuconfig: CMakeFiles/menuconfig.dir/build.make
@@ -86,6 +86,6 @@ CMakeFiles/menuconfig.dir/clean:
 .PHONY : CMakeFiles/menuconfig.dir/clean
 
 CMakeFiles/menuconfig.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/esp-idf-v5/components/bootloader/subproject /tmp/esp-idf-v5/components/bootloader/subproject /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/menuconfig.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/menuconfig.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/menuconfig.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
 
 # Utility rule file for size-components.
 
@@ -67,7 +67,7 @@ include CMakeFiles/size-components.dir/compiler_depend.make
 include CMakeFiles/size-components.dir/progress.make
 
 CMakeFiles/size-components: bootloader.map
-	/usr/bin/cmake -D "IDF_SIZE_TOOL=/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python;-m;esp_idf_size" -D IDF_SIZE_MODE=--archives -D MAP_FILE=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/bootloader.map -D OUTPUT_JSON= -P /tmp/esp-idf-v5/tools/cmake/run_size_tool.cmake
+	/usr/bin/cmake -D "IDF_SIZE_TOOL=/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python;-m;esp_idf_size" -D IDF_SIZE_MODE=--archives -D MAP_FILE=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/bootloader.map -D OUTPUT_JSON= -P /home/sandbox/work/idfsrc/tools/cmake/run_size_tool.cmake
 
 size-components: CMakeFiles/size-components
 size-components: CMakeFiles/size-components.dir/build.make
@@ -82,6 +82,6 @@ CMakeFiles/size-components.dir/clean:
 .PHONY : CMakeFiles/size-components.dir/clean
 
 CMakeFiles/size-components.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/esp-idf-v5/components/bootloader/subproject /tmp/esp-idf-v5/components/bootloader/subproject /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles/size-components.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles/size-components.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/size-components.dir/depend
 

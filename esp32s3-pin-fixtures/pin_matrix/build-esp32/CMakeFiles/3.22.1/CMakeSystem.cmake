@@ -3,7 +3,7 @@ set(CMAKE_HOST_SYSTEM_NAME "Linux")
 set(CMAKE_HOST_SYSTEM_VERSION "7.3.4")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "x86_64")
 
-include("/tmp/esp-idf-v5/tools/cmake/toolchain-esp32.cmake")
+include("/home/sandbox/work/idfsrc/tools/cmake/toolchain-esp32.cmake")
 
 set(CMAKE_SYSTEM "Generic")
 set(CMAKE_SYSTEM_NAME "Generic")

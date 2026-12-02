@@ -1,4 +1,4 @@
-# Install script for directory: /tmp/esp-idf-v5/components/mbedtls/mbedtls
+# Install script for directory: /home/sandbox/work/idfsrc/components/mbedtls/mbedtls
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -34,15 +34,15 @@ endif()
 
 # Set default install directory permissions.
 if(NOT DEFINED CMAKE_OBJDUMP)
-  set(CMAKE_OBJDUMP "/home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-objdump")
+  set(CMAKE_OBJDUMP "/home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-objdump")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for each subdirectory.
-  include("/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/include/cmake_install.cmake")
-  include("/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/3rdparty/cmake_install.cmake")
-  include("/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/library/cmake_install.cmake")
-  include("/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/pkgconfig/cmake_install.cmake")
+  include("/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/include/cmake_install.cmake")
+  include("/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/3rdparty/cmake_install.cmake")
+  include("/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/library/cmake_install.cmake")
+  include("/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/mbedtls/mbedtls/pkgconfig/cmake_install.cmake")
 
 endif()
 

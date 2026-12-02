@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 # Utility rule file for erase_flash.
 
@@ -67,7 +67,7 @@ include CMakeFiles/erase_flash.dir/compiler_depend.make
 include CMakeFiles/erase_flash.dir/progress.make
 
 CMakeFiles/erase_flash:
-	cd /tmp/esp-idf-v5/components/esptool_py && /usr/bin/cmake -D IDF_PATH=/tmp/esp-idf-v5 -D "SERIAL_TOOL=/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python;;/tmp/esp-idf-v5/components/esptool_py/esptool/esptool.py;--chip;esp32s3" -D SERIAL_TOOL_ARGS=erase_flash -P run_serial_tool.cmake
+	cd /home/sandbox/work/idfsrc/components/esptool_py && /usr/bin/cmake -D IDF_PATH=/home/sandbox/work/idfsrc -D "SERIAL_TOOL=/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python;;/home/sandbox/work/idfsrc/components/esptool_py/esptool/esptool.py;--chip;esp32s3" -D SERIAL_TOOL_ARGS=erase_flash -P run_serial_tool.cmake
 
 erase_flash: CMakeFiles/erase_flash
 erase_flash: CMakeFiles/erase_flash.dir/build.make
@@ -82,6 +82,6 @@ CMakeFiles/erase_flash.dir/clean:
 .PHONY : CMakeFiles/erase_flash.dir/clean
 
 CMakeFiles/erase_flash.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles/erase_flash.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles/erase_flash.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/erase_flash.dir/depend
 

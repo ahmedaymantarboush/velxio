@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3
 
 # Utility rule file for encrypted-flash.
 
@@ -69,7 +69,7 @@ include CMakeFiles/encrypted-flash.dir/progress.make
 CMakeFiles/encrypted-flash:
 	/usr/bin/cmake -E echo "Error: The target encrypted-flash requires"
 	/usr/bin/cmake -E echo "CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT to be enabled."
-	/usr/bin/cmake -E env "FAIL_MESSAGE=Failed executing target (see errors on lines above)" /usr/bin/cmake -P /tmp/esp-idf-v5/tools/cmake/scripts/fail.cmake
+	/usr/bin/cmake -E env "FAIL_MESSAGE=Failed executing target (see errors on lines above)" /usr/bin/cmake -P /home/sandbox/work/idfsrc/tools/cmake/scripts/fail.cmake
 
 encrypted-flash: CMakeFiles/encrypted-flash
 encrypted-flash: CMakeFiles/encrypted-flash.dir/build.make
@@ -84,6 +84,6 @@ CMakeFiles/encrypted-flash.dir/clean:
 .PHONY : CMakeFiles/encrypted-flash.dir/clean
 
 CMakeFiles/encrypted-flash.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles/encrypted-flash.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/CMakeFiles/encrypted-flash.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/encrypted-flash.dir/depend
 

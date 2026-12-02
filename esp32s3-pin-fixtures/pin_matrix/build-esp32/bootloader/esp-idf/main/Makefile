@@ -57,10 +57,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -87,14 +87,14 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main//CMakeFiles/progress.marks
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/all
-	$(CMAKE_COMMAND) -E cmake_progress_start /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/esp-idf/main//CMakeFiles/progress.marks
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
 clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/clean
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/clean
 .PHONY : clean
 
 # The main clean target
@@ -103,22 +103,22 @@ clean/fast: clean
 
 # Prepare targets for installation.
 preinstall: all
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/preinstall
 .PHONY : preinstall
 
 # Prepare targets for installation.
 preinstall/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/preinstall
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/preinstall
 .PHONY : preinstall/fast
 
 # clear depends
 depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
 # Convenience name for target.
 esp-idf/main/CMakeFiles/__idf_main.dir/rule:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/CMakeFiles/__idf_main.dir/rule
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 esp-idf/main/CMakeFiles/__idf_main.dir/rule
 .PHONY : esp-idf/main/CMakeFiles/__idf_main.dir/rule
 
 # Convenience name for target.
@@ -127,7 +127,7 @@ __idf_main: esp-idf/main/CMakeFiles/__idf_main.dir/rule
 
 # fast build rule for target.
 __idf_main/fast:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/build
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/build
 .PHONY : __idf_main/fast
 
 bootloader_start.obj: bootloader_start.c.obj
@@ -135,7 +135,7 @@ bootloader_start.obj: bootloader_start.c.obj
 
 # target to build an object file
 bootloader_start.c.obj:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.obj
 .PHONY : bootloader_start.c.obj
 
 bootloader_start.i: bootloader_start.c.i
@@ -143,7 +143,7 @@ bootloader_start.i: bootloader_start.c.i
 
 # target to preprocess a source file
 bootloader_start.c.i:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.i
 .PHONY : bootloader_start.c.i
 
 bootloader_start.s: bootloader_start.c.s
@@ -151,7 +151,7 @@ bootloader_start.s: bootloader_start.c.s
 
 # target to generate assembly for a file
 bootloader_start.c.s:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(MAKE) $(MAKESILENT) -f esp-idf/main/CMakeFiles/__idf_main.dir/build.make esp-idf/main/CMakeFiles/__idf_main.dir/bootloader_start.c.s
 .PHONY : bootloader_start.c.s
 
 # Help Target
@@ -177,6 +177,6 @@ help:
 # No rule that depends on this can have commands that come from listfiles
 # because they might be regenerated.
 cmake_check_build_system:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 0
 .PHONY : cmake_check_build_system
 

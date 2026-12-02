@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Utility rule file for __ldgen_output_sections.ld.
 
@@ -69,65 +69,65 @@ include CMakeFiles/__ldgen_output_sections.ld.dir/progress.make
 CMakeFiles/__ldgen_output_sections.ld: esp-idf/esp_system/ld/sections.ld
 
 esp-idf/esp_system/ld/sections.ld: esp-idf/esp_system/ld/sections.ld.in
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/xtensa/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_gpio/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_pm/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_mm/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/spi_flash/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_system/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_system/app.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_common/common.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_common/soc.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_rom/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/hal/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/log/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/heap/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/soc/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_hw_support/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_hw_support/dma/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_hw_support/ldo/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_hw_support/mspi_timing_tuning/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/freertos/linker_common.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/freertos/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/newlib/src/esp_libc.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/newlib/src/system_libs.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/newlib/src/libc.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/newlib/src/libm.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_gptimer/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_ringbuf/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_spi/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_psram/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_uart/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/app_trace/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_event/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_phy/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_usb_serial_jtag/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_vfs_console/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/vfs/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/lwip/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_netif/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/wpa_supplicant/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_wifi/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_gdbstub/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_pcnt/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_mcpwm/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_ana_cmpr/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_dac/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_bitscrambler/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_rmt/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_sdm/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_i2c/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_ledc/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_parlio/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_twai/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/driver/twai/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_adc/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_driver_isp/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_eth/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/esp_lcd/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/espcoredump/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/ieee802154/linker.lf
-esp-idf/esp_system/ld/sections.ld: /tmp/esp-idf-v5/components/openthread/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/xtensa/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_gpio/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_pm/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_mm/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/spi_flash/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_system/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_system/app.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_common/common.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_common/soc.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_rom/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/hal/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/log/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/heap/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/soc/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_hw_support/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_hw_support/dma/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_hw_support/ldo/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_hw_support/mspi_timing_tuning/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/freertos/linker_common.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/freertos/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/newlib/src/esp_libc.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/newlib/src/system_libs.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/newlib/src/libc.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/newlib/src/libm.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_gptimer/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_ringbuf/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_spi/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_psram/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_uart/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/app_trace/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_event/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_phy/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_usb_serial_jtag/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_vfs_console/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/vfs/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/lwip/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_netif/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/wpa_supplicant/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_wifi/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_gdbstub/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_pcnt/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_mcpwm/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_ana_cmpr/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_dac/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_bitscrambler/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_rmt/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_sdm/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_i2c/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_ledc/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_parlio/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_twai/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/driver/twai/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_adc/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_driver_isp/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_eth/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/esp_lcd/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/espcoredump/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/ieee802154/linker.lf
+esp-idf/esp_system/ld/sections.ld: /home/sandbox/work/idfsrc/components/openthread/linker.lf
 esp-idf/esp_system/ld/sections.ld: esp-idf/xtensa/libxtensa.a
 esp-idf/esp_system/ld/sections.ld: esp-idf/cxx/libcxx.a
 esp-idf/esp_system/ld/sections.ld: esp-idf/newlib/libnewlib.a
@@ -291,8 +291,8 @@ esp-idf/esp_system/ld/sections.ld: esp-idf/wifi_provisioning/libwifi_provisionin
 esp-idf/esp_system/ld/sections.ld: esp-idf/json/libjson.a
 esp-idf/esp_system/ld/sections.ld: esp-idf/main/libmain.a
 esp-idf/esp_system/ld/sections.ld: ../sdkconfig
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating esp-idf/esp_system/ld/sections.ld"
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/tools/ldgen/ldgen.py --config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --fragments-list "/tmp/esp-idf-v5/components/xtensa/linker.lf;/tmp/esp-idf-v5/components/esp_driver_gpio/linker.lf;/tmp/esp-idf-v5/components/esp_pm/linker.lf;/tmp/esp-idf-v5/components/esp_mm/linker.lf;/tmp/esp-idf-v5/components/spi_flash/linker.lf;/tmp/esp-idf-v5/components/esp_system/linker.lf;/tmp/esp-idf-v5/components/esp_system/app.lf;/tmp/esp-idf-v5/components/esp_common/common.lf;/tmp/esp-idf-v5/components/esp_common/soc.lf;/tmp/esp-idf-v5/components/esp_rom/linker.lf;/tmp/esp-idf-v5/components/hal/linker.lf;/tmp/esp-idf-v5/components/log/linker.lf;/tmp/esp-idf-v5/components/heap/linker.lf;/tmp/esp-idf-v5/components/soc/linker.lf;/tmp/esp-idf-v5/components/esp_hw_support/linker.lf;/tmp/esp-idf-v5/components/esp_hw_support/dma/linker.lf;/tmp/esp-idf-v5/components/esp_hw_support/ldo/linker.lf;/tmp/esp-idf-v5/components/esp_hw_support/mspi_timing_tuning/linker.lf;/tmp/esp-idf-v5/components/freertos/linker_common.lf;/tmp/esp-idf-v5/components/freertos/linker.lf;/tmp/esp-idf-v5/components/newlib/src/esp_libc.lf;/tmp/esp-idf-v5/components/newlib/src/system_libs.lf;/tmp/esp-idf-v5/components/newlib/src/libc.lf;/tmp/esp-idf-v5/components/newlib/src/libm.lf;/tmp/esp-idf-v5/components/esp_driver_gptimer/linker.lf;/tmp/esp-idf-v5/components/esp_ringbuf/linker.lf;/tmp/esp-idf-v5/components/esp_driver_spi/linker.lf;/tmp/esp-idf-v5/components/esp_psram/linker.lf;/tmp/esp-idf-v5/components/esp_driver_uart/linker.lf;/tmp/esp-idf-v5/components/app_trace/linker.lf;/tmp/esp-idf-v5/components/esp_event/linker.lf;/tmp/esp-idf-v5/components/esp_phy/linker.lf;/tmp/esp-idf-v5/components/esp_driver_usb_serial_jtag/linker.lf;/tmp/esp-idf-v5/components/esp_vfs_console/linker.lf;/tmp/esp-idf-v5/components/vfs/linker.lf;/tmp/esp-idf-v5/components/lwip/linker.lf;/tmp/esp-idf-v5/components/esp_netif/linker.lf;/tmp/esp-idf-v5/components/wpa_supplicant/linker.lf;/tmp/esp-idf-v5/components/esp_wifi/linker.lf;/tmp/esp-idf-v5/components/esp_gdbstub/linker.lf;/tmp/esp-idf-v5/components/esp_driver_pcnt/linker.lf;/tmp/esp-idf-v5/components/esp_driver_mcpwm/linker.lf;/tmp/esp-idf-v5/components/esp_driver_ana_cmpr/linker.lf;/tmp/esp-idf-v5/components/esp_driver_dac/linker.lf;/tmp/esp-idf-v5/components/esp_driver_bitscrambler/linker.lf;/tmp/esp-idf-v5/components/esp_driver_rmt/linker.lf;/tmp/esp-idf-v5/components/esp_driver_sdm/linker.lf;/tmp/esp-idf-v5/components/esp_driver_i2c/linker.lf;/tmp/esp-idf-v5/components/esp_driver_ledc/linker.lf;/tmp/esp-idf-v5/components/esp_driver_parlio/linker.lf;/tmp/esp-idf-v5/components/esp_driver_twai/linker.lf;/tmp/esp-idf-v5/components/driver/twai/linker.lf;/tmp/esp-idf-v5/components/esp_adc/linker.lf;/tmp/esp-idf-v5/components/esp_driver_isp/linker.lf;/tmp/esp-idf-v5/components/esp_eth/linker.lf;/tmp/esp-idf-v5/components/esp_lcd/linker.lf;/tmp/esp-idf-v5/components/espcoredump/linker.lf;/tmp/esp-idf-v5/components/ieee802154/linker.lf;/tmp/esp-idf-v5/components/openthread/linker.lf" --input /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in --output /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld --kconfig /tmp/esp-idf-v5/Kconfig --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env --libraries-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/ldgen_libraries --objdump /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-objdump
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating esp-idf/esp_system/ld/sections.ld"
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/tools/ldgen/ldgen.py --config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --fragments-list "/home/sandbox/work/idfsrc/components/xtensa/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_gpio/linker.lf;/home/sandbox/work/idfsrc/components/esp_pm/linker.lf;/home/sandbox/work/idfsrc/components/esp_mm/linker.lf;/home/sandbox/work/idfsrc/components/spi_flash/linker.lf;/home/sandbox/work/idfsrc/components/esp_system/linker.lf;/home/sandbox/work/idfsrc/components/esp_system/app.lf;/home/sandbox/work/idfsrc/components/esp_common/common.lf;/home/sandbox/work/idfsrc/components/esp_common/soc.lf;/home/sandbox/work/idfsrc/components/esp_rom/linker.lf;/home/sandbox/work/idfsrc/components/hal/linker.lf;/home/sandbox/work/idfsrc/components/log/linker.lf;/home/sandbox/work/idfsrc/components/heap/linker.lf;/home/sandbox/work/idfsrc/components/soc/linker.lf;/home/sandbox/work/idfsrc/components/esp_hw_support/linker.lf;/home/sandbox/work/idfsrc/components/esp_hw_support/dma/linker.lf;/home/sandbox/work/idfsrc/components/esp_hw_support/ldo/linker.lf;/home/sandbox/work/idfsrc/components/esp_hw_support/mspi_timing_tuning/linker.lf;/home/sandbox/work/idfsrc/components/freertos/linker_common.lf;/home/sandbox/work/idfsrc/components/freertos/linker.lf;/home/sandbox/work/idfsrc/components/newlib/src/esp_libc.lf;/home/sandbox/work/idfsrc/components/newlib/src/system_libs.lf;/home/sandbox/work/idfsrc/components/newlib/src/libc.lf;/home/sandbox/work/idfsrc/components/newlib/src/libm.lf;/home/sandbox/work/idfsrc/components/esp_driver_gptimer/linker.lf;/home/sandbox/work/idfsrc/components/esp_ringbuf/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_spi/linker.lf;/home/sandbox/work/idfsrc/components/esp_psram/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_uart/linker.lf;/home/sandbox/work/idfsrc/components/app_trace/linker.lf;/home/sandbox/work/idfsrc/components/esp_event/linker.lf;/home/sandbox/work/idfsrc/components/esp_phy/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_usb_serial_jtag/linker.lf;/home/sandbox/work/idfsrc/components/esp_vfs_console/linker.lf;/home/sandbox/work/idfsrc/components/vfs/linker.lf;/home/sandbox/work/idfsrc/components/lwip/linker.lf;/home/sandbox/work/idfsrc/components/esp_netif/linker.lf;/home/sandbox/work/idfsrc/components/wpa_supplicant/linker.lf;/home/sandbox/work/idfsrc/components/esp_wifi/linker.lf;/home/sandbox/work/idfsrc/components/esp_gdbstub/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_pcnt/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_mcpwm/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_ana_cmpr/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_dac/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_bitscrambler/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_rmt/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_sdm/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_i2c/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_ledc/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_parlio/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_twai/linker.lf;/home/sandbox/work/idfsrc/components/driver/twai/linker.lf;/home/sandbox/work/idfsrc/components/esp_adc/linker.lf;/home/sandbox/work/idfsrc/components/esp_driver_isp/linker.lf;/home/sandbox/work/idfsrc/components/esp_eth/linker.lf;/home/sandbox/work/idfsrc/components/esp_lcd/linker.lf;/home/sandbox/work/idfsrc/components/espcoredump/linker.lf;/home/sandbox/work/idfsrc/components/ieee802154/linker.lf;/home/sandbox/work/idfsrc/components/openthread/linker.lf" --input /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in --output /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld --kconfig /home/sandbox/work/idfsrc/Kconfig --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config.env --libraries-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/ldgen_libraries --objdump /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-objdump
 
 __ldgen_output_sections.ld: CMakeFiles/__ldgen_output_sections.ld
 __ldgen_output_sections.ld: esp-idf/esp_system/ld/sections.ld
@@ -308,6 +308,6 @@ CMakeFiles/__ldgen_output_sections.ld.dir/clean:
 .PHONY : CMakeFiles/__ldgen_output_sections.ld.dir/clean
 
 CMakeFiles/__ldgen_output_sections.ld.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/__ldgen_output_sections.ld.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/__ldgen_output_sections.ld.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/__ldgen_output_sections.ld.dir/depend
 

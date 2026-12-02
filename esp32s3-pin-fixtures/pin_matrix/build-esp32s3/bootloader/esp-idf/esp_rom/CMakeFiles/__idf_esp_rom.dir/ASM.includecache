@@ -6,27 +6,27 @@
 
 #IncludeRegexTransform: 
 
-/tmp/esp-idf-v5/components/esp_common/include/esp_assert.h
+/home/sandbox/work/idfsrc/components/esp_common/include/esp_assert.h
 assert.h
-/tmp/esp-idf-v5/components/esp_common/include/assert.h
+/home/sandbox/work/idfsrc/components/esp_common/include/assert.h
 
-/tmp/esp-idf-v5/components/esp_common/include/esp_bit_defs.h
+/home/sandbox/work/idfsrc/components/esp_common/include/esp_bit_defs.h
 
-/tmp/esp-idf-v5/components/esp_rom/patches/esp_rom_cache_writeback_esp32s3.S
+/home/sandbox/work/idfsrc/components/esp_rom/patches/esp_rom_cache_writeback_esp32s3.S
 xtensa/corebits.h
 -
 sdkconfig.h
 -
 soc/extmem_reg.h
-/tmp/esp-idf-v5/components/esp_rom/patches/soc/extmem_reg.h
+/home/sandbox/work/idfsrc/components/esp_rom/patches/soc/extmem_reg.h
 
-/tmp/esp-idf-v5/components/esp_rom/patches/esp_rom_longjmp.S
+/home/sandbox/work/idfsrc/components/esp_rom/patches/esp_rom_longjmp.S
 xtensa/corebits.h
 -
 sdkconfig.h
 -
 
-/tmp/esp-idf-v5/components/newlib/platform_include/assert.h
+/home/sandbox/work/idfsrc/components/newlib/platform_include/assert.h
 sdkconfig.h
 -
 stdlib.h
@@ -34,23 +34,23 @@ stdlib.h
 stdint.h
 -
 
-/tmp/esp-idf-v5/components/soc/esp32s3/include/soc/soc.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/include/soc/soc.h
 stdint.h
 -
 esp_assert.h
-/tmp/esp-idf-v5/components/soc/esp32s3/include/soc/esp_assert.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/include/soc/esp_assert.h
 esp_bit_defs.h
-/tmp/esp-idf-v5/components/soc/esp32s3/include/soc/esp_bit_defs.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/include/soc/esp_bit_defs.h
 soc/reg_base.h
-/tmp/esp-idf-v5/components/soc/esp32s3/include/soc/soc/reg_base.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/include/soc/soc/reg_base.h
 
-/tmp/esp-idf-v5/components/soc/esp32s3/register/soc/extmem_reg.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/register/soc/extmem_reg.h
 soc/soc.h
-/tmp/esp-idf-v5/components/soc/esp32s3/register/soc/soc/soc.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/register/soc/soc/soc.h
 
-/tmp/esp-idf-v5/components/soc/esp32s3/register/soc/reg_base.h
+/home/sandbox/work/idfsrc/components/soc/esp32s3/register/soc/reg_base.h
 
-/tmp/esp-idf-v5/components/xtensa/include/xtensa/corebits.h
+/home/sandbox/work/idfsrc/components/xtensa/include/xtensa/corebits.h
 
 config/sdkconfig.h
 

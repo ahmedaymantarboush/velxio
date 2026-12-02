@@ -211,7 +211,7 @@ static void phase_touch(void)
 #if CONFIG_IDF_TARGET_ESP32
         // the classic raw value comes from the driver's filter task, which needs the FSM
         touch_pad_set_fsm_mode(TOUCH_FSM_MODE_TIMER);
-        touch_pad_fsm_start();
+        // timer FSM runs on its own once the mode is set; the filter task reads raw
         touch_pad_filter_start(10);
 #endif
         vTaskDelay(pdMS_TO_TICKS(300));

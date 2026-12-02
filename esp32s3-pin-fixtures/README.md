@@ -45,3 +45,8 @@ Raw captures: `test/pin-verify/results-esp32s3.json`, `test/pin-verify/results-e
 2. S3 SPI: run the esp32s3 image (phase_spi is last): firmware hangs in `spi_device_polling_transmit`, harness `spi_events` stays empty. Classic emits the 4 TX bytes but still never completes.
 3. ADC + pull-up: any run: all `PV_ADC ... raw=0`, and `PV_PULLS pullup_gpio=15 level=0 expect=1`.
 4. GPIO input/interrupt injection crash: add `--script esp32s3-pin-fixtures/inject_input.json --inject-on-uart 'PV_INPUT ready'` to any run: the first injected edge aborts the emulator with `tcg_handle_interrupt: assertion failed: (bql_locked())` (both the f6e59c7f release lib and the older cached lib). Blocks INPUT/ISR verification on all boards.
+
+### S3 RMT + touch model (patch 0008-esp32s3-rmt-touch.patch)
+
+- S3 RMT TX: before 0 events, after 97 events on channel 0 whose decode is the 4 pixels 221133/554466/887799/BBAACC (GRB), same as classic. Not modelled: RX channels, carrier, DMA, loop/continuous mode, sync groups.
+- Touch: `qemu_picsimlab_set_touch(pad, raw)` (S3 T1..T14, 22-bit counter, 0xffffffff = back to idle 20000; classic T0..T9, 16-bit, 0 = idle default ~1500+jitter). Run: `--script esp32s3-pin-fixtures/touch_inject.json --inject-on-uart 'PV_TOUCH ready'`. S3 result: base 20000 on all pads, after 31000/24000/40000 on pads 1/2/5, others 20000. Classic: after 31000/24000/40000, others ~1500. Idle values are representative, not calibrated on real pads. The classic fixture now starts the touch filter (before: err=259 because the driver's filter was never running).

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Utility rule file for sections.ld.in.
 
@@ -69,9 +69,9 @@ include esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/progress.make
 esp-idf/esp_system/CMakeFiles/sections.ld.in: esp-idf/esp_system/ld/sections.ld.in
 
 esp-idf/esp_system/ld/sections.ld.in: config/sdkconfig.h
-esp-idf/esp_system/ld/sections.ld.in: /tmp/esp-idf-v5/components/esp_system/ld/esp32/sections.ld.in
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in linker script..."
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system && /usr/bin/cmake -DCC=/home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc -DSOURCE=/tmp/esp-idf-v5/components/esp_system/ld/esp32/sections.ld.in -DTARGET=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in -DCONFIG_DIR=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config -DLD_DIR=/tmp/esp-idf-v5/components/esp_system/ld -P /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/linker_script_generator.cmake
+esp-idf/esp_system/ld/sections.ld.in: /home/sandbox/work/idfsrc/components/esp_system/ld/esp32/sections.ld.in
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --blue --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Generating /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in linker script..."
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system && /usr/bin/cmake -DCC=/home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc -DSOURCE=/home/sandbox/work/idfsrc/components/esp_system/ld/esp32/sections.ld.in -DTARGET=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in -DCONFIG_DIR=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/config -DLD_DIR=/home/sandbox/work/idfsrc/components/esp_system/ld -P /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/linker_script_generator.cmake
 
 sections.ld.in: esp-idf/esp_system/CMakeFiles/sections.ld.in
 sections.ld.in: esp-idf/esp_system/ld/sections.ld.in
@@ -83,10 +83,10 @@ esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/build: sections.ld.in
 .PHONY : esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/build
 
 esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system && $(CMAKE_COMMAND) -P CMakeFiles/sections.ld.in.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system && $(CMAKE_COMMAND) -P CMakeFiles/sections.ld.in.dir/cmake_clean.cmake
 .PHONY : esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/clean
 
 esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/esp_system /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/esp_system /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/esp_system/CMakeFiles/sections.ld.in.dir/depend
 

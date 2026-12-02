@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader
 
 # Utility rule file for uf2.
 
@@ -67,7 +67,7 @@ include CMakeFiles/uf2.dir/compiler_depend.make
 include CMakeFiles/uf2.dir/progress.make
 
 CMakeFiles/uf2:
-	/usr/bin/cmake -D IDF_PATH=/tmp/esp-idf-v5 -D "UF2_CMD=/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python;/tmp/esp-idf-v5/tools/mkuf2.py;write;--chip;esp32" -D "UF2_ARGS=--json;/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/flasher_args.json;-o;/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/uf2.bin" -P /tmp/esp-idf-v5/tools/cmake/run_uf2_cmds.cmake
+	/usr/bin/cmake -D IDF_PATH=/home/sandbox/work/idfsrc -D "UF2_CMD=/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python;/home/sandbox/work/idfsrc/tools/mkuf2.py;write;--chip;esp32" -D "UF2_ARGS=--json;/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/flasher_args.json;-o;/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/uf2.bin" -P /home/sandbox/work/idfsrc/tools/cmake/run_uf2_cmds.cmake
 
 uf2: CMakeFiles/uf2
 uf2: CMakeFiles/uf2.dir/build.make
@@ -82,6 +82,6 @@ CMakeFiles/uf2.dir/clean:
 .PHONY : CMakeFiles/uf2.dir/clean
 
 CMakeFiles/uf2.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/esp-idf-v5/components/bootloader/subproject /tmp/esp-idf-v5/components/bootloader/subproject /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles/uf2.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader/CMakeFiles/uf2.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/uf2.dir/depend
 

@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix
+CMAKE_SOURCE_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32
 
 # Include any dependencies generated for this target.
 include esp-idf/soc/CMakeFiles/__idf_soc.dir/depend.make
@@ -70,382 +70,382 @@ include esp-idf/soc/CMakeFiles/__idf_soc.dir/progress.make
 include esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj: /tmp/esp-idf-v5/components/soc/lldesc.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj: /home/sandbox/work/idfsrc/components/soc/lldesc.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj -MF CMakeFiles/__idf_soc.dir/lldesc.c.obj.d -o CMakeFiles/__idf_soc.dir/lldesc.c.obj -c /tmp/esp-idf-v5/components/soc/lldesc.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.obj -MF CMakeFiles/__idf_soc.dir/lldesc.c.obj.d -o CMakeFiles/__idf_soc.dir/lldesc.c.obj -c /home/sandbox/work/idfsrc/components/soc/lldesc.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/lldesc.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/lldesc.c > CMakeFiles/__idf_soc.dir/lldesc.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/lldesc.c > CMakeFiles/__idf_soc.dir/lldesc.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/lldesc.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/lldesc.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/lldesc.c -o CMakeFiles/__idf_soc.dir/lldesc.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/lldesc.c -o CMakeFiles/__idf_soc.dir/lldesc.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj: /tmp/esp-idf-v5/components/soc/dport_access_common.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj: /home/sandbox/work/idfsrc/components/soc/dport_access_common.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj -MF CMakeFiles/__idf_soc.dir/dport_access_common.c.obj.d -o CMakeFiles/__idf_soc.dir/dport_access_common.c.obj -c /tmp/esp-idf-v5/components/soc/dport_access_common.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.obj -MF CMakeFiles/__idf_soc.dir/dport_access_common.c.obj.d -o CMakeFiles/__idf_soc.dir/dport_access_common.c.obj -c /home/sandbox/work/idfsrc/components/soc/dport_access_common.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/dport_access_common.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/dport_access_common.c > CMakeFiles/__idf_soc.dir/dport_access_common.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/dport_access_common.c > CMakeFiles/__idf_soc.dir/dport_access_common.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/dport_access_common.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/dport_access_common.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/dport_access_common.c -o CMakeFiles/__idf_soc.dir/dport_access_common.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/dport_access_common.c -o CMakeFiles/__idf_soc.dir/dport_access_common.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj: /tmp/esp-idf-v5/components/soc/esp32/interrupts.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/interrupts.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/interrupts.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/interrupts.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/interrupts.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/interrupts.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/interrupts.c > CMakeFiles/__idf_soc.dir/esp32/interrupts.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/interrupts.c > CMakeFiles/__idf_soc.dir/esp32/interrupts.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/interrupts.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/interrupts.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/interrupts.c -o CMakeFiles/__idf_soc.dir/esp32/interrupts.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/interrupts.c -o CMakeFiles/__idf_soc.dir/esp32/interrupts.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/gpio_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/gpio_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/gpio_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/gpio_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/gpio_periph.c > CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/gpio_periph.c > CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/gpio_periph.c -o CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/gpio_periph.c -o CMakeFiles/__idf_soc.dir/esp32/gpio_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/uart_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/uart_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/uart_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/uart_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/uart_periph.c > CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/uart_periph.c > CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/uart_periph.c -o CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/uart_periph.c -o CMakeFiles/__idf_soc.dir/esp32/uart_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj: /tmp/esp-idf-v5/components/soc/esp32/dport_access.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/dport_access.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/dport_access.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/dport_access.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/dport_access.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/dport_access.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/dport_access.c > CMakeFiles/__idf_soc.dir/esp32/dport_access.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/dport_access.c > CMakeFiles/__idf_soc.dir/esp32/dport_access.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dport_access.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/dport_access.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/dport_access.c -o CMakeFiles/__idf_soc.dir/esp32/dport_access.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/dport_access.c -o CMakeFiles/__idf_soc.dir/esp32/dport_access.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/adc_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/adc_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/adc_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/adc_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/adc_periph.c > CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/adc_periph.c > CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/adc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/adc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/adc_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/emac_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/emac_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/emac_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/emac_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/emac_periph.c > CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/emac_periph.c > CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/emac_periph.c -o CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/emac_periph.c -o CMakeFiles/__idf_soc.dir/esp32/emac_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/spi_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/spi_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/spi_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/spi_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/spi_periph.c > CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/spi_periph.c > CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/spi_periph.c -o CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/spi_periph.c -o CMakeFiles/__idf_soc.dir/esp32/spi_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/ledc_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/ledc_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/ledc_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/ledc_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/ledc_periph.c > CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/ledc_periph.c > CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/ledc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/ledc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/ledc_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/pcnt_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/pcnt_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/pcnt_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/pcnt_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/pcnt_periph.c > CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/pcnt_periph.c > CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/pcnt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/pcnt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/pcnt_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/rmt_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/rmt_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/rmt_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/rmt_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/rmt_periph.c > CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/rmt_periph.c > CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/rmt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/rmt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/rmt_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/sdm_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/sdm_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/sdm_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/sdm_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/sdm_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/sdm_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/sdm_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/sdm_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdm_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/i2s_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/i2s_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/i2s_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/i2s_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/i2s_periph.c > CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/i2s_periph.c > CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/i2s_periph.c -o CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/i2s_periph.c -o CMakeFiles/__idf_soc.dir/esp32/i2s_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/i2c_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/i2c_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/i2c_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/i2c_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/i2c_periph.c > CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/i2c_periph.c > CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/i2c_periph.c -o CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/i2c_periph.c -o CMakeFiles/__idf_soc.dir/esp32/i2c_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/timer_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/timer_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/timer_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/timer_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/timer_periph.c > CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/timer_periph.c > CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/timer_periph.c -o CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/timer_periph.c -o CMakeFiles/__idf_soc.dir/esp32/timer_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/lcd_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/lcd_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/lcd_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_17) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/lcd_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/lcd_periph.c > CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/lcd_periph.c > CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/lcd_periph.c -o CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/lcd_periph.c -o CMakeFiles/__idf_soc.dir/esp32/lcd_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/mcpwm_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/mcpwm_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/mcpwm_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_18) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/mcpwm_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/mcpwm_periph.c > CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/mcpwm_periph.c > CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/mcpwm_periph.c -o CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/mcpwm_periph.c -o CMakeFiles/__idf_soc.dir/esp32/mcpwm_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/mpi_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/mpi_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/mpi_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_19) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/mpi_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/mpi_periph.c > CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/mpi_periph.c > CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/mpi_periph.c -o CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/mpi_periph.c -o CMakeFiles/__idf_soc.dir/esp32/mpi_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/sdmmc_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/sdmmc_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/sdmmc_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_20) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/sdmmc_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/sdmmc_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/sdmmc_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/sdmmc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/sdmmc_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdmmc_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/touch_sensor_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/touch_sensor_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/touch_sensor_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_21) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/touch_sensor_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/touch_sensor_periph.c > CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/touch_sensor_periph.c > CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/touch_sensor_periph.c -o CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/touch_sensor_periph.c -o CMakeFiles/__idf_soc.dir/esp32/touch_sensor_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/twai_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/twai_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/twai_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_22) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/twai_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/twai_periph.c > CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/twai_periph.c > CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/twai_periph.c -o CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/twai_periph.c -o CMakeFiles/__idf_soc.dir/esp32/twai_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/wdt_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/wdt_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/wdt_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_23) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/wdt_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/wdt_periph.c > CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/wdt_periph.c > CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/wdt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/wdt_periph.c -o CMakeFiles/__idf_soc.dir/esp32/wdt_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/dac_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/dac_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/dac_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_24) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/dac_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/dac_periph.c > CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/dac_periph.c > CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/dac_periph.c -o CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/dac_periph.c -o CMakeFiles/__idf_soc.dir/esp32/dac_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/rtc_io_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/rtc_io_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/rtc_io_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_25) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/rtc_io_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/rtc_io_periph.c > CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/rtc_io_periph.c > CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/rtc_io_periph.c -o CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/rtc_io_periph.c -o CMakeFiles/__idf_soc.dir/esp32/rtc_io_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/sdio_slave_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/sdio_slave_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/sdio_slave_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_26) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/sdio_slave_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/sdio_slave_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/sdio_slave_periph.c > CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/sdio_slave_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/sdio_slave_periph.c -o CMakeFiles/__idf_soc.dir/esp32/sdio_slave_periph.c.s
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/flags.make
-esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj: /tmp/esp-idf-v5/components/soc/esp32/power_supply_periph.c
+esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj: /home/sandbox/work/idfsrc/components/soc/esp32/power_supply_periph.c
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj: esp-idf/soc/CMakeFiles/__idf_soc.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj -c /tmp/esp-idf-v5/components/soc/esp32/power_supply_periph.c
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_27) "Building C object esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj -MF CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj.d -o CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj -c /home/sandbox/work/idfsrc/components/soc/esp32/power_supply_periph.c
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.i: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing C source to CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.i"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /tmp/esp-idf-v5/components/soc/esp32/power_supply_periph.c > CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.i
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -E /home/sandbox/work/idfsrc/components/soc/esp32/power_supply_periph.c > CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.i
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling C source to assembly CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.s"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/.espressif/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /tmp/esp-idf-v5/components/soc/esp32/power_supply_periph.c -o CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.s
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -S /home/sandbox/work/idfsrc/components/soc/esp32/power_supply_periph.c -o CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.s
 
 # Object files for target __idf_soc
 __idf_soc_OBJECTS = \
@@ -509,19 +509,19 @@ esp-idf/soc/libsoc.a: esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/sdio_slave_peri
 esp-idf/soc/libsoc.a: esp-idf/soc/CMakeFiles/__idf_soc.dir/esp32/power_supply_periph.c.obj
 esp-idf/soc/libsoc.a: esp-idf/soc/CMakeFiles/__idf_soc.dir/build.make
 esp-idf/soc/libsoc.a: esp-idf/soc/CMakeFiles/__idf_soc.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_28) "Linking C static library libsoc.a"
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -P CMakeFiles/__idf_soc.dir/cmake_clean_target.cmake
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_soc.dir/link.txt --verbose=$(VERBOSE)
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles --progress-num=$(CMAKE_PROGRESS_28) "Linking C static library libsoc.a"
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -P CMakeFiles/__idf_soc.dir/cmake_clean_target.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/__idf_soc.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.
 esp-idf/soc/CMakeFiles/__idf_soc.dir/build: esp-idf/soc/libsoc.a
 .PHONY : esp-idf/soc/CMakeFiles/__idf_soc.dir/build
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/clean:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -P CMakeFiles/__idf_soc.dir/cmake_clean.cmake
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc && $(CMAKE_COMMAND) -P CMakeFiles/__idf_soc.dir/cmake_clean.cmake
 .PHONY : esp-idf/soc/CMakeFiles/__idf_soc.dir/clean
 
 esp-idf/soc/CMakeFiles/__idf_soc.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/velxio/esp32s3-pin-fixtures/pin_matrix /tmp/esp-idf-v5/components/soc /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc/CMakeFiles/__idf_soc.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix /home/sandbox/work/idfsrc/components/soc /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/soc/CMakeFiles/__idf_soc.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : esp-idf/soc/CMakeFiles/__idf_soc.dir/depend
 

@@ -1,6 +1,0 @@
-Command: make -j 3 all
-In file included from /tmp/esp-idf-v5/components/driver/touch_sensor/include/driver/touch_pad.h:12,
-                 from /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/main/main.c:24:
-/tmp/esp-idf-v5/components/driver/touch_sensor/esp32/include/driver/touch_sensor.h:13:2: warning: #warning "This set of Touch APIs has been deprecated, please include 'driver/touch_sens.h' instead. if you want to keep using the old APIs and ignore this warning, you can enable 'Suppress legacy driver deprecated warning' option under 'Touch Configuration' menu in Kconfig" [-Wcpp]
-   13 | #warning "This set of Touch APIs has been deprecated, \
-      |  ^~~~~~~

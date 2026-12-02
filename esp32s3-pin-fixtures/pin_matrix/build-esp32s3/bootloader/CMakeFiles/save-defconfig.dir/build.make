@@ -53,10 +53,10 @@ RM = /usr/bin/cmake -E rm -f
 EQUALS = =
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /tmp/esp-idf-v5/components/bootloader/subproject
+CMAKE_SOURCE_DIR = /home/sandbox/work/idfsrc/components/bootloader/subproject
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader
+CMAKE_BINARY_DIR = /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader
 
 # Utility rule file for save-defconfig.
 
@@ -67,8 +67,8 @@ include CMakeFiles/save-defconfig.dir/compiler_depend.make
 include CMakeFiles/save-defconfig.dir/progress.make
 
 CMakeFiles/save-defconfig:
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python /tmp/esp-idf-v5/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env
-	/home/sandbox/.espressif/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /tmp/esp-idf-v5/Kconfig --sdkconfig-rename /tmp/esp-idf-v5/sdkconfig.rename --config /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --dont-write-deprecated --output savedefconfig /tmp/esp-idf-v5/components/bootloader/subproject/sdkconfig.defaults
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python /home/sandbox/work/idfsrc/tools/kconfig_new/prepare_kconfig_files.py --list-separator=semicolon --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env
+	/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -m kconfgen --list-separator=semicolon --kconfig /home/sandbox/work/idfsrc/Kconfig --sdkconfig-rename /home/sandbox/work/idfsrc/sdkconfig.rename --config /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig --env IDF_MINIMAL_BUILD=n --env-file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/config.env --dont-write-deprecated --output savedefconfig /home/sandbox/work/idfsrc/components/bootloader/subproject/sdkconfig.defaults
 
 save-defconfig: CMakeFiles/save-defconfig
 save-defconfig: CMakeFiles/save-defconfig.dir/build.make
@@ -83,6 +83,6 @@ CMakeFiles/save-defconfig.dir/clean:
 .PHONY : CMakeFiles/save-defconfig.dir/clean
 
 CMakeFiles/save-defconfig.dir/depend:
-	cd /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /tmp/esp-idf-v5/components/bootloader/subproject /tmp/esp-idf-v5/components/bootloader/subproject /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/save-defconfig.dir/DependInfo.cmake --color=$(COLOR)
+	cd /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader && $(CMAKE_COMMAND) -E cmake_depends "Unix Makefiles" /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/work/idfsrc/components/bootloader/subproject /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3/bootloader/CMakeFiles/save-defconfig.dir/DependInfo.cmake --color=$(COLOR)
 .PHONY : CMakeFiles/save-defconfig.dir/depend
 
