@@ -26,6 +26,19 @@ _VALID_FLASH_SIZES = [s * 1024 * 1024 for s in (2, 4, 8, 16)]
 _MIN_FLASH_BYTES = 4 * 1024 * 1024
 
 
+# Flash-size nibble (high 4 bits of byte 3 of the 2nd-stage bootloader image
+# header, esptool "flash_size" field) -> bytes.
+_HEADER_FLASH_SIZES = {0: 1, 1: 2, 2: 4, 3: 8, 4: 16, 5: 32, 6: 64, 7: 128}
+
+
+def header_flash_size(fw_bytes: bytes) -> int:
+    """Flash size the bootloader header in `fw_bytes` was built for, in bytes,
+    or 0 when there is no ESP image header at offset 0 (e.g. MicroPython)."""
+    if len(fw_bytes) < 4 or fw_bytes[0] != 0xE9:
+        return 0
+    return _HEADER_FLASH_SIZES.get(fw_bytes[3] >> 4, 0) * 1024 * 1024
+
+
 def pad_to_flash_size(fw_bytes: bytes) -> bytes:
     """Pad `fw_bytes` with 0xFF up to the next valid QEMU flash size.
 
@@ -33,8 +46,13 @@ def pad_to_flash_size(fw_bytes: bytes) -> bytes:
     Raises `ValueError` if the firmware exceeds the largest size we accept
     (16 MB) — at that point something is wrong with the upstream merge.
     """
+    # The image header says how much flash the firmware was built for. ESP-IDF
+    # 5.5/6.x probes the chip at boot and aborts ("Detected size(4096k) smaller
+    # than the size in the binary image header(16384k)") when the QEMU flash is
+    # smaller, so never go below it (an ESP32-S3-CAM N16R8 build is 16 MB).
+    wanted = max(len(fw_bytes), _MIN_FLASH_BYTES, header_flash_size(fw_bytes))
     target = next(
-        (s for s in _VALID_FLASH_SIZES if s >= max(len(fw_bytes), _MIN_FLASH_BYTES)),
+        (s for s in _VALID_FLASH_SIZES if s >= wanted),
         None,
     )
     if target is None:
