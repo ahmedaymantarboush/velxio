@@ -1,0 +1,628 @@
+diff --git a/hw/misc/esp32_sens.c b/hw/misc/esp32_sens.c
+index 2a80ca5..58d4da0 100644
+--- a/hw/misc/esp32_sens.c
++++ b/hw/misc/esp32_sens.c
+@@ -108,7 +108,9 @@ static uint64_t esp32_sens_read(void *opaque, hwaddr addr, unsigned int size)
+ // port	       : 2=1417,12132  15=1339,13791  13=1496,15312  12=1417,16694  27=30010,18388 33=30088,13860 32=30010,12201
+     if(addr>=0x70 && addr<0x84) {
+ 	int n1=((addr-0x70)/4)*2;
+-        return ((1500-s->touch_sensor[n1]+rand()%20)<<16) | (1500-s->touch_sensor[n1+1]+rand()%20);
++        uint32_t hi = s->touch_raw[n1] ? s->touch_raw[n1] : (1500-s->touch_sensor[n1]+rand()%20);
++        uint32_t lo = s->touch_raw[n1+1] ? s->touch_raw[n1+1] : (1500-s->touch_sensor[n1+1]+rand()%20);
++        return (hi<<16) | lo;
+     }
+ 
+ //    qemu_guest_getrandom_nofail(&r, sizeof(r));
+diff --git a/hw/misc/esp32s3_rmt.c b/hw/misc/esp32s3_rmt.c
+new file mode 100644
+index 0000000..d4ae2f0
+--- /dev/null
++++ b/hw/misc/esp32s3_rmt.c
+@@ -0,0 +1,289 @@
++/*
++ * ESP32-S3 RMT controller (TX channels 0..3, memory mode with ping-pong)
++ *
++ * Copyright (c) 2026 Velxio
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later.
++ *
++ * Register layout and bit positions follow ESP-IDF
++ * components/soc/esp32s3/register/soc/rmt_reg.h and
++ * components/hal/esp32s3/include/hal/rmt_ll.h, and the transmit sequence of
++ * the IDF 5 driver (components/esp_driver_rmt/src/rmt_tx.c):
++ *
++ *  - TX channel n: CHnCONF0 @ 0x20 + 4n. TX_START (bit 0) starts the
++ *    transmission; MEM_RD_RST (1), APB_MEM_RST (2), TX_STOP (7) and
++ *    CONF_UPDATE (24) are write-once strobes and read back as 0.
++ *  - Channel RAM @ 0x800, 48 symbols per block, channel n starts at block n
++ *    and MEM_SIZE (bits 19:16) blocks belong to it. With MEM_TX_WRAP_EN the
++ *    read pointer wraps inside those blocks (the driver's ping-pong).
++ *  - A symbol whose duration0 or duration1 is 0 is the end marker: TX_END
++ *    (INT bit n) is raised and the transmission ends.
++ *  - TX_LIM (0xa0 + 4n) symbols after the start (and after every further
++ *    TX_LIM) TX_THR_EVENT (INT bit 8 + n) is raised and the next chunk waits
++ *    until the guest has cleared it (or disabled it), so a refill by the ISR
++ *    never races the model.
++ *  - Every transmitted symbol is handed to the host through the shared
++ *    picsimlab_rmt_event(channel, config0, symbol) hook, exactly like the
++ *    classic ESP32 model, so the worker's WS2812 decoder works unchanged.
++ *
++ * Not modelled: RX channels (4..7), carrier modulation, DMA, loop count and
++ * continuous mode (one pass per start), the sync group, idle-level output.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "hw/irq.h"
++#include "hw/sysbus.h"
++#include "hw/misc/esp32s3_rmt.h"
++
++extern void (*picsimlab_rmt_event)(const uint8_t channel, const uint32_t config0,
++                                   const uint32_t value);
++
++enum {
++    RMT_CH0CONF0   = 0x20,   /* 4 TX channels: +4n */
++    RMT_INT_RAW    = 0x70,
++    RMT_INT_ST     = 0x74,
++    RMT_INT_ENA    = 0x78,
++    RMT_INT_CLR    = 0x7c,
++    RMT_CH0_TX_LIM = 0xa0,   /* 4 TX channels: +4n */
++    RMT_SYS_CONF   = 0xc0,
++    RMT_DATE       = 0xcc,
++    RMT_RAM        = 0x800,
++};
++
++#define CONF0_TX_START    (1u << 0)
++#define CONF0_MEM_RD_RST  (1u << 1)
++#define CONF0_APB_MEM_RST (1u << 2)
++#define CONF0_TX_WRAP_EN  (1u << 4)
++#define CONF0_TX_STOP     (1u << 7)
++#define CONF0_MEM_SIZE(v) (((v) >> 16) & 0xf)
++#define CONF0_CONF_UPDATE (1u << 24)
++#define CONF0_STROBES (CONF0_TX_START | CONF0_MEM_RD_RST | CONF0_APB_MEM_RST | \
++                       CONF0_TX_STOP | CONF0_CONF_UPDATE)
++
++#define INT_TX_END(ch)   (1u << (ch))
++#define INT_TX_THR(ch)   (1u << ((ch) + 8))
++
++#define RMT_DATE_RESET   0x02006171u
++
++static void esp32s3_rmt_update_irq(Esp32s3RmtState *s)
++{
++    qemu_set_irq(s->irq, (s->int_raw & s->int_ena) != 0);
++}
++
++static void esp32s3_rmt_arm(Esp32s3RmtState *s, int ch)
++{
++    /* One chunk of tx_lim symbols at 1.25 us each (the WS2812 bit time); never
++     * below 2 us so a wait for the guest's interrupt handling is not a spin. */
++    int64_t step = 1250 * (int64_t)s->tx_lim[ch];
++    if (step < 2000) {
++        step = 2000;
++    }
++    timer_mod_anticipate_ns(&s->timer,
++                            qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + step);
++}
++
++static bool esp32s3_rmt_symbol_is_end(uint32_t v)
++{
++    return (v & 0x7fff) == 0 || ((v >> 16) & 0x7fff) == 0;
++}
++
++static void esp32s3_rmt_finish(Esp32s3RmtState *s, int ch)
++{
++    s->active[ch] = false;
++    s->pos[ch] = 0;
++    s->int_raw |= INT_TX_END(ch);
++    s->int_raw &= ~INT_TX_THR(ch);
++    esp32s3_rmt_update_irq(s);
++}
++
++static void esp32s3_rmt_send_chunk(Esp32s3RmtState *s, int ch)
++{
++    uint32_t conf0 = s->regs[(RMT_CH0CONF0 + 4 * ch) / 4];
++    uint32_t words = CONF0_MEM_SIZE(conf0) * ESP32S3_RMT_BLOCK_WORDS;
++    uint32_t base = ch * ESP32S3_RMT_BLOCK_WORDS;
++    uint32_t lim = s->tx_lim[ch];
++
++    if (words == 0) {
++        words = ESP32S3_RMT_BLOCK_WORDS;
++    }
++    if (lim == 0) {
++        lim = words;
++    }
++    /* The previous chunk's interrupt must be handled first (see header). */
++    if (s->int_raw & s->int_ena & INT_TX_THR(ch)) {
++        esp32s3_rmt_arm(s, ch);
++        return;
++    }
++    for (uint32_t i = 0; i < lim; i++) {
++        uint32_t p = s->pos[ch] + i;
++        uint32_t idx;
++        uint32_t v;
++
++        if (conf0 & CONF0_TX_WRAP_EN) {
++            idx = base + (p % words);
++        } else if (p < words) {
++            idx = base + p;
++        } else {
++            /* ran off the channel RAM without an end marker */
++            esp32s3_rmt_finish(s, ch);
++            return;
++        }
++        if (idx >= ESP32S3_RMT_RAM_WORDS) {
++            esp32s3_rmt_finish(s, ch);
++            return;
++        }
++        v = s->ram[idx];
++        picsimlab_rmt_event(ch, conf0, v);
++        if (esp32s3_rmt_symbol_is_end(v)) {
++            esp32s3_rmt_finish(s, ch);
++            return;
++        }
++    }
++    s->pos[ch] += lim;
++    s->int_raw |= INT_TX_THR(ch);
++    esp32s3_rmt_update_irq(s);
++    esp32s3_rmt_arm(s, ch);
++}
++
++static void esp32s3_rmt_timer_cb(void *opaque)
++{
++    Esp32s3RmtState *s = ESP32S3_RMT(opaque);
++
++    for (int ch = 0; ch < ESP32S3_RMT_TX_CHANNELS; ch++) {
++        if (s->active[ch]) {
++            esp32s3_rmt_send_chunk(s, ch);
++        }
++    }
++}
++
++static uint64_t esp32s3_rmt_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3RmtState *s = ESP32S3_RMT(opaque);
++
++    switch (addr) {
++    case RMT_INT_RAW:
++        return s->int_raw;
++    case RMT_INT_ST:
++        return s->int_raw & s->int_ena;
++    case RMT_INT_ENA:
++        return s->int_ena;
++    case RMT_DATE:
++        return RMT_DATE_RESET;
++    case RMT_CH0_TX_LIM ... RMT_CH0_TX_LIM + 4 * (ESP32S3_RMT_TX_CHANNELS - 1):
++        return s->tx_lim[(addr - RMT_CH0_TX_LIM) / 4];
++    case RMT_RAM ... RMT_RAM + 4 * (ESP32S3_RMT_RAM_WORDS - 1):
++        return s->ram[(addr - RMT_RAM) / 4];
++    default:
++        if (addr < ESP32S3_RMT_MEM_SIZE) {
++            return s->regs[addr / 4];
++        }
++        return 0;
++    }
++}
++
++static void esp32s3_rmt_write(void *opaque, hwaddr addr, uint64_t value,
++                              unsigned size)
++{
++    Esp32s3RmtState *s = ESP32S3_RMT(opaque);
++    uint32_t v = value;
++
++    switch (addr) {
++    case RMT_CH0CONF0 ... RMT_CH0CONF0 + 4 * (ESP32S3_RMT_TX_CHANNELS - 1): {
++        int ch = (addr - RMT_CH0CONF0) / 4;
++
++        s->regs[addr / 4] = v & ~CONF0_STROBES;
++        if (v & (CONF0_MEM_RD_RST | CONF0_APB_MEM_RST)) {
++            s->pos[ch] = 0;
++        }
++        if (v & CONF0_TX_STOP) {
++            if (s->active[ch]) {
++                esp32s3_rmt_finish(s, ch);
++            }
++        } else if (v & CONF0_TX_START) {
++            s->active[ch] = true;
++            s->int_raw &= ~INT_TX_END(ch);
++            esp32s3_rmt_arm(s, ch);
++        }
++        break;
++    }
++    case RMT_INT_ENA:
++        s->int_ena = v;
++        esp32s3_rmt_update_irq(s);
++        break;
++    case RMT_INT_CLR:
++        s->int_raw &= ~v;
++        esp32s3_rmt_update_irq(s);
++        break;
++    case RMT_CH0_TX_LIM ... RMT_CH0_TX_LIM + 4 * (ESP32S3_RMT_TX_CHANNELS - 1):
++        s->tx_lim[(addr - RMT_CH0_TX_LIM) / 4] = v & 0x1ff;
++        break;
++    case RMT_RAM ... RMT_RAM + 4 * (ESP32S3_RMT_RAM_WORDS - 1):
++        s->ram[(addr - RMT_RAM) / 4] = v;
++        break;
++    default:
++        if (addr < ESP32S3_RMT_MEM_SIZE) {
++            s->regs[addr / 4] = v;
++        }
++        break;
++    }
++}
++
++static const MemoryRegionOps esp32s3_rmt_ops = {
++    .read = esp32s3_rmt_read,
++    .write = esp32s3_rmt_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++};
++
++static void esp32s3_rmt_reset_hold(Object *obj, ResetType type)
++{
++    Esp32s3RmtState *s = ESP32S3_RMT(obj);
++
++    timer_del(&s->timer);
++    memset(s->regs, 0, sizeof(s->regs));
++    memset(s->tx_lim, 0, sizeof(s->tx_lim));
++    memset(s->pos, 0, sizeof(s->pos));
++    memset(s->active, 0, sizeof(s->active));
++    s->int_raw = 0;
++    s->int_ena = 0;
++    esp32s3_rmt_update_irq(s);
++}
++
++static void esp32s3_rmt_init(Object *obj)
++{
++    Esp32s3RmtState *s = ESP32S3_RMT(obj);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
++
++    memory_region_init_io(&s->iomem, obj, &esp32s3_rmt_ops, s, TYPE_ESP32S3_RMT,
++                          ESP32S3_RMT_MEM_SIZE);
++    sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++    timer_init_ns(&s->timer, QEMU_CLOCK_VIRTUAL, esp32s3_rmt_timer_cb, s);
++}
++
++static void esp32s3_rmt_class_init(ObjectClass *klass, void *data)
++{
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++
++    rc->phases.hold = esp32s3_rmt_reset_hold;
++}
++
++static const TypeInfo esp32s3_rmt_info = {
++    .name = TYPE_ESP32S3_RMT,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3RmtState),
++    .instance_init = esp32s3_rmt_init,
++    .class_init = esp32s3_rmt_class_init,
++};
++
++static void esp32s3_rmt_register_types(void)
++{
++    type_register_static(&esp32s3_rmt_info);
++}
++
++type_init(esp32s3_rmt_register_types)
+diff --git a/hw/misc/esp32s3_touch.c b/hw/misc/esp32s3_touch.c
+new file mode 100644
+index 0000000..7c5f059
+--- /dev/null
++++ b/hw/misc/esp32s3_touch.c
+@@ -0,0 +1,120 @@
++/*
++ * ESP32-S3 touch sensor: host-settable pad counters inside the SENS block
++ *
++ * Copyright (c) 2026 Velxio
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later.
++ *
++ * What the ESP-IDF touch driver (legacy touch_pad_* API, v5.x, S3) reads, from
++ * components/soc/esp32s3/register/soc/sens_reg.h and
++ * components/hal/esp32s3/include/hal/touch_sensor_ll.h:
++ *
++ *  - SENS_SAR_TOUCH_CONF (0x5c): TOUCH_DATA_SEL bits 17:16 picks what the
++ *    STATUSn registers return (0/1 raw, 2 benchmark, 3 smooth).
++ *  - SENS_SAR_TOUCH_THRESn (0x64 + 4 (n-1), n = 1..14): activation threshold.
++ *  - SENS_SAR_TOUCH_CHN_ST (0x9c): bit 31 MEAS_DONE, bits 14:0 pad active.
++ *  - SENS_SAR_TOUCH_STATUSn (0xa0 + 4 n, n = 1..14): bits 21:0 counter of pad n
++ *    (read as sar_touch_status[n - 1] by touch_ll_read_raw_data()).
++ *
++ * The counters come from the host: qemu_picsimlab_set_touch(pad, raw) in
++ * esp32_picsimlab.c, which lands here on the S3 machine.
++ * Without a host value a pad reads the idle count (ESP32S3_TOUCH_IDLE_RAW,
++ * a representative figure, not calibrated on a real pad). The S3 counter
++ * RISES when a finger adds capacitance, so a touched pad is a larger value.
++ * A pad is reported active when its counter exceeds its benchmark (the idle
++ * count) by more than its non-zero threshold.
++ */
++
++#include "qemu/osdep.h"
++#include "hw/misc/esp32s3_touch.h"
++
++#define TOUCH_PADS          14
++#define TOUCH_COUNTER_MASK  0x3fffffu
++#define ESP32S3_TOUCH_IDLE_RAW 20000u
++
++#define REG_CONF     0x5c
++#define REG_THRES1   0x64
++#define REG_CHN_ST   0x9c
++#define REG_STATUS0  0xa0
++
++static uint32_t touch_regs[(ESP32S3_TOUCH_REG_LAST - ESP32S3_TOUCH_REG_FIRST) / 4 + 1];
++static uint32_t touch_raw[TOUCH_PADS + 1];        /* host values, 1-based */
++static bool     touch_raw_set[TOUCH_PADS + 1];
++
++/* Host side: pad 1..14 (T1..T14), raw counter value; 0xffffffff goes back to the
++ * idle default. Safe to call from any thread: single aligned stores. */
++void esp32s3_touch_host_set(int pad, uint32_t raw);
++void esp32s3_touch_host_set(int pad, uint32_t raw)
++{
++    if (pad < 1 || pad > TOUCH_PADS) {
++        return;
++    }
++    if (raw == 0xffffffffu) {
++        touch_raw_set[pad] = false;
++        return;
++    }
++    touch_raw[pad] = raw & TOUCH_COUNTER_MASK;
++    touch_raw_set[pad] = true;
++}
++
++/* Capability probe for the worker: 1 = S3 touch counters are host-settable. */
++int qemu_picsimlab_touch_abi(void);
++int qemu_picsimlab_touch_abi(void)
++{
++    return 1;
++}
++
++static uint32_t pad_raw(int pad)
++{
++    return touch_raw_set[pad] ? touch_raw[pad] : ESP32S3_TOUCH_IDLE_RAW;
++}
++
++static uint32_t pad_active_mask(void)
++{
++    uint32_t m = 0;
++
++    for (int pad = 1; pad <= TOUCH_PADS; pad++) {
++        uint32_t thres = touch_regs[(REG_THRES1 + 4 * (pad - 1) - ESP32S3_TOUCH_REG_FIRST) / 4]
++                         & TOUCH_COUNTER_MASK;
++        if (thres && pad_raw(pad) > ESP32S3_TOUCH_IDLE_RAW + thres) {
++            m |= 1u << (pad - 1);
++        }
++    }
++    return m;
++}
++
++bool esp32s3_touch_read(hwaddr addr, uint32_t *val)
++{
++    if (addr < ESP32S3_TOUCH_REG_FIRST || addr > ESP32S3_TOUCH_REG_LAST ||
++        (addr & 3)) {
++        return false;
++    }
++    if (addr == REG_CHN_ST) {
++        *val = (1u << 31) | pad_active_mask();
++    } else if (addr > REG_STATUS0) {
++        int pad = (addr - REG_STATUS0) / 4;
++        uint32_t sel = (touch_regs[(REG_CONF - ESP32S3_TOUCH_REG_FIRST) / 4] >> 16) & 3;
++
++        /* 2 = benchmark (the idle count), 0/1 = raw, 3 = smooth (= raw here) */
++        *val = (sel == 2 ? ESP32S3_TOUCH_IDLE_RAW : pad_raw(pad)) & TOUCH_COUNTER_MASK;
++    } else if (addr == REG_STATUS0) {
++        *val = 0;
++    } else {
++        *val = touch_regs[(addr - ESP32S3_TOUCH_REG_FIRST) / 4];
++    }
++    return true;
++}
++
++bool esp32s3_touch_write(hwaddr addr, uint32_t val)
++{
++    if (addr < ESP32S3_TOUCH_REG_FIRST || addr > ESP32S3_TOUCH_REG_LAST ||
++        (addr & 3)) {
++        return false;
++    }
++    if (addr < REG_CHN_ST) {
++        touch_regs[(addr - ESP32S3_TOUCH_REG_FIRST) / 4] = val;
++    }
++    return true;
++}
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 1f41827..054e37f 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -203,7 +203,10 @@ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32c3_saradc.c',
+   'esp_adc_cal.c',
+   # Native ESP32-S3 I2C master model (two instances, full S3 register map).
+-  'esp32s3_i2c.c'
++  'esp32s3_i2c.c',
++  # S3 RMT TX model (WS2812 etc.) and host-settable touch counters
++  'esp32s3_rmt.c',
++  'esp32s3_touch.c'
+ ))
+ 
+ if gcrypt.found()
+diff --git a/hw/xtensa/esp32_picsimlab.c b/hw/xtensa/esp32_picsimlab.c
+index 206e802..5d771e0 100644
+--- a/hw/xtensa/esp32_picsimlab.c
++++ b/hw/xtensa/esp32_picsimlab.c
+@@ -414,6 +414,24 @@ void (*picsimlab_set_apin_override)(int chn, int value) = NULL;
+ void (*picsimlab_set_apin_waveform_override)(int chn, const uint16_t *samples,
+                                              int n, uint64_t period_ns) = NULL;
+ 
++/* Host-settable touch counter: pad = T number (ESP32: 0..9, ESP32-S3: 1..14), raw =
++ * the counter the driver reads (ESP32: 16-bit count, lower when touched; ESP32-S3:
++ * 22-bit, higher when touched). raw = 0 on the classic ESP32 / 0xffffffff on the S3
++ * goes back to the idle default. */
++extern void esp32s3_touch_host_set(int pad, uint32_t raw);
++void qemu_picsimlab_set_touch(int pad, uint32_t raw);
++void qemu_picsimlab_set_touch(int pad, uint32_t raw)
++{
++   if (global_s) {
++      Esp32SensState *s = ESP32_SENS(&(global_s->sens));
++      if (pad >= 0 && pad < 10) {
++         s->touch_raw[pad] = (raw == 0xffffffffu) ? 0 : (raw > 0xffff ? 0xffff : raw);
++      }
++      return;
++   }
++   esp32s3_touch_host_set(pad, raw);
++}
++
+ void qemu_picsimlab_set_apin(int chn,int value)
+ {
+    if (picsimlab_set_apin_override) { picsimlab_set_apin_override(chn, value); return; }
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index 3b019b1..f4bbf9b 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -28,6 +28,8 @@
+ #include "hw/misc/esp32c3_ledc.h"
+ #include "hw/misc/esp32c3_saradc.h"
+ #include "hw/misc/esp32s3_i2c.h"
++#include "hw/misc/esp32s3_rmt.h"
++#include "hw/misc/esp32s3_touch.h"
+ #include "hw/misc/esp_adc_cal.h"
+ #include "hw/qdev-properties.h"
+ 
+@@ -1163,6 +1165,11 @@ static uint16_t esp32s3_sens_sample(int unit, int ch)
+ 
+ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+ {
++    uint32_t touch_val;
++
++    if (esp32s3_touch_read(addr, &touch_val)) {
++        return touch_val;
++    }
+     switch (addr) {
+     case ESP32S3_SENS_MEAS1_CTRL2:
+         /* done bit (16) + 12-bit sample: ADC1 = channels 0..9 (GPIO1-10) */
+@@ -1183,6 +1190,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+                                unsigned int size)
+ {
++    if (esp32s3_touch_write(addr, value)) {
++        return;
++    }
+     /* en_pad one-hot channel select lives in bits 19..30 (same field the
+      * classic machine latches from). ctz of the field = channel index. */
+     uint32_t pad = (value >> 19) & 0xFFF;
+@@ -1366,6 +1376,19 @@ static void esp32s3_picsimlab_machine_init(MachineState *machine)
+         }
+     }
+ 
++    /* RMT TX (@ 0x60016000): native S3 model (hw/misc/esp32s3_rmt.c). It hands
++     * every transmitted symbol to the host through picsimlab_rmt_event, like
++     * the classic ESP32 model, so the worker's WS2812 decoder sees S3 frames.
++     * Overlaps the plain machine's unimplemented stub (priority 1 > -1000). */
++    {
++        DeviceState *rmt = qdev_new(TYPE_ESP32S3_RMT);
++
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(rmt), &error_fatal);
++        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(rmt), 0, DR_REG_RMT_BASE, 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(rmt), 0,
++            qdev_get_gpio_in(DEVICE(&ss->intmatrix), ETS_RMT_INTR_SOURCE));
++    }
++
+     /* LEDC (PWM @ 0x60019000) for analogWrite / ledcWrite / servo / tone. The
+      * S3 LEDC shares the C3 register map, so reuse TYPE_ESP32C3_LEDC. On a duty
+      * write it fires ESP32C3_LEDC_SYNC (0x5000 | ch<<8 | duty%); forward that to
+diff --git a/include/hw/misc/esp32_sens.h b/include/hw/misc/esp32_sens.h
+index 9b2ea68..c0784c7 100644
+--- a/include/hw/misc/esp32_sens.h
++++ b/include/hw/misc/esp32_sens.h
+@@ -14,6 +14,8 @@ typedef struct Esp32SensState {
+     SysBusDevice parent_obj;
+     MemoryRegion iomem;
+     int touch_sensor[10];
++    /* host-set raw counters (T0..T9); 0 = not set, the idle count is used */
++    uint16_t touch_raw[10];
+     short ADC_values[32];
+     int channel1;
+     int channel2;
+diff --git a/include/hw/misc/esp32s3_rmt.h b/include/hw/misc/esp32s3_rmt.h
+new file mode 100644
+index 0000000..4d723c4
+--- /dev/null
++++ b/include/hw/misc/esp32s3_rmt.h
+@@ -0,0 +1,42 @@
++/*
++ * ESP32-S3 RMT controller (TX channels 0..3)
++ *
++ * Copyright (c) 2026 Velxio
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later.
++ */
++
++#ifndef HW_MISC_ESP32S3_RMT_H
++#define HW_MISC_ESP32S3_RMT_H
++
++#include "hw/sysbus.h"
++#include "qemu/timer.h"
++
++#define TYPE_ESP32S3_RMT "esp32s3.rmt"
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3RmtState, ESP32S3_RMT)
++
++#define ESP32S3_RMT_MEM_SIZE     0x1000
++#define ESP32S3_RMT_TX_CHANNELS  4
++#define ESP32S3_RMT_BLOCK_WORDS  48
++#define ESP32S3_RMT_BLOCKS       8
++#define ESP32S3_RMT_RAM_WORDS    (ESP32S3_RMT_BLOCK_WORDS * ESP32S3_RMT_BLOCKS)
++
++struct Esp32s3RmtState {
++    SysBusDevice parent_obj;
++
++    MemoryRegion iomem;
++    qemu_irq irq;
++    QEMUTimer timer;
++
++    uint32_t regs[ESP32S3_RMT_MEM_SIZE / 4];   /* plain registers, by offset / 4 */
++    uint32_t ram[ESP32S3_RMT_RAM_WORDS];       /* channel RAM @ 0x800 */
++    uint32_t int_raw;
++    uint32_t int_ena;
++    uint32_t tx_lim[ESP32S3_RMT_TX_CHANNELS];
++    uint32_t pos[ESP32S3_RMT_TX_CHANNELS];     /* symbols already sent */
++    bool     active[ESP32S3_RMT_TX_CHANNELS];
++};
++
++#endif
+diff --git a/include/hw/misc/esp32s3_touch.h b/include/hw/misc/esp32s3_touch.h
+new file mode 100644
+index 0000000..6238ef0
+--- /dev/null
++++ b/include/hw/misc/esp32s3_touch.h
+@@ -0,0 +1,25 @@
++/*
++ * ESP32-S3 touch sensor (SENS block) host-settable model
++ *
++ * Copyright (c) 2026 Velxio
++ *
++ * This program is free software; you can redistribute it and/or modify it
++ * under the terms and conditions of the GNU General Public License,
++ * version 2 or later.
++ */
++
++#ifndef HW_MISC_ESP32S3_TOUCH_H
++#define HW_MISC_ESP32S3_TOUCH_H
++
++#include "exec/hwaddr.h"
++
++/* Offsets inside the SENS block (base 0x60008800) this model owns. */
++#define ESP32S3_TOUCH_REG_FIRST  0x5c   /* SENS_SAR_TOUCH_CONF */
++#define ESP32S3_TOUCH_REG_LAST   0xd8   /* SENS_SAR_TOUCH_STATUS14 */
++
++/* true when `addr` is a touch register: *val is then the read value */
++bool esp32s3_touch_read(hwaddr addr, uint32_t *val);
++/* true when `addr` is a touch register and the write was taken */
++bool esp32s3_touch_write(hwaddr addr, uint32_t val);
++
++#endif

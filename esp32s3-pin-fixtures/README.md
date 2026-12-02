@@ -60,3 +60,11 @@ Results, libqemu f6e59c7f, IDF v5.5.4 images:
 | ESP32 classic | inject_input_idlehigh.json | abort 134 | exit 0, isr_count=2 (expect 2) |
 
 Why `inject_input.json` gives 1 and not 2: the pulled-up input floats at 0 in the model (the pull-up gap, gap 3), so the script's first "0" is not a falling edge. `inject_input_idlehigh.json` drives the idle-high level first (what an external pull-up does) and gets the expected 2. Once the pull-up fix lands, `inject_input.json` should also give 2.
+
+4. GPIO input/interrupt injection crash: add `--script esp32s3-pin-fixtures/inject_input.json --inject-on-uart 'PV_INPUT ready'` to any run: the first injected edge aborts the emulator with `tcg_handle_interrupt: assertion failed: (bql_locked())` (both the f6e59c7f release lib and the older cached lib). Blocks INPUT/ISR verification on all boards.
+
+### S3 RMT + touch model (patch 0008-esp32s3-rmt-touch.patch)
+
+- S3 RMT TX: before 0 events, after 97 events on channel 0 whose decode is the 4 pixels 221133/554466/887799/BBAACC (GRB), same as classic. Not modelled: RX channels, carrier, DMA, loop/continuous mode, sync groups.
+- Touch: `qemu_picsimlab_set_touch(pad, raw)` (S3 T1..T14, 22-bit counter, 0xffffffff = back to idle 20000; classic T0..T9, 16-bit, 0 = idle default ~1500+jitter). Run: `--script esp32s3-pin-fixtures/touch_inject.json --inject-on-uart 'PV_TOUCH ready'`. S3 result: base 20000 on all pads, after 31000/24000/40000 on pads 1/2/5, others 20000. Classic: after 31000/24000/40000, others ~1500. Idle values are representative, not calibrated on real pads. The classic fixture now starts the touch filter (before: err=259 because the driver's filter was never running).
+

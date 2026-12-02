@@ -181,31 +181,50 @@ static void phase_adc(void)
     printf("PV_ADC done\n");
 }
 
+// Touch pads T1..T9 (S3: GPIO1..9; classic ESP32: T1..T9 = GPIO0,2,15,13,12,14,27,33,32).
+// Two reads of every pad: before and after the host sets known counters
+// (marker "PV_TOUCH ready", then a 4 s wait). Each read prints raw and err.
+static void touch_read_all(const char *tag)
+{
+    for (int t = 1; t <= 9; t++) {
+#if CONFIG_IDF_TARGET_ESP32
+        uint16_t v16 = 0;
+        esp_err_t rr = touch_pad_read_raw_data(t, &v16);
+        uint32_t v = v16;
+#else
+        uint32_t v = 0;
+        esp_err_t rr = touch_pad_read_raw_data(t, &v);
+#endif
+        printf("PV_TOUCH %s pad=%d raw=%u err=%d\n", tag, t, (unsigned)v, (int)rr);
+    }
+}
+
 static void phase_touch(void)
 {
     printf("PV_TOUCH begin\n");
     esp_err_t r = touch_pad_init();
     printf("PV_TOUCH init=%d\n", (int)r);
     if (r == ESP_OK) {
-        for (int t = 1; t <= 9; t++) {      // T1-T9 (GPIO1-8 + GPIO14 for T9? S3: T1=1..T9=9 pads)
+        for (int t = 1; t <= 9; t++) {
 #if CONFIG_IDF_TARGET_ESP32
             if (touch_pad_config(t, 0) != ESP_OK) {   // legacy esp32 API takes a threshold
 #else
             if (touch_pad_config(t) != ESP_OK) {
 #endif
                 printf("PV_TOUCH pad=%d config_err\n", t);
-                continue;
             }
-#if CONFIG_IDF_TARGET_ESP32
-            uint16_t v16 = 0;
-            esp_err_t rr = touch_pad_read_raw_data(t, &v16);
-            uint32_t v = v16;
-#else
-            uint32_t v = 0;
-            esp_err_t rr = touch_pad_read_raw_data(t, &v);
-#endif
-            printf("PV_TOUCH pad=%d raw=%u err=%d\n", t, (unsigned)v, (int)rr);
         }
+#if CONFIG_IDF_TARGET_ESP32
+        // the classic raw value comes from the driver's filter task, which needs the FSM
+        touch_pad_set_fsm_mode(TOUCH_FSM_MODE_TIMER);
+        // timer FSM runs on its own once the mode is set; the filter task reads raw
+        touch_pad_filter_start(10);
+#endif
+        vTaskDelay(pdMS_TO_TICKS(300));
+        touch_read_all("base");
+        printf("PV_TOUCH ready\n");
+        vTaskDelay(pdMS_TO_TICKS(4000));
+        touch_read_all("after");
     }
     printf("PV_TOUCH done\n");
 }

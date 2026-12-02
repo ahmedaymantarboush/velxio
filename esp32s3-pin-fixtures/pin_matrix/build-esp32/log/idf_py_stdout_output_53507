@@ -1,0 +1,55 @@
+Command: cmake -G Unix Makefiles -DPYTHON_DEPS_CHECKED=1 -DPYTHON=/home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python -DESP_PLATFORM=1 -DSDKCONFIG_DEFAULTS=sdkconfig.defaults -DIDF_TARGET=esp32 -DCCACHE_ENABLE=0 /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix
+-- Found Git: /usr/bin/git (found version "2.34.1") 
+-- Minimal build - OFF
+-- The C compiler identification is GNU 14.2.0
+-- The CXX compiler identification is GNU 14.2.0
+-- The ASM compiler identification is GNU
+-- Found assembler: /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /home/sandbox/work/idftools/tools/xtensa-esp-elf/esp-14.2.0_20260121/xtensa-esp-elf/bin/xtensa-esp32-elf-g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Building ESP-IDF components for target esp32
+-- ESP-TEE is currently supported only on the esp32c6;esp32h2;esp32c5 SoCs
+-- Project sdkconfig file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig
+Loading defaults file /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/sdkconfig.defaults...
+-- Compiler supported targets: xtensa-esp-elf
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Found Python3: /home/sandbox/work/idftools/python_env/idf5.5_py3.10_env/bin/python (found version "3.10.12") found components: Interpreter 
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS
+-- Performing Test C_COMPILER_SUPPORTS_WFORMAT_SIGNEDNESS - Success
+-- USING O3
+-- App "pin_matrix" version: qemu-assets-linux-x86_64-f6e59c
+-- Adding linker script /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/memory.ld
+-- Adding linker script /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/esp-idf/esp_system/ld/sections.ld.in
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.api.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.libgcc.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.newlib-data.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.syscalls.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.libc-funcs.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/esp_rom/esp32/ld/esp32.rom.newlib-reent-funcs.ld
+-- Adding linker script /home/sandbox/work/idfsrc/components/soc/esp32/ld/esp32.peripherals.ld
+-- Components: app_trace app_update bootloader bootloader_support bt cmock console cxx driver efuse esp-tls esp_adc esp_app_format esp_bootloader_format esp_coex esp_common esp_driver_ana_cmpr esp_driver_bitscrambler esp_driver_cam esp_driver_dac esp_driver_gpio esp_driver_gptimer esp_driver_i2c esp_driver_i2s esp_driver_isp esp_driver_jpeg esp_driver_ledc esp_driver_mcpwm esp_driver_parlio esp_driver_pcnt esp_driver_ppa esp_driver_rmt esp_driver_sdio esp_driver_sdm esp_driver_sdmmc esp_driver_sdspi esp_driver_spi esp_driver_touch_sens esp_driver_tsens esp_driver_twai esp_driver_uart esp_driver_usb_serial_jtag esp_eth esp_event esp_gdbstub esp_hal_ieee802154 esp_hid esp_http_client esp_http_server esp_https_ota esp_https_server esp_hw_support esp_lcd esp_local_ctrl esp_mm esp_netif esp_netif_stack esp_partition esp_phy esp_pm esp_psram esp_ringbuf esp_rom esp_security esp_system esp_timer esp_vfs_console esp_wifi espcoredump esptool_py fatfs freertos hal heap http_parser idf_test ieee802154 json log lwip main mbedtls mqtt newlib nvs_flash nvs_sec_provider openthread partition_table perfmon protobuf-c protocomm pthread rt sdmmc soc spi_flash spiffs tcp_transport ulp unity usb vfs wear_levelling wifi_provisioning wpa_supplicant xtensa
+-- Component paths: /home/sandbox/work/idfsrc/components/app_trace /home/sandbox/work/idfsrc/components/app_update /home/sandbox/work/idfsrc/components/bootloader /home/sandbox/work/idfsrc/components/bootloader_support /home/sandbox/work/idfsrc/components/bt /home/sandbox/work/idfsrc/components/cmock /home/sandbox/work/idfsrc/components/console /home/sandbox/work/idfsrc/components/cxx /home/sandbox/work/idfsrc/components/driver /home/sandbox/work/idfsrc/components/efuse /home/sandbox/work/idfsrc/components/esp-tls /home/sandbox/work/idfsrc/components/esp_adc /home/sandbox/work/idfsrc/components/esp_app_format /home/sandbox/work/idfsrc/components/esp_bootloader_format /home/sandbox/work/idfsrc/components/esp_coex /home/sandbox/work/idfsrc/components/esp_common /home/sandbox/work/idfsrc/components/esp_driver_ana_cmpr /home/sandbox/work/idfsrc/components/esp_driver_bitscrambler /home/sandbox/work/idfsrc/components/esp_driver_cam /home/sandbox/work/idfsrc/components/esp_driver_dac /home/sandbox/work/idfsrc/components/esp_driver_gpio /home/sandbox/work/idfsrc/components/esp_driver_gptimer /home/sandbox/work/idfsrc/components/esp_driver_i2c /home/sandbox/work/idfsrc/components/esp_driver_i2s /home/sandbox/work/idfsrc/components/esp_driver_isp /home/sandbox/work/idfsrc/components/esp_driver_jpeg /home/sandbox/work/idfsrc/components/esp_driver_ledc /home/sandbox/work/idfsrc/components/esp_driver_mcpwm /home/sandbox/work/idfsrc/components/esp_driver_parlio /home/sandbox/work/idfsrc/components/esp_driver_pcnt /home/sandbox/work/idfsrc/components/esp_driver_ppa /home/sandbox/work/idfsrc/components/esp_driver_rmt /home/sandbox/work/idfsrc/components/esp_driver_sdio /home/sandbox/work/idfsrc/components/esp_driver_sdm /home/sandbox/work/idfsrc/components/esp_driver_sdmmc /home/sandbox/work/idfsrc/components/esp_driver_sdspi /home/sandbox/work/idfsrc/components/esp_driver_spi /home/sandbox/work/idfsrc/components/esp_driver_touch_sens /home/sandbox/work/idfsrc/components/esp_driver_tsens /home/sandbox/work/idfsrc/components/esp_driver_twai /home/sandbox/work/idfsrc/components/esp_driver_uart /home/sandbox/work/idfsrc/components/esp_driver_usb_serial_jtag /home/sandbox/work/idfsrc/components/esp_eth /home/sandbox/work/idfsrc/components/esp_event /home/sandbox/work/idfsrc/components/esp_gdbstub /home/sandbox/work/idfsrc/components/esp_hal_ieee802154 /home/sandbox/work/idfsrc/components/esp_hid /home/sandbox/work/idfsrc/components/esp_http_client /home/sandbox/work/idfsrc/components/esp_http_server /home/sandbox/work/idfsrc/components/esp_https_ota /home/sandbox/work/idfsrc/components/esp_https_server /home/sandbox/work/idfsrc/components/esp_hw_support /home/sandbox/work/idfsrc/components/esp_lcd /home/sandbox/work/idfsrc/components/esp_local_ctrl /home/sandbox/work/idfsrc/components/esp_mm /home/sandbox/work/idfsrc/components/esp_netif /home/sandbox/work/idfsrc/components/esp_netif_stack /home/sandbox/work/idfsrc/components/esp_partition /home/sandbox/work/idfsrc/components/esp_phy /home/sandbox/work/idfsrc/components/esp_pm /home/sandbox/work/idfsrc/components/esp_psram /home/sandbox/work/idfsrc/components/esp_ringbuf /home/sandbox/work/idfsrc/components/esp_rom /home/sandbox/work/idfsrc/components/esp_security /home/sandbox/work/idfsrc/components/esp_system /home/sandbox/work/idfsrc/components/esp_timer /home/sandbox/work/idfsrc/components/esp_vfs_console /home/sandbox/work/idfsrc/components/esp_wifi /home/sandbox/work/idfsrc/components/espcoredump /home/sandbox/work/idfsrc/components/esptool_py /home/sandbox/work/idfsrc/components/fatfs /home/sandbox/work/idfsrc/components/freertos /home/sandbox/work/idfsrc/components/hal /home/sandbox/work/idfsrc/components/heap /home/sandbox/work/idfsrc/components/http_parser /home/sandbox/work/idfsrc/components/idf_test /home/sandbox/work/idfsrc/components/ieee802154 /home/sandbox/work/idfsrc/components/json /home/sandbox/work/idfsrc/components/log /home/sandbox/work/idfsrc/components/lwip /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/main /home/sandbox/work/idfsrc/components/mbedtls /home/sandbox/work/idfsrc/components/mqtt /home/sandbox/work/idfsrc/components/newlib /home/sandbox/work/idfsrc/components/nvs_flash /home/sandbox/work/idfsrc/components/nvs_sec_provider /home/sandbox/work/idfsrc/components/openthread /home/sandbox/work/idfsrc/components/partition_table /home/sandbox/work/idfsrc/components/perfmon /home/sandbox/work/idfsrc/components/protobuf-c /home/sandbox/work/idfsrc/components/protocomm /home/sandbox/work/idfsrc/components/pthread /home/sandbox/work/idfsrc/components/rt /home/sandbox/work/idfsrc/components/sdmmc /home/sandbox/work/idfsrc/components/soc /home/sandbox/work/idfsrc/components/spi_flash /home/sandbox/work/idfsrc/components/spiffs /home/sandbox/work/idfsrc/components/tcp_transport /home/sandbox/work/idfsrc/components/ulp /home/sandbox/work/idfsrc/components/unity /home/sandbox/work/idfsrc/components/usb /home/sandbox/work/idfsrc/components/vfs /home/sandbox/work/idfsrc/components/wear_levelling /home/sandbox/work/idfsrc/components/wifi_provisioning /home/sandbox/work/idfsrc/components/wpa_supplicant /home/sandbox/work/idfsrc/components/xtensa
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/sandbox/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32

@@ -174,7 +174,9 @@ def main() -> int:
             dt = base + step['t'] - time.monotonic()
             if dt > 0:
                 time.sleep(dt)
-            if 'apin' in step:
+            if 'touch' in step:   # host-set touch counter: {"t":..,"touch":PAD,"raw":COUNT}
+                lib.qemu_picsimlab_set_touch(step['touch'], step['raw'])
+            elif 'apin' in step:
                 lib.qemu_picsimlab_set_apin(int(step['apin']), int(step['value']))
             elif lock:
                 lock(b'run_pins.py:inject', 0)
