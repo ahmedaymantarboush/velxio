@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -872,7 +873,7 @@ class IdfVenvMismatch(IdfEnvError):
     """The tree's python venv was made for another ESP-IDF version. Installing over it fails the same way."""
 
 
-_VENV_MISMATCH_RE = re.compile(r'Python environment is set to (\S+) which was generated for ESP-IDF')
+_VENV_MISMATCH_RE = re.compile(r'Python environment is set to (.+?) which was generated for ESP-IDF')
 
 
 def _export_checked(idf_path: str, target: str, log=print) -> dict[str, str]:
@@ -891,8 +892,9 @@ def _export_checked(idf_path: str, target: str, log=print) -> dict[str, str]:
         if m:
             venv = m.group(1)
             raise IdfVenvMismatch(
-                f'{text[:300]} Velxio will not install over it. Fix: rm -rf {venv} && '
-                f'cd {idf_path} && ./install.sh {target or "esp32s3"}') from full
+                f'{text[:300]} Velxio will not install over it. Fix: remove that directory '
+                f'(rm -rf {shlex.quote(venv)}) and run: cd {shlex.quote(idf_path)} && '
+                f'./install.sh {target or "esp32s3"}') from full
         if 'not an ESP-IDF tree' in text:
             raise
         wanted = [t.strip() for t in (target or 'esp32s3').split(',') if t.strip()]

@@ -95,6 +95,7 @@ def test_venv_mismatch_is_reported_not_installed(tmp_path: Path, monkeypatch) ->
         d.idf_env_auto(str(tmp_path), "esp32s3", log=lambda *_: None)
     except d.IdfVenvMismatch as exc:
         assert "rm -rf /h/.espressif/python_env/idf6.1_py3.14_env" in str(exc)
+        assert "remove that directory" in str(exc)
         assert "./install.sh esp32s3" in str(exc)
     else:
         raise AssertionError("expected IdfVenvMismatch")
@@ -123,3 +124,15 @@ def test_post_install_export_also_falls_back_to_scoped(tmp_path: Path, monkeypat
 def test_overlay_is_skipped_on_windows(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(d, "_IS_WIN", True)
     assert d._targets_overlay(_inst(tmp_path, tmp_path), str(tmp_path), ["esp32s3"]) is None
+
+
+def test_venv_mismatch_path_with_spaces_is_captured_and_quoted(tmp_path: Path, monkeypatch) -> None:
+    msg = ("ERROR: Python environment is set to /Users/a b/.espressif/python_env/idf6.1_py3.14_env "
+           "which was generated for ESP-IDF 6.2 instead of the current 6.1.")
+    monkeypatch.setattr(d, "idf_export_env", lambda *a, **k: (_ for _ in ()).throw(d.IdfEnvError(msg)))
+    try:
+        d._export_checked(str(tmp_path), "esp32s3")
+    except d.IdfVenvMismatch as exc:
+        assert "rm -rf '/Users/a b/.espressif/python_env/idf6.1_py3.14_env'" in str(exc)
+    else:
+        raise AssertionError("expected IdfVenvMismatch")
