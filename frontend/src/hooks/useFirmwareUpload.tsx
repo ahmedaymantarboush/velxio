@@ -12,6 +12,7 @@ import { readFirmwareFile } from '../utils/firmwareLoader';
 import { wifiSsidNoteFor } from '../utils/firmwareWifiNote';
 import { useEditorStore } from '../store/useEditorStore';
 import { useSimulatorStore } from '../store/useSimulatorStore';
+import { useDebugStore } from '../store/useDebugStore';
 
 export interface FirmwareUploadNotice {
   type: 'success' | 'error' | 'info';
@@ -71,6 +72,9 @@ export function useFirmwareUpload(boardId: string, boardKind: BoardKind) {
         useSimulatorStore.getState().compileBoardProgram(boardId, result.program, {
           uploadedFirmware: info,
         });
+        // The program on the board changed and a single firmware file has no
+        // symbols: whatever the debug panel held is stale now.
+        useDebugStore.getState().clearSymbols();
         useEditorStore.getState().markCompiled();
 
         setNotice({

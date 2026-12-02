@@ -412,11 +412,95 @@ export async function readFirmwareFile(
 
 // ── Multi-file ESP-IDF upload ────────────────────────────────────────────────
 
+export interface FirmwarePartPlacement {
+  name: string;
+  offset: number;
+  size: number;
+}
+
 export interface FirmwarePartsResult extends FirmwareLoadResult {
   /** One line per merged part ("bootloader.bin → 0x0 (24.0 KB)"). */
   lines: string[];
+  /** Where each merged part landed, for the UI's firmware details card. */
+  parts: FirmwarePartPlacement[];
   /** Function symbols, when one of the files was the build's .elf. */
   symbols: ElfFunction[];
+}
+
+/**
+ * Preview how a picked set of ESP-IDF build files would be placed, without
+ * merging: one row per file with its role and resolved offset, for the
+ * multi-file upload UI's editable list. Same resolution order as
+ * readFirmwareParts (flasher_args.json in the set, then name guess); rows
+ * with offset null need the user to type one.
+ */
+export interface FirmwarePartPlanEntry {
+  name: string;
+  size: number;
+  /** bin = flashable, flasher_args = offset source, elf = debug symbols,
+      hex = refused, other = unsupported. */
+  role: 'bin' | 'flasher_args' | 'elf' | 'hex' | 'other';
+  offset: number | null;
+  offsetSource: 'flasher_args' | 'guess' | null;
+  /** elf rows: how many function symbols it yields. */
+  symbolCount?: number;
+}
+
+export async function planFirmwareParts(
+  files: File[],
+  boardKind: BoardKind,
+): Promise<FirmwarePartPlanEntry[]> {
+  const family = espFamilyOf(boardKind);
+  if (!family) {
+    throw new Error('Multi-file firmware upload is for ESP32-family boards.');
+  }
+  const argOffsets = new Map<string, number>();
+  const bins: { file: File; bytes: Uint8Array }[] = [];
+  const plan: FirmwarePartPlanEntry[] = [];
+  for (const file of files) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const format = detectFirmwareFormat(file.name, bytes);
+    if (file.name.toLowerCase().endsWith('.json')) {
+      const entries = parseFlasherArgs(new TextDecoder().decode(bytes));
+      if (!entries) {
+        plan.push({ name: file.name, size: file.size, role: 'other', offset: null, offsetSource: null });
+        continue;
+      }
+      for (const e of entries) argOffsets.set(e.name, e.offset);
+      plan.push({ name: file.name, size: file.size, role: 'flasher_args', offset: null, offsetSource: null });
+      continue;
+    }
+    if (format === 'elf') {
+      plan.push({
+        name: file.name,
+        size: file.size,
+        role: 'elf',
+        offset: null,
+        offsetSource: null,
+        symbolCount: elfFunctionSymbols(bytes).length,
+      });
+      continue;
+    }
+    if (format === 'hex') {
+      plan.push({ name: file.name, size: file.size, role: 'hex', offset: null, offsetSource: null });
+      continue;
+    }
+    bins.push({ file, bytes });
+    plan.push({ name: file.name, size: file.size, role: 'bin', offset: null, offsetSource: null });
+  }
+  for (const entry of plan) {
+    if (entry.role !== 'bin') continue;
+    const fromArgs = argOffsets.get(entry.name);
+    if (fromArgs != null) {
+      entry.offset = fromArgs;
+      entry.offsetSource = 'flasher_args';
+    } else {
+      const guessed = guessOffsetForName(entry.name, family);
+      entry.offset = guessed;
+      entry.offsetSource = guessed != null ? 'guess' : null;
+    }
+  }
+  return plan;
 }
 
 /**
@@ -492,6 +576,9 @@ export async function readFirmwareParts(
     elfInfo: null,
     message: merged.message,
     lines: merged.lines,
+    parts: flashables
+      .map((p) => ({ name: p.name, offset: p.offset, size: p.data.length }))
+      .sort((a, b) => a.offset - b.offset),
     symbols,
   };
 }

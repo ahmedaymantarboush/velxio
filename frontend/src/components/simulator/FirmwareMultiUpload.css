@@ -1,0 +1,41 @@
+/* FirmwareMultiUpload: the ESP-IDF build-set rows in the Board Options
+   Firmware tab. Reuses the .fw-* look from FirmwareDetailsCard.css. */
+
+.fw-multi {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fw-multi-table {
+  margin: 8px 0;
+}
+
+.fw-multi-table td {
+  vertical-align: middle;
+}
+
+.fw-multi-aux td {
+  opacity: 0.75;
+}
+
+.fw-multi-role {
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.fw-multi-offset {
+  width: 90px;
+  font-family: monospace;
+  font-size: 12px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  color: inherit;
+}
+
+.fw-multi-offset:focus {
+  outline: none;
+  border-color: #4d9fff;
+}

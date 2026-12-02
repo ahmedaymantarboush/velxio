@@ -25,6 +25,7 @@ import { useDialogFocus } from '../../hooks/useDialogFocus';
 import { useFirmwareUpload } from '../../hooks/useFirmwareUpload';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { FirmwareDetailsCard } from './FirmwareDetailsCard';
+import { FirmwareMultiUpload } from './FirmwareMultiUpload';
 import './BoardOptionsModal.css';
 
 interface BoardOptionsModalProps {
@@ -301,6 +302,7 @@ export const BoardOptionsModal = ({
                   </div>
                 </>
               )}
+              <FirmwareMultiUpload boardId={boardId} boardKind={boardKind} />
               {firmwareUpload.notice && (
                 <p className={`fw-notice fw-notice-${firmwareUpload.notice.type}`}>
                   {firmwareUpload.notice.text}

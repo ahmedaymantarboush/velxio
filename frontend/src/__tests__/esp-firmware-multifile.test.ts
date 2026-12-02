@@ -79,3 +79,42 @@ d('readFirmwareParts (ESP32-S3, real app + elf)', () => {
       .rejects.toThrow(/Intel HEX/);
   });
 });
+
+d('planFirmwareParts (preview for the multi-file upload UI)', () => {
+  it('resolves roles and name-guessed offsets per file', async () => {
+    const { planFirmwareParts } = await import('../utils/firmwareLoader');
+    const plan = await planFirmwareParts([app(), ptable(), bootloader()], 'esp32-s3-cam');
+    expect(plan).toHaveLength(3);
+    const byName = Object.fromEntries(plan.map((p) => [p.name, p]));
+    expect(byName['bootloader.bin']).toMatchObject({ role: 'bin', offset: 0x0, offsetSource: 'guess' });
+    expect(byName['partition-table.bin']).toMatchObject({ role: 'bin', offset: 0x8000, offsetSource: 'guess' });
+    expect(byName['ledc_motor.bin']).toMatchObject({ role: 'bin', offset: 0x10000, offsetSource: 'guess' });
+  });
+
+  it('prefers flasher_args offsets and flags json/elf/hex roles', async () => {
+    const { planFirmwareParts } = await import('../utils/firmwareLoader');
+    const elf = fileOf('ledc_motor.elf', new Uint8Array(readFileSync(resolve(OUT, 'ledc_motor.elf'))));
+    const odd = fileOf('stage1.out', (() => { const b = new Uint8Array(0x100); b[0] = 0xe9; return b; })());
+    const hex = fileOf('firmware.hex', ':100000000C945C000C946E000C946E000C946E00CA\n:00000001FF\n');
+    const fa = fileOf('flasher_args.json', JSON.stringify({ flash_files: { '0x2000': 'x/stage1.out' } }));
+    const plan = await planFirmwareParts([odd, elf, hex, fa], 'esp32-s3-cam');
+    const byName = Object.fromEntries(plan.map((p) => [p.name, p]));
+    expect(byName['stage1.out']).toMatchObject({ role: 'bin', offset: 0x2000, offsetSource: 'flasher_args' });
+    expect(byName['flasher_args.json'].role).toBe('flasher_args');
+    expect(byName['ledc_motor.elf'].role).toBe('elf');
+    expect(byName['ledc_motor.elf'].symbolCount).toBeGreaterThan(100);
+    expect(byName['firmware.hex'].role).toBe('hex');
+  });
+
+  it('leaves offset null when nothing can place the file', async () => {
+    const { planFirmwareParts } = await import('../utils/firmwareLoader');
+    const mystery = fileOf('mystery.dat', new Uint8Array(64));
+    const plan = await planFirmwareParts([mystery], 'esp32-s3-cam');
+    expect(plan[0]).toMatchObject({ role: 'bin', offset: null, offsetSource: null });
+  });
+
+  it('rejects non-ESP32 boards', async () => {
+    const { planFirmwareParts } = await import('../utils/firmwareLoader');
+    await expect(planFirmwareParts([app()], 'arduino-uno')).rejects.toThrow(/ESP32/);
+  });
+});
