@@ -23,4 +23,4 @@ export const ESP32_S3_CAM_SILK: Record<string, string> = {
 /** GPIOs on header pads, for the bus tables. */
 export const ESP32_S3_CAM_HEADER_GPIOS = [0, 14, 19, 20, 38, 39, 40, 41, 43, 44, 47] as const;
 /** Board size and pad geometry in px (5 px/mm). Columns 25.6 mm apart. */
-export const ESP32_S3_CAM_GEOMETRY = { w: 140, h: 210, xL: 6, xR: 134, y0: 60, dy: 12.7 } as const;
+export const ESP32_S3_CAM_GEOMETRY = { w: 140, h: 210, xL: 9, xR: 131, y0: 92, dy: 13.8 } as const;
