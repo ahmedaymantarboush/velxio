@@ -1,7 +1,10 @@
 """Ambient IDF_PYTHON_ENV_PATH from another IDF (idf5.5_py3.15_env) must not leak into a 6.1 tree."""
 import os
 import stat
+import sys
 from pathlib import Path
+
+import pytest
 
 from app.services import idf_discovery as d
 
@@ -24,6 +27,7 @@ def _tree(tmp: Path, stale: str) -> tuple[Path, Path]:
     return root, tools
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="sh stub interpreter")
 def test_stale_ambient_env_does_not_override_trees_own(tmp_path: Path, monkeypatch) -> None:
     root, tools = _tree(tmp_path, "")
     stale = str(tools / "python_env" / "idf5.5_py3.15_env")
