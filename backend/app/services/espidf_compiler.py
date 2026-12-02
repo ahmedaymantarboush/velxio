@@ -792,6 +792,59 @@ def _writable_or_creatable(p: Path) -> bool:
     return os.access(cur, os.W_OK | os.X_OK)
 
 
+def _cache_dir_usable(p: Path, limit: int = 400) -> bool:
+    """True when the component cache can really be used by this user.
+
+    A writable directory is not enough: after a past sudo/root run the dir can
+    still be ours while the lock file or the entries inside are root-owned, and
+    the component manager (and our lock) then die with Errno 13 anyway. Check
+    the lock file and walk the first two levels of the tree for entries this
+    user cannot write.
+    """
+    if not _writable_or_creatable(p):
+        return False
+    if not p.is_dir():
+        return True
+    lock = p / _COMPONENT_LOCK_NAME
+    if lock.exists() and not os.access(lock, os.W_OK):
+        return False
+    seen = 0
+    try:
+        for entry in os.scandir(p):
+            seen += 1
+            if seen > limit:
+                return True
+            if not os.access(entry.path, os.W_OK):
+                return False
+            if entry.is_dir(follow_symlinks=False):
+                for sub in os.scandir(entry.path):
+                    seen += 1
+                    if seen > limit:
+                        return True
+                    if not os.access(sub.path, os.W_OK):
+                        return False
+    except OSError:
+        return False
+    return True
+
+
+def _cmake_failure_summary(stdout: str | None, stderr: str | None, limit: int = 12) -> str:
+    """The lines that say WHY a configure failed, from both streams.
+
+    CMake's `message(FATAL_ERROR "${error}")` is empty when the failing child
+    wrote its reason to stdout, so the header ("CMake Error at ...") reaches the
+    UI without a reason. Pull error-looking lines from stdout too.
+    """
+    keys = ('error', 'permission denied', 'errno', 'traceback', 'no module named',
+            'not found', 'failed', 'could not', 'cannot')
+    picked: list[str] = []
+    for line in ((stderr or '') + '\n' + (stdout or '')).splitlines():
+        t = line.strip()
+        if t and any(k in t.lower() for k in keys) and t not in picked:
+            picked.append(t[:300])
+    return '\n'.join(picked[-limit:])
+
+
 def _pin_component_cache(env) -> None:
     """Point the component manager at a cache this user can actually write.
 
@@ -803,7 +856,7 @@ def _pin_component_cache(env) -> None:
     if (os.environ.get('IDF_COMPONENT_CACHE_PATH') or '').strip():
         return
     default = _component_cache_dir(env)
-    if _writable_or_creatable(default):
+    if _cache_dir_usable(default):
         return
     fallback = Path(idf_discovery.state_dir()) / 'component-cache'
     try:
@@ -8186,9 +8239,10 @@ class ESPIDFCompiler:
                         }
             if cmake_result.returncode != 0:
                 logger.error(f'[espidf] cmake failed:\n{cmake_result.stderr}')
+                _why = _cmake_failure_summary(cmake_result.stdout, cmake_result.stderr)
                 return {
                     'success': False,
-                    'error': 'ESP-IDF cmake configure failed',
+                    'error': 'ESP-IDF cmake configure failed' + (f':\n{_why}' if _why else ''),
                     'stdout': cmake_result.stdout,
                     'stderr': cmake_result.stderr,
                 }
