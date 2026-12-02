@@ -8,6 +8,7 @@
  */
 
 import type { BoardKind } from '../types/board';
+import type { FirmwareSegment } from '../types/firmware';
 
 // ── Format detection ─────────────────────────────────────────────────────────
 
@@ -96,7 +97,14 @@ export function detectArchitectureFromElf(bytes: Uint8Array): ElfInfo | null {
  * Extract loadable (PT_LOAD) segments from a 32-bit ELF file.
  * Returns a flat binary image starting at the lowest physical address.
  */
-export function extractLoadSegmentsFromElf(bytes: Uint8Array): Uint8Array {
+export interface ElfExtractResult {
+  /** Flat binary image starting at the lowest physical address. */
+  flat: Uint8Array;
+  /** The PT_LOAD segments the flat image was built from. */
+  segments: { paddr: number; size: number }[];
+}
+
+export function extractLoadSegmentsFromElfDetailed(bytes: Uint8Array): ElfExtractResult {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const is32bit = bytes[4] === 1;
   const isLE = bytes[5] === 1;
@@ -158,7 +166,14 @@ export function extractLoadSegmentsFromElf(bytes: Uint8Array): Uint8Array {
     result.set(seg.data, seg.paddr - baseAddr);
   }
 
-  return result;
+  return {
+    flat: result,
+    segments: segments.map((s) => ({ paddr: s.paddr, size: s.data.length })),
+  };
+}
+
+export function extractLoadSegmentsFromElf(bytes: Uint8Array): Uint8Array {
+  return extractLoadSegmentsFromElfDetailed(bytes).flat;
 }
 
 // ── Binary ↔ Intel HEX conversion ───────────────────────────────────────────
@@ -238,6 +253,21 @@ export interface FirmwareLoadResult {
   elfInfo: ElfInfo | null;
   /** Human-readable status */
   message: string;
+  /** ESP images: whether the upload was a full flash image or an app-only image. */
+  imageKind?: 'merged' | 'app';
+  /** Image layout as offsets, for the UI's firmware details card. */
+  segments?: FirmwareSegment[];
+}
+
+/** Standard ESP flash layout labels (offsets the ESP-IDF build fixes). */
+function espSegments(family: 'esp32' | 'esp32-s3', appSize: number): FirmwareSegment[] {
+  // Classic ESP32 boots from 0x1000, S2/S3/C3 from 0x0.
+  const bootAt = family === 'esp32' ? 0x1000 : 0x0;
+  return [
+    { label: 'Bootloader', offset: bootAt },
+    { label: 'Partition table', offset: 0x8000 },
+    { label: 'App', offset: 0x10000, size: appSize },
+  ];
 }
 
 const MAX_FILE_SIZE = 16 * 1024 * 1024; // 16 MB absolute max
@@ -266,6 +296,7 @@ export async function readFirmwareFile(
   let elfInfo: ElfInfo | null = null;
   let program: string;
   let message: string;
+  let segments: FirmwareSegment[] | undefined;
 
   // ESP32 family: the emulator boots a flash image that starts at offset 0.
   const esp = espFamilyOf(boardKind) === 'esp32-s3' ? 'esp32-s3' : null; // other ESP boards keep their existing paths
@@ -273,7 +304,15 @@ export async function readFirmwareFile(
     const { data, base } = intelHexToBinary(new TextDecoder().decode(bytes));
     if (esp === 'esp32-s3') {
       const r = classifyEspImage(data, base, esp, file.name);
-      return { program: arrayBufferToBase64(r.image.buffer as ArrayBuffer), format, elfInfo: null, message: `Loaded Intel HEX: ${r.message}` };
+      const appSize = r.kind === 'app' ? data.length : Math.max(0, r.image.length - 0x10000);
+      return {
+        program: arrayBufferToBase64(r.image.buffer as ArrayBuffer),
+        format,
+        elfInfo: null,
+        message: `Loaded Intel HEX: ${r.message}`,
+        imageKind: r.kind,
+        segments: espSegments(esp, appSize),
+      };
     }
     return {
       program: arrayBufferToBase64(data.buffer as ArrayBuffer),
@@ -284,7 +323,15 @@ export async function readFirmwareFile(
   }
   if (esp === 'esp32-s3' && format === 'bin') {
     const r = classifyEspImage(bytes, 0, esp, file.name);
-    return { program: arrayBufferToBase64(r.image.buffer as ArrayBuffer), format, elfInfo: null, message: `Loaded binary firmware: ${r.message}` };
+    const appSize = r.kind === 'app' ? bytes.length : Math.max(0, r.image.length - 0x10000);
+    return {
+      program: arrayBufferToBase64(r.image.buffer as ArrayBuffer),
+      format,
+      elfInfo: null,
+      message: `Loaded binary firmware: ${r.message}`,
+      imageKind: r.kind,
+      segments: espSegments(esp, appSize),
+    };
   }
   if (esp && format === 'elf') {
     throw new Error(
@@ -306,6 +353,14 @@ export async function readFirmwareFile(
         program = text;
       }
       message = `Loaded Intel HEX firmware (${(file.size / 1024).toFixed(1)} KB)`;
+      // Offsets for the details card, best effort: a corrupt file fails on
+      // load downstream, so only report what parsed cleanly here.
+      try {
+        const { data, base } = intelHexToBinary(text);
+        segments = [{ label: 'Program', offset: base, size: data.length }];
+      } catch {
+        segments = undefined;
+      }
       break;
     }
 
@@ -313,6 +368,7 @@ export async function readFirmwareFile(
       // Raw binary — convert to base64
       program = arrayBufferToBase64(buffer);
       message = `Loaded binary firmware (${(file.size / 1024).toFixed(1)} KB)`;
+      segments = [{ label: 'Firmware', offset: 0, size: bytes.length }];
       break;
     }
 
@@ -321,7 +377,13 @@ export async function readFirmwareFile(
       const archName = elfInfo?.architectureName ?? 'unknown';
 
       // Extract loadable segments
-      const loadData = extractLoadSegmentsFromElf(bytes);
+      const extracted = extractLoadSegmentsFromElfDetailed(bytes);
+      const loadData = extracted.flat;
+      segments = extracted.segments.map((s, i) => ({
+        label: extracted.segments.length === 1 ? 'Program' : `Segment ${i + 1}`,
+        offset: s.paddr,
+        size: s.size,
+      }));
 
       if (isAvrBoard(boardKind)) {
         // AVR needs Intel HEX text
@@ -336,5 +398,5 @@ export async function readFirmwareFile(
     }
   }
 
-  return { program, format, elfInfo, message };
+  return { program, format, elfInfo, message, segments };
 }

@@ -163,6 +163,13 @@ export interface BoardInstance {
   busRelay?: boolean;
   compiledProgram: string | null; // hex for AVR/RP2040, null for Pi (runs Python)
   /**
+   * Set when `compiledProgram` came from a firmware FILE the user uploaded
+   * (ready-made .bin/.hex/.elf), not from code compiled in the editor. The
+   * editor hides the code pane and shows this state instead. Cleared by any
+   * compile from editor sources and by clearUploadedFirmware().
+   */
+  uploadedFirmware?: import('./firmware').UploadedFirmwareInfo;
+  /**
    * Fingerprint of the sources (+ build options) `compiledProgram` was built
    * from — see utils/sourceFingerprint.ts. Lets the UI tell a build that
    * matches the code on screen from a stale one (the Flash dialog warns
