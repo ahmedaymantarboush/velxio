@@ -56,3 +56,17 @@ def test_any_template_file_change_changes_the_epoch() -> None:
     finally:
         new_file.unlink(missing_ok=True)
     assert compile_route._toolchain_epoch() == before
+
+
+def test_idf_selection_changes_the_epoch(monkeypatch) -> None:
+    # Pinning another ESP-IDF major (or pointing IDF_PATH elsewhere) builds
+    # different bytes from the same sketch: the cache must not serve the old image.
+    monkeypatch.delenv("VELXIO_IDF_MAJOR", raising=False)
+    base = compile_route._toolchain_epoch()
+    monkeypatch.setenv("VELXIO_IDF_MAJOR", "5")
+    pinned5 = compile_route._toolchain_epoch()
+    monkeypatch.setenv("VELXIO_IDF_MAJOR", "6")
+    pinned6 = compile_route._toolchain_epoch()
+    assert len({base, pinned5, pinned6}) == 3
+    monkeypatch.setenv("IDF_PATH", "/somewhere/else/esp-idf")
+    assert compile_route._toolchain_epoch() != pinned6

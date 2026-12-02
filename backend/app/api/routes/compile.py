@@ -117,6 +117,18 @@ def _toolchain_epoch() -> str:
             h.update(path.read_bytes())
     except OSError:
         h.update(b"?")
+    # Which ESP-IDF builds the firmware is part of what turns a request into
+    # bytes: pinning VELXIO_IDF_MAJOR, pointing IDF_PATH elsewhere or installing
+    # another IDF used to keep serving the image built by the previous one.
+    for var in ("VELXIO_IDF_MAJOR", "VELXIO_IDF_PATH", "IDF_PATH", "IDF5_PATH", "IDF6_PATH"):
+        h.update(f"\0{var}={os.environ.get(var, '').strip()}".encode())
+    try:
+        from app.services import idf_discovery
+
+        for inst in idf_discovery.discover():
+            h.update(f"\0idf:{inst.path}={inst.version or '?'}".encode())
+    except Exception:
+        h.update(b"\0idf:?")
     return h.hexdigest()[:16]
 
 
