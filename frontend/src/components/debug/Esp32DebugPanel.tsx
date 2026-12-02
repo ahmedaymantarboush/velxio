@@ -100,7 +100,7 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
     const client = new Esp32DebugClient({
       onState: (s) => {
         setState(s);
-        if (s === 'connected') {
+        if (s === 'running' || s === 'stopped') {
           retriesLeft.current = CONNECT_RETRIES;
         }
         if (s === 'stopped') {
@@ -137,7 +137,9 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
     client.connect(url);
   };
   const connectRef = useRef(connect);
-  connectRef.current = connect;
+  useEffect(() => {
+    connectRef.current = connect;
+  });
 
   const enableDebug = () => {
     const bridge = getEsp32Bridge(boardId);

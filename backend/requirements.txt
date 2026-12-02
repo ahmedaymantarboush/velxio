@@ -26,3 +26,7 @@ wasmtime>=20.0
 # SD image ships as a .zst on the velxio.dev licence endpoint to save
 # ~75% of network transfer.
 zstandard>=0.22.0
+
+# Test suite: pytest.ini sets asyncio_mode = strict, so pytest-asyncio is a
+# hard dependency of the async tests (test_boot_images.py et al.), not optional.
+pytest-asyncio>=0.23
