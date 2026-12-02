@@ -4009,7 +4009,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       const padFix = migrateBoardPadWires(payload.boards, loadedWires);
       setWires(padFix.wires);
       keepWireShapes(padFix.wires);
-      if (padFix.dropped.length > 0 || padFix.remapped.length > 0) {
+      if (padFix.dropped.length > 0 || padFix.remapped.length > 0 || padFix.duplicates.length > 0) {
         try {
           useMessageDialogStore.getState().show(describePadMigration(padFix), {
             kind: 'info',
