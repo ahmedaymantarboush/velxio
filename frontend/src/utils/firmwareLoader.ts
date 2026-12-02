@@ -219,7 +219,16 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
 
 // ── Board classification helpers ─────────────────────────────────────────────
 
-import { classifyEspImage, espFamilyOf, intelHexToBinary } from './espFirmwareImage';
+import {
+  classifyEspImage,
+  espFamilyOf,
+  intelHexToBinary,
+  mergeFirmwareParts,
+  guessOffsetForName,
+  parseFlasherArgs,
+  type FirmwarePart,
+} from './espFirmwareImage';
+import { elfFunctionSymbols, type ElfFunction } from './elfSymbols';
 
 const AVR_BOARDS = new Set<BoardKind>(['arduino-uno', 'arduino-nano', 'arduino-mega', 'attiny85']);
 
@@ -337,4 +346,90 @@ export async function readFirmwareFile(
   }
 
   return { program, format, elfInfo, message };
+}
+
+// ── Multi-file ESP-IDF upload ────────────────────────────────────────────────
+
+export interface FirmwarePartsResult extends FirmwareLoadResult {
+  /** One line per merged part ("bootloader.bin → 0x0 (24.0 KB)"). */
+  lines: string[];
+  /** Function symbols, when one of the files was the build's .elf. */
+  symbols: ElfFunction[];
+}
+
+/**
+ * Read an ESP-IDF build directory's output set (bootloader, partition table,
+ * app, optional ota_data / filesystem / flasher_args.json / the build's .elf)
+ * and merge it into one flash image for compileBoardProgram().
+ *
+ * Offset resolution per file, first hit wins: the UI's `offsets` override,
+ * then a flasher_args.json among the files (exact, from the build), then the
+ * name-based guess. An .elf in the set is not flashed — it yields the debug
+ * panel's symbols. Intel HEX parts are refused: a hex carries its own base,
+ * which conflicts with the per-file offsets this flow is built on.
+ */
+export async function readFirmwareParts(
+  files: File[],
+  boardKind: BoardKind,
+  offsets: Record<string, number> = {},
+): Promise<FirmwarePartsResult> {
+  const family = espFamilyOf(boardKind);
+  if (!family) {
+    throw new Error('Multi-file firmware upload is for ESP32-family boards.');
+  }
+
+  const argOffsets = new Map<string, number>();
+  const flashables: FirmwarePart[] = [];
+  let symbols: ElfFunction[] = [];
+  const missing: string[] = [];
+
+  // Two passes: a flasher_args.json anywhere in the set places every part,
+  // so offsets are resolved only after all json/elf files are consumed.
+  const bins: { file: File; bytes: Uint8Array }[] = [];
+  for (const file of files) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const format = detectFirmwareFormat(file.name, bytes);
+    if (file.name.toLowerCase().endsWith('.json')) {
+      for (const e of parseFlasherArgs(new TextDecoder().decode(bytes)) ?? []) {
+        argOffsets.set(e.name, e.offset);
+      }
+      continue;
+    }
+    if (format === 'elf') {
+      symbols = elfFunctionSymbols(bytes);
+      continue;
+    }
+    if (format === 'hex') {
+      throw new Error(
+        `${file.name}: Intel HEX files carry their own addresses and cannot be ` +
+          'merged as parts. Upload the .bin files from the build instead.',
+      );
+    }
+    bins.push({ file, bytes });
+  }
+
+  for (const { file, bytes } of bins) {
+    const offset = offsets[file.name] ?? argOffsets.get(file.name) ?? guessOffsetForName(file.name, family);
+    if (offset == null) {
+      missing.push(file.name);
+      continue;
+    }
+    flashables.push({ name: file.name, data: bytes, offset });
+  }
+
+  if (missing.length) {
+    throw new Error(
+      `No flash offset known for: ${missing.join(', ')}. Type the offset, or add the ` +
+        'flasher_args.json from the idf.py build directory.',
+    );
+  }
+  const merged = mergeFirmwareParts(flashables, family);
+  return {
+    program: arrayBufferToBase64(merged.image.buffer as ArrayBuffer),
+    format: 'bin',
+    elfInfo: null,
+    message: merged.message,
+    lines: merged.lines,
+    symbols,
+  };
 }

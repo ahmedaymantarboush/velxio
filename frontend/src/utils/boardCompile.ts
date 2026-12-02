@@ -8,6 +8,7 @@ import { isChipProgramFile } from '../services/romCompileService';
 import { useEditorStore } from '../store/useEditorStore';
 import { useSimulatorStore } from '../store/useSimulatorStore';
 import { useProjectStore } from '../store/useProjectStore';
+import { useDebugStore } from '../store/useDebugStore';
 import { fqbnForLanguage, type BoardInstance, type LanguageMode } from '../types/board';
 import { isNoiseBuildLine } from './compilationLogger';
 import { publishCompileOutput } from '../lib/intellisenseRegistry';
@@ -191,6 +192,12 @@ export async function compileBoardForFlash(
     if (!program) {
       return { ok: false, error: 'Compilation produced no program', elapsedMs };
     }
+    // Debug panel: the build's function symbols (empty/absent on servers
+    // that predate the field — the panel then falls back to raw addresses).
+    useDebugStore.getState().setSymbols(
+      (result.debug_symbols ?? []).map(([name, addr, size]) => ({ name, addr, size })),
+      'compile',
+    );
     const uf2 = result.uf2_content ?? null;
     const currentBoard = useSimulatorStore.getState().boards.find((item) => item.id === board.id);
     if (useProjectStore.getState().workspaceVersion !== workspace.workspaceVersion ||

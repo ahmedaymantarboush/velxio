@@ -51,6 +51,12 @@ export interface CompileResult {
   uf2_content?: string | null;
   has_wifi?: boolean; // True when sketch uses WiFi (ESP32 only)
   /**
+   * ESP32 (ESP-IDF lane): function symbols of velxio-sketch.elf as
+   * [name, address, size] rows, for the debug panel. Absent from a server
+   * that predates the field, and empty when the ELF had no usable table.
+   */
+  debug_symbols?: [string, number, number][] | null;
+  /**
    * ESP32: this build's WiFi credentials were rewritten for the simulated
    * networks. A real board needs a build of its own then (`forHardware`).
    * Absent from a server that predates the field.

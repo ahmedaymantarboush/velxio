@@ -370,6 +370,14 @@ export class Esp32Bridge {
   private socket: WebSocket | null = null;
   private _connected = false;
   private _pendingFirmware: string | null = null;
+
+  // Debug panel: when set, the next start asks the worker for a gdbstub
+  // (debug: true) and, with debugHalt, a guest stopped at the reset vector
+  // (-S). The halt matters beyond early-boot stepping: the stub ignores a
+  // Ctrl-C on a session that has never been stopped, so debug sessions
+  // start halted and the panel continues from there.
+  debugRequested = false;
+  debugHalt = true;
   private _pendingSensors: Array<Record<string, unknown>> = [];
 
   // MicroPython: the queued project, and the session that boots the board to
@@ -572,6 +580,7 @@ export class Esp32Bridge {
           // boot.
           bus_map: this.startBusMap(),
           ...(this._pendingFirmware ? { firmware_b64: this._pendingFirmware } : {}),
+          ...(this.debugRequested ? { debug: true, debug_halt: this.debugHalt } : {}),
           // A clock chip's record says the tab's time as of this start.
           sensors: this.startSensors(),
           wifi_enabled: this.wifiEnabled,
