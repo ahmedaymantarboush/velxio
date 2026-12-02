@@ -583,10 +583,11 @@ def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str
     if inst.tools_path:
         result.setdefault('IDF_TOOLS_PATH', inst.tools_path)
     if inst.python_env:
-        # idf_tools.py omits the variable from its export when it was already
-        # set (we set it in _tree_env); the key must still be in the result,
-        # pinned to THIS tree's venv.
-        result.setdefault('IDF_PYTHON_ENV_PATH', inst.python_env)
+        # THIS tree's venv always wins. idf_tools.py omits the variable when it
+        # was already set (we set it in _tree_env), and can echo a stale
+        # ambient one (a shell that exported idf5.5_py3.15_env) for a 6.1 tree;
+        # the stale path then fails python_env_ok and triggers a needless install.
+        result['IDF_PYTHON_ENV_PATH'] = inst.python_env
     result.pop('IDF_DEACTIVATE_FILE_PATH', None)
     return result
 
