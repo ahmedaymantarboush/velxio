@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -539,7 +540,40 @@ def _install_for(idf_path: str) -> IdfInstall:
                       has_export=(root / 'export.sh').is_file())
 
 
-def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str]:
+def _targets_overlay(inst: 'IdfInstall', tools_path: str, targets: list) -> Optional[str]:
+    """A throwaway IDF_TOOLS_PATH that links the real one but records ``targets`` for this tree.
+
+    ``idf_tools.py export`` demands the tools of every target recorded for the
+    tree in idf-env.json, and of ALL targets when the tree has no record (or an
+    empty target list). A user who installed only esp32s3 then gets "tools not
+    installed" for riscv/c3 tools he never needs. The overlay says "this tree
+    is installed for <targets>" without touching the user's idf-env.json.
+    """
+    import tempfile
+    real = Path(tools_path)
+    if not real.is_dir():
+        return None
+    parts = (inst.version or '').split('.')
+    if len(parts) < 2 or not parts[1].isdigit():
+        return None
+    ver = f'{int(parts[0].lstrip("v"))}.{int(parts[1])}'
+    tmp = tempfile.mkdtemp(prefix='velxio-idf-tools-')
+    try:
+        for entry in real.iterdir():
+            if entry.name == 'idf-env.json':
+                continue
+            os.symlink(str(entry), os.path.join(tmp, entry.name))
+        rec = {'version': ver, 'path': inst.path, 'features': ['core'], 'targets': targets}
+        Path(tmp, 'idf-env.json').write_text(
+            json.dumps({'idfInstalled': {f'{inst.path}-v{ver}': rec}}), encoding='utf-8')
+    except (OSError, ValueError):
+        shutil.rmtree(tmp, ignore_errors=True)
+        return None
+    return tmp
+
+
+def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90,
+                   targets: Optional[list] = None) -> dict[str, str]:
     """The environment ``export.sh`` would set for one IDF tree, derived fresh.
 
     Runs ``idf_tools.py export --format key-value`` with the tree's own python and
@@ -562,17 +596,27 @@ def idf_export_env(inst: 'IdfInstall | str', timeout: int = 90) -> dict[str, str
         if cand.exists():
             py = str(cand)
     install_cmd = f'cd {inst.path} && ./install.sh esp32,esp32s3'
+    child_env = _tree_env(inst)
+    overlay: Optional[str] = None
+    real_tools = child_env.get('IDF_TOOLS_PATH') or str(_home() / '.espressif')
+    if targets:
+        overlay = _targets_overlay(inst, real_tools, list(targets))
+        if overlay:
+            child_env['IDF_TOOLS_PATH'] = overlay
     try:
         out = subprocess.run([py, str(script), 'export', '--format', 'key-value'],
-                             capture_output=True, text=True, timeout=timeout, env=_tree_env(inst))
+                             capture_output=True, text=True, timeout=timeout, env=child_env)
     except (OSError, subprocess.SubprocessError) as exc:
         raise IdfEnvError(f'Could not run idf_tools.py for {inst.path}: {exc}. Run: {install_cmd}') from exc
+    finally:
+        if overlay:
+            shutil.rmtree(overlay, ignore_errors=True)
     result: dict[str, str] = {}
     for line in out.stdout.splitlines():
         if '=' in line and not line.startswith(('Using', 'However', 'WARNING', 'ERROR')):
             k, _, v = line.partition('=')
             if k.isidentifier():
-                result[k] = v
+                result[k] = v.replace(overlay, real_tools) if overlay else v
     if out.returncode != 0 or 'PATH' not in result:
         errs = [l for l in (out.stderr + '\n' + out.stdout).splitlines() if l.startswith('ERROR')]
         detail = '; '.join(e.replace('ERROR: ', '') for e in errs[:2]) or (out.stderr or 'no output').strip()[:200]
@@ -832,7 +876,19 @@ def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
     """
     first: Optional[IdfEnvError] = None
     try:
-        env = idf_export_env(idf_path)
+        try:
+            env = idf_export_env(idf_path)
+        except IdfEnvError as full:
+            # The default export wants every target recorded for the tree (all of
+            # them when none is recorded). Check only what this build needs.
+            if 'not an ESP-IDF tree' in str(full):
+                raise
+            try:
+                env = idf_export_env(idf_path, targets=[t.strip() for t in (target or 'esp32s3').split(',') if t.strip()])
+                log(f'[idf] tools for {target or "esp32s3"} are installed for {idf_path}; '
+                    f'other targets are not required ({str(full)[:160]})')
+            except IdfEnvError:
+                raise full
         if python_env_ok(env):
             return env
         first = IdfEnvError(
@@ -842,6 +898,7 @@ def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
         first = exc
     if get_consent('install', idf_path) is not True:
         raise IdfConsentNeeded(consent_message('install', idf_path, f'{first}\n')) from first
+    log(f'[idf] installing because: {str(first)[:300]}')
     with _INSTALL_LOCK:
         try:
             env = idf_export_env(idf_path)
