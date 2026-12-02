@@ -62,4 +62,27 @@ describe('Esp32Bridge camera init', () => {
     (b as any).startSensors();
     expect(b.cameraInitialised).toBe(false);
   });
+
+  it('stop then run again does not replay the previous run\'s camera_init', () => {
+    const b = connected();
+    say('camera_init');
+    expect(b.cameraInitialised).toBe(true);
+    b.disconnect();
+    expect(b.cameraInitialised).toBe(false);
+    // Run again: the toggle subscribes before the firmware has done anything.
+    b.connect();
+    MockWebSocket.last!.onopen?.();
+    const cb = vi.fn();
+    b.subscribeCameraInit(cb);
+    expect(cb).not.toHaveBeenCalled();
+    say('camera_init');
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it('connect() alone clears a stale flag (no disconnect in between)', () => {
+    const b = connected();
+    say('camera_init');
+    b.connect();
+    expect(b.cameraInitialised).toBe(false);
+  });
 });

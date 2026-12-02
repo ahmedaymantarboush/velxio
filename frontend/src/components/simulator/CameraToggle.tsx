@@ -74,6 +74,9 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
   // per run: stopping the stream by hand must not re-trigger it. The browser's
   // permission prompt is the user's consent; the toggle stays the manual switch.
   const running = useSimulatorStore((st) => st.running);
+  // Resolved on every render (the map is not reactive; the bridge is replaced
+  // when a board is rebuilt), so the effect re-subscribes to the current one.
+  const bridge = boardId ? getEsp32Bridge(boardId) : undefined;
   const startedForRunRef = React.useRef(false);
   const statusRef = React.useRef(status);
   statusRef.current = status;
@@ -82,15 +85,13 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
       startedForRunRef.current = false;
       return;
     }
-    if (!boardId) return;
-    const bridge = getEsp32Bridge(boardId);
     if (!bridge) return;
     return bridge.subscribeCameraInit(() => {
       if (startedForRunRef.current || statusRef.current === 'streaming') return;
       startedForRunRef.current = true;
       void start(boardId);
     });
-  }, [running, boardId, start]);
+  }, [running, boardId, bridge, start]);
 
   const [showPreview, setShowPreview] = React.useState(true);
 

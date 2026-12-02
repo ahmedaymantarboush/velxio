@@ -3872,12 +3872,14 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 elif sensor_type == 'ov2640':
                     i2c_addr = int(cmd.get('addr', 0x30))
                     slave = _ov2640_slave(cmd)
+                    slave.on_first_access = _camera_init_notice
                     _i2c_add(gpio, cmd, slave, i2c_addr)
                     sensor_data['i2c_addr'] = i2c_addr
                     sensor_data['slave'] = slave
                 elif sensor_type == 'ov3660':
                     i2c_addr = int(cmd.get('addr', 0x3C))
                     slave = _ov3660_slave(cmd)
+                    slave.on_first_access = _camera_init_notice
                     _i2c_add(gpio, cmd, slave, i2c_addr)
                     sensor_data['i2c_addr'] = i2c_addr
                     sensor_data['slave'] = slave

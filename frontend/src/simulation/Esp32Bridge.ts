@@ -529,6 +529,8 @@ export class Esp32Bridge {
   }
 
   connect(): void {
+    // A new connection is a new run: the firmware has not touched its camera yet.
+    this.cameraInitialised = false;
     // Force a clean reconnect. The old guard here was
     //   if (this.socket && readyState !== CLOSED) return;
     // which made connect() a SILENT NO-OP whenever a socket lingered in any
@@ -905,6 +907,7 @@ export class Esp32Bridge {
   }
 
   disconnect(): void {
+    this.cameraInitialised = false;
     if (this.socket) {
       this._send({ type: 'stop_esp32' });
       this.socket.close();
