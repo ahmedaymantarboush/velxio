@@ -49,6 +49,7 @@ import pathlib
 import subprocess
 import sys
 import threading
+import socket
 from typing import Callable, Awaitable
 
 from app.services.wifi_status_parser import QEMU_STATION_IP, SerialStatusLines
@@ -380,6 +381,9 @@ class _WorkerInstance:
     running:    bool = True
     wifi_enabled: bool = False
     wifi_hostfwd_port: int = 0
+    # Loopback port the worker's gdbstub listens on (0 = no debug stub). The
+    # esp32-debug WebSocket route proxies RSP traffic to it.
+    debug_port: int = 0
     # UART0 for the WiFi/BLE status parser, a whole line at a time: the
     # monitor's chunks end at every period, and an address is full of them.
     status_lines: SerialStatusLines = dataclasses.field(default_factory=SerialStatusLines)
@@ -400,6 +404,14 @@ def adc_millivolts(value) -> float | None:
         return None
     return mv if math.isfinite(mv) else None
 
+def _find_free_port() -> int:
+    """Allocate a free loopback TCP port (gdbstub; same pattern as the WiFi
+    hostfwd allocation in the simulation route)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(('127.0.0.1', 0))
+        return s.getsockname()[1]
+
+
 class EspLibManager:
     """
     Manages ESP32 emulation — each instance is a separate Python subprocess
@@ -409,6 +421,7 @@ class EspLibManager:
     def __init__(self):
         self._psram_by_client: dict[str, dict | None] = {}
         self._sd_by_client: dict[str, str | None] = {}
+        self._debug_by_client: dict[str, dict | None] = {}
         self._instances: dict[str, _WorkerInstance] = {}
         self._instances_lock = threading.Lock()
         # Starts and stops of one client run one at a time. A start awaits
@@ -486,6 +499,7 @@ class EspLibManager:
         bus_map: dict | None = None,
         psram: dict | None = None,
         sd_image_b64: str | None = None,
+        debug: dict | None = None,
         *,
         _request: int | None = None,
     ) -> None:
@@ -493,19 +507,24 @@ class EspLibManager:
         # the client's latest request by definition.
         request = self._new_request(client_id) if _request is None else _request
         # A reload (load_firmware) restarts without the client's start message:
-        # keep the PSRAM choice of the last real start.
+        # keep the PSRAM, SD and debug choices of the last real start, so a
+        # firmware reload from an open debug session stays debuggable (on a
+        # fresh port — the old worker may still hold its own).
         if _request is None:
             self._psram_by_client[client_id] = psram
             self._sd_by_client[client_id] = sd_image_b64
+            self._debug_by_client[client_id] = debug
         else:
             psram = self._psram_by_client.get(client_id)
             sd_image_b64 = self._sd_by_client.get(client_id)
+            debug = self._debug_by_client.get(client_id)
         async with self._one_at_a_time(client_id):
             if self._superseded(client_id, request):
                 logger.info('start_instance %s: a later start or stop replaced it', client_id)
                 return
             await self._start_locked(client_id, request, board_type, callback, firmware_b64,
-                                     sensors, wifi_enabled, wifi_hostfwd_port, bus_map, psram, sd_image_b64)
+                                     sensors, wifi_enabled, wifi_hostfwd_port, bus_map, psram,
+                                     sd_image_b64, debug)
 
     async def _start_locked(
         self,
@@ -520,6 +539,7 @@ class EspLibManager:
         bus_map: dict | None,
         psram: dict | None = None,
         sd_image_b64: str | None = None,
+        debug: dict | None = None,
     ) -> None:
         # Stop any existing instance for this client_id first
         if client_id in self._instances:
@@ -532,6 +552,10 @@ class EspLibManager:
 
         machine  = _MACHINE.get(board_type, 'esp32-picsimlab')
         lib_path = lib_riscv_path() if board_type in _RISCV_BOARDS else lib_xtensa_path()
+        # Fresh gdbstub port per worker (the previous worker may still hold
+        # its own while it shuts down); stored on the instance so the
+        # esp32-debug route can find it.
+        debug_port = _find_free_port() if debug else 0
         config   = json.dumps({
             'lib_path':          lib_path,
             'firmware_b64':      firmware_b64,
@@ -546,6 +570,10 @@ class EspLibManager:
             **({'psram': psram} if psram and 's3' in machine else {}),
             # Onboard microSD on the SDMMC host (Xtensa machines only).
             **({'sd_image_b64': sd_image_b64} if sd_image_b64 and board_type not in _RISCV_BOARDS else {}),
+            # gdbstub for the debug panel: the worker adds
+            # `-gdb tcp:127.0.0.1:PORT` (plus -S when 'halt' asks for a
+            # stopped start) to the qemu argv.
+            **({'debug': {'port': debug_port, 'halt': bool(debug.get('halt'))}} if debug else {}),
         })
 
         logger.info('Launching esp32_worker for %s (machine=%s, script=%s, python=%s)',
@@ -596,6 +624,7 @@ class EspLibManager:
             loop              = loop,
             wifi_enabled      = wifi_enabled,
             wifi_hostfwd_port = wifi_hostfwd_port,
+            debug_port        = debug_port,
         )
 
         with self._instances_lock:

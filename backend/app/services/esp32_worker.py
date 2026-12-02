@@ -976,6 +976,20 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         b'-drive', f'file={firmware_path},if=mtd,format=raw'.encode(),
     ]
 
+    # gdbstub for the debug panel. `-gdb tcp:127.0.0.1:PORT` listens on
+    # loopback only; the backend's esp32-debug WebSocket proxies RSP traffic
+    # to it. cfg['debug'] = {'port': int, 'halt': bool}. 'halt' adds -S so
+    # the guest waits at the reset vector for the debugger (needed to step
+    # through early boot); without it the guest runs freely from the start
+    # and the panel attaches (pauses) whenever it connects.
+    _debug = cfg.get('debug')
+    if isinstance(_debug, dict) and int(_debug.get('port') or 0) > 0:
+        args_list.extend([b'-gdb', f"tcp:127.0.0.1:{int(_debug['port'])}".encode()])
+        if _debug.get('halt'):
+            args_list.append(b'-S')
+        _log(f"gdbstub on 127.0.0.1:{int(_debug['port'])}"
+             + (' (halted at reset)' if _debug.get('halt') else ''))
+
     # Onboard microSD on the SDMMC host (dwc_sdmmc, already in the machine):
     # QEMU attaches a card only when given an `if=sd` drive. The image must be
     # a power-of-two size, so a short FAT image is padded with zeros.

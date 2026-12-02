@@ -38,7 +38,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable, Optional
 
 from app.core.hooks import materialize_library_scope, scope_retry_allowed
-from app.services import idf_discovery
+from app.services import esp32_elf_symbols, idf_discovery
 
 logger = logging.getLogger(__name__)
 
@@ -8435,6 +8435,11 @@ class ESPIDFCompiler:
             'stdout': all_stdout,
             'stderr': all_stderr,
         }
+        # Function symbols for the debug panel (breakpoints by name, "stopped
+        # in <fn>"). Names and addresses only — never .rodata, which is where
+        # a sketch's own network secrets sit.
+        result_ok['debug_symbols'] = esp32_elf_symbols.function_symbols_from(
+            build_dir / 'velxio-sketch.elf')
         # Scan-all build (no manifest): tell the client exactly which
         # libraries the build really used, shaped like the existing
         # manifest_suggested_libraries ({header: [candidates]}) so one
