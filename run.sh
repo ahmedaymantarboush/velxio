@@ -142,6 +142,9 @@ QEMU_OK=0
 if [ -n "${QEMU_ESP32_LIB:-}" ] && [ -f "$QEMU_ESP32_LIB" ]; then QEMU_OK=1
 elif [ -s "$LIB" ] && [ "$ROMS_OK" = 1 ]; then QEMU_OK=1; export QEMU_ESP32_LIB="$LIB"; fi
 if [ "$QEMU_OK" = 1 ]; then
+  _L="${QEMU_ESP32_LIB:-$LIB}"
+  _m="$( (stat -c '%y' "$_L" 2>/dev/null || stat -f '%Sm' "$_L" 2>/dev/null) | cut -d. -f1)"
+  say "QEMU library: $_L  modified: ${_m:-?}  sha256: $(sha_of "$_L" | cut -c1-16)..."
   [ -f "$QDIR/libqemu-riscv32.$SOEXT" ] && export QEMU_RISCV32_LIB="${QEMU_RISCV32_LIB:-$QDIR/libqemu-riscv32.$SOEXT}"
   export VELXIO_QEMU_PATH="${VELXIO_QEMU_PATH:-$QDIR}"
   export LD_LIBRARY_PATH="$QDIR:${LD_LIBRARY_PATH:-}"

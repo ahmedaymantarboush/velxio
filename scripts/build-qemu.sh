@@ -97,14 +97,27 @@ if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
 fi
 
 # 3. build
+BUILD_START="$(mktemp "${TMPDIR:-/tmp}/velxio-build-start.XXXXXX")"
 say "Building (this is the slow part)..."
 ( cd "$SRC" && bash build_libqemu-esp32.sh )
 
 # 4. install into prebuilt/qemu
+# Accept .so and .dylib (the Mac build may name it either way). A library that is missing or
+# older than this build's start is an error: copying nothing would leave the previous
+# (possibly pre-fix) library in place while the script looks successful.
 case "$OS" in Darwin) EXT=dylib;; *) EXT=so;; esac
+sha_of() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 for n in xtensa riscv32; do
-  f="$(find "$SRC" -name "libqemu-$n.so" -print -quit)"
-  [ -n "$f" ] || { say "warning: libqemu-$n.so was not produced"; continue; }
+  f="$(find "$SRC" \( -name "libqemu-$n.so" -o -name "libqemu-$n.dylib" \) -type f -newer "$BUILD_START" -print -quit)"
+  if [ -z "$f" ]; then
+    if [ "$n" = xtensa ]; then
+      rm -f "$BUILD_START"
+      die "libqemu-xtensa was not produced by this build (no .so/.dylib newer than the build start under $SRC). The old library in $OUT was NOT replaced. Check the build output above."
+    fi
+    say "warning: libqemu-$n was not produced by this build; the old one (if any) is unchanged"; continue
+  fi
   cp "$f" "$OUT/libqemu-$n.$EXT"
+  say "installed libqemu-$n.$EXT  $(wc -c < "$OUT/libqemu-$n.$EXT" | tr -d ' ') bytes  sha256 $(sha_of "$OUT/libqemu-$n.$EXT")"
 done
+rm -f "$BUILD_START"
 say "Done: $(ls "$OUT" | tr '\n' ' ')"
