@@ -387,6 +387,10 @@ class _WorkerInstance:
     # UART0 for the WiFi/BLE status parser, a whole line at a time: the
     # monitor's chunks end at every period, and an address is full of them.
     status_lines: SerialStatusLines = dataclasses.field(default_factory=SerialStatusLines)
+    # Run diagnostics (see _diag): event counts and a short serial/GPIO sample,
+    # written to the backend log so a run that "does nothing" can be told apart
+    # from one whose events never reach the browser.
+    diag: dict = dataclasses.field(default_factory=dict)
 
 
 # ── Manager ───────────────────────────────────────────────────────────────────
@@ -686,7 +690,8 @@ class EspLibManager:
                 logger.debug('stop_instance %s wait: %s', client_id, exc)
 
         await asyncio.to_thread(_wait_and_kill)
-        logger.info('WorkerInstance %s shut down', client_id)
+        logger.info('WorkerInstance %s shut down (events: %s)', client_id,
+                    dict(inst.diag.get('counts', {})) or 'none')
 
     def load_firmware(self, client_id: str, firmware_b64: str) -> None:
         """Hot-reload firmware: replace the client's worker with a fresh one.
@@ -1065,8 +1070,40 @@ class EspLibManager:
         except Exception:
             pass
 
+    @staticmethod
+    def _diag(inst: _WorkerInstance, etype: str, data: dict) -> None:
+        """Log what a run produces: counts per event type, the first serial
+        output, the first GPIO changes, crash/reboot/booted markers. Capped so
+        it can never flood the log. Never raises."""
+        try:
+            d = inst.diag
+            counts = d.setdefault('counts', {})
+            counts[etype] = counts.get(etype, 0) + 1
+            if etype == 'serial_output':
+                if d.get('serial_chars', 0) < 3000:
+                    text = str(data.get('data', ''))
+                    d['serial_chars'] = d.get('serial_chars', 0) + len(text)
+                    logger.info('[diag] uart%s: %r', data.get('uart', 0), text[:400])
+            elif etype == 'gpio_change':
+                n = counts[etype]
+                if n <= 20 or n % 200 == 0:
+                    logger.info('[diag] gpio_change #%d: pin %s -> %s', n, data.get('pin'), data.get('state'))
+            elif etype == 'system':
+                ev = data.get('event')
+                if ev in ('booted', 'crash', 'reboot'):
+                    logger.info('[diag] system event: %s %s', ev, {k: v for k, v in data.items() if k != 'event'})
+            elif counts[etype] == 1 and etype not in ('uart_tx',):
+                logger.info('[diag] first %s event', etype)
+            now = time.monotonic()
+            if now - d.get('last_summary', 0.0) >= 5.0:
+                d['last_summary'] = now
+                logger.info('[diag] events so far: %s', dict(counts))
+        except Exception:
+            pass
+
     def _dispatch(self, inst: _WorkerInstance, etype: str, data: dict) -> None:
         """Schedule inst.callback(etype, data) on the instance's event loop."""
+        self._diag(inst, etype, data)
         try:
             coro = inst.callback(etype, data)
             # callback is always an async def, so coro is a Coroutine at runtime.
