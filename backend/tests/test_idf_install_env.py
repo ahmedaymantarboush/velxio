@@ -54,3 +54,14 @@ def test_install_child_env_strips_own_venv_from_path_and_drops_msystem(monkeypat
     assert str(venv / "bin") not in env["PATH"].split(os.pathsep)
     assert "/usr/bin" in env["PATH"].split(os.pathsep)
     assert "MSYSTEM" not in env
+
+
+def test_install_child_env_has_no_idf_state_even_if_our_process_exported_it(monkeypatch) -> None:
+    # idf_export_env results can end up in os.environ via the compiler; the install child must not see them
+    for k, v in (("IDF_PYTHON_ENV_PATH", "/h/idf5.5_py3.15_env"), ("ESP_IDF_VERSION", "5.5"),
+                 ("IDF_DEACTIVATE_FILE_PATH", "/tmp/x")):
+        monkeypatch.setenv(k, v)
+    inst = d.IdfInstall(path="/t/esp-idf", version="6.1.0", major=6, source="explicit",
+                        tools_path="/t/tools", python_env="/t/tools/python_env/idf6.1_py3.14_env", has_export=True)
+    env = d._clean_install_env(inst)
+    assert not any(k in env for k in ("IDF_PYTHON_ENV_PATH", "ESP_IDF_VERSION", "IDF_DEACTIVATE_FILE_PATH"))
