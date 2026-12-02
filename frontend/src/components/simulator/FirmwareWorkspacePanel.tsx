@@ -13,9 +13,7 @@ import './FirmwareWorkspacePanel.css';
 
 export const FirmwareWorkspacePanel = () => {
   const { t } = useTranslation();
-  const board = useSimulatorStore(
-    (s) => s.boards.find((b) => b.id === s.activeBoardId) ?? null,
-  );
+  const board = useSimulatorStore((s) => s.boards.find((b) => b.id === s.activeBoardId) ?? null);
   const clearUploadedFirmware = useSimulatorStore((s) => s.clearUploadedFirmware);
   // The parent only renders this panel for a board WITH uploadedFirmware;
   // the hook still needs a stable board identity, so fall back inertly.
