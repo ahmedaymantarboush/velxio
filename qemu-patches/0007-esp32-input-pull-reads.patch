@@ -10,7 +10,7 @@ index 2d20025..65c233a 100644
 + * device cannot see the IO_MUX / RTC_IO registers). Returns 0 = no pull,
 + * 1 = pull-up, 2 = pull-down, or NULL when no machine hook is installed
 + * (plain machines keep the old behaviour: reads return the raw latch). */
-+extern int (*picsimlab_pad_pull)(int gpio);
++int (*picsimlab_pad_pull)(int gpio) = NULL;   /* defined HERE: this file also builds into riscv32 */
  #include "hw/qdev-properties.h"
  #include "hw/gpio/esp32_gpio.h"
  #include "sysemu/runstate.h"
@@ -127,7 +127,7 @@ index 206e802..16c1de2 100644
 + * for a pad's pull when a GPIO_IN read finds the pad neither host-driven
 + * nor output-enabled. 0 = none, 1 = pull-up, 2 = pull-down. NULL on the
 + * plain machines (reads then return the raw latch, as before). */
-+int (*picsimlab_pad_pull)(int gpio) = NULL;
++extern int (*picsimlab_pad_pull)(int gpio);   /* defined in hw/gpio/esp32_gpio.c */
 +
 +/* The classic chip routes the pulls of its RTC-capable pads through RTC_IO
 + * (IDF writes RTC_IO_TOUCH_PAD3_RUE for gpio_pullup_en(15), not IO_MUX),

@@ -1,415 +1,419 @@
 {
  "flash": "esp32s3-pin-fixtures/out/pin_matrix_esp32s3.flash.bin",
- "seconds": 25.0,
- "uart": "ESP-ROM:esp32s3-20210327\r\nBuild:Mar 27 2021\r\nrst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)\r\nSPIWP:0xee\r\nmode:DIO, clock div:1\r\nload:0x3fce2820,len:0x14f0\r\nload:0x403c8700,len:0xd24\r\nload:0x403cb700,len:0x2ef0\r\nentry 0x403c8924\r\nI (60) boot: ESP-IDF v5.5.4 2nd stage bootloader\r\nI (63) boot: compile time Jan  1 2022 05:00:00\r\nI (63) boot: Multicore bootloader\r\nI (79) boot: chip revision: v0.0\r\nI (80) boot: efuse block revision: v1.0\r\nI (82) boot.esp32s3: Boot SPI Speed : 80MHz\r\nI (82) boot.esp32s3: SPI Mode       : SLOW READ\r\nI (82) boot.esp32s3: SPI Flash Size : 2MB\r\nI (88) boot: Enabling RNG early entropy source...\r\nI (103) boot: Partition Table:\r\nI (103) boot: ## Label            Usage          Type ST Offset   Length\r\nI (104) boot:  0 nvs              WiFi data        01 02 00009000 00006000\r\nI (104) boot:  1 phy_init         RF data          01 01 0000f000 00001000\r\nI (105) boot:  2 factory          factory app      00 00 00010000 00100000\r\nI (105) boot: End of partition table\r\nI (112) esp_image: segment 0: paddr=00010020 vaddr=3c020020 size=0de5ch ( 56924) map\r\nI (135) esp_image: segment 1: paddr=0001de84 vaddr=3fc94d00 size=02194h (  8596) load\r\nI (139) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=1df00h (122624) map\r\nI (174) esp_image: segment 3: paddr=0003df28 vaddr=3fc96e94 size=011c0h (  4544) load\r\nI (177) esp_image: segment 4: paddr=0003f0f0 vaddr=40374000 size=10ce8h ( 68840) load\r\nI (200) esp_image: segment 5: paddr=0004fde0 vaddr=50000000 size=00020h (    32) load\r\nI (205) boot: Loaded app from partition at offset 0x10000\r\nI (205) boot: Disabling RNG early entropy source...\r\nI (235) cpu_start: Multicore app\r\nI (265) cpu_start: GPIO 44 and 43 are used as console UART I/O pins\r\nI (276) cpu_start: Pro cpu start user code\r\nI (276) cpu_start: cpu freq: 160000000 Hz\r\nI (276) app_init: Application information:\r\nI (276) app_init: Project name:     pin_matrix\r\nI (276) app_init: App version:      qemu-assets-linux-x86_64-676f4b\r\nI (276) app_init: Compile time:     Jan  1 2022 05:00:00\r\nI (277) app_init: ELF file SHA256:  8370a198a...\r\nI (277) app_init: ESP-IDF:          v5.5.4\r\nI (277) efuse_init: Min chip rev:     v0.0\r\nI (277) efuse_init: Max chip rev:     v0.99 \r\nI (277) efuse_init: Chip rev:         v0.0\r\nI (278) heap_init: Initializing. RAM available for dynamic allocation:\r\nI (278) heap_init: At 3FC989D8 len 00050D38 (323 KiB): RAM\r\nI (278) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM\r\nI (279) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM\r\nI (279) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM\r\nI (300) spi_flash: detected chip: gd\r\nI (300) spi_flash: flash io: dio\r\nW (300) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.\r\nW (302) legacy_touch_driver: legacy touch driver is deprecated, please migrate to use driver/touch_sens.h\r\nI (302) sleep_gpio: Configure to isolate all GPIO pins in sleep state\r\nI (308) sleep_gpio: Enable automatic switching of GPIO sleep configuration\r\nI (317) main_task: Started on CPU0\r\nI (333) main_task: Calling app_main()\r\nPV_BEGIN pin_matrix\r\nPV_OUTSWEEP begin pins=29\r\nPV_OUTSWEEP pin=1 pulsed\r\nPV_OUTSWEEP pin=2 pulsed\r\nPV_OUTSWEEP pin=4 pulsed\r\nPV_OUTSWEEP pin=5 pulsed\r\nPV_OUTSWEEP pin=6 pulsed\r\nPV_OUTSWEEP pin=7 pulsed\r\nPV_OUTSWEEP pin=8 pulsed\r\nPV_OUTSWEEP pin=9 pulsed\r\nPV_OUTSWEEP pin=10 pulsed\r\nPV_OUTSWEEP pin=11 pulsed\r\nPV_OUTSWEEP pin=12 pulsed\r\nPV_OUTSWEEP pin=13 pulsed\r\nPV_OUTSWEEP pin=14 pulsed\r\nPV_OUTSWEEP pin=15 pulsed\r\nPV_OUTSWEEP pin=16 pulsed\r\nPV_OUTSWEEP pin=17 pulsed\r\nPV_OUTSWEEP pin=18 pulsed\r\nPV_OUTSWEEP pin=21 pulsed\r\nPV_OUTSWEEP pin=38 pulsed\r\nPV_OUTSWEEP pin=39 pulsed\r\nPV_OUTSWEEP pin=40 pulsed\r\nPV_OUTSWEEP pin=41 pulsed\r\nPV_OUTSWEEP pin=42 pulsed\r\nPV_OUTSWEEP pin=47 pulsed\r\nPV_OUTSWEEP pin=48 pulsed\r\nPV_OUTSWEEP pin=0 pulsed\r\nPV_OUTSWEEP pin=3 pulsed\r\nPV_OUTSWEEP pin=45 pulsed\r\nPV_OUTSWEEP pin=46 pulsed\r\nPV_OUTSWEEP done\r\nPV_LEDC begin\r\nPV_LEDC ch=0 pin=4 hz=1000 duty_pct=10\r\nPV_LEDC ch=1 pin=5 hz=2000 duty_pct=20\r\nPV_LEDC ch=2 pin=6 hz=4000 duty_pct=30\r\nPV_LEDC ch=3 pin=7 hz=8000 duty_pct=40\r\nPV_LEDC ch=4 pin=8 hz=16000 duty_pct=50\r\nPV_LEDC ch=5 pin=9 hz=32000 duty_pct=60\r\nPV_LEDC ch=6 pin=10 hz=64000 duty_pct=70\r\nE (349) ledc: requested frequency 128000 and duty resolution 10 can not be achieved, try reducing freq_hz or duty_resolution. div_param=0\r\nPV_LEDC ch=7 pin=11 err=-1/0\r\nPV_LEDC done\r\nPV_PULLS begin\r\nPV_PULLS pullup_gpio=15 level=0 expect=1\r\nPV_PULLS pulldown_gpio=16 level=0 expect=0\r\nPV_PULLS done\r\nPV_ADC begin\r\nPV_ADC unit1_init=0 unit2_init=0\r\nPV_ADC adc1 ch=0 gpio=1 raw=0 err=0\r\nPV_ADC adc1 ch=1 gpio=2 raw=0 err=0\r\nPV_ADC adc1 ch=2 gpio=3 raw=0 err=0\r\nPV_ADC adc1 ch=3 gpio=4 raw=0 err=0\r\nPV_ADC adc1 ch=4 gpio=5 raw=0 err=0\r\nPV_ADC adc1 ch=5 gpio=6 raw=0 err=0\r\nPV_ADC adc1 ch=6 gpio=7 raw=0 err=0\r\nPV_ADC adc1 ch=7 gpio=8 raw=0 err=0\r\nPV_ADC adc1 ch=8 gpio=9 raw=0 err=0\r\nPV_ADC adc1 ch=9 gpio=10 raw=0 err=0\r\nPV_ADC adc2 ch=0 gpio=11 raw=0 err=0\r\nPV_ADC adc2 ch=1 gpio=12 raw=0 err=0\r\nPV_ADC adc2 ch=2 gpio=13 raw=0 err=0\r\nPV_ADC done\r\nPV_TOUCH begin\r\nPV_TOUCH init=0\r\nPV_TOUCH pad=1 raw=0 err=0\r\nPV_TOUCH pad=2 raw=0 err=0\r\nPV_TOUCH pad=3 raw=0 err=0\r\nPV_TOUCH pad=4 raw=0 err=0\r\nPV_TOUCH pad=5 raw=0 err=0\r\nPV_TOUCH pad=6 raw=0 err=0\r\nPV_TOUCH pad=7 raw=0 err=0\r\nPV_TOUCH pad=8 raw=0 err=0\r\nPV_TOUCH pad=9 raw=0 err=0\r\nPV_TOUCH done\r\nPV_RMT begin gpio=12\r\nPV_RMT new_channel=0\r\nPV_RMT new_encoder=0\r\nPV_RMT transmit=0 bytes=12\r\nE (912) rmt: rmt_tx_wait_all_done(593): flush timeout\r\nPV_RMT done\r\nPV_UART1 begin tx_gpio=18\r\nPV_UART1 cfg=0 pin=0 install=0\r\nPV_UART1_WIRE_OK\nPV_UART1 wrote=17\r\nPV_UART1 done\r\nPV_UART2 begin tx_gpio=17\r\nPV_UART2 cfg=0 pin=0 install=0\r\nPV_UART2_WIRE_OK\nPV_UART2 wrote=17\r\nPV_UART2 done\r\nPV_INPUT begin intr_gpio=2 read_gpio=21\r\nPV_INPUT ready\r\nPV_INPUT isr_count=2 expect=2\r\nPV_INPUT read_gpio=21 level=1 expect=1\r\nPV_INPUT done\r\nPV_END pin_matrix\r\n",
+ "seconds": 22.0,
+ "uart": "ESP-ROM:esp32s3-20210327\r\nBuild:Mar 27 2021\r\nrst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)\r\nSPIWP:0xee\r\nmode:DIO, clock div:1\r\nload:0x3fce2820,len:0x14f0\r\nload:0x403c8700,len:0xd24\r\nload:0x403cb700,len:0x2ef0\r\nentry 0x403c8924\r\nI (326) boot: ESP-IDF v5.5.4 2nd stage bootloader\r\nI (344) boot: compile time Jan  1 2022 05:00:00\r\nI (345) boot: Multicore bootloader\r\nI (432) boot: chip revision: v0.0\r\nI (435) boot: efuse block revision: v1.0\r\nI (458) boot.esp32s3: Boot SPI Speed : 80MHz\r\nI (463) boot.esp32s3: SPI Mode       : SLOW READ\r\nI (466) boot.esp32s3: SPI Flash Size : 2MB\r\nI (507) boot: Enabling RNG early entropy source...\r\nI (595) boot: Partition Table:\r\nI (597) boot: ## Label            Usage          Type ST Offset   Length\r\nI (599) boot:  0 nvs              WiFi data        01 02 00009000 00006000\r\nI (602) boot:  1 phy_init         RF data          01 01 0000f000 00001000\r\nI (604) boot:  2 factory          factory app      00 00 00010000 00100000\r\nI (619) boot: End of partition table\r\nI (641) esp_image: segment 0: paddr=00010020 vaddr=3c030020 size=0f5f4h ( 62964) map\r\nI (755) esp_image: segment 1: paddr=0001f61c vaddr=3fc96a00 size=009fch (  2556) load\r\nI (777) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=20224h (131620) map\r\nI (967) esp_image: segment 3: paddr=0004024c vaddr=3fc973fc size=02a30h ( 10800) load\r\nI (991) esp_image: segment 4: paddr=00042c84 vaddr=40374000 size=129d4h ( 76244) load\r\nI (1109) esp_image: segment 5: paddr=00055660 vaddr=50000000 size=00020h (    32) load\r\nI (1138) boot: Loaded app from partition at offset 0x10000\r\nI (1142) boot: Disabling RNG early entropy source...\r\nI (1366) cpu_start: Multicore app\r\nI (1454) cpu_start: GPIO 44 and 43 are used as console UART I/O pins\r\nI (1517) cpu_start: Pro cpu start user code\r\nI (1517) cpu_start: cpu freq: 160000000 Hz\r\nI (1522) app_init: Application information:\r\nI (1523) app_init: Project name:     pin_matrix\r\nI (1523) app_init: App version:      qemu-assets-linux-x86_64-f6e59c\r\nI (1524) app_init: Compile time:     Jan  1 2022 05:00:00\r\nI (1525) app_init: ELF file SHA256:  0c48bf853...\r\nI (1526) app_init: ESP-IDF:          v5.5.4\r\nI (1530) efuse_init: Min chip rev:     v0.0\r\nI (1531) efuse_init: Max chip rev:     v0.99 \r\nI (1532) efuse_init: Chip rev:         v0.0\r\nI (1539) heap_init: Initializing. RAM available for dynamic allocation:\r\nI (1548) heap_init: At 3FC9A7C8 len 0004EF48 (315 KiB): RAM\r\nI (1548) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM\r\nI (1549) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM\r\nI (1550) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM\r\nI (1671) spi_flash: detected chip: gd\r\nI (1673) spi_flash: flash io: dio\r\nW (1679) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.\r\nW (1690) legacy_touch_driver: legacy touch driver is deprecated, please migrate to use driver/touch_sens.h\r\nI (1703) sleep_gpio: Configure to isolate all GPIO pins in sleep state\r\nI (1713) sleep_gpio: Enable automatic switching of GPIO sleep configuration\r\nI (1786) main_task: Started on CPU0\r\nI (1833) main_task: Calling app_main()\r\nPV_BEGIN pin_matrix\r\nPV_OUTSWEEP begin pins=29\r\nPV_OUTSWEEP pin=1 pulsed\r\nPV_OUTSWEEP pin=2 pulsed\r\nPV_OUTSWEEP pin=4 pulsed\r\nPV_OUTSWEEP pin=5 pulsed\r\nPV_OUTSWEEP pin=6 pulsed\r\nPV_OUTSWEEP pin=7 pulsed\r\nPV_OUTSWEEP pin=8 pulsed\r\nPV_OUTSWEEP pin=9 pulsed\r\nPV_OUTSWEEP pin=10 pulsed\r\nPV_OUTSWEEP pin=11 pulsed\r\nPV_OUTSWEEP pin=12 pulsed\r\nPV_OUTSWEEP pin=13 pulsed\r\nPV_OUTSWEEP pin=14 pulsed\r\nPV_OUTSWEEP pin=15 pulsed\r\nPV_OUTSWEEP pin=16 pulsed\r\nPV_OUTSWEEP pin=17 pulsed\r\nPV_OUTSWEEP pin=18 pulsed\r\nPV_OUTSWEEP pin=21 pulsed\r\nPV_OUTSWEEP pin=38 pulsed\r\nPV_OUTSWEEP pin=39 pulsed\r\nPV_OUTSWEEP pin=40 pulsed\r\nPV_OUTSWEEP pin=41 pulsed\r\nPV_OUTSWEEP pin=42 pulsed\r\nPV_OUTSWEEP pin=47 pulsed\r\nPV_OUTSWEEP pin=48 pulsed\r\nPV_OUTSWEEP pin=0 pulsed\r\nPV_OUTSWEEP pin=3 pulsed\r\nPV_OUTSWEEP pin=45 pulsed\r\nPV_OUTSWEEP pin=46 pulsed\r\nPV_OUTSWEEP done\r\nPV_LEDC begin\r\nPV_LEDC ch=0 pin=4 hz=1000 duty_pct=10\r\nPV_LEDC ch=1 pin=5 hz=2000 duty_pct=20\r\nPV_LEDC ch=2 pin=6 hz=4000 duty_pct=30\r\nPV_LEDC ch=3 pin=7 hz=8000 duty_pct=40\r\nPV_LEDC ch=4 pin=8 hz=16000 duty_pct=50\r\nPV_LEDC ch=5 pin=9 hz=32000 duty_pct=60\r\nPV_LEDC ch=6 pin=10 hz=64000 duty_pct=70\r\nE (1889) ledc: requested frequency 128000 and duty resolution 10 can not be achieved, try reducing freq_hz or duty_resolution. div_param=0\r\nPV_LEDC ch=7 pin=11 err=-1/0\r\nPV_LEDC done\r\nPV_PULLS begin\r\nPV_PULLS pullup_gpio=15 level=1 expect=1\r\nPV_PULLS pulldown_gpio=16 level=0 expect=0\r\nPV_PULLS done\r\nPV_ADC begin\r\nPV_ADC unit1_init=0 unit2_init=0\r\nPV_ADC adc1 ch=0 gpio=1 raw=0 err=0\r\nPV_ADC adc1 ch=1 gpio=2 raw=0 err=0\r\nPV_ADC adc1 ch=2 gpio=3 raw=0 err=0\r\nPV_ADC adc1 ch=3 gpio=4 raw=0 err=0\r\nPV_ADC adc1 ch=4 gpio=5 raw=0 err=0\r\nPV_ADC adc1 ch=5 gpio=6 raw=0 err=0\r\nPV_ADC adc1 ch=6 gpio=7 raw=0 err=0\r\nPV_ADC adc1 ch=7 gpio=8 raw=0 err=0\r\nPV_ADC adc1 ch=8 gpio=9 raw=0 err=0\r\nPV_ADC adc1 ch=9 gpio=10 raw=0 err=0\r\nPV_ADC adc2 ch=0 gpio=11 raw=0 err=0\r\nPV_ADC adc2 ch=1 gpio=12 raw=0 err=0\r\nPV_ADC adc2 ch=2 gpio=13 raw=0 err=0\r\nPV_ADC done\r\nPV_TOUCH begin\r\nPV_TOUCH init=0\r\nPV_TOUCH base pad=1 raw=20000 err=0\r\nPV_TOUCH base pad=2 raw=20000 err=0\r\nPV_TOUCH base pad=3 raw=20000 err=0\r\nPV_TOUCH base pad=4 raw=20000 err=0\r\nPV_TOUCH base pad=5 raw=20000 err=0\r\nPV_TOUCH base pad=6 raw=20000 err=0\r\nPV_TOUCH base pad=7 raw=20000 err=0\r\nPV_TOUCH base pad=8 raw=20000 err=0\r\nPV_TOUCH base pad=9 raw=20000 err=0\r\nPV_TOUCH ready\r\nPV_TOUCH after pad=1 raw=20000 err=0\r\nPV_TOUCH after pad=2 raw=20000 err=0\r\nPV_TOUCH after pad=3 raw=20000 err=0\r\nPV_TOUCH after pad=4 raw=20000 err=0\r\nPV_TOUCH after pad=5 raw=20000 err=0\r\nPV_TOUCH after pad=6 raw=20000 err=0\r\nPV_TOUCH after pad=7 raw=20000 err=0\r\nPV_TOUCH after pad=8 raw=20000 err=0\r\nPV_TOUCH after pad=9 raw=20000 err=0\r\nPV_TOUCH done\r\nPV_RMT begin gpio=12\r\nPV_RMT new_channel=0\r\nPV_RMT new_encoder=0\r\nPV_RMT transmit=0 bytes=12\r\nPV_RMT done\r\nPV_UART1 begin tx_gpio=18\r\nPV_UART1 cfg=0 pin=0 install=0\r\nPV_UART1_WIRE_OK\nPV_UART1 wrote=17\r\nPV_UART1 done\r\nPV_UART2 begin tx_gpio=17\r\nPV_UART2 cfg=0 pin=0 install=0\r\nPV_UART2_WIRE_OK\nPV_UART2 wrote=17\r\nPV_UART2 done\r\nPV_INPUT begin intr_gpio=2 read_gpio=21\r\nPV_INPUT ready\r\nPV_INPUT isr_count=2 expect=2\r\nPV_INPUT read_gpio=21 level=1 expect=1\r\nPV_INPUT done\r\nPV_SPI begin mosi=13 sck=14 cs=17\r\nPV_SPI bus_init=0\r\nPV_SPI add_device=0\r\nPV_SPI tx=0 bytes=DEADBEEF\r\nPV_SPI done\r\nPV_END pin_matrix\r\n",
  "edges": {
   "1": [
    [
-    0.223267,
+    1.180083,
     0
    ],
    [
-    0.223763,
+    1.183452,
     1
    ],
    [
-    0.224002,
+    1.184001,
     0
    ]
   ],
   "2": [
    [
-    0.224104,
+    1.184481,
     0
    ],
    [
-    0.224115,
+    1.184739,
     1
    ],
    [
-    0.224334,
+    1.184947,
     0
    ]
   ],
   "4": [
    [
-    0.224405,
+    1.185277,
     0
    ],
    [
-    0.22442,
+    1.18531,
     1
    ],
    [
-    0.22463,
+    1.18558,
     0
    ]
   ],
   "5": [
    [
-    0.224698,
+    1.185897,
     0
    ],
    [
-    0.224706,
+    1.18593,
     1
    ],
    [
-    0.224908,
+    1.186136,
     0
    ]
   ],
   "6": [
    [
-    0.224977,
+    1.186447,
     0
    ],
    [
-    0.224985,
+    1.18648,
     1
    ],
    [
-    0.225187,
+    1.186687,
     0
    ]
   ],
   "7": [
    [
-    0.225249,
+    1.186993,
     0
    ],
    [
-    0.225257,
+    1.187025,
     1
    ],
    [
-    0.225459,
+    1.18723,
     0
    ]
   ],
   "8": [
    [
-    0.225524,
+    1.187787,
     0
    ],
    [
-    0.225532,
+    1.187819,
     1
    ],
    [
-    0.225733,
+    1.188024,
     0
    ]
   ],
   "9": [
    [
-    0.225798,
+    1.188347,
     0
    ],
    [
-    0.225805,
+    1.188378,
     1
    ],
    [
-    0.226007,
+    1.188623,
     0
    ]
   ],
   "10": [
    [
-    0.226073,
+    1.188944,
     0
    ],
    [
-    0.22608,
+    1.188976,
     1
    ],
    [
-    0.226281,
+    1.189182,
     0
    ]
   ],
   "11": [
    [
-    0.226384,
+    1.189641,
     0
    ],
    [
-    0.226392,
+    1.189682,
     1
    ],
    [
-    0.226594,
+    1.189887,
     0
    ]
   ],
   "12": [
    [
-    0.226667,
+    1.19022,
     0
    ],
    [
-    0.226674,
+    1.190255,
     1
    ],
    [
-    0.226876,
+    1.190461,
     0
    ],
    [
-    0.299855,
+    5.661941,
     0
    ]
   ],
   "13": [
    [
-    0.226945,
+    1.190925,
     0
    ],
    [
-    0.226952,
+    1.190957,
     1
    ],
    [
-    0.227155,
+    1.191165,
+    0
+   ],
+   [
+    8.230504,
     0
    ]
   ],
   "14": [
    [
-    0.227218,
+    1.191479,
     0
    ],
    [
-    0.227225,
+    1.191651,
     1
    ],
    [
-    0.227427,
+    1.191857,
     0
    ]
   ],
   "15": [
    [
-    0.227491,
+    1.192168,
     0
    ],
    [
-    0.227498,
+    1.192204,
     1
    ],
    [
-    0.2277,
+    1.192409,
     0
    ]
   ],
   "16": [
    [
-    0.227763,
+    1.192861,
     0
    ],
    [
-    0.227855,
+    1.193008,
     1
    ],
    [
-    0.228056,
+    1.193214,
     0
    ]
   ],
   "17": [
    [
-    0.228123,
+    1.193534,
     0
    ],
    [
-    0.228131,
+    1.193565,
     1
    ],
    [
-    0.228333,
+    1.193857,
     0
    ]
   ],
   "18": [
    [
-    0.228399,
+    1.19417,
     0
    ],
    [
-    0.228406,
+    1.194201,
     1
    ],
    [
-    0.228607,
+    1.194406,
     0
    ]
   ],
   "21": [
    [
-    0.228679,
+    1.194866,
     0
    ],
    [
-    0.228686,
+    1.194897,
     1
    ],
    [
-    0.228887,
+    1.195102,
     0
    ]
   ],
   "38": [
    [
-    0.228994,
+    1.195856,
     0
    ],
    [
-    0.229045,
+    1.196143,
     1
    ],
    [
-    0.229259,
+    1.196437,
     0
    ]
   ],
   "39": [
    [
-    0.229371,
+    1.196807,
     0
    ],
    [
-    0.22938,
+    1.196843,
     1
    ],
    [
-    0.229582,
+    1.197049,
     0
    ]
   ],
   "40": [
    [
-    0.229657,
+    1.197736,
     0
    ],
    [
-    0.229666,
+    1.197779,
     1
    ],
    [
-    0.229868,
+    1.197984,
     0
    ]
   ],
   "41": [
    [
-    0.229929,
+    1.198292,
     0
    ],
    [
-    0.229936,
+    1.198326,
     1
    ],
    [
-    0.23014,
+    1.198573,
     0
    ]
   ],
   "42": [
    [
-    0.230201,
+    1.198879,
     0
    ],
    [
-    0.230209,
+    1.198913,
     1
    ],
    [
-    0.23041,
+    1.199118,
     0
    ]
   ],
   "47": [
    [
-    0.230479,
+    1.199416,
     0
    ],
    [
-    0.230487,
+    1.199595,
     1
    ],
    [
-    0.230688,
+    1.199801,
     0
    ]
   ],
   "48": [
    [
-    0.230749,
+    1.200099,
     0
    ],
    [
-    0.230757,
+    1.200132,
     1
    ],
    [
-    0.230958,
+    1.200338,
     0
    ]
   ],
   "0": [
    [
-    0.23103,
+    1.200796,
     0
    ],
    [
-    0.231038,
+    1.200829,
     1
    ],
    [
-    0.23124,
+    1.201034,
     0
    ]
   ],
   "3": [
    [
-    0.231344,
+    1.201357,
     0
    ],
    [
-    0.231352,
+    1.201388,
     1
    ],
    [
-    0.231553,
+    1.201619,
     0
    ]
   ],
   "45": [
    [
-    0.23162,
+    1.201914,
     0
    ],
    [
-    0.231628,
+    1.201946,
     1
    ],
    [
-    0.231832,
+    1.202155,
     0
    ]
   ],
   "46": [
    [
-    0.231893,
+    1.202455,
     0
    ],
    [
-    0.2319,
+    1.202688,
     1
    ],
    [
-    0.232102,
+    1.202894,
     0
    ]
   ]
@@ -417,689 +421,729 @@
  "dirs": {
   "-1": [
    [
-    0.033244,
+    0.127394,
     4096
    ],
    [
-    0.033323,
+    0.128601,
     4097
    ],
    [
-    0.223232,
+    1.179961,
     8193
    ],
    [
-    0.224102,
+    1.184473,
     8194
    ],
    [
-    0.224403,
+    1.185272,
     8196
    ],
    [
-    0.224697,
+    1.185894,
     8197
    ],
    [
-    0.22497,
+    1.186444,
     8198
    ],
    [
-    0.225248,
+    1.186988,
     8199
    ],
    [
-    0.225522,
+    1.187779,
     8200
    ],
    [
-    0.225797,
+    1.188343,
     8201
    ],
    [
-    0.226071,
+    1.188941,
     8202
    ],
    [
-    0.226383,
+    1.189637,
     8203
    ],
    [
-    0.226665,
+    1.190216,
     8204
    ],
    [
-    0.226944,
+    1.190921,
     8205
    ],
    [
-    0.227216,
+    1.191476,
     8206
    ],
    [
-    0.22749,
+    1.192165,
     8207
    ],
    [
-    0.227762,
+    1.192856,
     8208
    ],
    [
-    0.228122,
+    1.19353,
     8209
    ],
    [
-    0.228397,
+    1.194167,
     8210
    ],
    [
-    0.228677,
+    1.194862,
     8213
    ],
    [
-    0.228961,
+    1.195659,
     8230
    ],
    [
-    0.229369,
+    1.196801,
     8231
    ],
    [
-    0.229655,
+    1.197728,
     8232
    ],
    [
-    0.229927,
+    1.198287,
     8233
    ],
    [
-    0.230199,
+    1.198874,
     8234
    ],
    [
-    0.230477,
+    1.199412,
     8239
    ],
    [
-    0.230747,
+    1.200094,
     8240
    ],
    [
-    0.231028,
+    1.200791,
     8192
    ],
    [
-    0.231342,
+    1.201353,
     8195
    ],
    [
-    0.231618,
+    1.201909,
     8237
    ],
    [
-    0.231891,
+    1.20245,
     8238
    ],
    [
-    0.234557,
+    1.213217,
     20480
    ],
    [
-    0.235167,
+    1.217758,
     26884
    ],
    [
-    0.235282,
+    1.218749,
     20489
    ],
    [
-    0.235519,
+    1.219874,
     20736
    ],
    [
-    0.235534,
+    1.219941,
     27141
    ],
    [
-    0.235538,
+    1.219963,
     20755
    ],
    [
-    0.235672,
+    1.220684,
     20992
    ],
    [
-    0.235683,
+    1.220745,
     27398
    ],
    [
-    0.235686,
+    1.220761,
     21022
    ],
    [
-    0.235813,
+    1.221288,
     21248
    ],
    [
-    0.235824,
+    1.221345,
     27655
    ],
    [
-    0.235827,
+    1.221359,
     21287
    ],
    [
-    0.235935,
+    1.222019,
     21504
    ],
    [
-    0.235946,
+    1.222077,
     27912
    ],
    [
-    0.235951,
+    1.222092,
     21554
    ],
    [
-    0.236097,
+    1.222767,
     21760
    ],
    [
-    0.236108,
+    1.222825,
     28169
    ],
    [
-    0.236111,
+    1.222839,
     21820
    ],
    [
-    0.236232,
+    1.223419,
     28426
    ],
    [
-    0.238845,
+    1.230917,
     28683
    ],
    [
-    0.239253,
+    1.233454,
     8207
    ],
    [
-    0.239273,
+    1.233602,
     8207
    ],
    [
-    0.239443,
+    1.234836,
     8208
    ],
    [
-    0.239444,
+    1.23484,
     8208
    ],
    [
-    0.289738,
+    1.286827,
     -1
    ],
    [
-    0.289949,
+    1.287555,
     -1
    ],
    [
-    0.290844,
+    1.293361,
     8193
    ],
    [
-    0.290847,
+    1.293368,
     8193
    ],
    [
-    0.292494,
+    1.305123,
     8194
    ],
    [
-    0.292496,
+    1.305129,
     8194
    ],
    [
-    0.292657,
+    1.306036,
     8195
    ],
    [
-    0.292658,
+    1.30604,
     8195
    ],
    [
-    0.29278,
+    1.306851,
     26884
    ],
    [
-    0.292782,
+    1.306855,
     26884
    ],
    [
-    0.2929,
+    1.307486,
     27141
    ],
    [
-    0.292901,
+    1.307751,
     27141
    ],
    [
-    0.293029,
+    1.308404,
     27398
    ],
    [
-    0.293031,
+    1.308409,
     27398
    ],
    [
-    0.293147,
+    1.309191,
     27655
    ],
    [
-    0.293148,
+    1.309195,
     27655
    ],
    [
-    0.293265,
+    1.30981,
     27912
    ],
    [
-    0.293266,
+    1.309814,
     27912
    ],
    [
-    0.29343,
+    1.310698,
     28169
    ],
    [
-    0.293431,
+    1.310702,
     28169
    ],
    [
-    0.293556,
+    1.311321,
     28426
    ],
    [
-    0.293557,
+    1.311325,
     28426
    ],
    [
-    0.293716,
+    1.312318,
     28683
    ],
    [
-    0.293717,
+    1.312322,
     28683
    ],
    [
-    0.294246,
+    1.316188,
     8204
    ],
    [
-    0.294247,
+    1.316193,
     8204
    ],
    [
-    0.294426,
+    1.317041,
     8205
    ],
    [
-    0.294428,
+    1.317045,
     8205
    ],
    [
-    0.296499,
+    1.332705,
     8193
    ],
    [
-    0.296501,
+    1.332728,
     8193
    ],
    [
-    0.296924,
+    1.334734,
     8194
    ],
    [
-    0.296926,
+    1.334744,
     8194
    ],
    [
-    0.297015,
+    1.334849,
     8195
    ],
    [
-    0.297016,
+    1.334853,
     8195
    ],
    [
-    0.297101,
+    1.334942,
     26884
    ],
    [
-    0.297102,
+    1.334946,
     26884
    ],
    [
-    0.29718,
+    1.335039,
     27141
    ],
    [
-    0.297182,
+    1.335043,
     27141
    ],
    [
-    0.297261,
+    1.335132,
     27398
    ],
    [
-    0.297263,
+    1.335135,
     27398
    ],
    [
-    0.297384,
+    1.335222,
     27655
    ],
    [
-    0.297385,
+    1.335226,
     27655
    ],
    [
-    0.297465,
+    1.335313,
     27912
    ],
    [
-    0.297466,
+    1.335317,
     27912
    ],
    [
-    0.297543,
+    1.335404,
     28169
    ],
    [
-    0.297544,
+    1.335407,
     28169
    ],
    [
-    0.299848,
+    5.661906,
     28940
    ],
    [
-    0.802267,
+    5.681329,
     4111
    ],
    [
-    0.803853,
+    5.693006,
     12050
    ],
    [
-    0.806973,
+    5.706613,
     4114
    ],
    [
-    0.807216,
+    5.708026,
     12817
    ],
    [
-    0.807814,
+    5.710821,
     8194
    ],
    [
-    0.807819,
+    5.710832,
     8194
    ],
    [
-    0.807853,
+    5.710906,
     8213
    ],
    [
-    0.807855,
+    5.710912,
     8213
    ],
    [
-    3.309701,
+    8.224327,
     -1
+   ],
+   [
+    8.230464,
+    8205
+   ],
+   [
+    8.230903,
+    26381
+   ],
+   [
+    8.23099,
+    4199
+   ],
+   [
+    8.231226,
+    8206
+   ],
+   [
+    8.231296,
+    25870
+   ],
+   [
+    8.231373,
+    4197
+   ],
+   [
+    8.245782,
+    8209
+   ],
+   [
+    8.245875,
+    28177
+   ],
+   [
+    8.245977,
+    4206
    ]
   ],
   "1": [
    [
-    0.223269,
+    1.180087,
     1
    ],
    [
-    0.29084,
+    1.293344,
     0
    ]
   ],
   "2": [
    [
-    0.224105,
+    1.184483,
     1
    ],
    [
-    0.292491,
+    1.305104,
     0
    ]
   ],
   "4": [
    [
-    0.224406,
+    1.185278,
     1
    ],
    [
-    0.292779,
+    1.306845,
     0
    ]
   ],
   "5": [
    [
-    0.224699,
+    1.185899,
     1
    ],
    [
-    0.292899,
+    1.307482,
     0
    ]
   ],
   "6": [
    [
-    0.224978,
+    1.18645,
     1
    ],
    [
-    0.293028,
+    1.3084,
     0
    ]
   ],
   "7": [
    [
-    0.22525,
+    1.186994,
     1
    ],
    [
-    0.293146,
+    1.309186,
     0
    ]
   ],
   "8": [
    [
-    0.225525,
+    1.187788,
     1
    ],
    [
-    0.293264,
+    1.309806,
     0
    ]
   ],
   "9": [
    [
-    0.225799,
+    1.188348,
     1
    ],
    [
-    0.293428,
+    1.310692,
     0
    ]
   ],
   "10": [
    [
-    0.226073,
+    1.188946,
     1
    ],
    [
-    0.293554,
+    1.311316,
     0
    ]
   ],
   "11": [
    [
-    0.226385,
+    1.189644,
     1
    ],
    [
-    0.293714,
+    1.312311,
     0
    ]
   ],
   "12": [
    [
-    0.226668,
+    1.190221,
     1
    ],
    [
-    0.294245,
+    1.316179,
     0
    ],
    [
-    0.299856,
+    5.661944,
     1
    ]
   ],
   "13": [
    [
-    0.226946,
+    1.190927,
     1
    ],
    [
-    0.294425,
+    1.317034,
     0
+   ],
+   [
+    8.230507,
+    1
    ]
   ],
   "14": [
    [
-    0.227219,
+    1.191481,
     1
    ]
   ],
   "15": [
    [
-    0.227492,
+    1.19217,
     1
    ],
    [
-    0.239215,
+    1.233239,
     0
    ]
   ],
   "16": [
    [
-    0.227848,
+    1.192975,
     1
    ],
    [
-    0.239441,
+    1.234828,
     0
    ]
   ],
   "17": [
    [
-    0.228124,
+    1.193535,
     1
    ]
   ],
   "18": [
    [
-    0.228399,
+    1.194172,
     1
    ]
   ],
   "21": [
    [
-    0.228679,
+    1.194868,
     1
    ],
    [
-    0.807851,
+    5.710902,
     0
    ]
   ],
   "38": [
    [
-    0.228996,
+    1.195858,
     1
    ]
   ],
   "39": [
    [
-    0.229372,
+    1.196808,
     1
    ]
   ],
   "40": [
    [
-    0.229659,
+    1.19774,
     1
    ]
   ],
   "41": [
    [
-    0.22993,
+    1.198293,
     1
    ]
   ],
   "42": [
    [
-    0.230202,
+    1.198881,
     1
    ]
   ],
   "47": [
    [
-    0.23048,
+    1.199418,
     1
    ]
   ],
   "48": [
    [
-    0.23075,
+    1.2001,
     1
    ]
   ],
   "0": [
    [
-    0.231031,
+    1.200798,
     1
    ]
   ],
   "3": [
    [
-    0.231345,
+    1.201358,
     1
    ],
    [
-    0.292656,
+    1.306028,
     0
    ]
   ],
   "45": [
    [
-    0.231621,
+    1.201915,
     1
    ]
   ],
   "46": [
    [
-    0.231894,
+    1.202456,
     1
    ]
   ]
@@ -1156,8 +1200,604 @@
   "48": 0
  },
  "i2c_events": [],
- "spi_events": [],
- "rmt_events": [],
+ "spi_events": [
+  [
+   8.272455,
+   0,
+   "batch",
+   [
+    222,
+    173,
+    190,
+    239
+   ],
+   4
+  ]
+ ],
+ "rmt_events": [
+  [
+   5.674229,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674244,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674246,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674247,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674248,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674249,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67425,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674251,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674251,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674253,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674254,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674254,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674255,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674256,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674256,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674257,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674257,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674258,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674259,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.67426,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.67426,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674261,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674262,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674266,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674266,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674268,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674268,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674269,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674271,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674272,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674273,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674273,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674274,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674275,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674276,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674277,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674277,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674278,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674279,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67428,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67428,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674282,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674283,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674283,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674284,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.674285,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674285,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.674286,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67517,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675174,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675175,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675176,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675177,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675178,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675179,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675179,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67518,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675181,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675181,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675182,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675183,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675183,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675184,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675184,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675185,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675187,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675187,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675188,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675189,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675189,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675193,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675194,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675194,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675195,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675196,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675199,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.6752,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675205,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675205,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675206,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675207,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675207,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675208,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675209,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675209,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.67521,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67521,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675211,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675212,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675212,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675213,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675214,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675214,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675215,
+   0,
+   133200,
+   294920
+  ],
+  [
+   5.675216,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.675217,
+   0,
+   133200,
+   557060
+  ],
+  [
+   5.67672,
+   0,
+   133200,
+   0
+  ]
+ ],
  "i2s_tx": {
   "calls": 0,
   "frames": 0,
@@ -1180,7 +1820,7 @@
   "10": 3,
   "11": 3,
   "12": 4,
-  "13": 3,
+  "13": 4,
   "14": 3,
   "15": 3,
   "16": 3,

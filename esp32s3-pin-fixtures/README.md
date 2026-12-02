@@ -20,7 +20,29 @@ target with `build_pin_matrix.sh esp32s3|esp32` (needs ESP-IDF).
 Injection script for PV_INPUT: inject_input.json (times assume the earlier
 phases take about 8 s; adjust to the observed PV_INPUT ready timestamp).
 
-## Results - 2026-12-02, libqemu-xtensa f6e59c7f (release qemu-assets-linux-x86_64-f6e59c7f), IDF v5.5.4
+## Results - 2026-12-02 (post-rebuild), libqemu-xtensa e20fb51f (release qemu-assets-linux-x86_64-e20fb51f, Linux x86_64 only), patches 0001-0008, IDF v5.5.4
+
+Full matrix rerun on all 3 boards against the rebuilt lib (all of 0006/0007/0008 in). Captures:
+`test/pin-verify/results-esp32s3.json`, `results-esp32.json`, `results-esp32s3-octal.json` (input runs),
+`results-esp32s3-adc.json` / `results-esp32s3-touch.json` / `results-esp32-adc.json` / `results-esp32-touch.json` (injection runs).
+
+| Function | ESP32-S3 | ESP32 classic (ESP32-CAM) | ESP32-S3-CAM (octal) |
+|---|---|---|---|
+| GPIO output, every safe pin | WORKS: 29/29 | WORKS: 20/20 | WORKS (--psram-mb 8 --psram-octal) |
+| GPIO input + interrupt | WORKS: isr_count=2/2, read level=1 | WORKS: 2/2, level=1 | WORKS: 2/2 |
+| Pull-up/down readback (0007) | WORKS: gpio15 pullup reads 1, gpio16 pulldown reads 0 | WORKS: 15->1, 16->0 | - |
+| ADC host injection (0007 set_apin) | WORKS: injected raws land exactly (adc1 ch0-9: 114/467/836/1208/1579/1950/2320/2695/3089/3525; adc2 ch0-2: 284/1623/2992) | WORKS: ramp 320..2874 lands; gpio9/10 report config_err, correct (not ADC pins on classic) | - |
+| Touch host-set (0008 set_touch) | WORKS: pads 1/2/5 read 31000/24000/40000 after set, others stay 20000 | WORKS: pads 1/2 read 31000/24000 after set (baseline ~1500) | - |
+| RMT (WS2812) TX | WORKS: 97 events, decode to the 4 GRB pixels sent (0008) | WORKS: 97 events | - |
+| SPI2 master TX | WORKS: polling transmit completes, tx=0 bytes=DEADBEEF (0006) | WORKS: 3 spi_events, DE AD BE EF observed | WORKS: tx=0 bytes=DEADBEEF |
+| UART1 TX / UART2 TX | WORKS / WIRE_OK | WORKS / WIRE_OK | - |
+| Octal PSRAM | n/a | n/a | WORKS: 8MB, 1048576-word pattern 0 mismatches, byte writes + memcpy verified |
+
+Injection runs: `--script esp32s3-pin-fixtures/inject_adc_{s3,esp32}.json --inject-on-uart 'PV_OUTSWEEP begin'`, `--script esp32s3-pin-fixtures/touch_inject.json --inject-on-uart 'PV_TOUCH ready'`, `--script esp32s3-pin-fixtures/inject_input_idlehigh.json --inject-on-uart 'PV_INPUT ready'`.
+
+## (superseded) Results - 2026-12-02, libqemu-xtensa f6e59c7f (release qemu-assets-linux-x86_64-f6e59c7f), IDF v5.5.4
+
+Pre-rebuild baseline, kept for history. Every gap in this table is closed in the post-rebuild section above.
 
 Run: `python3 test/pin-verify/run_pins.py esp32s3-pin-fixtures/out/pin_matrix_<T>.flash.bin 25 --rom-dir prebuilt/qemu --lib prebuilt/qemu/libqemu-xtensa.so [--machine esp32-picsimlab --gpio-count 40] --out result.json`
 Raw captures: `test/pin-verify/results-esp32s3.json`, `test/pin-verify/results-esp32.json`.

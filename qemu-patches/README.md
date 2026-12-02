@@ -147,6 +147,11 @@ configuration comes from is per machine, through a hook the machine installs:
   `gpio_pullup_en(15)`); all other pads from IO_MUX FUN_WPU/FUN_WPD (bits 8/7).
 - `esp32s3-picsimlab`: all pads from the S3 IO_MUX per-GPIO storage (bits 8/7).
 
+The hook symbol `picsimlab_pad_pull` is defined in shared `hw/gpio/esp32_gpio.c`
+(not in an xtensa machine file): `esp32_gpio.c` also builds into the riscv32
+target, so defining it xtensa-side leaves the riscv32 link with an undefined
+reference. The machine files declare it `extern` and install their callback.
+
 Limits: a pad the host has driven stays "driven" (there is no release call), so a
 later pull no longer changes its read; on the S3, pulls set only through the
 rtc_gpio_* API (RTC_IO_TOUCH_PADn regs, not modelled) do not apply — the

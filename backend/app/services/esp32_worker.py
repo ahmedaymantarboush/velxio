@@ -3716,6 +3716,20 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             lib.qemu_picsimlab_set_apin(int(cmd['channel']),
                                         max(0, min(4095, int(cmd['raw']))))
 
+        elif c == 'set_touch':
+            # Host-set touch counter (qemu-patches 0008): S3 pads T1..T14,
+            # classic T0..T9. BQL like set_pin: a threshold-crossing counter
+            # can raise the touch interrupt into the guest from this thread.
+            # Older libs lack the export; then the command is a no-op.
+            if hasattr(lib, 'qemu_picsimlab_set_touch'):
+                if _lock_iothread:
+                    _lock_iothread(b'esp32_worker.py:set_touch', 0)
+                try:
+                    lib.qemu_picsimlab_set_touch(int(cmd['pad']), int(cmd['raw']))
+                finally:
+                    if _unlock_iothread:
+                        _unlock_iothread()
+
         elif c == 'set_adc_waveform':
             # Push a periodic 12-bit waveform LUT to QEMU so the SAR ADC
             # peripheral can interpolate against its virtual clock on every
