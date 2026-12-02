@@ -35,7 +35,7 @@ interface DebugState {
   removeBreakpoint(addr: number): void;
 }
 
-export const useDebugStore = create<DebugState>((set, get) => ({
+export const useDebugStore = create<DebugState>((set) => ({
   symbols: [],
   symbolsRevision: 0,
   symbolsSource: null,

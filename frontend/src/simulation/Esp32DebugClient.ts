@@ -94,8 +94,11 @@ export class Esp32DebugClient {
   private codec = new RspCodec();
   private queue: ((payload: string) => void)[] = [];
   state: DebugState = 'disconnected';
+  private readonly events: DebugClientEvents;
 
-  constructor(private readonly events: DebugClientEvents) {}
+  constructor(events: DebugClientEvents) {
+    this.events = events;
+  }
 
   private setState(state: DebugState) {
     this.state = state;
@@ -114,7 +117,7 @@ export class Esp32DebugClient {
       // proxied channel like any other command.
       this.command('qSupported')
         .then(() => this.stopReason())
-        .then((info) => this.setState('stopped'))
+        .then(() => this.setState('stopped'))
         .catch(() => {
           // '?' may answer empty on some paths; a connected session that
           // never reported a stop is treated as running.
