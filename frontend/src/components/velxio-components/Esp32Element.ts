@@ -204,7 +204,7 @@ const PINS_ESP32_DEVKIT_C_V4 = [
   { name: 'CLK', x: 133, y: 267 },
 ];
 
-// ESP32-S3-CAM N16R8: 2 x 10 header, 140 x 210 px (5 px/mm). Pad order and geometry: src/data/esp32S3CamHeader.ts.
+// ESP32-S3-CAM N16R8: 2 x 8 header, 140 x 210 px (5 px/mm). Pad order and geometry: src/data/esp32S3CamHeader.ts.
 const PINS_ESP32_S3_CAM = [
   ...ESP32_S3_CAM_LEFT.map((name, k) => ({ name, x: ESP32_S3_CAM_GEOMETRY.xL, y: Math.round(ESP32_S3_CAM_GEOMETRY.y0 + ESP32_S3_CAM_GEOMETRY.dy * k) })),
   ...ESP32_S3_CAM_RIGHT.map((name, k) => ({ name, x: ESP32_S3_CAM_GEOMETRY.xR, y: Math.round(ESP32_S3_CAM_GEOMETRY.y0 + ESP32_S3_CAM_GEOMETRY.dy * k) })),
@@ -393,8 +393,8 @@ const ONBOARD_LED_FOOTPRINTS: Record<string, Record<string, LedFootprint>> = {
   'wemos-lolin32-lite': { led: { x: 105.8, y: 43, size: 8, color: LED_BLUE } },
   // The 5050 body under the "RGB" silk.
   'esp32-s3': { rgb: { x: 37.9, y: 200.1, size: 12 } },
-  // The WS2812 square top right (esp32-s3-cam.svg id="rgb").
-  'esp32-s3-cam': { rgb: { x: 104, y: 6, size: 12 } },
+  // The WS2812 square top left (esp32-s3-cam.svg id="rgb").
+  'esp32-s3-cam': { rgb: { x: 6, y: 56, size: 12 } },
   'xiao-esp32-s3': { led: { x: 82.5, y: 15, size: 6, color: '#ffb020' } },
   // The 0603 at the corner by the D13 pad (Arduino's top view puts
   // LED_BUILTIN at that corner of the USB-C), the 5050 dome right of the

@@ -1,8 +1,7 @@
 /**
- * esp32-s3-cam: ESP32-S3-CAM N16R8 sold by Fut Electronics (2 x 10 header).
+ * esp32-s3-cam: ESP32-S3-CAM N16R8 sold by Fut Electronics (2 x 8 header).
  *
- * Sources: header labels from the store product photo (IO6 printed twice, so
- * the 7th left pad is set to IO6 by the owner); camera map and "8-bit DVP + 1-bit
+ * Sources: header labels from the owner's photo of his physical board (Dec 2, 2026); camera map and "8-bit DVP + 1-bit
  * SDIO" from the store page text; SD GPIOs 38/39/40 from the same board family
  * (Prusa-Firmware-ESP32-Cam module_ESP32-S3-CAM.h).
  */
@@ -43,28 +42,24 @@ describe('esp32-s3-cam catalog entry', () => {
     expect(BOARD_ONBOARD_LEDS['esp32-s3-cam']).toEqual([{ id: 'rgb', kind: 'ws2812', pin: 48 }]);
   });
 
-  it('has 10 + 10 pads; the unverified 7th left pad is set to IO6 (GPIO6, same net as the 6th)', () => {
-    expect(LEFT).toHaveLength(10);
-    expect(RIGHT).toHaveLength(10);
-    expect(LEFT[5]).toBe('6');
-    expect(LEFT[6]).toBe('6.1');
-    expect(boardPinToNumber('esp32-s3-cam', '6.1')).toBe(6);
+  it('has 8 + 8 pads, as read off the owner photo of his board', () => {
+    expect(LEFT).toEqual(['EN', 'TX', 'RX', '19', '20', '0', 'GND', '3V3']);
+    expect(RIGHT).toEqual(['41', '40', '39', '38', '47', '14', 'GND.1', '5V']);
   });
 
   it('resolves header pads to the real GPIOs', () => {
     for (const n of [...LEFT, ...RIGHT]) {
       const v = boardPinToNumber('esp32-s3-cam', n);
-      if (/^(3V3|GND)/.test(n)) expect(v).toBe(-1);
+      if (/^(3V3|GND|5V|EN)/.test(n)) expect(v).toBe(-1);
       else if (n === 'TX') expect(v).toBe(43);
       else if (n === 'RX') expect(v).toBe(44);
       else expect(v).toBe(Math.trunc(Number(n)));
     }
   });
 
-  it('header pads that share a GPIO with the camera or the SD slot are the same GPIO', () => {
+  it('no camera line is on the header; IO38/39/40 are the SD_MMC lines and are header pads', () => {
     const pads = new Set([...LEFT, ...RIGHT]);
-    const sharedCam = Object.values(CAM).filter((g) => pads.has(String(g))).sort((a, b) => a - b);
-    expect(sharedCam).toEqual([4, 5, 6, 7, 10]);
+    expect(Object.values(CAM).filter((g) => pads.has(String(g)))).toEqual([]);
     for (const g of ['38', '39', '40']) expect(pads.has(g)).toBe(true);
     expect(new Set(Object.values(CAM)).size).toBe(14);
   });

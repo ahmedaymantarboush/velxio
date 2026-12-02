@@ -57,7 +57,7 @@ export const OSS_BUILTIN_CAMERA: Partial<Record<BoardKind, BuiltInCamera>> = {
       d0: [5, 18, 19, 21, 36, 39, 34, 35],
     },
   },
-  // ESP32-S3-CAM (Fut Electronics N16R8, 2x10 header): an OV3660 3 MP sensor
+  // ESP32-S3-CAM (Fut Electronics N16R8, 2x8 header): an OV3660 3 MP sensor
   // (SCCB 0x3C, ID 0x3660, hardware JPEG), not the OV2640 of the AI-Thinker
   // board. SCCB SDA 4 / SCL 5 on the S3's I2C port 1, DVP XCLK 15, VSYNC 6,
   // HREF 7, PCLK 13, D0-D7 on 11, 9, 8, 10, 12, 18, 17, 16.

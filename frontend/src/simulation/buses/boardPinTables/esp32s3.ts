@@ -91,17 +91,18 @@ export const ESP32S3_DEVKITC_TABLE: BoardPinFunctions = matrixTable({
 });
 
 /**
- * ESP32-S3-CAM N16R8 (Fut Electronics): the 2 x 10 header pads are GPIO0, 4, 5, 6,
- * 7, 10, 38-42, 47, 48, 43 (TXD), 44 (RXD) plus one unverified pad. 4/5/6/7/10 are
- * also the OV2640 SIOD/SIOC/VSYNC/HREF/Y5 lines and 38/39/40 the SD_MMC CMD/CLK/D0
- * lines, so a pad is the same copper as the internal signal. See
- * src/data/esp32S3CamHeader.ts. Arduino build: generic esp32s3 variant.
+ * ESP32-S3-CAM N16R8 (owner's board): the 2 x 8 header pads are GPIO0, 14, 19, 20,
+ * 38-41, 47, 43 (TXD), 44 (RXD) plus EN, GND, 3V3, 5V. The camera lines are internal
+ * and 38/39/40 are also the SD_MMC CMD/CLK/D0 lines. See src/data/esp32S3CamHeader.ts.
+ * Only chip functions are claimed (ESP32-S3 datasheet IO MUX): UART0 on 43/44,
+ * U1RTS/U1CTS on 19/20. USB D-/D+ (19/20) and strapping (0/3/45/46) are not
+ * modeled. Arduino build: generic esp32s3 variant.
  */
 export const ESP32S3_CAM_TABLE: BoardPinFunctions = matrixTable({
   controllers: esp32s3Controllers({ sda: 8, scl: 9, sck: 12, miso: 13, mosi: 11, ss: 10 }, false),
   ioMux: ESP32S3_IO_MUX,
   boardPins: [...ESP32_S3_CAM_HEADER_GPIOS],
-  source: `${SOURCE}, store.fut-electronics.com ESP32-S3-CAM N16R8 product photo header (FQBN esp32:esp32:esp32s3, CDC off).`,
+  source: `${SOURCE}, owner photo of the ESP32-S3-CAM N16R8 header (Dec 2, 2026) (FQBN esp32:esp32:esp32s3, CDC off).`,
 });
 
 /** XIAO ESP32-S3: D0-D10 = GPIO1-6, 43, 44, 7-9, and the JTAG pads on the back
