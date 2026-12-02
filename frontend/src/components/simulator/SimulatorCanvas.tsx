@@ -284,6 +284,18 @@ interface SimulatorCanvasProps {
   headerSlot?: HTMLElement | null;
 }
 
+/** Parts whose canvas position may change while the simulation runs. */
+export const RUNTIME_MOVABLE_PARTS: ReadonlySet<string> = new Set(['ntag215']);
+
+/**
+ * While the simulation runs, a press on a part is passed through to the part
+ * (button, switch, pot) instead of starting a drag. Sensors and runtime-movable
+ * parts still take the press so they can open their panel / be dragged.
+ */
+export function pressPassesThroughWhileRunning(metadataId: string, isSensor: boolean): boolean {
+  return !isSensor && !RUNTIME_MOVABLE_PARTS.has(metadataId);
+}
+
 export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
   const { t } = useTranslation();
   const isTouchDevice = useIsCoarsePointer();
@@ -2064,7 +2076,9 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
     if (interactionRunning) {
       const component = components.find((c) => c.id === componentId);
       const isSensor = !!component && getSensorControlForComponent(component) !== undefined;
-      if (!isSensor) return;
+      // A tag is a thing you carry to the reader, so it stays movable while
+      // the simulation runs (it has no click behaviour of its own to protect).
+      if (!component || pressPassesThroughWhileRunning(component.metadataId, isSensor)) return;
     }
 
     e.stopPropagation();

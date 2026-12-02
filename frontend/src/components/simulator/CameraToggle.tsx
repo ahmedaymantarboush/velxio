@@ -77,18 +77,14 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
   // Resolved on every render (the map is not reactive; the bridge is replaced
   // when a board is rebuilt), so the effect re-subscribes to the current one.
   const bridge = boardId ? getEsp32Bridge(boardId) : undefined;
-  const startedForRunRef = React.useRef(false);
   const statusRef = React.useRef(status);
   statusRef.current = status;
   React.useEffect(() => {
-    if (!running) {
-      startedForRunRef.current = false;
-      return;
-    }
+    if (!running) return;
     if (!bridge || !boardId) return;
     return bridge.subscribeCameraInit(() => {
-      if (startedForRunRef.current || statusRef.current === 'streaming') return;
-      startedForRunRef.current = true;
+      // The bridge fires this once per connection, so a manual stop is not undone.
+      if (statusRef.current === 'streaming') return;
       void start(boardId);
     });
   }, [running, boardId, bridge, start]);
