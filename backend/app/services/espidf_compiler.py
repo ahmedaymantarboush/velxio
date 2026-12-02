@@ -2756,6 +2756,14 @@ class ESPIDFCompiler:
             return self.idf_path
         if arduino_mode:
             return self.idf5_path or self.idf6_path or self.idf_path
+        # VELXIO_IDF_MAJOR=5 / 6 pins the major for pure-IDF builds (the run
+        # script and idf_discovery already honour it; the compiler used to
+        # ignore it and always took v6 when one was installed).
+        pin = os.environ.get('VELXIO_IDF_MAJOR', '').strip()
+        if pin == '5' and self.idf5_path:
+            return self.idf5_path
+        if pin == '6' and self.idf6_path:
+            return self.idf6_path
         return self.idf6_path or self.idf5_path or self.idf_path
 
     def _use_idf5(self, idf_target: str, arduino_mode: bool) -> bool:
@@ -7190,6 +7198,13 @@ class ESPIDFCompiler:
         logger.info(
             f'[espidf] mode={"arduino" if arduino_mode else "pure-idf"} '
             f'idf={"v5 (" + self.idf5_path + ")" if use_idf5 else "v4.4 (" + self.idf_path + ")"}'
+        )
+        # The line above names the v5 tree whenever the modern path is taken;
+        # the tree actually built against can be v6. Say which one it is.
+        _actual_root = self._idf_root(use_idf5, arduino_mode) if use_idf5 else self.idf_path
+        logger.info(
+            f'[espidf] building with ESP-IDF {idf_discovery.idf_version(_actual_root) or "?"} '
+            f'({_actual_root})'
         )
 
         async def _attempt(
