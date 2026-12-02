@@ -309,6 +309,13 @@ def _emit(obj: dict) -> None:
             sys.stderr.flush()
 
 
+def _camera_init_notice() -> None:
+    """The guest's camera driver just addressed the sensor: tell the tab, which
+    only then starts feeding it webcam frames."""
+    _emit({'type': 'system', 'event': 'camera_init'})
+    _log('camera_init: guest addressed the camera sensor')
+
+
 def _emit_writer_loop() -> None:
     """Drain the event queue to stdout. Runs on its own thread for the whole
     worker lifetime; a None sentinel (posted at shutdown) ends the loop."""
@@ -3458,6 +3465,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             elif sensor_type == 'ov2640':
                 i2c_addr = int(s.get('addr', 0x30))
                 slave = _ov2640_slave(s)
+                slave.on_first_access = _camera_init_notice
                 _i2c_add(gpio, s, slave, i2c_addr)
                 sensor_data['i2c_addr'] = i2c_addr
                 sensor_data['slave'] = slave
@@ -3466,6 +3474,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 # 16-bit register addresses at SCCB 0x3C, ID 0x3660.
                 i2c_addr = int(s.get('addr', 0x3C))
                 slave = _ov3660_slave(s)
+                slave.on_first_access = _camera_init_notice
                 _i2c_add(gpio, s, slave, i2c_addr)
                 sensor_data['i2c_addr'] = i2c_addr
                 sensor_data['slave'] = slave

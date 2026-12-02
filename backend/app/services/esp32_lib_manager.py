@@ -1090,7 +1090,7 @@ class EspLibManager:
                     logger.info('[diag] gpio_change #%d: pin %s -> %s', n, data.get('pin'), data.get('state'))
             elif etype == 'system':
                 ev = data.get('event')
-                if ev in ('booted', 'crash', 'reboot'):
+                if ev in ('booted', 'crash', 'reboot', 'camera_init'):
                     logger.info('[diag] system event: %s %s', ev, {k: v for k, v in data.items() if k != 'event'})
             elif counts[etype] == 1 and etype not in ('uart_tx',):
                 logger.info('[diag] first %s event', etype)

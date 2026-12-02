@@ -111,7 +111,19 @@ class Ov2640Slave:
         if record.get('hardwareReset'):
             self.hardware_reset()
 
+    # Set by the worker: called once, the first time the guest addresses this
+    # sensor over SCCB. That is the camera driver probing it, i.e. esp_camera
+    # init, and it is what starts the host webcam (never the run itself).
+    on_first_access = None
+
     def handle_event(self, event):
+        cb = self.on_first_access
+        if cb is not None:
+            self.on_first_access = None
+            try:
+                cb()
+            except Exception:
+                pass
         op = event & 0xFF
         data = (event >> 8) & 0xFF
         with self._lock:
