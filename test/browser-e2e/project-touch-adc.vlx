@@ -1,0 +1,28 @@
+{
+ "format": "velxio-project",
+ "version": 1,
+ "exportedAt": "2026-12-01T12:00:00.000Z",
+ "name": "ESP32-S3 touch+ADC Inputs panel",
+ "boards": [
+  {
+   "id": "esp32-s3-1",
+   "boardKind": "esp32-s3",
+   "x": 420,
+   "y": 240,
+   "activeFileGroupId": "g1",
+   "languageMode": "arduino",
+   "serialBaudRate": 115200
+  }
+ ],
+ "fileGroups": {
+  "g1": [
+   {
+    "name": "sketch.ino",
+    "content": "void setup(){ Serial.begin(115200); }\nvoid loop(){ delay(500); }\n"
+   }
+  ]
+ },
+ "components": [],
+ "wires": [],
+ "activeBoardId": "esp32-s3-1"
+}
