@@ -1396,6 +1396,16 @@ void loop() {
 
 ---
 
+### 16.x Inputs panel: ADC and touch injection (ESP32 / ESP32-S3)
+
+Each ESP32 and ESP32-S3 board has an **Inputs** button in its canvas dock (Esp32InputInjector). While the simulation runs:
+
+- **ADC tab**: a slider and mV box per ADC pin (S3 GPIO1-20, classic ESP32 ADC1 + ADC2 pins), 0-3300 mV, sent as `esp32_adc_set`.
+- **Touch tab**: a raw counter per pad (S3 T1-T14 on GPIO1-14, 22-bit, idle ~20000, touched reads higher; classic T0-T9, 16-bit, idle ~1500, touched reads lower, minimum 1 because 0 means idle). "touch" sets a sample value, "release" returns the pad to idle. Sent as `esp32_touch_set` `{pad, raw}`; the backend validates strictly (integers only, pad in the chip's range) and the worker calls `qemu_picsimlab_set_touch` under the BQL (qemu-patches 0008).
+- The panel forgets its values when the simulation stops, since a new run starts from the guest defaults.
+
+Proof firmware: `esp32s3-pin-fixtures/touch_adc_loop` (ESP-IDF, prints ADC GPIO3/4 and touch T5/T6 every 500 ms). Browser run: `test/browser-e2e/touchAdcInputs.mjs`.
+
 ## 17. lcgamboa Fork Modifications — Incremental Rebuild
 
 This section documents all modifications made to the [lcgamboa/qemu](https://github.com/lcgamboa/qemu) fork for Velxio, and how to recompile only the modified files.
