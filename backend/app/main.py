@@ -134,6 +134,10 @@ app.include_router(flash.router, prefix="/api/flash", tags=["flash"])
 from app.api.routes import simulation
 app.include_router(simulation.router, prefix="/api/simulation", tags=["simulation"])
 
+# ESP32 debug panel → worker gdbstub (RSP proxy)
+from app.api.routes import esp32_debug
+app.include_router(esp32_debug.router, prefix="/api/simulation", tags=["simulation"])
+
 # IoT Gateway — HTTP proxy for ESP32 web servers
 from app.api.routes import iot_gateway
 app.include_router(iot_gateway.router, prefix="/api/gateway", tags=["iot-gateway"])

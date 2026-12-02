@@ -181,6 +181,14 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                     fw_size_kb   = round(len(firmware_b64) * 0.75 / 1024) if firmware_b64 else 0
                     lib_available = _use_lib()
 
+                    # Debug panel open: the worker starts a gdbstub on a
+                    # loopback port (allocated by the manager) and the
+                    # esp32-debug route proxies RSP traffic to it. {'halt':
+                    # True} starts the guest stopped at the reset vector.
+                    debug = None
+                    if msg_data.get('debug'):
+                        debug = {'halt': bool(msg_data.get('debug_halt'))}
+
                     # Allocate a host port for WiFi hostfwd if WiFi is enabled
                     wifi_hostfwd_port = _find_free_port() if wifi_enabled else 0
 
@@ -191,7 +199,8 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                         await esp_lib_manager.start_instance(
                             client_id, board, qemu_callback, firmware_b64, sensors,
                             wifi_enabled=wifi_enabled, wifi_hostfwd_port=wifi_hostfwd_port,
-                            bus_map=bus_map, psram=psram, sd_image_b64=sd_image_b64)
+                            bus_map=bus_map, psram=psram, sd_image_b64=sd_image_b64,
+                            debug=debug)
                     else:
                         logger.warning('[%s] libqemu-xtensa not available — using subprocess fallback', client_id)
                         esp_qemu_manager.start_instance(

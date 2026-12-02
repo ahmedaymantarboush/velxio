@@ -150,3 +150,129 @@ export function espFamilyOf(kind: string): EspFamily | null {
   if (kind.includes('c3')) return 'esp32-c3';
   return null;
 }
+
+// ── Multi-part ESP-IDF uploads ──────────────────────────────────────────────
+// An `idf.py build` leaves several flashables (bootloader, partition table,
+// app, maybe ota_data_initial, a filesystem image), each with its own offset.
+// These helpers merge such a set into one image starting at flash offset 0 —
+// the same shape classifyEspImage() already returns for a single merged .bin.
+
+export interface FirmwarePart {
+  /** File name, used for offset guessing and messages only. */
+  name: string;
+  data: Uint8Array;
+  /** Flash offset this part starts at. */
+  offset: number;
+}
+
+export interface MergedFirmware {
+  image: Uint8Array;
+  /** One line per part, for the "what was loaded" panel. */
+  lines: string[];
+  message: string;
+}
+
+/**
+ * Best-guess flash offset from a file name, for the per-file offset field's
+ * default. null when nothing matches — the user types the offset (or imports
+ * flasher_args.json, which is exact).
+ */
+export function guessOffsetForName(name: string, family: EspFamily): number | null {
+  const n = name.toLowerCase();
+  if (/bootloader/.test(n)) return bootOffset(family);
+  if (/partition/.test(n)) return PTABLE_OFFSET;
+  if (/ota_data|otadata/.test(n)) return 0xd000; // default two-OTA layout
+  if (/nvs\.bin|nvs_data/.test(n)) return 0x9000; // default layout
+  // The app is the .bin that carries the ESP image header and none of the
+  // names above; idf names it after the project, so match loosely last.
+  if (/\.bin$/.test(n) && !/merged|flash|full/.test(n)) return APP_OFFSET;
+  return null;
+}
+
+/**
+ * Parse the flasher_args.json an `idf.py build` writes: its `flash_files`
+ * maps offset → path exactly, so importing it fills every row's offset at
+ * once. Returns null when the text is not that JSON.
+ */
+export function parseFlasherArgs(text: string): { name: string; offset: number }[] | null {
+  let obj: unknown;
+  try {
+    obj = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const files = (obj as { flash_files?: unknown })?.flash_files;
+  if (!files || typeof files !== 'object') return null;
+  const out: { name: string; offset: number }[] = [];
+  for (const [k, v] of Object.entries(files as Record<string, unknown>)) {
+    const offset = k.startsWith('0x') ? parseInt(k, 16) : parseInt(k, 10);
+    if (!Number.isFinite(offset) || typeof v !== 'string') return null;
+    out.push({ name: v.split('/').pop() ?? v, offset });
+  }
+  return out.length ? out : null;
+}
+
+/**
+ * Merge ESP-IDF build outputs into one bootable flash image.
+ * Rules (each violation is a hard error — a silently wrong flash image is
+ * worse than none):
+ *  - no two parts may overlap;
+ *  - a partition table must land at 0x8000;
+ *  - an app (0xE9 header) must land at 0x10000, and its chip id must match
+ *    the board's family;
+ *  - the bootloader must start at the family's boot offset (0x0 S3/C3,
+ *    0x1000 classic ESP32).
+ */
+export function mergeFirmwareParts(parts: FirmwarePart[], family: EspFamily): MergedFirmware {
+  const kb = (n: number) => `${(n / 1024).toFixed(1)} KB`;
+  if (parts.length === 0) throw new Error('No firmware files given.');
+  const sorted = [...parts].sort((a, b) => a.offset - b.offset);
+  for (const p of sorted) {
+    if (!Number.isInteger(p.offset) || p.offset < 0) {
+      throw new Error(`${p.name}: offset must be a non-negative integer, got ${p.offset}.`);
+    }
+    if (p.data.length === 0) throw new Error(`${p.name}: the file is empty.`);
+  }
+  for (let i = 1; i < sorted.length; i++) {
+    const prev = sorted[i - 1];
+    if (sorted[i].offset < prev.offset + prev.data.length) {
+      throw new Error(
+        `${sorted[i].name} (0x${sorted[i].offset.toString(16)}) overlaps ` +
+          `${prev.name} (ends at 0x${(prev.offset + prev.data.length).toString(16)}).`,
+      );
+    }
+  }
+
+  const bo = bootOffset(family);
+  const at = (off: number) => sorted.find((p) => p.offset === off);
+  if (!at(bo)) {
+    throw new Error(
+      `No bootloader at 0x${bo.toString(16)}. Add bootloader.bin with that offset ` +
+        '(or import the flasher_args.json from the idf.py build directory).',
+    );
+  }
+  if (!at(PTABLE_OFFSET)) {
+    throw new Error('No partition table at 0x8000. Add partition-table.bin with that offset.');
+  }
+  const app = at(APP_OFFSET);
+  if (!app) {
+    throw new Error(`No app at 0x${APP_OFFSET.toString(16)}. Add the app .bin with that offset.`);
+  }
+  if (app.data[0] !== 0xe9) {
+    throw new Error(`The app at 0x${APP_OFFSET.toString(16)} has no ESP image header (0xE9).`);
+  }
+  checkAppHeader(app.data, family);
+
+  const end = Math.max(...sorted.map((p) => p.offset + p.data.length));
+  const image = new Uint8Array(end).fill(0xff);
+  const lines: string[] = [];
+  for (const p of sorted) {
+    image.set(p.data, p.offset);
+    lines.push(`${p.name} → 0x${p.offset.toString(16)} (${kb(p.data.length)})`);
+  }
+  return {
+    image,
+    lines,
+    message: `${sorted.length} firmware files merged (${kb(end)} total, flash offset 0 to 0x${end.toString(16)}).`,
+  };
+}
