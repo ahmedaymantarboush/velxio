@@ -263,7 +263,9 @@ def test_submodule_update_can_be_switched_off(tmp_path: Path, monkeypatch: pytes
 # backend's own venv answered from PATH.
 
 def test_python_env_ok(tmp_path: Path) -> None:
-    assert idf_discovery.python_env_ok({}) is True                       # unknown = ok
+    # No venv named: ok only when the PATH python has the component manager (see
+    # tests/test_idf_python_env_probe.py); an empty PATH has none.
+    assert idf_discovery.python_env_ok({'PATH': str(tmp_path / 'no-python-here')}) is False
     assert idf_discovery.python_env_ok({'IDF_PYTHON_ENV_PATH': str(tmp_path / 'nope')}) is False
     env_root = tmp_path / 'env'
     (env_root / 'bin').mkdir(parents=True)

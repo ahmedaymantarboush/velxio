@@ -698,6 +698,22 @@ def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int 
     log(f'[idf] ESP-IDF tools installed for {inst.path}')
 
 
+def _path_python_has_component_manager(env: dict[str, str]) -> bool:
+    import shutil
+    path = env.get('PATH') or os.environ.get('PATH', '')
+    for name in ('python3', 'python'):
+        exe = shutil.which(name, path=path)
+        if not exe:
+            continue
+        try:
+            r = subprocess.run([exe, '-c', 'import idf_component_manager'],
+                               capture_output=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        return r.returncode == 0
+    return False
+
+
 def python_env_ok(env: dict[str, str]) -> bool:
     """The export env points at a python venv that exists AND has the component manager.
 
@@ -708,7 +724,12 @@ def python_env_ok(env: dict[str, str]) -> bool:
     """
     p = (env.get('IDF_PYTHON_ENV_PATH') or '').strip()
     if not p:
-        return True
+        # No venv named: that is only fine when the python the build will find
+        # on PATH already has the component manager (a container image). A tree
+        # whose venv was never installed lands here too (idf_tools.py names none),
+        # and then every configure dies with an empty "CMake Error ... build.cmake"
+        # because the child's complaint is on stdout. Probe the interpreter.
+        return _path_python_has_component_manager(env)
     root = Path(p)
     exe = root / ('Scripts' if _IS_WIN else 'bin') / ('python.exe' if _IS_WIN else 'python')
     if not exe.exists():
@@ -738,7 +759,8 @@ def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
         if python_env_ok(env):
             return env
         first = IdfEnvError(
-            f'the python environment for {idf_path} is missing or has no idf_component_manager')
+            f'the python environment for {idf_path} is missing or has no idf_component_manager. '
+            f'To install it yourself run: cd {idf_path} && ./install.sh {target or "esp32,esp32s3"}')
     except IdfEnvError as exc:
         first = exc
     if get_consent('install', idf_path) is not True:
