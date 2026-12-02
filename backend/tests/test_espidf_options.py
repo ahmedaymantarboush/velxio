@@ -656,16 +656,19 @@ def test_prepare_hands_back_main_cmake_mtime_when_unchanged(
 
 def test_idf_root_honours_major_pin(compiler: ESPIDFCompiler, monkeypatch) -> None:
     compiler.idf5_path, compiler.idf6_path, compiler.idf_path = '/idf5', '/idf6', '/idf4'
-    for pin, want in (('', '/idf6'), ('x', '/idf6'), ('5', '/idf5'), ('6', '/idf6')):
+    for pin, want in (('', '/idf5'), ('x', '/idf5'), ('5', '/idf5'), ('6', '/idf6')):
         monkeypatch.setenv('VELXIO_IDF_MAJOR', pin)
         assert compiler._idf_root(True, False) == want, pin
     # Arduino-as-component builds stay on v5 and legacy builds on v4, pinned or not.
     monkeypatch.setenv('VELXIO_IDF_MAJOR', '6')
     assert compiler._idf_root(True, True) == '/idf5'
     assert compiler._idf_root(False, False) == '/idf4'
-    # A pin to a major that is not installed falls back to the newest one.
+    # Only v6 installed: used, with a warning (see below). A pin to a missing
+    # major falls back to whatever is installed.
     compiler.idf5_path = ''
     monkeypatch.setenv('VELXIO_IDF_MAJOR', '5')
+    assert compiler._idf_root(True, False) == '/idf6'
+    monkeypatch.delenv('VELXIO_IDF_MAJOR')
     assert compiler._idf_root(True, False) == '/idf6'
 
 
