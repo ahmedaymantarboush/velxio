@@ -71,10 +71,7 @@ describe('firmware upload metadata (offsets for the UI)', () => {
   });
 
   it('RP2040 .bin: single firmware segment at 0', async () => {
-    const r = await readFirmwareFile(
-      fileOf('fw.bin', new Uint8Array(5000)),
-      'raspberry-pi-pico',
-    );
+    const r = await readFirmwareFile(fileOf('fw.bin', new Uint8Array(5000)), 'raspberry-pi-pico');
     expect(r.imageKind).toBeUndefined();
     expect(r.segments).toEqual([{ label: 'Firmware', offset: 0, size: 5000 }]);
   });

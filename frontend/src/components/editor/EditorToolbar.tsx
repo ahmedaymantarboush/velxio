@@ -1599,7 +1599,21 @@ export const EditorToolbar = ({
       if (note) addLog({ timestamp: new Date(), type: 'info', message: note });
 
       if (activeBoardId) {
-        compileBoardProgram(activeBoardId, result.program);
+        // Record what the board now runs, so the editor can show the
+        // ready-made-firmware state instead of the code (same contract the
+        // MCU configuration's Firmware tab uses, shared for the non-ESP32
+        // boards this File-menu path still serves).
+        compileBoardProgram(activeBoardId, result.program, {
+          uploadedFirmware: {
+            fileName: file.name,
+            fileSize: file.size,
+            format: result.format,
+            imageKind: result.imageKind,
+            architectureName: result.elfInfo?.architectureName,
+            segments: result.segments ?? [],
+            uploadedAt: Date.now(),
+          },
+        });
         markCompiled();
         addLog({ timestamp: new Date(), type: 'info', message: result.message });
         setMessage({ type: 'success', text: `Firmware loaded: ${file.name}` });
