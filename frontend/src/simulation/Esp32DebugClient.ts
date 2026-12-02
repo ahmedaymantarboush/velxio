@@ -101,6 +101,12 @@ export class Esp32DebugClient {
   }
 
   private setState(state: DebugState) {
+    // Dedupe: the handshake reports 'stopped' twice (the '?' reply in
+    // dispatch, then the explicit call after stopReason), and without this
+    // guard the panel's stopped-handler runs twice — applying breakpoints
+    // and RESUMING twice. The duplicate 'c' then sits buffered in the stub
+    // and cancels the next stop the moment it lands.
+    if (this.state === state) return;
     this.state = state;
     this.events.onState(state);
   }
