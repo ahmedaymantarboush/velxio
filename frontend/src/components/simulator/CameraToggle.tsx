@@ -85,7 +85,7 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
       startedForRunRef.current = false;
       return;
     }
-    if (!bridge) return;
+    if (!bridge || !boardId) return;
     return bridge.subscribeCameraInit(() => {
       if (startedForRunRef.current || statusRef.current === 'streaming') return;
       startedForRunRef.current = true;
