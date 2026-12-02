@@ -349,7 +349,7 @@ uvicorn app.main:app --reload --port 8001
 ```bash
 # Terminal 2 — frontend
 cd frontend
-npm install
+npm install --legacy-peer-deps   # plain `npm install` can fail with an arborist error ("Cannot read properties of null (reading 'edgesOut')")
 npm run dev
 ```
 
