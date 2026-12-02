@@ -673,6 +673,26 @@ def consent_message(kind: str, idf_path: str, detail: str = '') -> str:
             f'or set {_CONSENT_ENV[kind]}=1 in .env.')
 
 
+def _clean_install_env(inst: 'IdfInstall') -> dict[str, str]:
+    """Env for install.sh-equivalent child processes.
+
+    An ambient IDF_PYTHON_ENV_PATH (the launching shell exported another
+    tree's venv) makes IDF's install-python-env refuse to run ("unset the
+    IDF_PYTHON_ENV_PATH environment variable ... or re-run from a clean shell
+    where an ESP-IDF environment is not active"). Drop every variable an
+    active IDF/venv shell leaves behind, and our own venv from PATH.
+    """
+    env = {**os.environ, 'IDF_PATH': inst.path}
+    for k in ('IDF_PYTHON_ENV_PATH', 'VIRTUAL_ENV', 'IDF_DEACTIVATE_FILE_PATH', 'MSYSTEM'):
+        env.pop(k, None)
+    env['PATH'] = _strip_own_venvs(env.get('PATH', ''))
+    if inst.tools_path:
+        env['IDF_TOOLS_PATH'] = inst.tools_path
+    else:
+        env.setdefault('IDF_TOOLS_PATH', str(_home() / '.espressif'))
+    return env
+
+
 def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int = 3600) -> None:
     """Do what ``install.sh <targets>`` does: install the pinned tools and the python venv.
 
@@ -682,12 +702,7 @@ def install_tools(inst: 'IdfInstall | str', targets=(), log=print, timeout: int 
         inst = _install_for(inst)
     script = Path(inst.path) / 'tools' / 'idf_tools.py'
     tg = ','.join(dict.fromkeys([*_DEFAULT_TARGETS, *[t for t in targets if t]]))
-    env = {**os.environ, 'IDF_PATH': inst.path}
-    if inst.tools_path:
-        env['IDF_TOOLS_PATH'] = inst.tools_path
-    else:
-        env.setdefault('IDF_TOOLS_PATH', str(_home() / '.espressif'))
-    env.pop('MSYSTEM', None)
+    env = _clean_install_env(inst)
     steps = [
         ('tools', [sys.executable, str(script), 'install', '--targets', tg]),
         ('python env', [sys.executable, str(script), 'install-python-env']),
@@ -743,14 +758,34 @@ def _path_python_has_component_manager(env: dict[str, str]) -> bool:
         except OSError:
             continue
         if key not in _PROBE_CACHE:
-            try:
-                r = subprocess.run([exe, '-c', 'import idf_component_manager'],
-                                   capture_output=True, timeout=20)
-            except (OSError, subprocess.SubprocessError):
+            res = _run_probe(exe)
+            if res is None:
                 continue
-            _PROBE_CACHE[key] = r.returncode == 0
+            _PROBE_CACHE[key] = res
         return _PROBE_CACHE[key]
     return False
+
+
+def _run_probe(exe: str) -> Optional[bool]:
+    try:
+        r = subprocess.run([exe, '-c', 'import idf_component_manager'],
+                           capture_output=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.returncode == 0
+
+
+def _probe_python(exe: str) -> bool:
+    try:
+        key = (exe, os.stat(exe).st_mtime)
+    except OSError:
+        return False
+    if key not in _PROBE_CACHE:
+        res = _run_probe(exe)
+        if res is None:
+            return False
+        _PROBE_CACHE[key] = res
+    return _PROBE_CACHE[key]
 
 
 def python_env_ok(env: dict[str, str]) -> bool:
@@ -781,7 +816,9 @@ def python_env_ok(env: dict[str, str]) -> bool:
             return True
         except StopIteration:
             continue
-    return False
+    # The venv layout can differ from the globs above (lib64, editable installs,
+    # a .pth): ask the interpreter itself before calling the env broken.
+    return _probe_python(str(exe))
 
 
 def idf_env_auto(idf_path: str, target: str = '', log=print) -> dict[str, str]:
