@@ -41,6 +41,26 @@ def main() -> int:
     lib = ctypes.CDLL(a.lib)
     lib.qemu_picsimlab_get_internals.restype = ctypes.c_void_p
 
+    # Same BQL discipline as esp32_worker.py's set_pin command: an injected
+    # edge can raise a guest GPIO interrupt from THIS (host) thread, and TCG
+    # aborts the process with `tcg_handle_interrupt: assertion failed:
+    # (bql_locked())` unless the Big QEMU Lock is held (issue #273).
+    lock = unlock = None
+    for ln, un in (('bql_lock_impl', 'bql_unlock'),
+                   ('qemu_mutex_lock_iothread_impl', 'qemu_mutex_unlock_iothread')):
+        try:
+            lock, unlock = getattr(lib, ln), getattr(lib, un)
+            lock.restype = None
+            lock.argtypes = [ctypes.c_char_p, ctypes.c_int]
+            unlock.restype = None
+            unlock.argtypes = []
+            break
+        except AttributeError:
+            lock = unlock = None
+    if lock is None:
+        print('WARNING: libqemu exports no BQL lock symbols; injected edges may abort qemu',
+              file=sys.stderr)
+
     edges: dict[int, list] = {}          # gpio -> [(t_wall, level)]
     dirs: dict[int, list] = {}           # gpio -> [(t_wall, dir)]
     uart = bytearray()
@@ -142,7 +162,13 @@ def main() -> int:
             dt = base + step['t'] - time.monotonic()
             if dt > 0:
                 time.sleep(dt)
-            lib.qemu_picsimlab_set_pin(step['pin'] + 1, step['level'])
+            if lock:
+                lock(b'run_pins.py:inject', 0)
+            try:
+                lib.qemu_picsimlab_set_pin(step['pin'] + 1, step['level'])
+            finally:
+                if unlock:
+                    unlock()
 
     threading.Thread(target=injector, daemon=True).start()
 

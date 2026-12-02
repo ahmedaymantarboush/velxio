@@ -45,3 +45,18 @@ Raw captures: `test/pin-verify/results-esp32s3.json`, `test/pin-verify/results-e
 2. S3 SPI: run the esp32s3 image (phase_spi is last): firmware hangs in `spi_device_polling_transmit`, harness `spi_events` stays empty. Classic emits the 4 TX bytes but still never completes.
 3. ADC + pull-up: any run: all `PV_ADC ... raw=0`, and `PV_PULLS pullup_gpio=15 level=0 expect=1`.
 4. GPIO input/interrupt injection crash: add `--script esp32s3-pin-fixtures/inject_input.json --inject-on-uart 'PV_INPUT ready'` to any run: the first injected edge aborts the emulator with `tcg_handle_interrupt: assertion failed: (bql_locked())` (both the f6e59c7f release lib and the older cached lib). Blocks INPUT/ISR verification on all boards.
+
+### Update - GPIO input + interrupt injection (gap 4) fixed in the harness
+
+Root cause: harness bug, not a QEMU bug. `test/pin-verify/run_pins.py` called `qemu_picsimlab_set_pin` from its injector thread without the Big QEMU Lock. With a GPIO ISR armed, the injected edge raises a guest interrupt from that thread and TCG aborts (`tcg_handle_interrupt: assertion failed: (bql_locked())`). The production worker (`esp32_worker.py`, `set_pin` command, issue #273) already takes `bql_lock_impl`/`bql_unlock` around the call, so the app is not affected. The harness now does the same.
+
+Results, libqemu f6e59c7f, IDF v5.5.4 images:
+
+| Board | script | before | after |
+|---|---|---|---|
+| ESP32-S3 | inject_input.json | abort 134 at first edge | exit 0, isr_count=1, read_gpio=21 level=1 |
+| ESP32-S3 | inject_input_idlehigh.json | abort 134 | exit 0, isr_count=2 (expect 2), read_gpio=21 level=1 |
+| ESP32 classic | inject_input.json | abort 134 | exit 0, isr_count=1 |
+| ESP32 classic | inject_input_idlehigh.json | abort 134 | exit 0, isr_count=2 (expect 2) |
+
+Why `inject_input.json` gives 1 and not 2: the pulled-up input floats at 0 in the model (the pull-up gap, gap 3), so the script's first "0" is not a falling edge. `inject_input_idlehigh.json` drives the idle-high level first (what an external pull-up does) and gets the expected 2. Once the pull-up fix lands, `inject_input.json` should also give 2.
