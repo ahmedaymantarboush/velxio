@@ -52,6 +52,8 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
   const [regs, setRegs] = useState<number[]>([]);
   const [showAllRegs, setShowAllRegs] = useState(false);
   const retriesLeft = useRef(CONNECT_RETRIES);
+  /** The auto-continue after the halted start fires once per session. */
+  const autoContinued = useRef(false);
   const [bpInput, setBpInput] = useState('');
   const [armed, setArmed] = useState(false);
   const clientRef = useRef<Esp32DebugClient | null>(null);
@@ -103,16 +105,26 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
         if (s === 'running' || s === 'stopped') {
           retriesLeft.current = CONNECT_RETRIES;
         }
+        if (s === 'running') {
+          // The register readout only refreshes at a stop; keep no stale PC
+          // (from the halted start) on screen while the guest runs.
+          setPc(null);
+          setRegs([]);
+        }
         if (s === 'stopped') {
           void (async () => {
             await applyBreakpoints();
             await refreshRegisters();
             // The guest started halted only so this session has a stopped
-            // state (see header): continue right into the firmware.
-            try {
-              await clientRef.current?.resume();
-            } catch {
-              /* user paused in the meantime */
+            // state (see header): continue right into the firmware — ONCE.
+            // Later stops (pause, breakpoint) must stay stopped.
+            if (!autoContinued.current) {
+              autoContinued.current = true;
+              try {
+                await clientRef.current?.resume();
+              } catch {
+                /* user paused in the meantime */
+              }
             }
           })();
         }
