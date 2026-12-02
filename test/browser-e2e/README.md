@@ -66,3 +66,9 @@ Generic runner: `FIXTURE=<flash.bin> PROJECT=<vlx> TAG=<shot> RE=<serial regex> 
 Notes: with the camera fixtures the RCD1027 on GPIO4 shares the SCCB pin and
 reads a nonzero idle rpm; use `project-s3motor.vlx` flow (motor on GPIO5) for
 the motor proofs.
+
+## ESP32-S3-CAM header vs the owner's board (Dec 2, 2026)
+
+Board art and pad table now follow the owner's photo (2 x 8: EN TXD RXD IO19 IO20 IO0 GND 3V3 / IO41 IO40 IO39 IO38 IO47 IO14 GND 5V; camera pins internal).
+`project-s3cam-header.vlx` wires 4 LEDs (330 ohm) to IO14, IO41, IO47, IO38 and GND; run `FIXTURE=esp32s3-pin-fixtures/out/pin_matrix_esp32s3octal.flash.bin PROJECT=test/browser-e2e/project-s3cam-header.vlx RE=PV_ node runFx.mjs`
+(prebuilt IDF v5.5.4 image; PV_ markers appear in the serial panel, shots/110, shots/111 is the board closeup from `s3camBoardShot.mjs`).
