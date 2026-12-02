@@ -16,7 +16,7 @@
  */
 import React from 'react';
 import { useWebcamFrames } from '../../hooks/useWebcamFrames';
-import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { getEsp32Bridge, useSimulatorStore } from '../../store/useSimulatorStore';
 
 interface CameraToggleProps {
   boardId: string | null;
@@ -68,24 +68,30 @@ export const CameraToggle: React.FC<CameraToggleProps> = ({ boardId, maxFrameByt
     stop,
   } = useWebcamFrames(maxFrameBytes);
 
-  // Auto-start when the sketch RUNS. An ESP32-CAM sketch exists to capture, so
-  // waiting for a click on this toggle just reads as "the camera is broken":
-  // the guest boots, esp_camera_init succeeds against the modelled OV2640, and
-  // then cam_hal times out forever waiting for frames nobody is sending. Ask
-  // for the webcam the moment the run starts - the browser's permission prompt
-  // is the user consent, so the toggle stays as the manual off-switch. Only
-  // once per run: stopping the stream by hand must not re-trigger it.
+  // The webcam starts when the FIRMWARE starts its camera (esp_camera_init
+  // addressing the sensor: the worker's camera_init event), never merely
+  // because the simulation started or the board sits on the canvas. Only once
+  // per run: stopping the stream by hand must not re-trigger it. The browser's
+  // permission prompt is the user's consent; the toggle stays the manual switch.
   const running = useSimulatorStore((st) => st.running);
-  const autoStartedRef = React.useRef(false);
+  // Resolved on every render (the map is not reactive; the bridge is replaced
+  // when a board is rebuilt), so the effect re-subscribes to the current one.
+  const bridge = boardId ? getEsp32Bridge(boardId) : undefined;
+  const startedForRunRef = React.useRef(false);
+  const statusRef = React.useRef(status);
+  statusRef.current = status;
   React.useEffect(() => {
     if (!running) {
-      autoStartedRef.current = false;
+      startedForRunRef.current = false;
       return;
     }
-    if (autoStartedRef.current || !boardId || status === 'streaming') return;
-    autoStartedRef.current = true;
-    void start(boardId);
-  }, [running, boardId, status, start]);
+    if (!bridge || !boardId) return;
+    return bridge.subscribeCameraInit(() => {
+      if (startedForRunRef.current || statusRef.current === 'streaming') return;
+      startedForRunRef.current = true;
+      void start(boardId);
+    });
+  }, [running, boardId, bridge, start]);
 
   const [showPreview, setShowPreview] = React.useState(true);
 

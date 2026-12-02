@@ -361,6 +361,19 @@ export class Esp32Bridge {
   onError: ((msg: string) => void) | null = null;
   onSystemEvent: ((event: string, data: Record<string, unknown>) => void) | null = null;
   onCrash: ((data: Record<string, unknown>) => void) | null = null;
+  /**
+   * True once the firmware has addressed its camera sensor in this run (the
+   * worker's camera_init event), i.e. esp_camera_init ran. The webcam only
+   * starts after that, never merely because the simulation started.
+   */
+  cameraInitialised = false;
+  private _cameraInitListeners = new Set<() => void>();
+  /** Call `cb` when the firmware initialises its camera (now, if it already did). */
+  subscribeCameraInit(cb: () => void): () => void {
+    if (this.cameraInitialised) cb();
+    this._cameraInitListeners.add(cb);
+    return () => this._cameraInitListeners.delete(cb);
+  }
   onWifiStatus: ((status: WifiStatus) => void) | null = null;
   onBleStatus: ((status: BleStatus) => void) | null = null;
   /**
@@ -418,6 +431,8 @@ export class Esp32Bridge {
    * themselves keep coming through sendCameraFrame from the header toggle.
    */
   private startSensors(): Record<string, unknown>[] {
+    // A new run: the firmware has not touched its camera yet.
+    this.cameraInitialised = false;
     const sensors = withHostClock(this._pendingSensors);
     const cam = getBuiltInCamera(this.boardKind);
     if (!cam) return sensors;
@@ -514,6 +529,8 @@ export class Esp32Bridge {
   }
 
   connect(): void {
+    // A new connection is a new run: the firmware has not touched its camera yet.
+    this.cameraInitialised = false;
     // Force a clean reconnect. The old guard here was
     //   if (this.socket && readyState !== CLOSED) return;
     // which made connect() a SILENT NO-OP whenever a socket lingered in any
@@ -837,6 +854,10 @@ export class Esp32Bridge {
           if (evt === 'crash') {
             this.onCrash?.(msg.data);
           }
+          if (evt === 'camera_init' && !this.cameraInitialised) {
+            this.cameraInitialised = true;
+            this._cameraInitListeners.forEach((l) => l());
+          }
           // The worker took a line sensor it has no model for. It is the only
           // side that knows, which is why the declaration above carries no
           // list; the gap reaches the user through the circuit check.
@@ -886,6 +907,7 @@ export class Esp32Bridge {
   }
 
   disconnect(): void {
+    this.cameraInitialised = false;
     if (this.socket) {
       this._send({ type: 'stop_esp32' });
       this.socket.close();
