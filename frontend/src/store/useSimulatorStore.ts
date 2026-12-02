@@ -1,3 +1,5 @@
+import { migrateBoardPadWires, describePadMigration } from '../utils/boardPadMigration';
+import { useMessageDialogStore } from './useMessageDialogStore';
 import { effectiveBoardOptions } from '../types/boardOptions';
 import { getBuiltInSd } from '../lib/builtInSd';
 import { deviceFiles } from '../utils/projectOnlyFiles';
@@ -4001,8 +4003,22 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
                 !(w.bb && (orphanSeated.has(w.start.componentId) || orphanSeated.has(w.end.componentId))),
             )
           : payload.wires;
-      setWires(loadedWires);
-      keepWireShapes(loadedWires);
+      // Wires saved against header pads the board no longer has (S3-CAM
+      // 2x10 -> 2x8): drop or remap them and say so, instead of leaving
+      // wire ends floating at the board corner.
+      const padFix = migrateBoardPadWires(payload.boards, loadedWires);
+      setWires(padFix.wires);
+      keepWireShapes(padFix.wires);
+      if (padFix.dropped.length > 0 || padFix.remapped.length > 0 || padFix.duplicates.length > 0) {
+        try {
+          useMessageDialogStore.getState().show(describePadMigration(padFix), {
+            kind: 'info',
+            title: 'Project updated for the new board layout',
+          });
+        } catch {
+          /* the notice is best effort; the load must never fail on it */
+        }
+      }
 
       // Active board: prefer the saved one, fall back to the first.
       const targetActive =
