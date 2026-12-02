@@ -27,8 +27,8 @@ Raw captures: `test/pin-verify/results-esp32s3.json`, `test/pin-verify/results-e
 
 | Function | ESP32-S3 | ESP32 classic (ESP32-CAM) | ESP32-S3-CAM (octal) |
 |---|---|---|---|
-| GPIO output, every safe pin | WORKS: 29/29 pins, edge pairs observed per pin (incl. strapping 0/3/45/46 post-boot) | WORKS: 20/20 pins (34-39 input-only, 40+ absent: config_err is correct) | NOT RUNNABLE: octal PSRAM not emulated, app aborts at boot |
-| GPIO input + interrupt | BLOCKED: harness pin-injection crashes qemu (below) | BLOCKED: same crash | - |
+| GPIO output, every safe pin | WORKS: 29/29 pins, edge pairs observed per pin (incl. strapping 0/3/45/46 post-boot) | WORKS: 20/20 pins (34-39 input-only, 40+ absent: config_err is correct) | WORKS (needs --psram-mb 8 --psram-octal; same fixture, octal boot) |
+| GPIO input + interrupt | WORKS: isr_count=2/2 falling edges, read level=1 (idle-high script; fixed in harness, see update below) | WORKS: isr_count=2/2, level=1 | - |
 | LEDC PWM | ch0-6 configure + run (ch7: no free timer left, correct) | same driver path | - |
 | Pull-up/down readback | pulldown OK; PULL-UP GAP: GPIO15 with pullup reads 0 (floating input never rises) | same | - |
 | ADC | all ADC1 ch0-9 + ADC2 ch0-2 read without error but raw=0 always (no analog model) | same | - |
@@ -37,14 +37,14 @@ Raw captures: `test/pin-verify/results-esp32s3.json`, `test/pin-verify/results-e
 | SPI2 master TX | PARTIAL/BROKEN: bus+device init OK, polling transmit never completes, model emits no bytes | PARTIAL: model emits exactly DE AD BE EF at 1 MHz, but polling completion never fires (firmware hangs) | - |
 | UART1 TX (GPIO18) | WORKS: 17-byte marker written | WORKS | - |
 | UART2 TX (GPIO17) | WORKS: 17-byte marker written | WORKS | - |
-| Octal PSRAM boot | n/a | n/a | NOT EMULATED: ROM "PSRAM chip is not connected, or wrong PSRAM line mode" retries, then cpu_start "Failed to init external RAM" aborts. Patch 0005 verified: no more emulator crash |
+| Octal PSRAM boot | n/a | n/a | WORKS as a functional model: 8MB detected, memtest OK, PV_PSRAM pattern 1048576 words 0 mismatches, byte writes + memcpy verified. Was a harness gap (run_pins.py never passed -m/is_octal), not a QEMU gap. Capture: test/pin-verify/results-esp32s3-octal.json |
 
 ### Gap repro commands (for the fixer branches)
 
-1. Octal PSRAM (S3-CAM): `./build_pin_matrix.sh esp32s3octal`, run 60 s. Boot log shows the `octal_psram` probe failing, then the app abort in `cpu_start`.
+1. ~~Octal PSRAM~~ FIXED (harness side): run_pins.py now takes `--psram-mb 8 --psram-octal` (the worker already passed both). See test/pin-verify/octal-psram-evidence.md.
 2. S3 SPI: run the esp32s3 image (phase_spi is last): firmware hangs in `spi_device_polling_transmit`, harness `spi_events` stays empty. Classic emits the 4 TX bytes but still never completes.
 3. ADC + pull-up: any run: all `PV_ADC ... raw=0`, and `PV_PULLS pullup_gpio=15 level=0 expect=1`.
-4. GPIO input/interrupt injection crash: add `--script esp32s3-pin-fixtures/inject_input.json --inject-on-uart 'PV_INPUT ready'` to any run: the first injected edge aborts the emulator with `tcg_handle_interrupt: assertion failed: (bql_locked())` (both the f6e59c7f release lib and the older cached lib). Blocks INPUT/ISR verification on all boards.
+4. ~~GPIO input/interrupt injection crash~~ FIXED (harness side): run_pins.py holds the BQL around injected edges, like the worker's set_pin (issue #273). See the update below.
 
 ### Update - GPIO input + interrupt injection (gap 4) fixed in the harness
 
