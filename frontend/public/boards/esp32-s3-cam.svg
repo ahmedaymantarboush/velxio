@@ -19,43 +19,35 @@
 <rect id="sd-card" x="46" y="150" width="48" height="50" rx="1.5" fill="#1d3a6e" stroke="#0e1f3d"/>
 <text x="70" y="178" font-family="Arial" font-size="6" fill="#cfd8ee" text-anchor="middle">microSD</text>
 <circle cx="6" cy="60.0" r="3.4" fill="#f5c518"/><circle cx="6" cy="60.0" r="1.5" fill="#111"/>
-<text x="14" y="62.0" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">3V3</text>
+<text x="14" y="62.0" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">EN</text>
 <circle cx="6" cy="72.7" r="3.4" fill="#f5c518"/><circle cx="6" cy="72.7" r="1.5" fill="#111"/>
-<text x="14" y="74.7" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">GND</text>
+<text x="14" y="74.7" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">TXD</text>
 <circle cx="6" cy="85.4" r="3.4" fill="#f5c518"/><circle cx="6" cy="85.4" r="1.5" fill="#111"/>
-<text x="14" y="87.4" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO0</text>
+<text x="14" y="87.4" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">RXD</text>
 <circle cx="6" cy="98.1" r="3.4" fill="#f5c518"/><circle cx="6" cy="98.1" r="1.5" fill="#111"/>
-<text x="14" y="100.1" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO4</text>
+<text x="14" y="100.1" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO19</text>
 <circle cx="6" cy="110.8" r="3.4" fill="#f5c518"/><circle cx="6" cy="110.8" r="1.5" fill="#111"/>
-<text x="14" y="112.8" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO5</text>
+<text x="14" y="112.8" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO20</text>
 <circle cx="6" cy="123.5" r="3.4" fill="#f5c518"/><circle cx="6" cy="123.5" r="1.5" fill="#111"/>
-<text x="14" y="125.5" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO6</text>
+<text x="14" y="125.5" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO0</text>
 <circle cx="6" cy="136.2" r="3.4" fill="#f5c518"/><circle cx="6" cy="136.2" r="1.5" fill="#111"/>
-<text x="14" y="138.2" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO6</text>
+<text x="14" y="138.2" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">GND</text>
 <circle cx="6" cy="148.9" r="3.4" fill="#f5c518"/><circle cx="6" cy="148.9" r="1.5" fill="#111"/>
-<text x="14" y="150.9" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO7</text>
-<circle cx="6" cy="161.6" r="3.4" fill="#f5c518"/><circle cx="6" cy="161.6" r="1.5" fill="#111"/>
-<text x="14" y="163.6" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">IO10</text>
-<circle cx="6" cy="174.3" r="3.4" fill="#f5c518"/><circle cx="6" cy="174.3" r="1.5" fill="#111"/>
-<text x="14" y="176.3" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">3V3</text>
+<text x="14" y="150.9" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="start">3V3</text>
 <circle cx="134" cy="60.0" r="3.4" fill="#f5c518"/><circle cx="134" cy="60.0" r="1.5" fill="#111"/>
-<text x="126" y="62.0" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO48</text>
+<text x="126" y="62.0" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO41</text>
 <circle cx="134" cy="72.7" r="3.4" fill="#f5c518"/><circle cx="134" cy="72.7" r="1.5" fill="#111"/>
-<text x="126" y="74.7" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO47</text>
+<text x="126" y="74.7" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO40</text>
 <circle cx="134" cy="85.4" r="3.4" fill="#f5c518"/><circle cx="134" cy="85.4" r="1.5" fill="#111"/>
-<text x="126" y="87.4" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO38</text>
+<text x="126" y="87.4" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO39</text>
 <circle cx="134" cy="98.1" r="3.4" fill="#f5c518"/><circle cx="134" cy="98.1" r="1.5" fill="#111"/>
-<text x="126" y="100.1" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO39</text>
+<text x="126" y="100.1" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO38</text>
 <circle cx="134" cy="110.8" r="3.4" fill="#f5c518"/><circle cx="134" cy="110.8" r="1.5" fill="#111"/>
-<text x="126" y="112.8" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO40</text>
+<text x="126" y="112.8" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO47</text>
 <circle cx="134" cy="123.5" r="3.4" fill="#f5c518"/><circle cx="134" cy="123.5" r="1.5" fill="#111"/>
-<text x="126" y="125.5" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO41</text>
+<text x="126" y="125.5" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO14</text>
 <circle cx="134" cy="136.2" r="3.4" fill="#f5c518"/><circle cx="134" cy="136.2" r="1.5" fill="#111"/>
-<text x="126" y="138.2" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">IO42</text>
+<text x="126" y="138.2" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">GND</text>
 <circle cx="134" cy="148.9" r="3.4" fill="#f5c518"/><circle cx="134" cy="148.9" r="1.5" fill="#111"/>
-<text x="126" y="150.9" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">RXD</text>
-<circle cx="134" cy="161.6" r="3.4" fill="#f5c518"/><circle cx="134" cy="161.6" r="1.5" fill="#111"/>
-<text x="126" y="163.6" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">TXD</text>
-<circle cx="134" cy="174.3" r="3.4" fill="#f5c518"/><circle cx="134" cy="174.3" r="1.5" fill="#111"/>
-<text x="126" y="176.3" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">GND</text>
+<text x="126" y="150.9" font-family="Arial" font-size="5.2" fill="#f2f2f2" text-anchor="end">5V</text>
 </svg>

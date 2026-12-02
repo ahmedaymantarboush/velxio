@@ -101,8 +101,8 @@ const DEFAULTS_OFF_HEADER: Partial<Record<BoardKind, number[]>> = {
   'esp32-cam': [5, 18, 19, 21, 22, 23, 25, 26, 27],
   // UART0 goes to the USB bridge only; GPIO1/3 are not on the header.
   'wemos-lolin32-lite': [1, 3],
-  // ESP32-S3-CAM (Fut, 2x10 header): Wire 8/9, SPI 11/12/13, Serial1 15/16 and Serial2 19/20 are not header pads.
-  'esp32-s3-cam': [8, 9, 11, 12, 13, 15, 16, 19, 20],
+  // ESP32-S3-CAM (owner board, 2x8 header): Wire 8/9, SPI 10-13 and Serial1 15/16 are not header pads (19/20 are).
+  'esp32-s3-cam': [8, 9, 10, 11, 12, 13, 15, 16],
   // Serial1 = 15/16 and Serial2 = 19/20 are not among the XIAO / Nano pads.
   'xiao-esp32-s3': [15, 16, 19, 20],
   'arduino-nano-esp32': [15, 16, 19, 20],

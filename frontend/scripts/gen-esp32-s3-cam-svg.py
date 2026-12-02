@@ -1,13 +1,12 @@
-"""Generates frontend/public/boards/esp32-s3-cam.svg (ESP32-S3-CAM N16R8, 2 x 10 header).
+"""Generates frontend/public/boards/esp32-s3-cam.svg (ESP32-S3-CAM N16R8, 2 x 8 header).
 
-Header labels as printed on the Fut Electronics product photo; the 7th left pad
-is a placeholder ('IO6?') until verified. Keep L / R in step with
+Header labels read off the owner's photo of his board. Keep L / R in step with
 src/data/esp32S3CamHeader.ts (a test checks it). Units: px at 5 px/mm (140 x 210).
 """
 import sys
 W, H = 140, 210
-L = ['3V3', 'GND', 'IO0', 'IO4', 'IO5', 'IO6', 'IO6', 'IO7', 'IO10', '3V3']
-R = ['IO48', 'IO47', 'IO38', 'IO39', 'IO40', 'IO41', 'IO42', 'RXD', 'TXD', 'GND']
+L = ['EN', 'TXD', 'RXD', 'IO19', 'IO20', 'IO0', 'GND', '3V3']
+R = ['IO41', 'IO40', 'IO39', 'IO38', 'IO47', 'IO14', 'GND', '5V']
 PX_L, PX_R, Y0, DY = 6, 134, 60, 12.7
 o = []
 a = o.append

@@ -291,7 +291,7 @@ export const BOARD_KIND_LABELS: Record<BoardKind, string> = {
   'esp32-cam': 'ESP32-CAM',
   'wemos-lolin32-lite': 'Wemos Lolin32 Lite',
   'esp32-s3': 'ESP32-S3 DevKit',
-  'esp32-s3-cam': 'ESP32-S3-CAM (N16R8, 2x10 header)',
+  'esp32-s3-cam': 'ESP32-S3-CAM (N16R8, 2x8 header)',
   'xiao-esp32-s3': 'XIAO ESP32-S3',
   'arduino-nano-esp32': 'Arduino Nano ESP32',
   'esp32-c3': 'ESP32-C3 DevKit',
