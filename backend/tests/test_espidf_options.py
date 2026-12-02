@@ -650,3 +650,38 @@ def test_prepare_hands_back_main_cmake_mtime_when_unchanged(
     cmake.write_text(patched.replace('driver', 'driver esp_lcd', 1), encoding='utf-8')
     assert mod._restore_mtime_if_unchanged(cmake, stash) is True
     assert int(cmake.stat().st_mtime) != _OLD_MTIME
+
+
+# ── VELXIO_IDF_MAJOR pin and the build dir it selects ──────────────────────
+
+def test_idf_root_honours_major_pin(compiler: ESPIDFCompiler, monkeypatch) -> None:
+    compiler.idf5_path, compiler.idf6_path, compiler.idf_path = '/idf5', '/idf6', '/idf4'
+    for pin, want in (('', '/idf6'), ('x', '/idf6'), ('5', '/idf5'), ('6', '/idf6')):
+        monkeypatch.setenv('VELXIO_IDF_MAJOR', pin)
+        assert compiler._idf_root(True, False) == want, pin
+    # Arduino-as-component builds stay on v5 and legacy builds on v4, pinned or not.
+    monkeypatch.setenv('VELXIO_IDF_MAJOR', '6')
+    assert compiler._idf_root(True, True) == '/idf5'
+    assert compiler._idf_root(False, False) == '/idf4'
+    # A pin to a major that is not installed falls back to the newest one.
+    compiler.idf5_path = ''
+    monkeypatch.setenv('VELXIO_IDF_MAJOR', '5')
+    assert compiler._idf_root(True, False) == '/idf6'
+
+
+def test_switching_idf_root_wipes_the_target_build_dir(tmp_path, monkeypatch) -> None:
+    from app.services import espidf_compiler as mod
+
+    monkeypatch.setattr(mod, '_BUILD_ROOT', tmp_path / 'build-root')
+    root_a, root_b = tmp_path / 'idf-a', tmp_path / 'idf-b'
+    root_a.mkdir(); root_b.mkdir()  # must exist: a vanished IDF_PATH is wiped by a different guard
+    d = mod._prepare_persistent_project_dir('esp32s3', 'v', 0, str(root_a))
+    (d / 'build').mkdir()
+    marker = d / 'build' / 'CMakeCache.txt'
+    marker.write_text(f'IDF_PATH:PATH={root_a}\n', encoding='utf-8')
+    # Same root: the warm build/ is kept.
+    d = mod._prepare_persistent_project_dir('esp32s3', 'v', 0, str(root_a))
+    assert marker.exists()
+    # Another root (VELXIO_IDF_MAJOR flipped): the old configure is dropped.
+    d = mod._prepare_persistent_project_dir('esp32s3', 'v', 0, str(root_b))
+    assert not (d / 'build' / 'CMakeCache.txt').exists()
