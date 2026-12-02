@@ -73,7 +73,7 @@ fi
 PD="$ROOT/qemu-patches"
 DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch)"
 # Applied AFTER the src/ overlay below: 0004 edits esp32s3_i2c.c, which the s3-i2c/src overlay would overwrite.
-DEFAULT_LATE_PATCHES="$PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch"
+DEFAULT_LATE_PATCHES="$PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch $PD/0005-esp32s3-spimem-psram-bounds.patch"
 LATE_PATCHES="${QEMU_LATE_PATCHES:-$DEFAULT_LATE_PATCHES}"
 [ "${QEMU_PATCHES:-}" != none ] || LATE_PATCHES=none
 PATCHES="${QEMU_PATCHES:-$DEFAULT_PATCHES}"
