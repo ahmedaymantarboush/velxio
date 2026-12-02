@@ -28,15 +28,22 @@ _MIN_FLASH_BYTES = 4 * 1024 * 1024
 
 # Flash-size nibble (high 4 bits of byte 3 of the 2nd-stage bootloader image
 # header, esptool "flash_size" field) -> bytes.
-_HEADER_FLASH_SIZES = {0: 1, 1: 2, 2: 4, 3: 8, 4: 16, 5: 32, 6: 64, 7: 128}
+# Only nibbles 0-4 (1..16 MB) are honoured: QEMU accepts nothing above 16 MB,
+# and a corrupt header must not turn into a misleading "too large" error.
+_HEADER_FLASH_SIZES = {0: 1, 1: 2, 2: 4, 3: 8, 4: 16}
+
+# The 2nd-stage bootloader sits at 0x0 on ESP32-S3/C3/C6, at 0x1000 on the
+# classic ESP32 / S2 and at 0x2000 on P4 / C5.
+_HEADER_OFFSETS = (0x0, 0x1000, 0x2000)
 
 
 def header_flash_size(fw_bytes: bytes) -> int:
     """Flash size the bootloader header in `fw_bytes` was built for, in bytes,
-    or 0 when there is no ESP image header at offset 0 (e.g. MicroPython)."""
-    if len(fw_bytes) < 4 or fw_bytes[0] != 0xE9:
-        return 0
-    return _HEADER_FLASH_SIZES.get(fw_bytes[3] >> 4, 0) * 1024 * 1024
+    or 0 when no ESP image header (magic 0xE9) is found (e.g. MicroPython)."""
+    for off in _HEADER_OFFSETS:
+        if len(fw_bytes) >= off + 4 and fw_bytes[off] == 0xE9:
+            return _HEADER_FLASH_SIZES.get(fw_bytes[off + 3] >> 4, 0) * 1024 * 1024
+    return 0
 
 
 def pad_to_flash_size(fw_bytes: bytes) -> bytes:
