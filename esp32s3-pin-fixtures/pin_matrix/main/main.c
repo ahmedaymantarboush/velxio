@@ -182,12 +182,22 @@ static void phase_touch(void)
     printf("PV_TOUCH init=%d\n", (int)r);
     if (r == ESP_OK) {
         for (int t = 1; t <= 9; t++) {      // T1-T9 (GPIO1-8 + GPIO14 for T9? S3: T1=1..T9=9 pads)
+#if CONFIG_IDF_TARGET_ESP32
+            if (touch_pad_config(t, 0) != ESP_OK) {   // legacy esp32 API takes a threshold
+#else
             if (touch_pad_config(t) != ESP_OK) {
+#endif
                 printf("PV_TOUCH pad=%d config_err\n", t);
                 continue;
             }
+#if CONFIG_IDF_TARGET_ESP32
+            uint16_t v16 = 0;
+            esp_err_t rr = touch_pad_read_raw_data(t, &v16);
+            uint32_t v = v16;
+#else
             uint32_t v = 0;
             esp_err_t rr = touch_pad_read_raw_data(t, &v);
+#endif
             printf("PV_TOUCH pad=%d raw=%u err=%d\n", t, (unsigned)v, (int)rr);
         }
     }

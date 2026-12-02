@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/CMakeFiles/bootloader"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/CMakeFiles/bootloader.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/CMakeFiles/bootloader-complete.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+		},
+		{
+			"file" : "/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32s3octal/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"bootloader"
+		],
+		"name" : "bootloader"
+	}
+}

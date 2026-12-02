@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/bootloader
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/bootloader.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/CMakeFiles/bootloader-complete.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+/tmp/velxio/esp32s3-pin-fixtures/pin_matrix/build-esp32/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

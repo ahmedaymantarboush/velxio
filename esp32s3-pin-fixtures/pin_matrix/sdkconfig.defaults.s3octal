@@ -1,0 +1,7 @@
+# Octal-PSRAM S3 variant (ESP32-S3-CAM, N16R8-class): takes the octal boot
+# path that qemu-patches 0005 fixes. GPIO33-37 belong to the PSRAM bus.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_USE_MALLOC=y
