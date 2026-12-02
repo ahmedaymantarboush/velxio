@@ -28,6 +28,9 @@ import { useDebugStore } from '../../store/useDebugStore';
 import { functionAt, type ElfFunction } from '../../utils/elfSymbols';
 import './Esp32DebugPanel.css';
 
+/** Retries for the connect that races the worker's gdbstub startup. */
+const CONNECT_RETRIES = 2;
+
 interface Props {
   boardId: string;
   /** Parent closes the panel (debug stays armed on the bridge). */
@@ -48,6 +51,7 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
   const [pc, setPc] = useState<number | null>(null);
   const [regs, setRegs] = useState<number[]>([]);
   const [showAllRegs, setShowAllRegs] = useState(false);
+  const retriesLeft = useRef(CONNECT_RETRIES);
   const [bpInput, setBpInput] = useState('');
   const [armed, setArmed] = useState(false);
   const clientRef = useRef<Esp32DebugClient | null>(null);
@@ -96,6 +100,9 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
     const client = new Esp32DebugClient({
       onState: (s) => {
         setState(s);
+        if (s === 'connected') {
+          retriesLeft.current = CONNECT_RETRIES;
+        }
         if (s === 'stopped') {
           void (async () => {
             await applyBreakpoints();
@@ -113,11 +120,24 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
       onStop: () => {
         void refreshRegisters();
       },
-      onError: (m) => setError(m),
+      onError: (m) => {
+        // The worker registers before its gdbstub listens, so a fast
+        // first Connect can land before the stub is up. Retry that one
+        // failure a couple of times instead of making the user click again.
+        if (m.includes('Could not reach the simulator debugger') && retriesLeft.current > 0) {
+          retriesLeft.current -= 1;
+          setState('disconnected');
+          window.setTimeout(() => connectRef.current?.(), 1000);
+          return;
+        }
+        setError(m);
+      },
     });
     clientRef.current = client;
     client.connect(url);
   };
+  const connectRef = useRef(connect);
+  connectRef.current = connect;
 
   const enableDebug = () => {
     const bridge = getEsp32Bridge(boardId);
