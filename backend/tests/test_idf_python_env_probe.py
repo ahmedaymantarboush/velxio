@@ -2,7 +2,10 @@
 the component manager (which fails with an empty cmake error)."""
 import os
 import stat
+import sys as _sys
 from pathlib import Path
+
+import pytest
 
 from app.services import idf_discovery as d
 
@@ -15,20 +18,24 @@ def _fake_python(dirpath: Path, ok: bool) -> None:
     exe.chmod(exe.stat().st_mode | stat.S_IEXEC)
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_no_venv_and_python_without_component_manager_is_not_ok(tmp_path: Path) -> None:
     _fake_python(tmp_path / "bin", ok=False)
     assert d.python_env_ok({"PATH": str(tmp_path / "bin")}) is False
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_no_venv_but_path_python_has_component_manager_is_ok(tmp_path: Path) -> None:
     _fake_python(tmp_path / "bin", ok=True)
     assert d.python_env_ok({"PATH": str(tmp_path / "bin")}) is True
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_no_venv_and_no_python_is_not_ok(tmp_path: Path) -> None:
     assert d.python_env_ok({"PATH": str(tmp_path / "empty")}) is False
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_missing_python_env_asks_with_install_command(tmp_path: Path, monkeypatch) -> None:
     root = tmp_path / "esp-idf"
     root.mkdir()
@@ -43,6 +50,7 @@ def test_missing_python_env_asks_with_install_command(tmp_path: Path, monkeypatc
         raise AssertionError("expected IdfConsentNeeded")
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_own_venv_on_path_is_ignored(tmp_path: Path, monkeypatch) -> None:
     import sys
     venv = tmp_path / "venv"
@@ -55,6 +63,7 @@ def test_own_venv_on_path_is_ignored(tmp_path: Path, monkeypatch) -> None:
     assert d.python_env_ok({"PATH": path}) is True
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_virtual_env_var_entries_are_ignored(tmp_path: Path, monkeypatch) -> None:
     venv = tmp_path / "act"
     _fake_python(venv / "bin", ok=False)
@@ -65,6 +74,7 @@ def test_virtual_env_var_entries_are_ignored(tmp_path: Path, monkeypatch) -> Non
     assert d.python_env_ok({"PATH": os.pathsep.join([str(venv / "bin"), str(good)])}) is True
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_bare_python_is_probed_before_python3(tmp_path: Path) -> None:
     b = tmp_path / "bin"
     b.mkdir()
@@ -76,6 +86,7 @@ def test_bare_python_is_probed_before_python3(tmp_path: Path) -> None:
     assert d.python_env_ok({"PATH": str(b)}) is True
 
 
+@pytest.mark.skipif(_sys.platform == "win32", reason="sh stub interpreters")
 def test_python_env_prefers_trees_own_minor(tmp_path: Path) -> None:
     for n in ("idf6.1_py3.14_env", "idf6.2_py3.15_env"):
         (tmp_path / "python_env" / n / "bin").mkdir(parents=True)
