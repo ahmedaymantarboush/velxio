@@ -130,6 +130,10 @@ const API_BASE = (): string => {
   return (import.meta.env.VITE_API_BASE as string | undefined) ?? 'http://localhost:8001/api';
 };
 
+/** Base URL of the backend API (sidecar-aware); exported for the debug
+ * panel's WebSocket, which must dial the same host as the sim socket. */
+export const apiBase = API_BASE;
+
 /** Returns a stable UUID for this browser tab (persists across reloads, resets on new tab). */
 export function getTabSessionId(): string {
   // sessionStorage is not available in Node/test environments

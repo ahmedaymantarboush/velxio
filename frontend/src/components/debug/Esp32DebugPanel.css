@@ -1,0 +1,120 @@
+.esp32-debug-panel {
+  font-family: inherit;
+  font-size: 12px;
+  border: 1px solid var(--border-color, #444);
+  border-radius: 6px;
+  padding: 8px;
+  margin: 6px 0;
+  background: var(--panel-bg, rgba(0, 0, 0, 0.25));
+  max-width: 520px;
+}
+
+.esp32-debug-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.esp32-debug-title {
+  font-weight: 600;
+}
+
+.esp32-debug-state {
+  padding: 1px 8px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.esp32-debug-state-stopped { background: #2e7d32; color: #fff; }
+.esp32-debug-state-running { background: #1565c0; color: #fff; }
+.esp32-debug-state-connecting { background: #f9a825; color: #000; }
+.esp32-debug-state-disconnected { background: #616161; color: #fff; }
+
+.esp32-debug-close {
+  margin-left: auto;
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.esp32-debug-error {
+  color: #ef5350;
+  margin: 4px 0;
+  white-space: pre-wrap;
+}
+
+.esp32-debug-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+  flex-wrap: wrap;
+}
+
+.esp32-debug-row input {
+  flex: 1;
+  min-width: 140px;
+  font: inherit;
+}
+
+.esp32-debug-hint {
+  opacity: 0.8;
+}
+
+.esp32-debug-pc {
+  font-family: monospace;
+}
+
+.esp32-debug-fn {
+  font-weight: 600;
+}
+
+.esp32-debug-section {
+  margin-top: 8px;
+  border-top: 1px solid var(--border-color, #444);
+  padding-top: 6px;
+}
+
+.esp32-debug-subtitle {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.esp32-debug-link {
+  background: none;
+  border: none;
+  color: #64b5f6;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.esp32-debug-bp-label {
+  font-weight: 600;
+}
+
+.esp32-debug-bp-addr {
+  font-family: monospace;
+  opacity: 0.75;
+}
+
+.esp32-debug-regs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 2px 8px;
+  font-family: monospace;
+  font-size: 11px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.esp32-debug-footer {
+  margin-top: 8px;
+  opacity: 0.65;
+  font-size: 11px;
+}

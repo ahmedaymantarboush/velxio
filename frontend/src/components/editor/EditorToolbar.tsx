@@ -35,6 +35,7 @@ import {
 } from '../../store/useCompileProgressStore';
 import { LibraryManagerModal } from '../simulator/LibraryManagerModal';
 import { InstallLibrariesModal } from '../simulator/InstallLibrariesModal';
+import { Esp32DebugPanel } from '../debug/Esp32DebugPanel';
 import { mergeSuggestedLibraries } from '../../utils/libraryManifest';
 import { parseCompileResult, isNoiseBuildLine, CIRCUIT_CHECK_TARGET_ID } from '../../utils/compilationLogger';
 import type { CompilationLog, CompileTarget } from '../../utils/compilationLogger';
@@ -105,6 +106,23 @@ function isQemuBoardKind(kind: BoardKind | undefined): boolean {
     kind === 'arduino-nano-esp32' ||
     kind === 'xiao-esp32-c3' ||
     kind === 'aitewinrobot-esp32c3-supermini'
+  );
+}
+
+/** Xtensa ESP32 kinds the QEMU gdbstub debugging was verified on (the C3's
+ * RISC-V worker exposes the same flags but is unverified — keep it out until
+ * it is). */
+function isDebuggableEsp32Kind(kind: BoardKind | undefined): boolean {
+  if (!kind) return false;
+  return (
+    kind === 'esp32' ||
+    kind === 'esp32-s3' ||
+    kind === 'esp32-s3-cam' ||
+    kind === 'esp32-cam' ||
+    kind === 'esp32-devkit-c-v4' ||
+    kind === 'wemos-lolin32-lite' ||
+    kind === 'xiao-esp32-s3' ||
+    kind === 'arduino-nano-esp32'
   );
 }
 
@@ -228,6 +246,7 @@ export const EditorToolbar = ({
   const runInFlightRef = useRef(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [libManagerOpen, setLibManagerOpen] = useState(false);
+  const [debugPanelOpen, setDebugPanelOpen] = useState(false);
   const [pendingLibraries, setPendingLibraries] = useState<string[]>([]);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -2126,6 +2145,19 @@ export const EditorToolbar = ({
               onChange={handleFirmwareUpload}
             />
 
+            {/* Debugger (ESP32 QEMU boards): break/step/registers via the
+                worker's gdbstub. Arms the bridge; the panel walks the user
+                through Run → Connect. */}
+            {isDebuggableEsp32Kind(activeBoard?.boardKind) && activeBoardId && (
+              <button
+                onClick={() => setDebugPanelOpen((v) => !v)}
+                className="tb-btn-debug"
+                title="Debugger: breakpoints, step, registers (ESP32)"
+              >
+                Debug
+              </button>
+            )}
+
             {/* Library Manager — always visible with label */}
             <button
               onClick={() => {
@@ -2234,6 +2266,9 @@ export const EditorToolbar = ({
         </div>
       )}
 
+      {debugPanelOpen && activeBoardId && (
+        <Esp32DebugPanel boardId={activeBoardId} onClose={() => setDebugPanelOpen(false)} />
+      )}
       <LibraryManagerModal isOpen={libManagerOpen} onClose={() => setLibManagerOpen(false)} />
       <InstallLibrariesModal
         isOpen={installModalOpen}
