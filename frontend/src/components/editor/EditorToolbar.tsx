@@ -37,6 +37,7 @@ import { LibraryManagerModal } from '../simulator/LibraryManagerModal';
 import { InstallLibrariesModal } from '../simulator/InstallLibrariesModal';
 import { Esp32DebugPanel } from '../debug/Esp32DebugPanel';
 import { isDebuggableEsp32Kind, isRiscvEsp32Kind } from '../../utils/esp32DebugKinds';
+import { debugAvailable, useEsp32Capabilities } from '../../utils/esp32Capabilities';
 import { mergeSuggestedLibraries } from '../../utils/libraryManifest';
 import { parseCompileResult, isNoiseBuildLine, CIRCUIT_CHECK_TARGET_ID } from '../../utils/compilationLogger';
 import type { CompilationLog, CompileTarget } from '../../utils/compilationLogger';
@@ -231,6 +232,8 @@ export const EditorToolbar = ({
   const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [libManagerOpen, setLibManagerOpen] = useState(false);
   const [debugPanelOpen, setDebugPanelOpen] = useState(false);
+  const esp32Caps = useEsp32Capabilities();
+  const debugOk = debugAvailable(isRiscvEsp32Kind(activeBoard?.boardKind), esp32Caps);
   const [pendingLibraries, setPendingLibraries] = useState<string[]>([]);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
@@ -2150,7 +2153,12 @@ export const EditorToolbar = ({
               <button
                 onClick={() => setDebugPanelOpen((v) => !v)}
                 className="tb-btn-debug"
-                title="Debugger: breakpoints, step, registers (ESP32)"
+                disabled={!debugOk}
+                title={
+                  debugOk
+                    ? 'Debugger: breakpoints, step, registers (ESP32)'
+                    : 'Debugger unavailable: ESP32-C3 emulation (libqemu-riscv32) is not installed on this backend'
+                }
               >
                 Debug
               </button>
