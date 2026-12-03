@@ -25,9 +25,11 @@ on:
   # develop after merge: the release clobber logic makes reruns idempotent.
   #
   # The asset branches come OFF this list once their release is pinned in
-  # Dockerfile.standalone: the release is mutable, so one more push there
-  # would rebuild and clobber the exact bytes the image verifies. The
-  # stripped release is pinned as of 2026-12-03 (review 9).
+  # Dockerfile.standalone. A push after the pin is no longer destructive - the
+  # release is now draft-then-publish and a published tag fails fast instead of
+  # being clobbered - but it would still spend ~40 minutes of runner time
+  # rebuilding bytes nobody can use. The stripped release is pinned as of
+  # 2026-12-03 (review 9).
   push:
     branches: [fix/libqemu-s3-octal-psram, fix/libqemu-s3-i2c1]
 
@@ -63,7 +65,7 @@ jobs:
   release:
     runs-on: ubuntu-22.04
     steps:
-      - name: Create release if missing
+      - name: Create the draft release, or reuse an unfinished one
         id: rel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,9 +73,20 @@ jobs:
           set -euo pipefail
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          # Immutability: the release is created as a DRAFT and only published
+          # by the `publish` job, after every asset is uploaded. A published
+          # release is never written to again - Dockerfile.standalone pins its
+          # assets' sha256, so a rebuild that overwrote them would break every
+          # image build that followed. It did on 2026-12-03: a branch push
+          # re-uploaded the pinned release, and because libqemu-riscv32.so is
+          # not byte-reproducible the pin no longer matched and the publish
+          # failed. To ship new bytes, bump RELEASE_TAG.
           if existing=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG"); then
-            echo "release $RELEASE_TAG already exists"
-            echo "reusing existing release"
+            if [ "$(printf '%s' "$existing" | jq -r .draft)" != "true" ]; then
+              echo "::error::release $RELEASE_TAG is already published; refusing to modify it. Bump RELEASE_TAG to publish new assets."
+              exit 1
+            fi
+            echo "release $RELEASE_TAG exists as a draft; reusing it"
           else
             body=$(cat <<'EOF'
           Patched libqemu for ESP32-S3 octal PSRAM.
@@ -98,7 +111,7 @@ jobs:
           EOF
             )
             created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds + S3 I2C1, stripped)" --arg body "$body" \
-              '{tag_name:$tag, name:$name, body:$body, draft:false, prerelease:false}' \
+              '{tag_name:$tag, name:$name, body:$body, draft:true, prerelease:false}' \
               | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @-)
           fi
 
@@ -189,15 +202,22 @@ jobs:
           fi
           ls -lh out/
 
-      - name: Upload files to release
+      - name: Upload files to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
+          REL=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG")
+          REL_ID=$(printf '%s' "$REL" | jq -r .id)
           test -n "$REL_ID" && test "$REL_ID" != null
+          # Belt and braces: the release job already refuses a published tag,
+          # but this is the step that actually deletes and rewrites assets.
+          if [ "$(printf '%s' "$REL" | jq -r .draft)" != "true" ]; then
+            echo "::error::release $RELEASE_TAG is published; refusing to touch its assets"
+            exit 1
+          fi
           ASSETS=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID/assets?per_page=100")
           for f in out/*; do
             name=$(basename "$f")
@@ -212,4 +232,31 @@ jobs:
               --data-binary @"$f" \
               "https://uploads.github.com/repos/${{ github.repository }}/releases/$REL_ID/assets?name=$name" > /dev/null
           done
-          echo "done: https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG"
+          echo "uploaded into draft: https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG"
+
+  # Publishing is the point of no return: every asset is already uploaded, and
+  # from here on they must never change. The digests printed here are the ones
+  # that go into Dockerfile.standalone's QEMU_SHA256_* pins.
+  publish:
+    needs: [release, build]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Publish the draft and print the asset digests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${{ github.repository }}"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          REL=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG")
+          REL_ID=$(printf '%s' "$REL" | jq -r .id)
+          if [ "$(printf '%s' "$REL" | jq -r .draft)" = "true" ]; then
+            jq -n '{draft:false}' \
+              | curl -sf --retry 3 "${AUTH[@]}" -X PATCH "$API/releases/$REL_ID" -d @- > /dev/null
+            echo "published $RELEASE_TAG"
+          else
+            echo "release $RELEASE_TAG was already published; left untouched"
+          fi
+          echo "asset digests - paste into Dockerfile.standalone:"
+          curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID/assets?per_page=100" \
+            | jq -r '.[] | "\(.digest)\t\(.size)\t\(.name)"' | sort -k3
