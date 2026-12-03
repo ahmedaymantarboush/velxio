@@ -18,6 +18,18 @@ name: Build patched libqemu (fork release)
 # time and is needed only when the QEMU version or patch set changes.
 on:
   workflow_dispatch:
+  # Push trigger on this fix branch only: a workflow that exists solely on a
+  # non-default branch cannot be started through the dispatch API (404), so
+  # pushes to the branch run the build. Harmless on develop after merge: the
+  # release clobber logic makes reruns idempotent.
+  push:
+    branches: [fix/libqemu-s3-octal-psram]
+
+# A rebuilt branch replaces the previous run's release assets; don't stack
+# 40-minute builds when review fixes land in quick succession.
+concurrency:
+  group: build-libqemu-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
