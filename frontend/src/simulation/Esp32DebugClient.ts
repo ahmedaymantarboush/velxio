@@ -174,6 +174,10 @@ export class Esp32DebugClient {
     ws.onerror = () => this.events.onError('Debug connection failed.');
     ws.onclose = () => {
       this.ws = null;
+      // The stub's session is gone with the socket: nothing is armed any more,
+      // so the idempotent add must not skip a re-arm on the next connection.
+      this.watchpoints.clear();
+      this.breakpoints.clear();
       this.setState('disconnected');
     };
   }
