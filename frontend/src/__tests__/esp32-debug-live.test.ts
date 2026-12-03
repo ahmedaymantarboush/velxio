@@ -136,9 +136,14 @@ describe.skipIf(!live)('debugger against the real worker and gdbstub', () => {
     // and one step later it has changed.
     const atStop = await client.readMemory(tick.addr, 4);
     expect(Buffer.from(atStop).equals(Buffer.from(before))).toBe(true);
-    await client.step();
+    const pc0 = (await client.readRegisters())[0];
+    await client.step(pc0);
     const after = await client.readMemory(tick.addr, 4);
     expect(Buffer.from(after).equals(Buffer.from(before))).toBe(false);
+    // Step must be ONE instruction (a store is 2 or 3 bytes; two would be 4+).
+    const pc1 = (await client.readRegisters())[0];
+    expect(pc1 - pc0).toBeGreaterThanOrEqual(2);
+    expect(pc1 - pc0).toBeLessThanOrEqual(3);
     await client.removeWatchpoint('write', tick.addr, 4);
   }, 60000);
 

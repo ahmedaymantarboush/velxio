@@ -189,6 +189,11 @@ export class Esp32DebugClient {
         /* already closed */
       }
     }
+    this.watchpoints.clear();
+    this.breakpoints.clear();
+    this.stoppedOnWatch = false;
+    this.quiet = 0;
+    this.queue = [];
     this.setState('disconnected');
   }
 
@@ -257,33 +262,87 @@ export class Esp32DebugClient {
    * back. `pc` is the current pc when the caller knows it (needed for the
    * breakpoint case).
    */
-  private async stepOverBlockers(pc?: number): Promise<void> {
+  private async stepOverBlockers(pc?: number): Promise<{ stepped: boolean; reply?: string; landedOnBreakpoint?: boolean }> {
     const onBp = pc !== undefined && this.breakpoints.has(pc);
     const needWatch = this.stoppedOnWatch && this.watchpoints.size > 0;
     const needBp = onBp && this.watchpoints.size > 0;
-    if (!needWatch && !needBp) return;
+    if (!needWatch && !needBp) return { stepped: false };
     this.stoppedOnWatch = false;
     const armedW = [...this.watchpoints.values()];
-    for (const w of armedW) await this.removeWatchpoint(w.kind, w.addr, w.len);
-    if (onBp) await this.removeBreakpoint(pc!);
-    this.quiet++;
+    const armedB = [...this.breakpoints];
+    let reply: string | undefined;
+    let landedOnBreakpoint = false;
     try {
-      await this.command('s');
+      for (const w of armedW) await this.removeWatchpoint(w.kind, w.addr, w.len);
+      if (onBp) await this.removeBreakpoint(pc!);
+      this.quiet++;
+      try {
+        reply = await this.command('s');
+      } finally {
+        this.quiet--;
+      }
     } finally {
-      this.quiet--;
+      // Always put the stub back the way the client map says it is. The maps
+      // are only touched by successful add/remove, so re-adding whatever is
+      // missing rebuilds them from what actually got armed.
+      let rearmError: unknown;
+      for (const addr of armedB) {
+        if (this.breakpoints.has(addr)) continue;
+        try {
+          await this.addBreakpoint(addr);
+        } catch (e) {
+          rearmError ??= e;
+        }
+      }
+      for (const w of armedW) {
+        if (this.watchpoints.has(`${w.kind}:${w.addr}:${w.len}`)) continue;
+        try {
+          await this.addWatchpoint(w.kind, w.addr, w.len);
+        } catch (e) {
+          rearmError ??= e;
+        }
+      }
+      if (rearmError) this.events.onError(`re-arming breakpoints/watchpoints failed: ${String(rearmError)}`);
     }
-    if (onBp) await this.addBreakpoint(pc!);
-    for (const w of armedW) await this.addWatchpoint(w.kind, w.addr, w.len);
+    // The quiet step ran with the blockers out. If it landed on a breakpoint
+    // address that stop would be lost; detect it. Known limit: a watched range
+    // touched by that one instruction is not reported either (the stub had the
+    // watchpoints removed while it ran).
+    if (reply !== undefined && reply.startsWith('T')) {
+      try {
+        const regs = await this.readRegisters();
+        landedOnBreakpoint = regs.length > 0 && this.breakpoints.has(regs[0]);
+      } catch {
+        /* leave false */
+      }
+    }
+    return { stepped: true, reply, landedOnBreakpoint };
+  }
+
+  private reportStop(reply: string): void {
+    const info = parseStopReply(reply);
+    this.stoppedOnWatch = !!info.watch;
+    this.setState('stopped');
+    this.events.onStop?.(info);
   }
 
   async resume(pc?: number): Promise<void> {
-    await this.stepOverBlockers(pc);
+    const r = await this.stepOverBlockers(pc);
+    if (r.stepped && r.landedOnBreakpoint && r.reply) {
+      this.reportStop(r.reply);
+      return;
+    }
     this.setState('running');
     await this.commandUntilStop('c');
   }
 
   async step(pc?: number): Promise<void> {
-    await this.stepOverBlockers(pc);
+    const r = await this.stepOverBlockers(pc);
+    if (r.stepped) {
+      // the instruction stepped over the blocker IS the user's step
+      if (r.reply) this.reportStop(r.reply);
+      return;
+    }
     this.setState('running');
     await this.commandUntilStop('s');
   }
