@@ -289,10 +289,10 @@ index 985646b..ae54343 100644
    'esp_sha.c',
    'esp32s3_sha.c',
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 0adbf08..04fa33b 100644
+index 0adbf08..8df3a22 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -355,6 +355,53 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+@@ -355,6 +355,99 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
  }
  
  
@@ -310,6 +310,47 @@ index 0adbf08..04fa33b 100644
 +#ifndef DR_REG_PHYA_BASE
 +#define DR_REG_PHYA_BASE 0x60034000
 +#endif
++
++/* Spike diagnostics: counts every access that falls through to no real device in the
++ * 0x60000000..0x600FFFFF peripheral window (priority below everything that exists) and
++ * prints the first touch of each register plus a top-8 table every 1M accesses. It
++ * answers "which register is the guest polling" without flooding a log. */
++static uint32_t vx_rd[0x40000], vx_wr[0x40000];
++static uint64_t vx_total;
++static void vx_dump(void)
++{
++    for (int k = 0; k < 8; k++) {
++        uint32_t best = 0, bi = 0;
++        for (uint32_t i = 0; i < 0x40000; i++) {
++            if (vx_rd[i] > best) { best = vx_rd[i]; bi = i; }
++        }
++        if (!best) break;
++        fprintf(stderr, "[vxtrace] top read 0x%08x n=%u\n", 0x60000000u + (bi << 2), best);
++        vx_rd[bi] = 0;
++    }
++}
++static uint64_t vx_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    uint32_t i = (addr >> 2) & 0x3ffff;
++    if (vx_rd[i]++ == 0) {
++        fprintf(stderr, "[vxtrace] first read 0x%08lx size %u\n", (unsigned long)(0x60000000 + addr), size);
++    }
++    if ((++vx_total & 0xfffff) == 0) {
++        vx_dump();
++    }
++    return 0;
++}
++static void vx_write(void *opaque, hwaddr addr, uint64_t v, unsigned int size)
++{
++    uint32_t i = (addr >> 2) & 0x3ffff;
++    if (vx_wr[i]++ == 0) {
++        fprintf(stderr, "[vxtrace] first write 0x%08lx = 0x%08lx\n", (unsigned long)(0x60000000 + addr), (unsigned long)v);
++    }
++}
++static const MemoryRegionOps vx_trace_ops = {
++    .read = vx_read, .write = vx_write, .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 1, .max_access_size = 4 },
++};
 +
 +static void esp32s3_init_wifi(Esp32s3SocState *ms)
 +{
@@ -338,6 +379,11 @@ index 0adbf08..04fa33b 100644
 +    memory_region_add_subregion_overlap(sys_mem, DR_REG_FE_BASE,
 +                                        sysbus_mmio_get_region(SYS_BUS_DEVICE(fe), 0), 10);
 +
++    {
++        MemoryRegion *tr = g_new0(MemoryRegion, 1);
++        memory_region_init_io(tr, NULL, &vx_trace_ops, NULL, "vx.trace", 0x100000);
++        memory_region_add_subregion_overlap(sys_mem, 0x60000000, tr, -999);
++    }
 +    create_unimplemented_device("esp32s3.wifi.fe2", DR_REG_FE2_BASE, 0x1000);
 +    create_unimplemented_device("esp32s3.wifi.nrx", DR_REG_NRX_BASE, 0x400);
 +    create_unimplemented_device("esp32s3.wifi.bb", DR_REG_BB_BASE, 0x1000);
@@ -346,7 +392,7 @@ index 0adbf08..04fa33b 100644
  static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
  {
      Esp32s3SocState *s = ESP32S3_SOC(dev);
-@@ -673,6 +720,7 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -673,6 +766,7 @@ static void esp32s3_machine_init(MachineState *machine)
  
      /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
      esp32s3_init_openeth(ss);
