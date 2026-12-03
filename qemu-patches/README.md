@@ -90,7 +90,9 @@ The published release `qemu-1.2.12-i2c1-r4` builds exactly seven patches from
 so a macOS or arm64 source build comes from the same source as the library the
 image downloads. Verified 2026-12-03: the script's default set on a fresh
 extract of the archive gives a tree with 0 differing files against the release's
-own patch list applied to the same extract. That is the same source, not a
+own patch list applied to the same extract. This is source parity only: no build
+of either tree was run for it, and no macOS build of the release set has been
+done by anyone yet. That is the same source, not a
 byte-identical binary — compiler, libc and host still differ — and the release's
 Linux `.so` (22,566,912 bytes, sha256 `28ed7e8a…`) remains the thing the image
 pins and checks.
@@ -110,6 +112,9 @@ an opt-in set, because they change emulator behaviour:
 ```
 QEMU_PATCH_SET=legacy ./scripts/build-qemu.sh
 ```
+
+The legacy set is neither a superset nor a subset of the release: it leaves out
+`0009` and applies `0005` in its late list instead of first.
 
 Verified the same day: the legacy set gives 0 differing files against the tree
 the combined build was made from. What the difference costs, concretely: a
