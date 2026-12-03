@@ -159,7 +159,7 @@ const anyTrue = (xs: boolean[]) => xs.some(Boolean);
 const notAll = (xs: boolean[]) => !allTrue(xs);
 const notAny = (xs: boolean[]) => !anyTrue(xs);
 
-// ─── Flip-flops (edge-triggered, digital-sim only) ────────────────────────────
+// ─── Flip-flops (edge-triggered, digital-sim only; known-gaps KG-012) ────────────────────────────
 // SPICE mode cannot simulate real edge detection at DC; these components are
 // therefore digital-only and do not emit a SPICE mapper.
 //

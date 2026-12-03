@@ -63,7 +63,7 @@ _NETWORK_MARKERS = (
 # Arduino IDE and not here. Left alone it reads like a setting we forgot to
 # expose. The truth is simpler and worth saying plainly: the CYW43439/RM2's
 # Bluetooth side is not emulated, only its WiFi side is, so there is nothing to
-# enable.
+# enable (known-gaps KG-013).
 _BT_ASSERT_MARKERS = ("_needsbt.h", "This library needs Bluetooth enabled")
 
 _BT_NOT_EMULATED_NOTE = (

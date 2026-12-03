@@ -328,7 +328,7 @@ export class SdSpiCard {
    *
    * NOTE this makes the card advertise SD_SPEC >= 1.10, which is the gate on
    * CMD6 SWITCH_FUNC (sdmmc_sd.c `sdmmc_enable_hs_mode`) - a command this model
-   * does NOT implement. It is unreachable here: SDSPI_HOST_DEFAULT() sets
+   * does NOT implement (known-gaps KG-009). It is unreachable here: SDSPI_HOST_DEFAULT() sets
    * max_freq_khz = SDMMC_FREQ_DEFAULT, and `sdmmc_enable_hs_mode_and_check`
    * returns ESP_OK *before* touching CMD6 whenever host.max_freq_khz <=
    * SDMMC_FREQ_DEFAULT. A host that raises the clock past 20 MHz would need

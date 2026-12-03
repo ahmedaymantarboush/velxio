@@ -359,6 +359,7 @@ export class VirtualPn532 implements I2CDevice {
         return pn532Frame(PN532_RULES.tfi_pn532, this.release(args));
 
       default:
+        // known-gaps KG-010
         this.note('nfc-command-unmodelled', `PN532 command 0x${code.toString(16)} is not modelled`);
         return [...PN532_RULES.error_frame];
     }

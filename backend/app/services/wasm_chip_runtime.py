@@ -2116,7 +2116,7 @@ class WasmChipRuntime:
         # then reads the last level the host handed the chip on it (a
         # hardware chip select exists only as the edge the peripheral
         # reports, notify_pin_change), and before any, low. The chip's own
-        # pull is not modelled on a board pin, in this host or the browser's
+        # pull (known-gaps KG-006) is not modelled on a board pin, in this host or the browser's
         # (its PinManager folds a never-driven pin into LOW too): the parts on
         # that pin inject levels with no strength, and a pull that counted
         # would beat every one of them.

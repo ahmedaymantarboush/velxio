@@ -351,7 +351,7 @@ const attiny85PortBConfig = {
  * MUX field is 4 bits (bits 3:0). Single-ended channels 0..3 = PB5/PB2/PB4/PB3.
  * Reference bits REFS1:REFS0 at ADMUX[7:6] select VCC/AREF/Internal1V1 by default;
  * full REFS2 extension lives at ADMUX[4] but the avr8js helper checks bit 3,
- * so the rare 2.56 V internal reference is currently unsupported — every
+ * so the rare 2.56 V internal reference (known-gaps KG-004) is currently unsupported — every
  * default-ref sketch (`analogReference(DEFAULT)`) works fine.
  */
 const attiny85AdcChannels: ADCMuxConfiguration = {
@@ -1047,7 +1047,7 @@ const MEGA_USART3: USARTConfig = {
  * selects ADC8-15 (MUX5:0 = 1000xx, avr8js folds MUX5 in as channel 0x20+),
  * 0x1E is the 1.1 V bandgap and 0x1F GND. The 328P's table it reused had a
  * 4-bit mask, which dropped MUX5: analogRead(A8..A15) read A0..A7.
- * Differential inputs are not modelled (they read 0 V).
+ * Differential inputs are not modelled (they read 0 V; known-gaps KG-003).
  */
 const ATMEGA2560_ADC_CHANNELS: ADCMuxConfiguration = {
   ...Object.fromEntries(
@@ -1566,7 +1566,7 @@ export class AVRSimulator implements LineCapable, BusCapableSimulator {
     // about one. SCL = CPU clock / (16 + 2 * TWBR * 4^TWPS) (section 22.5.2),
     // read when the step starts. Completing at once made a 100 kHz register
     // read take 80 us instead of about 440 us. Bus-free time and clock
-    // stretching are not modelled.
+    // stretching are not modelled (known-gaps KG-007).
     this.i2cBus.setBusTiming((phase, complete) => {
       const cpu = this.cpu;
       if (!cpu || !this.twi) {

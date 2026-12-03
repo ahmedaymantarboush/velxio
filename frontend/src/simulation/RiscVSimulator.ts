@@ -195,7 +195,7 @@ export class RiscVSimulator {
   }
 
   setPinState(_pin: number, _state: boolean): void {
-    // Input pin injection not yet implemented for RISC-V GPIO
+    // Input pin injection not yet implemented for RISC-V GPIO (known-gaps KG-005)
   }
 
   isRunning(): boolean {
