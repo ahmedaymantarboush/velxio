@@ -174,6 +174,10 @@ export class Esp32DebugClient {
     ws.onerror = () => this.events.onError('Debug connection failed.');
     ws.onclose = () => {
       this.ws = null;
+      // The stub's session is gone with the socket: nothing is armed any more,
+      // so the idempotent add must not skip a re-arm on the next connection.
+      this.watchpoints.clear();
+      this.breakpoints.clear();
       this.setState('disconnected');
     };
   }
@@ -402,6 +406,9 @@ export class Esp32DebugClient {
   }
 
   async removeWatchpoint(kind: 'write' | 'read' | 'access', addr: number, len: number): Promise<void> {
+    // Not armed in the stub: nothing to remove (a queued removal may name a
+    // watch that was never sent).
+    if (!this.watchpoints.has(`${kind}:${addr}:${len}`)) return;
     const z = kind === 'write' ? 2 : kind === 'read' ? 3 : 4;
     const r = await this.command(`z${z},${addr.toString(16)},${len.toString(16)}`);
     if (r !== 'OK') throw new Error(`watchpoint remove refused: ${r}`);
@@ -409,6 +416,7 @@ export class Esp32DebugClient {
   }
 
   async removeBreakpoint(addr: number): Promise<void> {
+    if (!this.breakpoints.has(addr)) return;
     const r = await this.command(`z0,${addr.toString(16)},1`);
     if (r !== 'OK') throw new Error(`breakpoint remove refused: ${r}`);
     this.breakpoints.delete(addr);

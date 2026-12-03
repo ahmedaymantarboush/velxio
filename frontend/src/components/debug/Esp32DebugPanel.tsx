@@ -165,6 +165,32 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
     }
   };
 
+  /** Removals asked for while the guest ran: the stub only listens at a stop,
+   * so they are sent at the next one (and never re-applied from the lists). */
+  const pendingBpRemovals = useRef<number[]>([]);
+  const pendingWatchRemovals = useRef<{ kind: WatchKind; addr: number; len: number }[]>([]);
+
+  const flushRemovals = async () => {
+    const client = clientRef.current;
+    if (!client) return;
+    const bps = pendingBpRemovals.current.splice(0);
+    const ws = pendingWatchRemovals.current.splice(0);
+    for (const a of bps) {
+      try {
+        await client.removeBreakpoint(a);
+      } catch (e) {
+        setError(`Breakpoint removal refused: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+    for (const w of ws) {
+      try {
+        await client.removeWatchpoint(w.kind, w.addr, w.len);
+      } catch (e) {
+        setError(`Watch removal refused: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+  };
+
   const applyBreakpoints = async () => {
     const client = clientRef.current;
     if (!client) return;
@@ -201,6 +227,8 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
     const url =
       base.replace(/^https?:/, wsProtocol) +
       `/simulation/esp32-debug/${encodeURIComponent(bridge.clientId)}`;
+    pendingBpRemovals.current = [];
+    pendingWatchRemovals.current = [];
     const client = new Esp32DebugClient({
       onState: (s) => {
         setState(s);
@@ -217,6 +245,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
         }
         if (s === 'stopped') {
           void (async () => {
+            await flushRemovals();
             await applyBreakpoints();
             await refreshRegisters();
             // The guest started halted only so this session has a stopped
@@ -321,6 +350,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
 
   const removeWatch = (w: Watch) => {
     if (clientRef.current && state === 'stopped') void clientRef.current.removeWatchpoint(w.kind, w.addr, w.len);
+    else if (clientRef.current) pendingWatchRemovals.current.push({ kind: w.kind, addr: w.addr, len: w.len });
     setWatches((l) => l.filter((x) => x.id !== w.id));
   };
 
@@ -455,6 +485,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
               onClick={() => {
                 removeBreakpoint(bp.addr);
                 if (state === 'stopped') void clientRef.current?.removeBreakpoint(bp.addr);
+                else if (clientRef.current) pendingBpRemovals.current.push(bp.addr);
               }}
             >
               ×
