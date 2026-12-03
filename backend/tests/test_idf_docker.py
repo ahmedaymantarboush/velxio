@@ -105,6 +105,7 @@ def test_windows_is_refused(monkeypatch):
 
 def test_startup_warning_only_when_on(monkeypatch, caplog):
     import logging
+    monkeypatch.delenv('VELXIO_IDF_DOCKER', raising=False)
     with caplog.at_level(logging.WARNING):
         ec.ESPIDFCompiler()
     assert 'Docker compile mode is ON' not in caplog.text
