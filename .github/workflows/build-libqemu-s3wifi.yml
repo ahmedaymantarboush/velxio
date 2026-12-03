@@ -72,7 +72,10 @@ jobs:
           set -euo pipefail
           mkdir out
           cp qemu-src/build/libqemu-xtensa.so out/libqemu-xtensa-amd64.so
-          cp qemu-src/pc-bios/esp32s3_rev0_rom.bin qemu-src/pc-bios/esp32-v3-rom.bin qemu-src/pc-bios/esp32-v3-rom-app.bin out/
+          # riscv32 as well: patch 0010 touches hw/dma/esp_gdma.c, which the C3 shares,
+          # so the C3 has to be bootable on a build that carries 0010.
+          cp qemu-src/build/libqemu-riscv32.so out/libqemu-riscv32-amd64.so
+          cp qemu-src/pc-bios/esp32s3_rev0_rom.bin qemu-src/pc-bios/esp32-v3-rom.bin qemu-src/pc-bios/esp32-v3-rom-app.bin qemu-src/pc-bios/esp32c3-rom.bin out/
           cp qemu-patches/0010-esp32s3-wifi-mac.patch out/
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
