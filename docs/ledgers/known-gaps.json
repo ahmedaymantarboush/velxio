@@ -23,7 +23,7 @@
     },
     {
       "id": "KG-002",
-      "status": "open",
+      "status": "closed",
       "severity": "high",
       "symptom": "On an HD44780 LCD, scrollDisplayLeft/Right and cursor-move commands do nothing: text does not scroll.",
       "where": [
@@ -32,10 +32,18 @@
           "anchor": "Cursor / display shift"
         }
       ],
-      "nextStep": "Implement display shift (0x18/0x1C) and cursor shift (0x10/0x14) in the decoder.",
-      "evidence": "frontend/src/simulation/HD44780Decoder.ts",
-      "pinnedBy": [],
-      "history": []
+      "nextStep": "None.",
+      "evidence": "frontend/src/__tests__/hd44780-shift.test.ts",
+      "pinnedBy": [
+        "frontend/src/__tests__/hd44780-shift.test.ts"
+      ],
+      "history": [
+        {
+          "date": "2026-12-03",
+          "ref": "branch fix/hd44780-shift",
+          "note": "Display shift, cursor move and autoscroll modelled by a window offset over DDRAM; Clear and Return home reset it."
+        }
+      ]
     },
     {
       "id": "KG-003",

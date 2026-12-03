@@ -33,7 +33,7 @@
  *   0x02 / 0x03    Return home (address := 0)
  *   0x04 - 0x07    Entry mode set (I/D, S)
  *   0x08 - 0x0F    Display ON/OFF control (D, C, B)
- *   0x10 - 0x1F    Cursor / display shift  (recognised, no-op visual)
+ *   0x10 - 0x1F    Cursor / display shift  (S/C=0 moves the address, S/C=1 slides the window)
  *   0x20 - 0x3F    Function set            (N=line count latched, F/DL noted)
  *   0x40 - 0x7F    Set CGRAM address
  *   0x80 - 0xFF    Set DDRAM address
@@ -55,10 +55,11 @@
  *   for most, 1.52 ms for clear/home).  The decoder applies state
  *   transitions synchronously; sketches that respect the typical
  *   library delays will see the right state.
- * - Cursor-shift accurate: the optional 0x10..0x1F shift command
- *   moves cursor/display.  We acknowledge the command but do not
- *   slide DDRAM contents — the visible state still reflects the
- *   true character contents at DDRAM addresses 0..N-1.
+ * Display shift (known-gaps KG-002 closed): like the controller, a shift
+ * does not move DDRAM contents. It moves the window the display reads
+ * through, `shift` cells along each line (40 per line in two-line mode, 80 in
+ * one-line mode, wrapping). Clear and Return home put the window back.
+ * Entry mode S=1 (autoscroll) shifts the window by one after each DDRAM write.
  */
 
 export interface HD44780Geometry {
@@ -111,6 +112,8 @@ export class HD44780Decoder {
   private readonly cgram = new Uint8Array(64);
   private address = 0;
   private cgramMode = false;
+  /** Display shift: how many cells the visible window has moved along its line. */
+  private shift = 0;
 
   private displayOn = false;
   private cursorOn = false;
@@ -180,6 +183,7 @@ export class HD44780Decoder {
     this.ddram.fill(0x20);
     this.cgram.fill(0);
     this.address = 0;
+    this.shift = 0;
     this.cgramMode = false;
     this.displayOn = false;
     this.cursorOn = false;
@@ -246,6 +250,7 @@ export class HD44780Decoder {
     } else {
       this.ddram[this.address & 0x7f] = byte;
       this.advanceAddress(128);
+      if (this.shiftOnEntry) this.shift += this.cursorInc ? 1 : -1;
       this.emitChars();
     }
   }
@@ -254,6 +259,7 @@ export class HD44780Decoder {
     if (byte === 0x01) {
       this.ddram.fill(0x20);
       this.address = 0;
+      this.shift = 0;
       this.cgramMode = false;
       this.emitChars();
       this.emitCursor();
@@ -261,7 +267,9 @@ export class HD44780Decoder {
     }
     if ((byte & 0xfe) === 0x02) {
       this.address = 0;
+      this.shift = 0;
       this.cgramMode = false;
+      this.emitChars();
       this.emitCursor();
       return;
     }
@@ -278,8 +286,17 @@ export class HD44780Decoder {
       return;
     }
     if ((byte & 0xf0) === 0x10) {
-      // Cursor / display shift (known-gaps KG-002) — recognised but visual effect is a no-op
-      // because we don't slide DDRAM contents.
+      // Cursor / display shift. S/C (bit 3): 1 shifts the display, 0 moves the
+      // cursor. R/L (bit 2): 1 right, 0 left. DDRAM is not touched.
+      const right = (byte & 0x04) !== 0;
+      if ((byte & 0x08) !== 0) {
+        // The content moves right when the window moves left.
+        this.shift += right ? -1 : 1;
+        this.emitChars();
+      } else {
+        this.address = (this.address + (right ? 1 : -1) + 128) % 128;
+      }
+      this.emitCursor();
       return;
     }
     if ((byte & 0xe0) === 0x20) {
@@ -319,19 +336,28 @@ export class HD44780Decoder {
     for (let r = 0; r < this.rows; r++) {
       const base = this.rowOffsets[r] ?? 0;
       for (let c = 0; c < this.cols; c++) {
-        const addr = (base + c) & 0x7f;
-        out[r * this.cols + c] = this.ddram[addr];
+        out[r * this.cols + c] = this.ddram[this.windowAddress(base, c)];
       }
     }
     return out;
   }
 
+  /** The DDRAM address the display shows at column `c` of a row that starts at `base`. */
+  private windowAddress(base: number, c: number): number {
+    if (this.twoLine) {
+      const lineStart = base & 0x40;
+      const off = (((base & 0x3f) + c + this.shift) % 40 + 40) % 40;
+      return (lineStart + off) & 0x7f;
+    }
+    return ((base + c + this.shift) % 80 + 80) % 80;
+  }
+
   private addressToRowCol(addr: number): { row: number; col: number } {
-    // Walk the row offset table to find which row this address belongs to.
+    // Find the row and column whose shifted window cell is this address.
     for (let r = 0; r < this.rows; r++) {
       const base = this.rowOffsets[r] ?? 0;
-      if (addr >= base && addr < base + this.cols) {
-        return { row: r, col: addr - base };
+      for (let c = 0; c < this.cols; c++) {
+        if (this.windowAddress(base, c) === addr) return { row: r, col: c };
       }
     }
     return { row: 0, col: 0 };
