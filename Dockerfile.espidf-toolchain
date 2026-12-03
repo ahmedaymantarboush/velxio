@@ -3,7 +3,13 @@
 # Usage: docker build -f Dockerfile.espidf-toolchain -t velxio-espidf-toolchain .
 FROM ubuntu:22.04
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# A slow link must not kill the build: longer socket timeout and more retries
+# for every pip call in this stage (including the ones IDF's install.sh makes).
+# Nothing about WHAT gets installed changes.
+ENV PIP_DEFAULT_TIMEOUT=120 \
+    PIP_RETRIES=5
+
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
     git wget flex bison gperf python3 python3-pip python3-venv \
     cmake ninja-build ccache libffi-dev libssl-dev \
     libusb-1.0-0 ca-certificates \
