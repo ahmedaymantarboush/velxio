@@ -406,6 +406,13 @@ PartSimulationRegistry.register('max98357a', {
       showHost();
     };
     el.addEventListener?.('host-audio-toggle', onToggle);
+    (el as Record<string, unknown>).maxPeakV = 0;
+    (el as Record<string, unknown>).maxRmsV = 0;
+    /** Zero the running maxima (maxPeakV, maxRmsV) before a window you want to measure. */
+    (el as Record<string, unknown>).resetMaxOutput = (): void => {
+      (el as Record<string, unknown>).maxPeakV = 0;
+      (el as Record<string, unknown>).maxRmsV = 0;
+    };
     const handle = attachI2sEndpoint(
       {
         owner: componentId,
@@ -424,6 +431,12 @@ PartSimulationRegistry.register('max98357a', {
             f,
           );
           (el as Record<string, unknown>).lastOutput = out;
+          // lastOutput is ONE block (about 5 ms): between tones it is silence, so
+          // reading it once says nothing about what played. These keep the loudest
+          // block since the last reset. Not a replacement: lastOutput is unchanged.
+          const e = el as Record<string, unknown>;
+          e.maxPeakV = Math.max(num(e.maxPeakV, 0), out.peakV);
+          e.maxRmsV = Math.max(num(e.maxRmsV, 0), out.rmsV);
           try {
             (el as { setLevel?: (v: number, clipped: boolean) => void }).setLevel?.(
               out.peakV,
