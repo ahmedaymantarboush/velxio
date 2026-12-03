@@ -23,7 +23,7 @@
 # DOCKER_BUILDKIT=1 (the legacy builder stops at that RUN line).
 FROM ubuntu:22.04 AS qemu-provider
 
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 ARG TARGETARCH
@@ -92,7 +92,13 @@ RUN --mount=type=secret,id=qemu_license_key \
 # ---- Stage 0.5: ESP-IDF toolchain for ESP32 compilation ----
 FROM ubuntu:22.04 AS espidf-builder
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# A slow link must not kill the build: longer socket timeout and more retries
+# for every pip call in this stage (including the ones IDF's install.sh makes).
+# Nothing about WHAT gets installed changes.
+ENV PIP_DEFAULT_TIMEOUT=120 \
+    PIP_RETRIES=5
+
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
     git wget flex bison gperf python3 python3-pip python3-venv \
     cmake ninja-build ccache libffi-dev libssl-dev \
     libusb-1.0-0 ca-certificates \
@@ -147,7 +153,7 @@ RUN git clone --branch 3.3.10 --depth=1 --recursive --shallow-submodules \
 # auto-formats and user-uploaded files never appear (GH #162). Installed at the exact
 # path the runtime locates via IDF_TOOLS_PATH (tools/mkspiffs/*/mkspiffs/mkspiffs).
 RUN mkdir -p /root/.espressif/tools/mkspiffs/0.2.3/mkspiffs \
- && wget -qO /tmp/mkspiffs.tgz \
+ && wget -q --tries=5 --timeout=60 -O /tmp/mkspiffs.tgz \
       https://github.com/igrr/mkspiffs/releases/download/0.2.3/mkspiffs-0.2.3-arduino-esp32-linux64.tar.gz \
  && tar -xzf /tmp/mkspiffs.tgz -C /tmp \
  && cp /tmp/mkspiffs-0.2.3-arduino-esp32-linux64/mkspiffs \
@@ -158,6 +164,12 @@ RUN mkdir -p /root/.espressif/tools/mkspiffs/0.2.3/mkspiffs \
 
 # ---- Stage 1: Build frontend and third-party ----
 FROM node:20 AS frontend-builder
+
+# A slow link must not kill the build: npm reads these as its fetch settings.
+ENV npm_config_fetch_retries=5 \
+    npm_config_fetch_retry_mintimeout=20000 \
+    npm_config_fetch_retry_maxtimeout=120000 \
+    npm_config_fetch_timeout=300000
 
 WORKDIR /app
 
@@ -184,6 +196,12 @@ RUN npm install -g npm@11 --no-audit --no-fund \
 # ---- Stage 2: Final Production Image ----
 FROM python:3.12-slim
 
+# A slow link must not kill the build: longer socket timeout and more retries
+# for every pip call in this stage (including the ones IDF's install.sh makes).
+# Nothing about WHAT gets installed changes.
+ENV PIP_DEFAULT_TIMEOUT=120 \
+    PIP_RETRIES=5
+
 # Install system dependencies and nginx.
 #
 # No qemu-system-arm / qemu-utils here any more. They existed only for
@@ -199,7 +217,7 @@ FROM python:3.12-slim
 # emulator, which IS free and open-source) and used to arrive transitively
 # with qemu-system-arm. Dropping that package without keeping them listed
 # here would break every ESP32 simulation.
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
     curl \
     ca-certificates \
     nginx \
@@ -219,7 +237,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && pip install --no-cache-dir packaging
 
 # Install arduino-cli into /usr/local/bin directly (avoids touching /bin)
-RUN curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
+RUN curl -fsSL --retry 5 --retry-delay 5 https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
     | BINDIR=/usr/local/bin sh
 
 # ---- WASI-SDK: the custom-chip compiler ----
@@ -242,7 +260,7 @@ RUN set -eu; \
     if [ "$arch" = "amd64" ]; then \
       url="https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-${WASI_SDK_VERSION}/wasi-sdk-${WASI_SDK_RELEASE}-linux.tar.gz"; \
       echo "[wasi-sdk] downloading $url"; \
-      curl -fSL -o /tmp/wasi-sdk.tar.gz "$url"; \
+      curl -fSL --retry 5 --retry-delay 5 -o /tmp/wasi-sdk.tar.gz "$url"; \
       echo "${WASI_SDK_SHA256}  /tmp/wasi-sdk.tar.gz" | sha256sum -c -; \
       tar -xzf /tmp/wasi-sdk.tar.gz -C /opt; \
       mv "/opt/wasi-sdk-${WASI_SDK_RELEASE}" /opt/wasi-sdk; \
