@@ -806,6 +806,17 @@ def icount_shift_for_run(machine: str, wifi_enabled: bool, sensors: list,
     return ICOUNT_SHIFT_LINE_SENSORS
 
 
+# Guest address windows a live memory read may touch: RAM and the flash/PSRAM
+# cache windows of the ESP32 and the ESP32-S3. Peripheral space is left out.
+_MEM_READ_MAX = 4096
+_MEM_WINDOWS = (
+    (0x3C000000, 0x3E000000),   # S3 flash / PSRAM data cache window
+    (0x3F400000, 0x3FC00000),   # ESP32 flash rodata, external RAM
+    (0x3FC80000, 0x3FD00000),   # S3 internal DRAM
+    (0x3FFAE000, 0x40000000),   # ESP32 internal DRAM
+)
+
+
 def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     # ── 1. Read config from stdin ─────────────────────────────────────────────
     raw_cfg = sys.stdin.readline()
@@ -1084,6 +1095,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     # ESP32-C3 (RISC-V needs deterministic timing to boot); on the Xtensa
     # machines only for the runs that need it, see icount_shift_for_run().
     icount_shift = icount_shift_for_run(machine, wifi_enabled, initial_sensors, firmware_is_upy)
+    # The core clock the guest runs at (the S3 library is patched to 160 MHz).
+    _cpu_mhz = 240 if machine.startswith('esp32-picsimlab') else 160
     if icount_shift is not None:
         args_list.extend([b'-icount', str(icount_shift).encode()])
         if 'c3' not in machine:
@@ -3705,6 +3718,65 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 finally:
                     if _unlock_iothread:
                         _unlock_iothread()
+
+        elif c == 'mem_read':
+            # A live read of guest memory while the CPU runs, for the debug
+            # panel. No gdb session, no halt: the debug client's reads need a
+            # stopped guest. Only RAM / flash-cache windows are readable, never
+            # peripheral space (an MMIO read can have side effects), at most
+            # _MEM_READ_MAX bytes per request. The reply is one `mem_read`
+            # event keyed by the request's seq.
+            _seq = cmd.get('seq')
+            _addr = cmd.get('addr')
+            _len = cmd.get('len')
+            _out = {'type': 'mem_read', 'seq': _seq, 'addr': _addr}
+            try:
+                if (isinstance(_addr, bool) or isinstance(_len, bool)
+                        or not isinstance(_addr, int) or not isinstance(_len, int)):
+                    raise ValueError('address and length must be integers')
+                if _len < 1 or _len > _MEM_READ_MAX:
+                    raise ValueError(f'length must be 1..{_MEM_READ_MAX}')
+                if not any(_lo <= _addr and _addr + _len <= _hi for _lo, _hi in _MEM_WINDOWS):
+                    raise ValueError('address is outside readable RAM')
+                _rw = lib.cpu_memory_rw_debug
+                _rw.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_bool]
+                _rw.restype = ctypes.c_int
+                lib.qemu_get_cpu.argtypes = [ctypes.c_int]
+                lib.qemu_get_cpu.restype = ctypes.c_void_p
+                _buf = (ctypes.c_uint8 * _len)()
+                if _lock_iothread:
+                    _lock_iothread(b'esp32_worker.py:mem_read', 0)
+                try:
+                    _cpu = lib.qemu_get_cpu(0)
+                    _rc = _rw(_cpu, _addr, ctypes.addressof(_buf), _len, False) if _cpu else -1
+                finally:
+                    if _unlock_iothread:
+                        _unlock_iothread()
+                if _rc != 0:
+                    raise ValueError('the guest has nothing mapped there')
+                _out['b64'] = base64.b64encode(bytes(_buf)).decode('ascii')
+            except Exception as _e:  # noqa: BLE001 - a bad request is an answer, not a crash
+                _out['error'] = str(_e)
+            _emit(_out)
+
+        elif c == 'perf':
+            # Guest clock and, only when the run is under -icount, the exact
+            # retired-instruction count. Without -icount QEMU keeps no such
+            # count and none is invented.
+            _out = {'type': 'perf', 'seq': cmd.get('seq')}
+            try:
+                lib.cpu_get_clock.restype = ctypes.c_int64
+                lib.cpu_get_clock.argtypes = []
+                _out['guest_ns'] = int(lib.cpu_get_clock())
+                _out['cpu_mhz'] = _cpu_mhz
+                if icount_shift is not None:
+                    lib.icount_get_raw.restype = ctypes.c_int64
+                    lib.icount_get_raw.argtypes = []
+                    _out['insns'] = int(lib.icount_get_raw())
+                    _out['icount_shift'] = icount_shift
+            except Exception as _e:  # noqa: BLE001
+                _out['error'] = str(_e)
+            _emit(_out)
 
         elif c == 'chip_net':
             # A chip on another board drove a net this board's chips share.
