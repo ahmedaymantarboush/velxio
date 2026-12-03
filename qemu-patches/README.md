@@ -10,7 +10,11 @@ Apply from the tree root with `git apply qemu-patches/*.patch`.
   at the END of `callbacks_t` (field order is ABI), exports
   `qemu_picsimlab_i2s_abi()` as the worker's capability probe, The meson entry for
   `hw/misc/esp32s3_i2s.c` (S3 list) comes with the device patches in
-  `i2s-device/` (branch feat/qemu-i2s-device). Apply this patch, then those.
+  `i2s-device/` (branch feat/qemu-i2s-device). Apply the device patches first -
+  `i2s-device/0001` (the GDMA streaming API), then `i2s-device/0002` (the
+  controller) - and this wiring patch after them. That is the order
+  `.github/workflows/build-libqemu.yml` uses and the order the release build was
+  tested in.
 
 ## Where the app looks for the patched library
 
