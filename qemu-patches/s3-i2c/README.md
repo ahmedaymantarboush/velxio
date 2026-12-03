@@ -104,14 +104,16 @@ hunks re-applied by hand).
 Stripped `libqemu-xtensa.so`: 18,967,848 bytes, sha256
 `5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c`.
 
-Note on the LCD_CAM series: the `qemu-patches/lcd-cam/0001-*.patch` file is
-**stale** with respect to `qemu-patches/lcd-cam/src/`. Commit cb05fde ("delay
-frame start after VSYNC, real-length tail chunk") only updated `src/`, so a build
-that applies the patch file gets the pre-cb05fde device and esp32-camera never
-gets a frame (`cam_hal: Failed to get frame: timeout`) while the raw
-`cam_lcdcam_raw` fixture still works. Copy `src/` over the tree (or regenerate
-the patch) after applying the series. The numbers below are from a build with
-cb05fde's `src/` files in place.
+Note on the LCD_CAM series (corrected 2026-12-03): the
+`qemu-patches/lcd-cam/0001-*.patch` file is **no longer stale** with respect to
+`qemu-patches/lcd-cam/src/`. It was regenerated after commit cb05fde ("delay
+frame start after VSYNC, real-length tail chunk"): applying the patch file to a
+fresh extract of `qemu-source-31ac3334` yields files identical to `src/`
+(0 diff lines for both `esp32s3_lcd_cam.c` and its header), and the patched
+device carries `FRAME_START_DELAY_NS 4000000` and the real-length tail chunk. A
+build from the patch files alone therefore carries the frame fix. The numbers
+below are from the earlier build made by copying `src/` over the tree; they
+match a patch-file build.
 
 Results on that exact library (ctypes harnesses, `esp32s3-picsimlab`):
 
