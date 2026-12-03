@@ -289,7 +289,7 @@ index 985646b..ae54343 100644
    'esp_sha.c',
    'esp32s3_sha.c',
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 0adbf08..aaa0179 100644
+index 0adbf08..2b615ac 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
 @@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
@@ -471,6 +471,51 @@ index 0adbf08..aaa0179 100644
  
      /* USB Serial JTAG realization */
      {
+@@ -1135,12 +1300,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
+ #define ESP32S3_SENS_SAR_ATTEN1     0x14
+ #define ESP32S3_SENS_MEAS2_CTRL2    0x30
+ #define ESP32S3_SENS_SAR_ATTEN2     0x38
++#define ESP32S3_SENS_TSENS_CTRL     0x50
++#define ESP32S3_SENS_TSENS_READY    (1 << 8)
+ 
+ static int picsimlab_s3_sens_ch1 = 0;
+ static int picsimlab_s3_sens_ch2 = 0;
+ /* SENS_SAR_ATTEN1/2: the attenuation of each channel of ADC1/ADC2, two bits a channel
+  * (0, 2.5, 6, 12 dB), 12 dB at reset; the driver writes it before every conversion. */
+ static uint32_t picsimlab_s3_sens_atten[2] = {0xffffffff, 0xffffffff};
++/* SENS_SAR_TSENS_CTRL (+0x50): the temperature sensor. The PHY calibration path
++ * (register_chipv7_phy -> bb_init) reaches the IDF driver's
++ * temperature_sensor_ll_get_raw_value(), which sets TSENS_DUMP_OUT and then spins
++ * on TSENS_READY (bit 8) with interrupts off; the stub returning 0 for the whole
++ * register is what kept esp_phy_enable() hanging after the RF-calibration fallback.
++ * Report ready always, and a raw code that reads about 26 C on the S3 curve
++ * (T = (raw - offset) * 0.4386, offset 0 with a blank efuse). */
++#define ESP32S3_SENS_TSENS_RAW      60
++static uint32_t picsimlab_s3_sens_tsens;
+ 
+ /* What a conversion of `unit` (0 = ADC1, 1 = ADC2) channel `ch` returns: the pad voltage
+  * the host's sample stands for, at the channel's attenuation, on the S3's calibration
+@@ -1170,6 +1346,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+         return picsimlab_s3_sens_atten[0];
+     case ESP32S3_SENS_SAR_ATTEN2:
+         return picsimlab_s3_sens_atten[1];
++    case ESP32S3_SENS_TSENS_CTRL:
++        return (picsimlab_s3_sens_tsens & ~0xffu) | ESP32S3_SENS_TSENS_READY |
++               ESP32S3_SENS_TSENS_RAW;
+     default:
+         /* meas_status pre-poll (+0x40) and everything else read as 0 */
+         return 0;
+@@ -1182,6 +1361,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+     /* en_pad one-hot channel select lives in bits 19..30 (same field the
+      * classic machine latches from). ctz of the field = channel index. */
+     uint32_t pad = (value >> 19) & 0xFFF;
++    if (addr == ESP32S3_SENS_TSENS_CTRL) {
++        picsimlab_s3_sens_tsens = value;
++        return;
++    }
+     if (addr == ESP32S3_SENS_SAR_ATTEN1 || addr == ESP32S3_SENS_SAR_ATTEN2) {
+         picsimlab_s3_sens_atten[addr == ESP32S3_SENS_SAR_ATTEN2] = value;
+         return;
 diff --git a/include/hw/misc/esp32_wifi.h b/include/hw/misc/esp32_wifi.h
 index c4d955d..be7655d 100644
 --- a/include/hw/misc/esp32_wifi.h
