@@ -7191,6 +7191,9 @@ class ESPIDFCompiler:
         """
         if idf_docker.enabled():
             # Optional Docker mode: the build runs in the espressif/idf image.
+            if idf_docker.unsupported_platform():
+                _m = idf_docker.UNSUPPORTED_MESSAGE
+                return {'success': False, 'error': _m, 'stdout': '', 'stderr': _m}
             if not idf_docker.docker_found():
                 _m = idf_docker.missing_message()
                 return {'success': False, 'error': _m, 'stdout': '', 'stderr': _m}
@@ -8145,6 +8148,17 @@ class ESPIDFCompiler:
         except ToolchainMissingError as exc:
             logger.error(f'[espidf] {exc}')
             return {'success': False, 'error': str(exc), 'stdout': '', 'stderr': str(exc)}
+        _docker_cache: Path | None = None
+        if idf_docker.enabled():
+            # The component manager's download cache persists across runs: a
+            # host dir bound into the container at the same path (HOME is a
+            # throwaway /tmp there, so the default cache would be lost).
+            _docker_cache = _BUILD_ROOT / 'idf-component-cache'
+            try:
+                _docker_cache.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass
+            env['IDF_COMPONENT_CACHE_PATH'] = str(_docker_cache)
         if for_hardware:
             # The objects of this build hold the user's network: ccache
             # serves the ones it has (the core, the libraries) and keeps none.
@@ -8153,8 +8167,21 @@ class ESPIDFCompiler:
         def _in_image(cmd: list[str]) -> list[str]:
             """The command as it is run: inside the Docker image in Docker mode."""
             if idf_docker.enabled():
-                return idf_docker.wrap(cmd, project_dir, build_dir)
+                _pass = {k: env[k] for k in ('IDF_COMPONENT_CACHE_PATH', 'CCACHE_READONLY')
+                         if k in env}
+                return idf_docker.wrap(
+                    cmd, project_dir, build_dir,
+                    extra_mounts=[_docker_cache] if _docker_cache else [],
+                    pass_env=_pass,
+                )
             return cmd
+
+        def _hint(res: '_RunResult') -> '_RunResult':
+            if idf_docker.enabled() and res.returncode != 0:
+                h = idf_docker.mount_hint(f'{res.stdout}\n{res.stderr}')
+                if h:
+                    res.stderr = f'{res.stderr}{h}'
+            return res
 
         # Step 1: cmake configure
         cmake_cmd = [
@@ -8192,14 +8219,14 @@ class ESPIDFCompiler:
         cmake_timeout = 300 if use_idf5 else 120
 
         def _run_cmake():
-            return _run_with_streaming(
+            return _hint(_run_with_streaming(
                 _in_image(cmake_cmd),
                 cwd=str(build_dir),
                 env=env,
                 timeout=cmake_timeout,
                 progress_callback=progress_callback,
                 nice=cpu_nice,
-            )
+            ))
 
         cmake_result = _RunResult(returncode=0, stdout='', stderr='')
         component_cache = _component_cache_dir(env)
@@ -8336,14 +8363,14 @@ class ESPIDFCompiler:
         NINJA_TIMEOUT_S = 600
 
         def _run_ninja():
-            return _run_with_streaming(
+            return _hint(_run_with_streaming(
                 _in_image(ninja_cmd),
                 cwd=str(build_dir),
                 env=env,
                 timeout=NINJA_TIMEOUT_S,
                 progress_callback=progress_callback,
                 nice=cpu_nice,
-            )
+            ))
 
         ninja_t0 = time.monotonic()
         try:

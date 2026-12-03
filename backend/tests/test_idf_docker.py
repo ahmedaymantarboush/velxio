@@ -38,7 +38,8 @@ def test_wrap_mounts_project_at_same_path(monkeypatch):
     monkeypatch.setenv('VELXIO_DOCKER_BIN', 'dock')
     cmd = idf_docker.wrap(['ninja', '-j4'], '/p/proj', '/p/proj/build')
     assert cmd[:2] == ['dock', 'run']
-    assert '/p/proj:/p/proj' in cmd
+    assert 'type=bind,src=/p/proj,dst=/p/proj' in cmd
+    assert '-v' not in cmd
     assert cmd[cmd.index('-w') + 1] == '/p/proj/build'
     assert 'VELXIO_PURE_SKETCH=1' in cmd
     assert cmd[-3:] == ['espressif/idf:v6.1', 'ninja', '-j4']
@@ -79,3 +80,24 @@ def test_arduino_sketch_is_refused_in_docker_mode(monkeypatch):
         [{'name': 'a.ino', 'content': 'void setup(){} void loop(){}'}],
         'esp32:esp32:esp32s3'))
     assert r['success'] is False and 'pure ESP-IDF' in r['error']
+
+
+def test_extra_mount_and_passed_env():
+    cmd = idf_docker.wrap(['cmake'], '/p', '/p/build', extra_mounts=['/c'],
+                          pass_env={'IDF_COMPONENT_CACHE_PATH': '/c', 'CCACHE_READONLY': '1'})
+    assert 'type=bind,src=/c,dst=/c' in cmd
+    assert 'IDF_COMPONENT_CACHE_PATH=/c' in cmd and 'CCACHE_READONLY=1' in cmd
+
+
+def test_mount_hint_only_for_mount_failures():
+    assert 'VELXIO_BUILD_ROOT' in idf_docker.mount_hint('docker: Error ... Mounts denied: The path is not shared')
+    assert idf_docker.mount_hint('ninja: build stopped') == ''
+
+
+def test_windows_is_refused(monkeypatch):
+    monkeypatch.setenv('VELXIO_IDF_DOCKER', '1')
+    monkeypatch.setattr(idf_docker.sys, 'platform', 'win32')
+    r = asyncio.run(ec.ESPIDFCompiler().compile(
+        [{'name': 'main.c', 'content': 'void app_main(void){}'}],
+        'esp32:esp32:esp32s3', pure_idf=True))
+    assert r['success'] is False and 'Windows' in r['error']
