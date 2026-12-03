@@ -5,3 +5,9 @@ CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 CONFIG_LWIP_SNTP_MAX_SERVERS=2
+# Spike diagnostics: keep every byte on UART0 (the harness captures UART TX) and
+# stop on a panic instead of rebooting, so the panic reason and backtrace land in
+# the serial log rather than on the USB-Serial-JTAG console.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ESP_SYSTEM_PANIC_PRINT_HALT=y
