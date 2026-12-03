@@ -165,4 +165,21 @@ describe('parts on the I2S broker', () => {
     off();
     expect(feedSink(tone(0.25), { bclk: 4, ws: 5 })).toBe(0);
   });
+  it('amp keeps the loudest block in maxPeakV/maxRmsV; lastOutput stays the last block; reset zeroes the maxima', () => {
+    const { el, off } = make('max98357a', { sdMode: 'left', gain: 'float', vdd: 5, loadOhms: 8 });
+    const e = el as unknown as { lastOutput: { peakV: number }; maxPeakV: number; maxRmsV: number; resetMaxOutput: () => void };
+    expect(e.maxPeakV).toBe(0);
+    feedSink(tone(0.25), { bclk: 4, ws: 5, data: 6 });
+    const loud = e.lastOutput.peakV;
+    expect(loud).toBeGreaterThan(0.1);
+    const silence = { ...tone(0.25), left: new Int32Array(80), right: new Int32Array(80) } as I2sFrame;
+    feedSink(silence, { bclk: 4, ws: 5, data: 6 });
+    expect(e.lastOutput.peakV).toBe(0); // one block says nothing about the tone
+    expect(e.maxPeakV).toBeCloseTo(loud, 6);
+    expect(e.maxRmsV).toBeGreaterThan(0);
+    e.resetMaxOutput();
+    expect(e.maxPeakV).toBe(0);
+    expect(e.maxRmsV).toBe(0);
+    off();
+  });
 });

@@ -41,6 +41,19 @@ class Max98357aElement extends HTMLElement {
   loadOhms = 4;
   /** Last decoded block (AmpOutput), set by the part. */
   lastOutput: unknown = null;
+  /**
+   * Highest peak (volts) of any decoded block since the last resetMaxOutput(),
+   * set by the part. Only rises; a silent block never raises it. Unlike
+   * lastOutput (one ~5 ms block) it answers "did this part produce output".
+   */
+  maxPeakV = 0;
+  /** Highest block RMS (volts) since the last resetMaxOutput(), same rules as maxPeakV. */
+  maxRmsV = 0;
+  /** Zero maxPeakV and maxRmsV before a window you want to measure. lastOutput is untouched. */
+  resetMaxOutput(): void {
+    this.maxPeakV = 0;
+    this.maxRmsV = 0;
+  }
   /** Host speaker state ('off' | 'starting' | 'on' | 'error'), set by the part. */
   hostAudio = 'off';
 
