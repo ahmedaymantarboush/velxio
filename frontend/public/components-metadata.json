@@ -5098,7 +5098,7 @@
       "tagName": "velxio-ov2640",
       "name": "OV2640 Camera",
       "category": "sensor",
-      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Webcam frames reach the guest only on a plain ESP32 (I2S camera); the ESP32-S3 LCD_CAM DVP port is not emulated."
+      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Frames reach the guest when the app pushes one into the emulated sensor: on a plain ESP32 through the I2S camera path, and on the ESP32-S3 through the LCD_CAM camera path. A sensor left to generate its own video stream, with nothing pushing frames, is not emulated."
     },
     {
       "thumbnail": "<svg width=\"64\" height=\"64\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"64\" height=\"64\" rx=\"4\" fill=\"#1a2332\"/><rect x=\"10\" y=\"10\" width=\"44\" height=\"44\" rx=\"3\" fill=\"#B32222\" stroke=\"#8E1F1F\"/><g fill=\"none\" stroke=\"#D8D8D2\" stroke-width=\"1.4\"><path d=\"M15 15 H49 V49 H15 Z\"/><path d=\"M18 18 H46 V46 H18 Z\" stroke-width=\"1\"/></g><rect x=\"24\" y=\"24\" width=\"16\" height=\"13\" rx=\"1\" fill=\"#15151A\" stroke=\"#3A3A44\"/><text x=\"32\" y=\"33\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4.5\" fill=\"#DDD\">PN532</text><circle cx=\"47\" cy=\"47\" r=\"2.2\" fill=\"#7CFF6B\" stroke=\"#C8FFBC\" stroke-width=\"0.5\"/><text x=\"32\" y=\"59\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"4\" fill=\"#F3D9D9\">NFC</text></svg>",

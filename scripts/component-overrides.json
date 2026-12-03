@@ -3023,7 +3023,7 @@
       "tagName": "velxio-ov2640",
       "name": "OV2640 Camera",
       "category": "sensor",
-      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Webcam frames reach the guest only on a plain ESP32 (I2S camera); the ESP32-S3 LCD_CAM DVP port is not emulated.",
+      "description": "OV2640 2 MP camera module (DVP pixel port + SCCB control port). SIOD/SIOC are I2C at 0x30 (SCCB ID 0x60/0x61) and answer the chip ID, bank select and soft reset on any board with I2C. Frames reach the guest when the app pushes one into the emulated sensor: on a plain ESP32 through the I2S camera path, and on the ESP32-S3 through the LCD_CAM camera path. A sensor left to generate its own video stream, with nothing pushing frames, is not emulated.",
       "properties": [
         {
           "name": "revision",
