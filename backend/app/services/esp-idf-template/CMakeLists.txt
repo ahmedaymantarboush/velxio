@@ -28,7 +28,9 @@ project(velxio-sketch)
 # call is redirected to a no-op, and so is remove_consumer (else the
 # monitor's later release logs "bbpll clk ref cnt mismatched!"). IDF 5.x / 6.1 never take that path and the
 # wrap of a symbol nobody calls is harmless.
-file(WRITE "${CMAKE_BINARY_DIR}/velxio_qemu_shims.c"
+# file(GENERATE) touches the file only when the content changes, so a
+# reconfigure does not rebuild the stub.
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/velxio_qemu_shims.c" CONTENT
 "void __wrap_rtc_clk_bbpll_add_consumer(void) {}\nvoid __wrap_rtc_clk_bbpll_remove_consumer(void) {}\n")
 target_sources(${CMAKE_PROJECT_NAME}.elf PRIVATE "${CMAKE_BINARY_DIR}/velxio_qemu_shims.c")
 target_link_options(${CMAKE_PROJECT_NAME}.elf PRIVATE "-Wl,--wrap=rtc_clk_bbpll_add_consumer" "-Wl,--wrap=rtc_clk_bbpll_remove_consumer")
