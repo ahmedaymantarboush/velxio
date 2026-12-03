@@ -101,3 +101,15 @@ def test_windows_is_refused(monkeypatch):
         [{'name': 'main.c', 'content': 'void app_main(void){}'}],
         'esp32:esp32:esp32s3', pure_idf=True))
     assert r['success'] is False and 'Windows' in r['error']
+
+
+def test_startup_warning_only_when_on(monkeypatch, caplog):
+    import logging
+    with caplog.at_level(logging.WARNING):
+        ec.ESPIDFCompiler()
+    assert 'Docker compile mode is ON' not in caplog.text
+    caplog.clear()
+    monkeypatch.setenv('VELXIO_IDF_DOCKER', '1')
+    with caplog.at_level(logging.WARNING):
+        ec.ESPIDFCompiler()
+    assert 'Docker compile mode is ON' in caplog.text and 'espressif/idf:v6.1' in caplog.text

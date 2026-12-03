@@ -2485,6 +2485,11 @@ class ESPIDFCompiler:
         # app.services.idf_discovery — the same module run.sh/run.ps1 ask, so
         # the runner and the backend can never disagree about which IDF a
         # build uses.
+        if idf_docker.enabled():
+            logger.warning(
+                f'[espidf] Docker compile mode is ON (VELXIO_IDF_DOCKER): builds run in '
+                f'image {idf_docker.image()}, not a local ESP-IDF. Unset VELXIO_IDF_DOCKER to turn it off.'
+            )
         installs = idf_discovery.discover()
         v6 = next((i for i in installs if i.major == 6), None)
         v5 = next((i for i in installs if i.major == 5), None)
