@@ -29,10 +29,11 @@ RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 instal
 ARG TARGETARCH
 ARG VELXIO_LICENSE_KEY=
 ARG VELXIO_BINARY_BASE_URL=https://velxio.dev/api/pro/license/downloads
-# Legacy escape hatch — set this to keep using the old GitHub Release
-# mirror (or any other CDN you proxy from). When set, takes precedence
-# over the gated path.
-ARG QEMU_RELEASE_URL=
+# Fork mirror: this fork's patched libqemu (qemu-1.2.12-psramfix release)
+# is the default, since the gated velxio.dev endpoint still serves 1.2.11,
+# which hangs ESP32-S3 octal-PSRAM boots. Set to empty (or pass a key) to
+# go back to the gated path. When set, takes precedence over the gated path.
+ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-psramfix
 
 # Copy the prebuilt directory (may contain .so+ROM files or just the .gitkeep)
 RUN mkdir -p /qemu
@@ -50,7 +51,11 @@ COPY prebuilt/qemu/ /qemu/
 # 2026-11-30: 1.2.11, xtensa and riscv32, reads the ADC through each chip's
 # attenuation and eFuse calibration on the ESP32, S3 and C3, reports the
 # configured WiFi RSSI without jitter and sends beacons every 100 TU).
-ARG QEMU_ASSETS_REV=xtensa-1.2.11
+# 1.2.12-psramfix: fork build (see .github/workflows/build-libqemu.yml) -
+# velxio QEMU source 31ac3334 (the 1.2.11 tree) plus qemu-patches/0005, which
+# fixes ESP32-S3 octal PSRAM corrupting emulator memory at boot. The assets
+# come from this fork's GitHub Release (QEMU_RELEASE_URL default below).
+ARG QEMU_ASSETS_REV=xtensa-1.2.12-psramfix
 # Download arch-specific .so and arch-independent ROM files.
 # The gated endpoint serves the same byte-for-byte content as the legacy
 # GitHub Release path; asset paths just drop the .so extension since the
