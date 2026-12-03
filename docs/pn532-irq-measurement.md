@@ -28,3 +28,15 @@ target taken from the firmware's other timings, not a result.
 
 Idle level: driven high, not released. A sketch that sets the pin to a plain
 INPUT (Adafruit's library) has no pull-up, and a released pad has no level.
+
+## Known difference from silicon (reviewer's caveat)
+
+The model computes the ACK and the response at write time, so both are pending
+at once and IRQ stays low across the ACK read. Real silicon drops IRQ for the
+ACK, raises it when the ACK is read, then drops it again when the response is
+ready. A firmware that polls the IRQ level is fine. A firmware that arms a
+falling-edge interrupt only after the ACK read would wait forever here.
+
+So the measurement must also record which wait style the firmware uses (level
+poll on IRQ, edge interrupt, or status-byte polling). If the stall survives
+this change, that is the first place to look.
