@@ -605,3 +605,32 @@ index c4d955d..be7655d 100644
  
  /* RX DMA control. The ESP32 WiFi driver sets bit 0 after it links a recycled RX
   * descriptor to the end of the chain, then polls until the MAC clears it: the MAC
+diff --git a/system/memory.c b/system/memory.c
+index 85f6834..a58a321 100644
+--- a/system/memory.c
++++ b/system/memory.c
+@@ -1410,8 +1410,24 @@ bool memory_region_access_valid(MemoryRegion *mr,
+                                 bool is_write,
+                                 MemTxAttrs attrs)
+ {
++    /* Diagnostic (VX_TRACE_UNMAPPED=1): name the address space and the region behind a
++     * rejected access, so an "Invalid read at addr 0x0, region '(null)'" line can be
++     * traced to the model that issued it. Removed once the reader is fixed. */
++    static int vx_invalid_dbg;
++
+     if (mr->ops->valid.accepts
+         && !mr->ops->valid.accepts(mr->opaque, addr, size, is_write, attrs)) {
++        if (vx_invalid_dbg < 12 && getenv("VX_TRACE_UNMAPPED")) {
++            fprintf(stderr, "[unmapped] %s addr=0x%" HWADDR_PRIX " size=%u region='%s'"
++                    " mr_addr=0x%" HWADDR_PRIX " mr_size=0x%" PRIx64
++                    " container='%s' owner=%p\n",
++                    is_write ? "write" : "read", addr, size,
++                    mr->name ? mr->name : "(null)", mr->addr,
++                    (uint64_t)memory_region_size(mr),
++                    mr->container && mr->container->name ? mr->container->name : "-",
++                    mr->owner);
++            vx_invalid_dbg++;
++        }
+         qemu_log_mask(LOG_GUEST_ERROR, "Invalid %s at addr 0x%" HWADDR_PRIX
+                       ", size %u, region '%s', reason: rejected\n",
+                       is_write ? "write" : "read",

@@ -23,7 +23,9 @@ defaults:
 env:
   QEMU_SOURCE_ID: qemu-source-31ac3334
   QEMU_SOURCE_SHA256: 3e539ff1101e4859220e5f684cb9b5be9eb48d6477f2ba0467d63e400043db56
-  RELEASE_TAG: qemu-s3wifi-spike-1
+  # Every run publishes its own prerelease tag. A published tag on this repo is
+  # immutable, so this workflow never overwrites or deletes an asset on one.
+  RELEASE_TAG: qemu-s3wifi-spike-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   build:
@@ -76,14 +78,12 @@ jobs:
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
           if ! curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" >/dev/null; then
-            jq -n --arg t "$RELEASE_TAG" '{tag_name:$t,name:"S3 Wi-Fi spike 1 (not a release)",body:"Spike build: libqemu-xtensa with patches 0005+0009+0010. Test log attached. Do not use in images.",prerelease:true}' \
+            jq -n --arg t "$RELEASE_TAG" '{tag_name:$t,name:"S3 Wi-Fi spike (not a release)",body:"Spike build: libqemu-xtensa with patches 0005+0009+0010. Test log attached. Do not use in images.",prerelease:true}' \
               | curl -sf "${AUTH[@]}" -X POST "$API/releases" -d @- >/dev/null
           fi
           REL_ID=$(curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
-          ASSETS=$(curl -sf "${AUTH[@]}" "$API/releases/$REL_ID/assets?per_page=100")
           for f in out/*; do
-            n=$(basename "$f"); old=$(printf '%s' "$ASSETS" | jq -r ".[]|select(.name==\"$n\")|.id")
-            [ -z "$old" ] || curl -sf -X DELETE "${AUTH[@]}" "$API/releases/assets/$old" >/dev/null
+            n=$(basename "$f")
             curl -sf "${AUTH[@]}" -H "Content-Type: application/octet-stream" --data-binary @"$f" \
               "https://uploads.github.com/repos/${{ github.repository }}/releases/$REL_ID/assets?name=$n" >/dev/null
           done
@@ -115,7 +115,7 @@ jobs:
       - name: Run in QEMU (esp32s3_wifi NIC)
         run: |
           . $IDF_PATH/export.sh >/dev/null 2>&1 || true
-          VX_ELF=$PWD/esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf python3 esp32s3-wifi-fixtures/run_wifi.py esp32s3-wifi-fixtures/flash.bin 120 nic 2>&1 | tee serial.log || true
+          VX_TRACE_UNMAPPED=1           VX_ELF=$PWD/esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf python3 esp32s3-wifi-fixtures/run_wifi.py esp32s3-wifi-fixtures/flash.bin 120 nic 2>&1 | tee serial.log || true
           . $IDF_PATH/export.sh >/dev/null 2>&1 || true
           echo '--- PC symbols ---' | tee -a serial.log
           grep -o 'PC samples.*' serial.log | grep -o "'[0-9a-f]\{8\}'" | tr -d "'" | sort -u | head -12 | while read a; do echo -n "$a "; xtensa-esp32s3-elf-addr2line -f -e esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf 0x$a | tr '\n' ' '; echo; done | tee -a serial.log || true
