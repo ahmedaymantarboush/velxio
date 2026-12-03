@@ -2512,6 +2512,31 @@ class Pn532Slave:
         self.field_on = False
         self.target = None
         self.sam_mode = 0x01
+        # Called when what the IRQ pad does may have changed (a frame became
+        # pending, or the host read one): the worker that drives the pin reads
+        # int_pad() again. Same hook as the MPU-6050's.
+        self.on_int_change = None
+
+    # ── The IRQ pad ──────────────────────────────────────────────────────────
+
+    def int_pad(self) -> str:
+        """What the IRQ pad does at this instant: 'low' while a frame is
+        pending (the chip's "data ready", UM0701-02 §6.2.4), 'high' otherwise.
+        The pad is driven high and not let go: a sketch that sets the pin to a
+        plain INPUT (Adafruit's library does) has no pull-up of its own, and a
+        released pad would read as nothing decides it. It is low only while there is
+        something to read, and it lets go when the host has read it, not on a
+        timer: a firmware that never reads sees the line stuck low."""
+        return 'low' if self._pending else 'high'
+
+    def int_pad_levels(self) -> tuple:
+        """What the pad does (active, idle)."""
+        return ('low', 'high')
+
+    def _int_changed(self) -> None:
+        hook = self.on_int_change
+        if hook is not None:
+            hook()
 
     # ── The record's live half ───────────────────────────────────────────────
 
@@ -2567,11 +2592,15 @@ class Pn532Slave:
         # "If an I2C STOP condition is sent before a complete frame is read,
         # the remaining bytes are lost" (§6.2.4). A status-only poll (one
         # byte) is not a frame read and keeps the frame.
+        shifted = False
         if self._read_from_pending and self._read_pos > 1 and self._pending:
             self._pending.pop(0)
+            shifted = True
         self._read_buf = None
         self._read_pos = 0
         self._read_from_pending = False
+        if shifted:
+            self._int_changed()
 
     # ── The frame parser (§6.2.1) ────────────────────────────────────────────
 
@@ -2591,12 +2620,16 @@ class Pn532Slave:
         length, lcs = rest[0], rest[1]
         if length == 0x00 and lcs == 0xFF:      # ACK from the host: abort
             self._rx = []
+            had = bool(self._pending)
             self._pending = []
+            if had:
+                self._int_changed()
             return
         if length == 0xFF and lcs == 0x00:      # NACK: send the last response again
             self._rx = []
             if self._last_response is not None:
                 self._pending.append(list(self._last_response))
+                self._int_changed()
             return
         if (length + lcs) & 0xFF:
             self._rx = []                        # a frame the chip cannot trust
@@ -2627,6 +2660,8 @@ class Pn532Slave:
             is_error = len(frame) > 3 and frame[2] == 0xFF and frame[3] == 0x01
             if not is_error:
                 self._last_response = list(frame)
+        if frames:
+            self._int_changed()
 
     def _execute(self, code: int, args) -> list:
         commands = PN532_RULES['commands']

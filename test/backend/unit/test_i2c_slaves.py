@@ -1327,6 +1327,75 @@ class TestPn532Slave(unittest.TestCase):
         self.assertEqual(PN532_VECTORS['device'], 'pn532')
         self.assertGreaterEqual(len(PN532_VECTORS['vectors']), 12)
 
+    # ── The IRQ pad (the worker drives it on the GPIO the record names) ──
+
+    def _watched(self):
+        """A slave with what the worker's pad driver does: on every change it
+        looks at int_pad(). `seen` is the pad as that driver would put it."""
+        slave = Pn532Slave(PN532_ADDR, cards=PN532_VECTORS['cards'])
+        seen = []
+        slave.on_int_change = lambda: seen.append(slave.int_pad())
+        return slave, seen
+
+    def test_irq_is_high_with_no_frame_low_with_one_and_high_after_the_read(self):
+        slave, seen = self._watched()
+        self.assertEqual(slave.int_pad_levels(), ('low', 'high'))
+        self.assertEqual(slave.int_pad(), 'high')               # nothing pending: line high
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))        # GetFirmwareVersion
+        self.assertEqual(slave.int_pad(), 'low')             # the ACK is waiting
+        self.assertEqual(seen[-1], 'low')
+        pn532_read(slave, 7)                                 # status byte and the ACK
+        self.assertEqual(slave.int_pad(), 'low')             # the response is still waiting
+        pn532_read(slave, 12)                                # status byte and the response
+        self.assertEqual(slave.int_pad(), 'high')               # read: the line goes high
+        self.assertEqual(seen[-1], 'high')
+        # Every change the driver was told of: ACK and response pushed (low,
+        # low), the ACK read (still low, the response waits), the response read.
+        self.assertEqual(seen, ['low', 'low', 'low', 'high'])
+
+    def test_irq_stays_low_when_the_host_only_polls_the_status_byte(self):
+        slave, seen = self._watched()
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))
+        self.assertEqual(pn532_read(slave, 1), [0x01])       # status only: frame kept
+        self.assertEqual(slave.int_pad(), 'low')
+
+    def test_irq_stays_low_for_a_firmware_that_never_reads(self):
+        """Released by the host's read, not by a timer: no read, a stuck line."""
+        slave, _ = self._watched()
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))
+        for _ in range(50):
+            pn532_write(slave, [])                           # bus traffic that is not a read
+            self.assertEqual(slave.int_pad(), 'low')
+
+    def test_a_polling_firmware_never_finds_irq_low_with_nothing_to_read(self):
+        """Whenever the pad is low, a read gives status 0x01 and a frame; whenever
+        it is not, status 0x00."""
+        slave, _ = self._watched()
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))
+        for _ in range(3):
+            low = slave.int_pad() == 'low'
+            status = pn532_read(slave, 1)[0]
+            self.assertEqual(status, 0x01 if low else 0x00)
+            if low:
+                pn532_read(slave, 14)
+
+    def test_an_ack_from_the_host_drops_what_was_pending_and_releases_irq(self):
+        slave, seen = self._watched()
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))
+        self.assertEqual(slave.int_pad(), 'low')
+        pn532_write(slave, [0x00, 0x00, 0xFF, 0x00, 0xFF, 0x00])
+        self.assertEqual(slave.int_pad(), 'high')
+        self.assertEqual(seen[-1], 'high')
+
+    def test_a_nack_asks_for_the_last_response_again_and_pulls_irq_low(self):
+        slave, _ = self._watched()
+        pn532_write(slave, pn532_frame(0xD4, [0x02]))
+        pn532_read(slave, 7)
+        pn532_read(slave, 14)
+        self.assertEqual(slave.int_pad(), 'high')
+        pn532_write(slave, [0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00])
+        self.assertEqual(slave.int_pad(), 'low')
+
     def test_a_write_the_guest_makes_comes_back_to_the_tab(self):
         """The tab owns the tag's memory, so the twin says what it wrote
         (docs/nfc-air-spec.md §8). Without it the tag in the tab never learns

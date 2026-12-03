@@ -1,0 +1,30 @@
+# PN532 IRQ: what the TOOTA measurement must show
+
+Change: the QEMU worker's `Pn532Slave` (backend/app/services/esp32_i2c_slaves.py)
+now drives the IRQ pad the part's record names (`irq_pin`, sent by
+frontend/src/simulation/parts/Pn532Part.ts from the wire on the IRQ pin).
+The pad is low while a frame is pending and high otherwise. The host's read
+of the frame (a read of more than the status byte, then STOP) is what sends it
+high again; no timer does.
+
+Before the change (measured by the previous agent, esp32-s3 worker, TOOTA
+project, GPIO 16 on IRQ): each PN532 transaction took 0.1 to 11.5 ms, but the
+gaps between consecutive PN532 writes were 776 ms, 3087 ms and 12316 ms, and
+the firmware's own loop took about 10 s on the first pass and 1.2 to 1.5 s at
+record and play start. The firmware waited for an IRQ edge that never came,
+timed out, then read the tag anyway.
+
+NOT MEASURED YET. The run on the TOOTA project with this branch must show:
+
+1. Gaps between consecutive PN532 writes in milliseconds, not seconds
+   (same per-transaction log as the "before" numbers).
+2. The firmware's loop "pre" at about 60 to 80 ms steady, and the first
+   iteration well under 10 s.
+3. The tag is still read and the same results come out (IRQ is only the
+   readiness signal; the frames are unchanged).
+
+If the numbers differ, report the measured ones. The 60 to 80 ms figure is a
+target taken from the firmware's other timings, not a result.
+
+Idle level: driven high, not released. A sketch that sets the pin to a plain
+INPUT (Adafruit's library) has no pull-up, and a released pad has no level.

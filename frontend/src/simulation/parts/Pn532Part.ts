@@ -43,6 +43,7 @@
 import type { I2CDevice } from '../I2CBusManager';
 import { attachI2cPart, parseI2cAddress } from './i2cPart';
 import { PartSimulationRegistry } from './PartSimulationRegistry';
+import { isSyntheticChipPin } from '../customChips/syntheticPins';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import {
   CASCADE_TAG,
@@ -527,7 +528,7 @@ export class VirtualPn532 implements I2CDevice {
  * puts it in a room with the tags that share it.
  */
 PartSimulationRegistry.register('pn532', {
-  attachEvents: (element, simulator, _getPin, componentId) => {
+  attachEvents: (element, simulator, getPin, componentId) => {
     const el = element as HTMLElement & { setFieldOn?: (on: boolean) => void };
     const { components } = useSimulatorStore.getState();
     const comp = components.find((c) => c.id === componentId);
@@ -554,12 +555,20 @@ PartSimulationRegistry.register('pn532', {
     // The worker's copy answers the guest, and it cannot call this tab inside
     // a bus read: it is handed the field's cards in its record and kept in
     // step (docs/nfc-air-spec.md §8).
+    // A board pin, not a rail (-1) and not a net between chips. The worker
+    // drives it low while a frame is waiting and high otherwise.
+    const wiredIrq = getPin('IRQ');
+    const irqPin =
+      wiredIrq !== null && wiredIrq >= 0 && !isSyntheticChipPin(wiredIrq) ? wiredIrq : null;
     part = attachI2cPart({
       simulator,
       componentId,
       device,
       pins: { scl: 'SCL', sda: 'SDA' },
-      worker: { type: 'pn532', props: { cards: cardsOnAir(channelOf()) } },
+      worker: {
+        type: 'pn532',
+        props: { cards: cardsOnAir(channelOf()), ...(irqPin !== null ? { irq_pin: irqPin } : {}) },
+      },
     });
 
     // A tag that joins or leaves the room while the sketch runs has to reach

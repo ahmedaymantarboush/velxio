@@ -7,9 +7,10 @@
  * lamp the board actually has. The header is the one the module's own manual
  * prints for I2C mode (PN532 NFC RFID Module User Guide v3, "Interface": the
  * I2C pins share the HSU pins, VCC, GND, SDA and SCL on the front, the
- * toggle switch choosing the interface). IRQ and RSTO are broken out too and
- * are not modelled: a sketch that reads the IRQ line instead of polling the
- * status byte will wait forever, which is what the monitor says.
+ * toggle switch choosing the interface). IRQ and RSTO are broken out too. IRQ
+ * is driven on the QEMU worker (`irq_pin` in the part's record): low while a
+ * frame is waiting for the host, high otherwise, and back to high on the host's
+ * read of the frame. RSTO is not modelled.
  *
  * The I2C behaviour lives in `simulation/parts/Pn532Part.ts::VirtualPn532`
  * (address 0x24, the framed protocol of UM0701-02 §6.2) and is attached by
