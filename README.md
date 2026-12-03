@@ -418,7 +418,10 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-assets-linux-x86_64-f6e59c7f)
   and checked against pinned sha256 values. You need `libfdt1 libslirp0 libglib2.0-0
   libpixman-1-0 libgcrypt20`. On macOS and non-x86_64 Linux, `run.sh` offers to build from
-  source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS), applying the repo's `qemu-patches/` set (S3 I2S, LCD_CAM/camera, I2C). The QEMU
+  source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS), applying the repo's `qemu-patches/` set (S3 I2S, LCD_CAM/camera, I2C). The camera path
+  needs the app to push a frame into the emulated sensor (`velxio_push_camera_frame`): a
+  pushed still image is delivered to the driver, a sensor that is expected to generate its
+  own video stream is not, and never was. The QEMU
   source is downloaded keylessly from the same release (override with `QEMU_SRC_URL`,
   `QEMU_SRC_DIR` or `VELXIO_LICENSE_KEY`); see
   [docs/BUILD-QEMU.md](docs/BUILD-QEMU.md). On Windows, run `./run.sh` inside WSL2 (uses the

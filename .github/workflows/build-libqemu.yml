@@ -15,9 +15,9 @@ name: Build patched libqemu (fork release)
 # tarball the binaries were built from plus every patch applied on top (GPLv2
 # section 3: binary and corresponding source distributed side by side).
 #
-# A build costs ~30-40 min of runner time, so it is not run on every push: only
-# workflow_dispatch (a real build, or a cheap endpoint probe - see probe_tag
-# below) and pushes to the branches listed in the push trigger start it.
+# A build costs ~30-40 min of runner time, so it is not run on every push: the
+# only trigger is workflow_dispatch (a real build, or a cheap endpoint probe -
+# see probe_tag below). A push to any branch starts nothing.
 #
 # IMMUTABILITY: a published release is never written to again.
 # Dockerfile.standalone verifies each asset's sha256, so rewriting one breaks
@@ -410,7 +410,7 @@ jobs:
           test "$(printf '%s' "$REL" | jq -r .id)" = "$REL_ID" || { echo "::error::resolved a different release than $REL_ID"; exit 1; }
 
           # Nothing is published until every expected asset is there exactly
-          # once, non-empty. 14 today: 4 .so, 4 ROMs, the source tarball, and
+          # once, non-empty. 16 today: 4 .so, 4 ROMs, the source tarball, and
           # the seven patches applied.
           EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch 0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch 0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch 0001-esp32s3-i2s-wiring.patch 0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch 0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch"
           bad=0
