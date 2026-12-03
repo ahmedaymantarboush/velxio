@@ -101,7 +101,7 @@ fi
 QDIR="$ROOT/prebuilt/qemu"; mkdir -p "$QDIR"
 case "$OS" in Darwin) SOEXT=dylib;; *) SOEXT=so;; esac
 ARCH="$(uname -m)"
-QEMU_ASSET_BASE="${QEMU_ASSET_BASE:-https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-e20fb51f}"
+QEMU_ASSET_BASE="${QEMU_ASSET_BASE:-https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-i2c1-r4}"
 sha_of() { if need_cmd sha256sum; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 get_verified() { # name expected-sha256 dest [gz]
   local name="$1" want="$2" dest="$3" gz="${4:-}" tmp="$3.part"
@@ -120,14 +120,14 @@ if [ "$ROMS_OK" = 1 ]; then
   get_rom esp32s3_rev0_rom.bin b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913 || ROMS_OK=0
 fi
 LIB="$QDIR/libqemu-xtensa.$SOEXT"
-LIBSHA=e20fb51ff57eb0b6e4af85fb5bc2a1e4fc8eb9a8d96e1ebd509d54387d8bae43
+LIBSHA=28ed7e8a7fc2da77080aa14a2a90cb293e1868da67810acda01c8410d167bd42
 # A library we downloaded earlier (stamp present) but whose sha is no longer the pinned one: refresh it.
 if [ -s "$LIB" ] && [ -f "$QDIR/.prebuilt-sha" ] && [ "$(cat "$QDIR/.prebuilt-sha")" != "$LIBSHA" ]; then rm -f "$LIB"; fi
 if [ -n "${QEMU_ESP32_LIB:-}" ] && [ -f "$QEMU_ESP32_LIB" ]; then :
 elif [ ! -s "$LIB" ]; then
   if [ "$OS" = Linux ] && [ "$ARCH" = x86_64 ] && [ "$ROMS_OK" = 1 ]; then
-    say "Downloading prebuilt QEMU (Linux x86_64, ~5 MB)"
-    get_verified libqemu-xtensa-linux-x86_64.so.gz e20fb51ff57eb0b6e4af85fb5bc2a1e4fc8eb9a8d96e1ebd509d54387d8bae43 "$LIB" gz \
+    say "Downloading prebuilt QEMU (Linux x86_64, ~23 MB)"
+    get_verified libqemu-xtensa-amd64.so 28ed7e8a7fc2da77080aa14a2a90cb293e1868da67810acda01c8410d167bd42 "$LIB" \
       && echo "$LIBSHA" > "$QDIR/.prebuilt-sha" || warn "prebuilt QEMU download failed"
   elif [ "$OS" != Linux ] || [ "$ARCH" != x86_64 ]; then
     say "No prebuilt QEMU for $OS/$ARCH. It can be built from source (scripts/build-qemu.sh):"

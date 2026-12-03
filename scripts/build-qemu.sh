@@ -50,7 +50,7 @@ else
   SRC="$WORK/src"; 
   if [ ! -d "$SRC" ]; then
     mkdir -p "$SRC"; tgz="$WORK/qemu-src.tgz"
-    DEFAULT_URL="https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-assets-linux-x86_64-5574f436/qemu-source-$SRC_ID.tar.gz"
+    DEFAULT_URL="https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-i2c1-r4/qemu-src.tar.gz"
     if [ -n "${QEMU_SRC_URL:-}" ]; then
       curl -fL "$QEMU_SRC_URL" -o "$tgz"
       [ -z "${QEMU_SRC_SHA256:-}" ] || echo "$QEMU_SRC_SHA256  $tgz" | shasum -a 256 -c -
