@@ -2,7 +2,7 @@ name: Publish Docker Image
 
 on:
   push:
-    branches: [ "master" ]
+    branches: [ "master", "develop" ]
   # Uncomment to also trigger on release tags:
   # tags: [ 'v*.*.*' ]
 
@@ -12,7 +12,12 @@ env:
 
 jobs:
   build-and-push-image:
-    runs-on: ubuntu-latest
+    # His Mac is Apple Silicon and pulls only linux/arm64, so build arm64
+    # natively on the arm runner (free for public repos) - no QEMU emulation.
+    # To ship amd64 again: set runs-on back to ubuntu-latest and platforms
+    # back to linux/amd64,linux/arm64 (the setup-qemu step below emulates the
+    # non-native arch).
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
@@ -34,19 +39,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Log in to Docker Hub
-        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9  # v3.7.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
       - name: Extract metadata (tags, labels) for Docker
         id: meta
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051  # v5.10.0
         with:
           images: |
             ${{ env.REGISTRY_GHCR }}/${{ env.IMAGE_NAME }}
-            docker.io/${{ secrets.DOCKERHUB_USERNAME }}/velxio
+          tags: |
+            type=ref,event=branch
+            type=sha
 
       - name: Build and push Docker image
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8  # v6.19.2
@@ -59,13 +60,19 @@ jobs:
         with:
           context: .
           file: Dockerfile.standalone
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/arm64  # see runs-on comment above to restore linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            ESPIDF_IMAGE=ghcr.io/davidmonterocrespo24/velxio-espidf-toolchain:latest
-            VELXIO_LICENSE_KEY=${{ secrets.VELXIO_BUILD_LICENSE_KEY }}
+          # The QEMU license key goes in as a BuildKit secret, never a build
+          # ARG: build-arg values can surface in provenance attestations on
+          # public repos. Dockerfile.standalone mounts it as
+          # id=qemu_license_key and prefers /run/secrets/qemu_license_key.
+          secrets: |
+            qemu_license_key=${{ secrets.VELXIO_BUILD_LICENSE_KEY }}
+          # Belt and braces: no provenance attestation at all, so no build
+          # inputs can leak through one.
+          provenance: false
           cache-from: type=gha
           # mode=min only stores the layers used in the final image. mode=max
           # also stores all intermediate layers, which doubles or triples the
@@ -74,18 +81,3 @@ jobs:
           # Actions storage quota burns through fast with max; min is enough
           # to make incremental rebuilds fast on the layers that matter.
           cache-to: type=gha,mode=min
-
-      - name: Ping search engines with sitemap
-        if: success()
-        run: |
-          curl -s "https://www.google.com/ping?sitemap=https%3A%2F%2Fvelxio.dev%2Fsitemap.xml" -o /dev/null -w "Google ping: %{http_code}\n"
-          curl -s "https://www.bing.com/ping?sitemap=https%3A%2F%2Fvelxio.dev%2Fsitemap.xml" -o /dev/null -w "Bing ping: %{http_code}\n"
-
-      - name: Update Docker Hub description
-        uses: peter-evans/dockerhub-description@432a30c9e07499fd01da9f8a49f0faf9e0ca5b77  # v4.0.2
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ secrets.DOCKERHUB_USERNAME }}/velxio
-          short-description: "Local, open-source Arduino emulator — real AVR8 emulation, 48+ components, Monaco editor, arduino-cli backend."
-          readme-filepath: ./README.md
