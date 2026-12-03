@@ -27,6 +27,27 @@ export interface PartControl {
   bottom: number;
 }
 
+/** Smallest CSS size (px, before the canvas zoom) a control must have to count as drawn. */
+const MIN_DRAWN_CSS_PX = 3;
+
+/**
+ * A control a person can actually see. @wokwi/elements renders a keyboard-focus
+ * input (class hide-input: clip rect(0 0 0 0), 1x1, margin -1px) in slide
+ * switches, potentiometers and the rotary dialer. clip leaves the bounding box
+ * at 1 CSS px, so a rect test alone would give each of them a pad at the
+ * part's corner and swallow the press meant for the knob.
+ */
+export function isReallyVisible(el: HTMLElement, r: { width: number; height: number }): boolean {
+  const cs = getComputedStyle(el);
+  if (cs.visibility === 'hidden' || cs.display === 'none') return false;
+  if (parseFloat(cs.opacity || '1') === 0) return false;
+  if (cs.clip && cs.clip !== 'auto') return false;
+  if (cs.clipPath && cs.clipPath !== 'none') return false;
+  const w = el.offsetWidth || r.width;
+  const h = el.offsetHeight || r.height;
+  return w >= MIN_DRAWN_CSS_PX && h >= MIN_DRAWN_CSS_PX;
+}
+
 /** Every visible control rendered in the shadow root of a part under `area`. */
 export function collectControls(area: ParentNode): PartControl[] {
   const out: PartControl[] = [];
@@ -37,6 +58,7 @@ export function collectControls(area: ParentNode): PartControl[] {
       if ((el as HTMLInputElement).disabled) continue;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) continue;
+      if (!isReallyVisible(el, r)) continue;
       out.push({ el, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
     }
   }
@@ -170,6 +192,15 @@ export function installPartControlHitPad(
     e.stopPropagation();
     fire(el, 'mouseup');
     el.click();
+    // The browser still sends its own click after the real mouseup. The control
+    // has had its one click above; swallow the native one so a control that
+    // listens for click (a switch) is not toggled twice.
+    const swallow = (c: Event) => {
+      c.stopImmediatePropagation();
+      c.preventDefault();
+    };
+    window.addEventListener('click', swallow, true);
+    setTimeout(() => window.removeEventListener('click', swallow, true), 60);
   };
 
   window.addEventListener('mousedown', onDown, true);
