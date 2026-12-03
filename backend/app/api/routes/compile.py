@@ -1369,16 +1369,26 @@ async def _compile_job(
         )
     except Exception as exc:
         logger.exception(f"[compile] async job {job_id} failed")
+        # str() of a MemoryError or TimeoutError is EMPTY, which used to land
+        # here as error='' and render as a bare ✕ with no text (2026-12-03:
+        # a 6.5MB single-TU model_onnx.c build died this way). Name the
+        # exception type and append the tail of the build log so the console
+        # always says what died and where it got to.
+        prior = COMPILE_JOBS.get(job_id, {})
+        log_tail = (prior.get("stdout_buffer", "") or "")[-500:].strip()
+        error_text = f"{type(exc).__name__}: {exc}"
+        if log_tail:
+            error_text = f"{error_text}\nLast build output:\n{log_tail}"
         COMPILE_JOBS[job_id] = {
             **_job_display_fields(job_id),
             "state": "error",
             "stage": "done",
             "started_at": started_at,
             "finished_at": time.time(),
-            "error": str(exc)[:500],
+            "error": error_text[:1500],
             "key": job_key,
             "gallery": gallery,
-            "stdout_buffer": COMPILE_JOBS.get(job_id, {}).get("stdout_buffer", ""),
+            "stdout_buffer": prior.get("stdout_buffer", ""),
         }
         await _record_async_metric(
             user_id=user_id,
