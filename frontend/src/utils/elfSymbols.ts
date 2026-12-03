@@ -14,17 +14,29 @@ export interface ElfFunction {
 
 const SHT_SYMTAB = 2;
 const STT_FUNC = 2;
-export const MAX_ELF_SYMBOLS = 4000;
+const STT_OBJECT = 1;
+/** Cap on symbols kept. A full ESP-IDF app links well over 4000 functions, and
+ * a cap that drops the small ones loses exactly the names a backtrace needs. */
+export const MAX_ELF_SYMBOLS = 40000;
 
 export function elfFunctionSymbols(b: Uint8Array): ElfFunction[] {
   try {
-    return parse(b);
+    return parse(b, STT_FUNC);
   } catch {
     return [];
   }
 }
 
-function parse(b: Uint8Array): ElfFunction[] {
+/** Data symbols (variables) with an address and a size, address-sorted. */
+export function elfObjectSymbols(b: Uint8Array): ElfFunction[] {
+  try {
+    return parse(b, STT_OBJECT);
+  } catch {
+    return [];
+  }
+}
+
+function parse(b: Uint8Array, wantType: number): ElfFunction[] {
   if (b.length < 52 || b[0] !== 0x7f || b[1] !== 0x45 || b[2] !== 0x4c || b[3] !== 0x46) return [];
   if (b[4] !== 1) return []; // 32-bit only (every ESP32-class ELF)
   const le = b[5] === 1;
@@ -68,7 +80,7 @@ function parse(b: Uint8Array): ElfFunction[] {
       const stValue = u32(off + 4);
       const stSize = u32(off + 8);
       const stInfo = b[off + 12];
-      if ((stInfo & 0x0f) !== STT_FUNC || stValue === 0 || stName === 0) continue;
+      if ((stInfo & 0x0f) !== wantType || stValue === 0 || stName === 0) continue;
       const name = nameAt(stName);
       if (!name || seen.has(name)) continue;
       seen.add(name);

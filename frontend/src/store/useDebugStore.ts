@@ -27,8 +27,11 @@ interface DebugState {
   symbolsRevision: number;
   /** Where the symbols came from, for the panel's footer. */
   symbolsSource: 'compile' | 'elf' | null;
+  /** Address-sorted variables of the program (for watch by name). */
+  dataSymbols: ElfFunction[];
   breakpoints: DebugBreakpoint[];
 
+  setDataSymbols(symbols: ElfFunction[]): void;
   setSymbols(symbols: ElfFunction[], source: 'compile' | 'elf'): void;
   clearSymbols(): void;
   addBreakpoint(bp: DebugBreakpoint): void;
@@ -39,12 +42,14 @@ export const useDebugStore = create<DebugState>((set) => ({
   symbols: [],
   symbolsRevision: 0,
   symbolsSource: null,
+  dataSymbols: [],
   breakpoints: [],
 
+  setDataSymbols: (dataSymbols) => set({ dataSymbols }),
   setSymbols: (symbols, source) =>
     set((s) => ({ symbols, symbolsSource: source, symbolsRevision: s.symbolsRevision + 1 })),
   clearSymbols: () =>
-    set((s) => ({ symbols: [], symbolsSource: null, symbolsRevision: s.symbolsRevision + 1 })),
+    set((s) => ({ symbols: [], dataSymbols: [], symbolsSource: null, symbolsRevision: s.symbolsRevision + 1 })),
   addBreakpoint: (bp) =>
     set((s) => (s.breakpoints.some((b) => b.addr === bp.addr)
       ? s

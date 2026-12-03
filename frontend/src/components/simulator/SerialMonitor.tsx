@@ -12,6 +12,7 @@ import { boardDisplayName, isPiBoardKind } from '../../types/board';
 import { PiTerminal } from '../raspberry-pi/PiTerminal';
 import { serialMonitorText } from '../../store/serialMonitorText';
 import { baudLabelTitle } from '../../store/serialWire';
+import { LineClock, buildSerialView, DEFAULT_VIEW, type SerialViewOptions } from '../../utils/serialView';
 
 // Short labels for tabs
 const BOARD_SHORT_LABEL: Partial<Record<string, string>> = {
@@ -99,6 +100,11 @@ export const SerialMonitor: React.FC = () => {
   const [lineEnding, setLineEnding] = useState<'none' | 'nl' | 'cr' | 'both'>('nl');
   const [autoscroll, setAutoscroll] = useState(true);
   const outputRef = useRef<HTMLPreElement>(null);
+  // View options (filter / hide / collapse / timestamps) and a freeze that
+  // holds the displayed text still while new lines keep arriving.
+  const [view, setView] = useState<SerialViewOptions>(DEFAULT_VIEW);
+  const [frozen, setFrozen] = useState<{ text: string; times: number[] } | null>(null);
+  const clocks = useRef<Record<string, LineClock>>({});
 
   // Sync active tab to activeBoardId when it changes
   useEffect(() => {
@@ -109,6 +115,16 @@ export const SerialMonitor: React.FC = () => {
   const resolvedTabId =
     (boards.find((b) => b.id === activeTabId) ? activeTabId : boards[0]?.id) ?? null;
   const activeBoard = boards.find((b) => b.id === resolvedTabId);
+  const rawText = activeBoard ? serialMonitorText(activeBoard) : '';
+  const lineTimes = (() => {
+    if (!resolvedTabId) return [] as number[];
+    const c = (clocks.current[resolvedTabId] ??= new LineClock());
+    return c.update(rawText, Date.now());
+  })();
+  const shownText = frozen ? frozen.text : rawText;
+  const shownTimes = frozen ? frozen.times : lineTimes;
+  const viewResult = buildSerialView(shownText, shownTimes, view);
+  const newWhileFrozen = frozen ? Math.max(0, rawText.split('\n').length - frozen.text.split('\n').length) : 0;
 
   // Snapshot the current length the moment a tab becomes active so any
   // future bytes register as unread on *other* tabs. Deliberately omits
@@ -134,7 +150,7 @@ export const SerialMonitor: React.FC = () => {
     if (autoscroll && outputRef.current) {
       outputRef.current.scrollTop = outputRef.current.scrollHeight;
     }
-  }, [activeBoard?.serialOutput, autoscroll]);
+  }, [activeBoard?.serialOutput, autoscroll, frozen, view]);
 
   const handleSend = useCallback(() => {
     if (!resolvedTabId) return;
@@ -252,6 +268,46 @@ export const SerialMonitor: React.FC = () => {
                 {activeBoard.serialBaudRate.toLocaleString()} baud
               </span>
             )}
+          <input
+            type="text"
+            value={view.include}
+            onChange={(e) => setView({ ...view, include: e.target.value })}
+            placeholder={t('editor.serial.filterShow', 'show only (a, b)')}
+            title={t('editor.serial.filterShowTitle', 'Show only lines containing any of these words, comma separated')}
+            style={{ ...styles.input, width: 120, flex: 'none', padding: '1px 6px', fontSize: 11 }}
+          />
+          <input
+            type="text"
+            value={view.exclude}
+            onChange={(e) => setView({ ...view, exclude: e.target.value })}
+            placeholder={t('editor.serial.filterHide', 'hide (a, b)')}
+            title={t('editor.serial.filterHideTitle', 'Hide lines containing any of these words, comma separated')}
+            style={{ ...styles.input, width: 100, flex: 'none', padding: '1px 6px', fontSize: 11 }}
+          />
+          <label style={styles.autoscrollLabel} title={t('editor.serial.collapseTitle', 'Fold runs of identical lines into one line with a count')}>
+            <input type="checkbox" checked={view.collapse} onChange={(e) => setView({ ...view, collapse: e.target.checked })} style={styles.checkbox} />
+            {t('editor.serial.collapse', 'fold repeats')}
+          </label>
+          <label style={styles.autoscrollLabel} title={t('editor.serial.timesTitle', 'Time each line reached the monitor')}>
+            <input type="checkbox" checked={view.timestamps} onChange={(e) => setView({ ...view, timestamps: e.target.checked })} style={styles.checkbox} />
+            {t('editor.serial.times', 'time')}
+          </label>
+          <label style={styles.autoscrollLabel} title={t('editor.serial.freezeTitle', 'Hold the view still; output keeps being recorded')}>
+            <input
+              type="checkbox"
+              checked={frozen !== null}
+              onChange={(e) => setFrozen(e.target.checked ? { text: rawText, times: lineTimes } : null)}
+              style={styles.checkbox}
+            />
+            {frozen && newWhileFrozen > 0
+              ? t('editor.serial.freezeNew', { defaultValue: 'frozen (+{{n}})', n: newWhileFrozen })
+              : t('editor.serial.freeze', 'freeze')}
+          </label>
+          {(view.include.trim() || view.exclude.trim() || view.collapse) && (
+            <span style={styles.baudRate} title={t('editor.serial.shownTitle', 'Lines shown after filtering, out of all lines')}>
+              {viewResult.shown}/{viewResult.total}
+            </span>
+          )}
           <label style={styles.autoscrollLabel}>
             <input
               type="checkbox"
@@ -299,7 +355,7 @@ export const SerialMonitor: React.FC = () => {
                 // all CSI sequences (and keypad-mode toggles); a raw log <pre>
                 // can't act on any of them anyway. (xterm in PiTerminal still
                 // parses + answers them — this only cleans the dumb mirror.)
-                const text = serialMonitorText(activeBoard)
+                const text = viewResult.text
                   .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '')
                   .replace(/\x1b[=>]/g, '')
                   // Line-editing bytes the guest shell echoes (DEL on
