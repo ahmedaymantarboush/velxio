@@ -127,6 +127,30 @@ describe('debug panel arming (fake stub with stacking duplicates)', () => {
     sock!.stop();
     await tick(100);
     expect([...armed.keys()]).toEqual(['Z0,40002000,1']);
+
+    // Reconnect. A removal clicked while the guest runs and then not flushed
+    // (the socket drops first) must not fire against the next session, and the
+    // new stub must hold nothing from the old one: connect() clears the queue,
+    // the client clears its maps on close, and QEMU drops everything on the
+    // qSupported prime. (A removal queued while still connecting is dropped
+    // harmlessly at the first stop for the same reason: the client no-ops a
+    // removal for an entry it does not hold.)
+    await click('Continue');
+    await tick();
+    expect(host.textContent).toContain('running');
+    await act(async () => { rowOf('fn_b')!.click(); }); // queued, never flushed
+    sock!.readyState = 3;
+    await act(async () => { sock!.onclose?.(); });
+    armed.clear(); // the old stub session is gone with its socket
+    sent.length = 0;
+    await tick();
+    expect(host.textContent).toContain('Connect');
+    useDebugStore.getState().addBreakpoint({ addr: 0x40002000, label: 'fn_b' }); // same address as the queued removal
+    await click('Connect');
+    await tick(100); // new session: first stop, lists applied, auto-continue
+    expect(sent.filter((p) => p.startsWith('z'))).toEqual([]); // queued removal did not fire
+    expect(sent.filter((p) => p === 'Z0,40002000,1')).toHaveLength(1);
+    expect([...armed.keys()]).toEqual(['Z0,40002000,1']); // nothing left over from the old session
     await act(async () => { rt.unmount(); });
   });
 });
