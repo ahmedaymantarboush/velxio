@@ -49,11 +49,16 @@ class TestWifiNicArg(unittest.TestCase):
         self.assertIsNone(
             wifi_nic_arg('esp32c3-picsimlab', wifi_enabled=False, hostfwd_port=12345))
 
-    def test_s3_gets_no_nic_because_it_models_no_radio(self):
-        """hw/xtensa/esp32s3.c never looks for the NIC, so handing it one
-        would leave an unconsumed netdev."""
-        self.assertIsNone(wifi_nic_arg('esp32s3-picsimlab', wifi_enabled=True))
-        self.assertIsNone(wifi_nic_arg('esp32s3-picsimlab', wifi_enabled=False))
+    def test_s3_gets_open_eth_nic_for_its_ethernet_mac(self):
+        """The S3 models no WiFi radio, but esp32s3_init_openeth realizes an
+        OpenCores Ethernet MAC whenever a NIC exists — the NIC is consumed by
+        the openeth device, not left dangling. The S3-specific coverage lives
+        in test_esp32s3_openeth_nic.py; this guards the deliberate reversal
+        of the old no-NIC decision."""
+        nic = wifi_nic_arg('esp32s3-picsimlab', wifi_enabled=False)
+        self.assertIsNotNone(nic)
+        self.assertNotIn('model=', nic)
+        self.assertIn('net=192.168.4.0/24', nic)
 
     def test_hostfwd_included_when_port_set(self):
         arg = wifi_nic_arg('esp32-picsimlab', wifi_enabled=True, hostfwd_port=12345)

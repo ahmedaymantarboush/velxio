@@ -48,6 +48,8 @@ ${PSRAM_LINES}
 # ── WiFi ─────────────────────────────────────────────────────────────────
 CONFIG_ESP_WIFI_ENABLED=y
 
+${OPENETH_LINES}
+
 # ── LWIP — reassembly needed for slirp networking ────────────────────────
 CONFIG_LWIP_IP4_REASSEMBLY=y
 CONFIG_LWIP_IP6_REASSEMBLY=y

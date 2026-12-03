@@ -458,9 +458,9 @@ def _note_chip_net_latency(ts_ns: int) -> None:
 # ESP32 has 40 GPIOs (0-39), ESP32-C3 only has 22 (0-21).
 # The pinmap is rebuilt after reading config (see main()), defaulting to ESP32.
 
-# QEMU machines whose SoC model instantiates a WiFi MAC. The S3 machine does
-# not (hw/xtensa/esp32s3.c never calls qemu_find_nic_info), so it must not be
-# handed a NIC — see the radio block in start().
+# QEMU machines whose SoC model instantiates a WiFi MAC. The S3 machine has
+# no WiFi MAC (hw/xtensa/esp32s3.c never calls qemu_find_nic_info); the NIC
+# it gets feeds its OpenCores Ethernet MAC instead — see wifi_nic_arg().
 _WIFI_MACHINES = {'esp32-picsimlab'}
 
 
@@ -564,10 +564,28 @@ def wifi_nic_arg(machine: str, wifi_enabled: bool,
     elif machine in _WIFI_MACHINES:
         model = 'esp32_wifi'
     else:
-        # The S3 machine models no radio (hw/xtensa/esp32s3.c never looks for
-        # the NIC), so handing it one would leave an unconsumed netdev.
-        return None
-    arg = f'user,model={model},net=192.168.4.0/24'
+        # The S3 machine models no WiFi radio, but it DOES model an OpenCores
+        # Ethernet MAC: esp32s3_init_openeth (hw/xtensa/esp32s3.c) realizes it
+        # whenever a NIC exists, MMIO at 0x600CD000 on the WiFi interrupt
+        # source — exactly the layout ESP-IDF's CONFIG_ETH_USE_OPENETH driver
+        # expects (components/esp_eth/src/openeth/esp_openeth.h). It gets the
+        # same 192.168.4.0/24 slirp net as the WiFi boards with no model= (the
+        # default NIC is what openeth claims), so the guest leases 192.168.4.15
+        # and the shared hostfwd suffix + gateway proxy work for it unchanged.
+        # Attached unconditionally, for the same reason the classic ESP32's
+        # radio is: whether the sketch brings the interface up is its own
+        # business, and a source-scanning guess must not be load-bearing.
+        # Verified end-to-end on libqemu 1.2.12-psramfix with octal PSRAM: an
+        # IDF 6.1 ETH_USE_OPENETH app on esp32s3-picsimlab leased 192.168.4.15
+        # and passed DNS, HTTP 200, SNTP, cert-validated HTTPS 200 and a WSS
+        # echo round trip. Caveats: inbound hostfwd to a guest server, IPv6
+        # and icount are untested on this machine; the openeth MAC has no
+        # multicast filter (lwIP logs a benign "not supported").
+        model = None
+    arg = 'user,'
+    if model:
+        arg += f'model={model},'
+    arg += 'net=192.168.4.0/24'
     if wifi_enabled and hostfwd_port:
         arg += f',hostfwd=tcp:127.0.0.1:{hostfwd_port}-192.168.4.15:80'
     return arg
@@ -1087,13 +1105,18 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
         except OSError as exc:
             _log(f'eFuse image not written ({exc!r}): QEMU keeps its default MAC')
 
-    # ── WiFi NIC (slirp user-mode networking) ──────────────────────────────
-    # Always present on the classic ESP32, on the C3 only for a sketch that
-    # uses WiFi — see wifi_nic_arg().
+    # ── Networking (slirp user-mode) ───────────────────────────────────────
+    # WiFi radio always on the classic ESP32, on the C3 only for a sketch
+    # that uses WiFi, OpenCores Ethernet always on the S3 — see
+    # wifi_nic_arg().
     nic_arg = wifi_nic_arg(machine, wifi_enabled, wifi_hostfwd_port)
     if nic_arg:
         args_list.extend([b'-nic', nic_arg.encode()])
-        _log(f'WiFi radio attached (sketch wants WiFi: {wifi_enabled}): -nic {nic_arg}')
+        if machine.startswith('esp32s3'):
+            _log(f'Ethernet attached (openeth; sketch must enable '
+                 f'CONFIG_ETH_USE_OPENETH): -nic {nic_arg}')
+        else:
+            _log(f'WiFi radio attached (sketch wants WiFi: {wifi_enabled}): -nic {nic_arg}')
     elif wifi_enabled:
         _log(f'WiFi requested but machine {machine} models no radio — '
              'the sketch will fault if it touches the MAC')

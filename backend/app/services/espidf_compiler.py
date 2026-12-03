@@ -6768,12 +6768,34 @@ class ESPIDFCompiler:
                 psram_chunks.append('CONFIG_SPIRAM_MODE_QUAD=y')
         psram_lines = '\n'.join(psram_chunks)
 
+        # ── openeth (ESP32-S3 QEMU networking) ─────────────────────────
+        # The emulated S3 has no WiFi radio; its only modelled network
+        # device is the OpenCores Ethernet MAC the worker attaches a slirp
+        # NIC to (see esp32_worker.wifi_nic_arg). Without the IDF-side
+        # driver that NIC sits unused and the sketch has no network. RX
+        # buffers raised 4→8 and TX 1→4: the defaults stall TLS handshakes
+        # on the emulated link (openeth lane testing, 2026-12-03).
+        openeth_lines = ''
+        if idf_target == 'esp32s3':
+            openeth_lines = (
+                '# ── Ethernet (QEMU openeth) ───────────────────────────────────\n'
+                '# The emulated S3 has no WiFi radio. Its network device is an\n'
+                '# OpenCores Ethernet MAC (0x600CD000, on the WiFi interrupt\n'
+                '# source) backed by slirp user networking: real outbound DNS,\n'
+                '# TCP and TLS. Arduino WiFi.h does NOT use this path (it wraps\n'
+                '# esp_wifi); IDF sketches bring it up via esp_eth + esp_netif.\n'
+                'CONFIG_ETH_USE_OPENETH=y\n'
+                'CONFIG_ETH_OPENETH_DMA_RX_BUFFER_NUM=8\n'
+                'CONFIG_ETH_OPENETH_DMA_TX_BUFFER_NUM=4'
+            )
+
         substitutions = {
             'FLASH_MODE_LINES': flash_mode_lines,
             'FLASH_FREQ_LINES': flash_freq_lines,
             'FLASH_SIZE_LINES': flash_size_lines,
             'CPU_FREQ_LINES': cpu_freq_lines,
             'PSRAM_LINES': psram_lines,
+            'OPENETH_LINES': openeth_lines,
             'ARDUHAL_LOG_LEVEL': str(
                 self._DEBUG_LEVEL_NUMBER[normalized['coreDebugLevel']]
             ),
