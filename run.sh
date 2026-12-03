@@ -223,6 +223,9 @@ cleanup() { trap - INT TERM EXIT; say "Stopping..."; for p in "${PIDS[@]:-}"; do
 trap cleanup INT TERM EXIT
 
 say "Starting backend on :$BACKEND_PORT"
+case "$(printf '%s' "${VELXIO_IDF_DOCKER:-}" | tr '[:upper:]' '[:lower:]')" in
+  1|true|yes|on) say "Docker compile mode ON (image ${VELXIO_IDF_DOCKER_IMAGE:-espressif/idf:v6.1}). Unset VELXIO_IDF_DOCKER to use a local ESP-IDF." ;;
+esac
 ( cd backend && exec "$VENV_PY" -m uvicorn app.main:app --host 127.0.0.1 --port "$BACKEND_PORT" ) >"$ROOT/.run/backend.log" 2>&1 &
 PIDS+=($!)
 for i in $(seq 1 60); do
