@@ -34,6 +34,12 @@ concurrency:
 permissions:
   contents: write
 
+# Container jobs default to `sh` (dash), which rejects `set -o pipefail` and
+# lacks arrays; the build steps use both.
+defaults:
+  run:
+    shell: bash
+
 env:
   QEMU_SOURCE_ID: qemu-source-31ac3334
   # sha256 of the source tarball, from the license download manifest.
