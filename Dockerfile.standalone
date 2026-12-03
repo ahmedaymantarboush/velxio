@@ -148,6 +148,80 @@ RUN --mount=type=secret,id=qemu_license_key \
 # BuildKit cache mounts (not part of any layer) keep the archives and the
 # pip/npm caches between builds, including after a failed build.
 
+# ---- ESP-IDF v5.5.4 source ----
+# ESP-IDF v5.5.4 + arduino-esp32 3.3.10: the same pair velxio.dev builds with.
+# espidf_compiler discovers them at /opt/esp-idf-v5 and /opt/arduino-esp32-3
+# (overridable via IDF5_PATH / ARDUINO_ESP32_5_PATH) and routes every
+# ESP32-family Arduino build through them (_use_idf5). IDF v6.1 sits NEXT TO
+# v5.5.4, it does not replace it: arduino-esp32 3.x is built for IDF 5.5.
+#
+# History: until 2026-08 this image pinned IDF 4.4.7 + core 2.0.17 because the
+# original qemu-8.1.3 WiFi shim crashed on IDF 5.x cache handling. The current
+# libqemu builds run IDF 5.x firmware, and velxio.dev moved to the 3.x core;
+# shipping 2.0.17 here meant sketches written on velxio.dev (ledcAttach,
+# esp_now_recv_info_t, the esp_task_wdt config API, ...) did not compile on a
+# self-hosted image.
+FROM ubuntu:22.04 AS idf5-src
+
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Retried from scratch: a cancelled git fetch leaves nothing reusable.
+RUN set -e; \
+    for i in 1 2 3 4 5; do \
+      rm -rf /opt/esp-idf-v5; \
+      git clone -b v5.5.4 --recursive --depth=1 --shallow-submodules \
+        https://github.com/espressif/esp-idf.git /opt/esp-idf-v5 && break; \
+      [ "$i" = 5 ] && exit 1; echo "git clone failed (attempt $i), retrying"; sleep 10; \
+    done
+
+
+# ---- arduino-esp32 3.3.10 (Arduino-as-component, IDF 5.5 based) ----
+FROM ubuntu:22.04 AS arduino-esp32-src
+
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN set -e; \
+    for i in 1 2 3 4 5; do \
+      rm -rf /opt/arduino-esp32-3; \
+      git clone --branch 3.3.10 --depth=1 --recursive --shallow-submodules \
+        https://github.com/espressif/arduino-esp32.git /opt/arduino-esp32-3 && break; \
+      [ "$i" = 5 ] && exit 1; echo "git clone failed (attempt $i), retrying"; sleep 10; \
+    done; \
+    rm -rf /opt/arduino-esp32-3/.git
+
+
+# ---- ESP-IDF v5.5.4 toolchains ----
+FROM ubuntu:22.04 AS idf5-tools
+
+RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+    git wget flex bison gperf python3 python3-pip python3-venv \
+    cmake ninja-build ccache libffi-dev libssl-dev \
+    libusb-1.0-0 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=idf5-src /opt/esp-idf-v5 /opt/esp-idf-v5
+WORKDIR /opt/esp-idf-v5
+
+# Every family toolchain. Classic-ESP32 builds need the v5.5 xtensa toolchain
+# too: with only the RISC-V targets installed they silently pick whatever GCC
+# is on PATH and die mid-build on newlib header mismatches.
+# The dist and pip cache mounts are shared with idf-tools (same ids): a
+# toolchain archive both trees need (gdb, ulp, openocd) is downloaded once.
+RUN --mount=type=cache,id=velxio-idf-dist,target=/root/.espressif/dist,sharing=locked \
+    --mount=type=cache,id=velxio-idf-pip,target=/root/.cache/pip,sharing=locked \
+    set -e; \
+    export PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=5; \
+    for i in 1 2 3; do \
+      ./install.sh esp32,esp32s3,esp32c3,esp32c6 && break; \
+      [ "$i" = 3 ] && exit 1; echo "install.sh failed (attempt $i), retrying"; sleep 10; \
+    done; \
+    rm -rf .git docs examples
+
+
 # ---- ESP-IDF v6.1 source ----
 FROM ubuntu:22.04 AS idf-src
 
@@ -155,10 +229,9 @@ RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 instal
     git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# ESP-IDF v6.1 (tag v6.1), the only IDF in this image. ARDUINO SKETCHES FOR
-# ESP32 ARE NOT BUILT HERE: arduino-esp32 3.3.x needs IDF 5.5. To bring that
-# pair back see docs/DOCKER-IDF5-ARDUINO.md.
-# The clone is retried from scratch: a cancelled git fetch leaves nothing
+# ESP-IDF v6.1 (tag v6.1) — the default for pure ESP-IDF builds
+# (VELXIO_IDF_MAJOR, see IDF_DEFAULT_MAJOR below). It sits next to v5.5.4 (see
+# idf5-src). The clone is retried from scratch: a cancelled git fetch leaves nothing
 # reusable, so each attempt removes the partial tree first.
 ARG IDF6_VERSION=v6.1
 RUN set -e; \
@@ -171,13 +244,14 @@ RUN set -e; \
 
 
 # ---- ESP-IDF v6.1 toolchains ----
-FROM ubuntu:22.04 AS idf-tools
-
-RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-    git wget flex bison gperf python3 python3-pip python3-venv \
-    cmake ninja-build ccache libffi-dev libssl-dev \
-    libusb-1.0-0 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# Built ON TOP of idf5-tools (same apt packages, v5 already installed) so ONE
+# /root/.espressif is produced by two sequential installs, as the original
+# image did: idf-env.json then records both trees. Two separate stages merged
+# by COPY would leave only the last stage's idf-env.json, and `idf_tools.py
+# export` for the other tree would then demand tools for targets it never
+# installed. (A v5 change re-runs this install, the price of that layout;
+# the downloads themselves come from the shared dist cache mount.)
+FROM idf5-tools AS idf-tools
 
 COPY --from=idf-src /opt/esp-idf-v6 /opt/esp-idf-v6
 WORKDIR /opt/esp-idf-v6
@@ -198,6 +272,11 @@ RUN --mount=type=cache,id=velxio-idf-dist,target=/root/.espressif/dist,sharing=l
       [ "$i" = 3 ] && exit 1; echo "install.sh failed (attempt $i), retrying"; sleep 10; \
     done; \
     rm -rf .git docs examples
+
+# Both trees must be recorded in idf-env.json; fail the build if not, so a
+# stage layout change can never ship an image with only one of them.
+RUN set -e; \
+    python3 -c "import json; d=json.load(open('/root/.espressif/idf-env.json')); print(sorted(d['idfInstalled'])); assert len(d['idfInstalled']) >= 2, d"
 
 # mkspiffs (arduino-esp32 0.2.3 flavor) — bakes uploaded files into the SPIFFS
 # data-partition image at compile time. Without it espidf_compiler._build_spiffs_image
@@ -450,25 +529,28 @@ ENV QEMU_ESP32_LIB=/app/lib/libqemu-xtensa.so
 ENV QEMU_RISCV32_LIB=/app/lib/libqemu-riscv32.so
 
 # ── ESP-IDF toolchain for ESP32 compilation ──────────────────────────────────
-# ESP-IDF v6.1 is the only IDF in this image. ESP32 Arduino (.ino) sketches
-# need ESP-IDF 5.5 + arduino-esp32 3.3.x, which are not shipped: see
-# docs/DOCKER-IDF5-ARDUINO.md to bring them back.
-# Copied from the idf-src / idf-tools stages: IDF framework + cross-compilers
+# Copied from the idf5-* / idf-* stages: IDF frameworks + cross-compiler
+# toolchains. idf-tools builds on idf5-tools, so a single /root/.espressif
+# (both installs, one idf-env.json) is copied.
+COPY --from=idf-tools /opt/esp-idf-v5 /opt/esp-idf-v5
 COPY --from=idf-tools /opt/esp-idf-v6 /opt/esp-idf-v6
 COPY --from=idf-tools /root/.espressif /root/.espressif
+COPY --from=arduino-esp32-src /opt/arduino-esp32-3 /opt/arduino-esp32-3
 
-# Legacy-path symlink: espidf_compiler hardcodes /opt/esp-idf (version
-# signature, IDF_PATH default) and the entrypoint sources
-# /opt/esp-idf/export.sh. Pointing it at the v6 tree keeps every read site
-# working.
-RUN ln -sn /opt/esp-idf-v6 /opt/esp-idf
+# Legacy-path symlinks: espidf_compiler hardcodes /opt/esp-idf (version
+# signature, IDF_PATH default) and /opt/arduino-esp32, and the entrypoint
+# sources /opt/esp-idf/export.sh. Pointing both at the v5 trees keeps every
+# read site working; the compiler still discovers the v5 install through
+# /opt/esp-idf-v5 and /opt/arduino-esp32-3.
+RUN ln -sn /opt/esp-idf-v5 /opt/esp-idf \
+ && ln -sn /opt/arduino-esp32-3 /opt/arduino-esp32
 
 # Memoize ldgen. It re-parses every component's linker.lf with pyparsing on
 # EVERY build - measured at 15.2 s here, 41% of a whole ESP-IDF compile of a
 # one-file sketch - and its output is a pure function of its inputs. The
 # wrapper delegates to the untouched upstream script on a miss.
 COPY backend/scripts/ldgen_cache.py /tmp/ldgen_cache.py
-RUN for d in /opt/esp-idf-v6; do \
+RUN for d in /opt/esp-idf /opt/esp-idf-v6; do \
       if [ -f $d/tools/ldgen/ldgen.py ]; then \
         mv $d/tools/ldgen/ldgen.py $d/tools/ldgen/ldgen_upstream.py && \
         cp /tmp/ldgen_cache.py $d/tools/ldgen/ldgen.py && \
@@ -478,13 +560,16 @@ RUN for d in /opt/esp-idf-v6; do \
 
 ENV IDF_PATH=/opt/esp-idf
 ENV IDF6_PATH=/opt/esp-idf-v6
-# Pure ESP-IDF builds use the v6.1 tree.
-ENV VELXIO_IDF_MAJOR=6
+# Which IDF pure ESP-IDF builds use: 6 = v6.1 (default), 5 = the v5.5.4 tree.
+# Arduino sketches always build on v5.5.4 + arduino-esp32 3.3.10 regardless.
+# Build with --build-arg IDF_DEFAULT_MAJOR=5 to get the previous behaviour.
+ARG IDF_DEFAULT_MAJOR=6
+ENV VELXIO_IDF_MAJOR=${IDF_DEFAULT_MAJOR}
 ENV IDF_TOOLS_PATH=/root/.espressif
-# This image has no arduino-esp32 core (and no IDF 5): an ESP32 .ino sketch is
-# refused with a clear message instead of reaching the legacy translator. See
-# api/routes/compile.py (_esp32_arduino_unavailable_message).
-ENV VELXIO_NO_ESP32_ARDUINO=1
+ENV ARDUINO_ESP32_PATH=/opt/arduino-esp32
+# VELXIO_NO_ESP32_ARDUINO is deliberately NOT set: this image has the
+# arduino-esp32 core, so ESP32 .ino sketches compile. (Set it only on an image
+# built without the core, see docs/DOCKER-IDF5-ARDUINO.md.)
 
 # ── ccache for ESP-IDF compiles ──────────────────────────────────────────────
 # ESP-IDF's build system honours IDF_CCACHE_ENABLE=1 and routes every C/C++
@@ -545,28 +630,48 @@ RUN mkdir -p /var/cache/ccache /var/lib/velxio-build /root/Arduino
 # /var/lib/velxio-build — persistent ESP-IDF build dir (one subdir per target)
 VOLUME ["/app/data", "/root/.arduino15", "/root/Arduino", "/var/cache/ccache", "/var/lib/velxio-build"]
 
-# Recreate the IDF v6.1 Python env with THIS stage's python. The idf-tools
-# stage created it with its own python (3.10) and a venv's site-packages are
-# version-scoped, so the copied env cannot even import `packaging` here; IDF's
-# cmake also derives the env dir name from the RUNNING python
-# (idf6.1_py3.12_env) and fails with "python doesn't exist" when it is
-# missing. IDF_PATH is set INLINE so idf_tools.py targets the v6 tree
-# whatever the image-wide ENV says. The test -d guard fails the build when the
-# env is missing instead of shipping an image whose compiles die at configure.
+# Recreate both IDF Python envs with THIS stage's python. The idf5-tools /
+# idf-tools stages created them with their own python (3.10) and a venv's
+# site-packages are version-scoped, so a copied env cannot even import
+# `packaging` here; IDF's cmake also derives the env dir name from the RUNNING
+# python (idf5.5_py3.12_env / idf6.1_py3.12_env) and fails with "python doesn't
+# exist" when it is missing. Every ESP32-family compile routes through one of
+# the two, so a broken env means no ESP32 compiles at all. IDF_PATH is set
+# INLINE so idf_tools.py targets the intended tree whatever the image-wide ENV
+# says. The test -d guards fail the build when an env is missing instead of
+# shipping an image whose compiles die at configure.
 RUN --mount=type=cache,id=velxio-pip,target=/root/.cache/pip,sharing=locked \
     set -e; \
     export PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=5; \
+    rm -rf /root/.espressif/python_env/idf5.5_*; \
+    rm -f /root/.espressif/espidf.constraints.v5.5.txt; \
+    cd /opt/esp-idf-v5; \
+    IDF_PATH=/opt/esp-idf-v5 ./tools/idf_tools.py install-python-env; \
+    # The v5.5.4 snapshot is internally inconsistent: its cmake hardcodes \
+    # component-manager interface_version 4 (project.cmake:64) while its \
+    # requirements pin idf-component-manager~=2.2, whose CLI tops out at \
+    # interface 3. Interface 4 lives in the 3.x line: install it and relax \
+    # both pins so the cmake python dependency check accepts the pairing. \
+    /root/.espressif/python_env/idf5.5_*/bin/pip install "idf-component-manager>=3.1,<4"; \
+    sed -i 's/^idf-component-manager.*/idf-component-manager>=2.2,<4/' \
+      /root/.espressif/espidf.constraints.v5.5.txt \
+      /opt/esp-idf-v5/tools/requirements/requirements.core.txt; \
     rm -rf /root/.espressif/python_env/idf6.1_*; \
     rm -f /root/.espressif/espidf.constraints.v6.1.txt; \
     cd /opt/esp-idf-v6; \
     IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env; \
+    test -d /root/.espressif/python_env/idf5.5_py3.12_env; \
     test -d /root/.espressif/python_env/idf6.1_py3.12_env; \
+    python3 -c "import json; d=json.load(open('/root/.espressif/idf-env.json')); assert len(d['idfInstalled']) >= 2, d"; \
     find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
-# System-python IDF deps (IDF has no root requirements.txt; its equivalent is
-# tools/requirements/requirements.core.txt).
+# System-python IDF deps (IDF 5.x and 6.x have no root requirements.txt; the
+# equivalent is tools/requirements/requirements.core.txt). One pip call for
+# both trees so the resolver picks one consistent set or fails loudly.
 RUN --mount=type=cache,id=velxio-pip,target=/root/.cache/pip,sharing=locked \
-    PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=5 pip install -r /opt/esp-idf-v6/tools/requirements/requirements.core.txt
+    PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=5 pip install \
+      -r /opt/esp-idf-v5/tools/requirements/requirements.core.txt \
+      -r /opt/esp-idf-v6/tools/requirements/requirements.core.txt
 
 EXPOSE 80
 
