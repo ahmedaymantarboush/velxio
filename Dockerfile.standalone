@@ -29,11 +29,11 @@ RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 instal
 ARG TARGETARCH
 ARG VELXIO_LICENSE_KEY=
 ARG VELXIO_BINARY_BASE_URL=https://velxio.dev/api/pro/license/downloads
-# Fork mirror: this fork's patched libqemu (qemu-1.2.12-i2c1-r2 release)
+# Fork mirror: this fork's patched libqemu (qemu-1.2.12-i2c1-r4 release)
 # is the default, since the gated velxio.dev endpoint still serves 1.2.11,
 # which hangs ESP32-S3 octal-PSRAM boots. Set to empty (or pass a key) to
 # go back to the gated path. When set, takes precedence over the gated path.
-ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-i2c1-r2
+ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-i2c1-r4
 
 # Copy the prebuilt directory (may contain .so+ROM files or just the .gitkeep)
 RUN mkdir -p /qemu
@@ -67,12 +67,28 @@ COPY prebuilt/qemu/ /qemu/
 # the amd64 asset answered a probe of 0x3C on port 1 with PID 0x3660, while the
 # previous asset timed out on the same firmware. The four ROM blobs are
 # unchanged from the psramfix release.
-# The earlier tag qemu-1.2.12-i2c1 is superseded and must not be pinned: its
-# binaries were built with 0005 + 0009 but it shipped only the 0005 patch, so
-# its GPL-2.0 corresponding source is incomplete. r2 ships both patches.
-ARG QEMU_ASSETS_REV=xtensa-1.2.12-i2c1-r2
+# 2026-12-03: qemu-1.2.12-i2c1-r4 adds the S3 audio and camera devices to the
+# same build, so one libqemu carries all of it. Seven patches apply in order on
+# the pinned source: 0005 (PSRAM bounds), 0009 (S3 I2C1), i2s-device/0001 (the
+# GDMA streaming read/write API), i2s-device/0002 (the I2S std-mode controller),
+# 0001-esp32s3-i2s-wiring (instantiates that controller on the S3 machine - the
+# device patch alone builds it but never creates it), lcd-cam/0001 (the LCD_CAM
+# receive device) and lcd-cam/0002 (its machine wiring). All seven ship as
+# release assets next to the source tarball.
+# Tested before pinning, on the published amd64 asset: the board boots and runs
+# firmware; I2S TX clocks frames at 16000 Hz, 32-bit, stereo on bclk 4 / ws 5 /
+# dout 7; the camera path delivers full frames on both sensors - cam_ov2640_i2c0
+# (OV2640 on SCCB port 0, 39 frames, len 5731, jpeg_soi ffd8, crc d5a764c2) and
+# the OV3660 twin on I2C port 1 at 0x3C (38 frames, same size and CRC, no
+# failures). The four ROM blobs are unchanged.
+# CAVEAT for the camera: the frame path needs the app to push a frame into the
+# device (velxio_push_camera_frame). A pushed still image works; a sensor that
+# is expected to generate its own video stream does not, and never did.
+# The earlier tags qemu-1.2.12-i2c1 (incomplete corresponding source) and
+# qemu-1.2.12-i2c1-r2/r3 (no camera or audio devices) are superseded.
+ARG QEMU_ASSETS_REV=xtensa-1.2.12-i2c1-r4
 # sha256 pins for the six downloaded assets, computed from the
-# qemu-1.2.12-i2c1-r2 release. The build workflow creates a release as a draft,
+# qemu-1.2.12-i2c1-r4 release. The build workflow creates a release as a draft,
 # publishes it once every asset is uploaded and verified, and refuses to write
 # to a tag that is already published, so a pinned tag does not change under us.
 # The build still verifies every fetched file against these pins, so a re-tagged
@@ -81,10 +97,10 @@ ARG QEMU_ASSETS_REV=xtensa-1.2.12-i2c1-r2
 # QEMU_RELEASE_URL or pass a license key for different content, override the
 # pins to match (or set one empty to skip that file, with a build warning).
 # Files dropped into prebuilt/qemu/ locally are the user's own and unchecked.
-ARG QEMU_SHA256_XTENSA_AMD64=ce3f540591de31ebea0dafe307082af7ad2e4df5d943ca965d5e91ef5144640f
-ARG QEMU_SHA256_XTENSA_ARM64=f290826ce91dbeaf3ab8c090c11579bebcd3ee7d39044c5c180a3676cc0e26b9
-ARG QEMU_SHA256_RISCV32_AMD64=b02ee76f6cac6dfd8a53cbd942b4ceda1719b325f697c728db4d8dcc8c4951ae
-ARG QEMU_SHA256_RISCV32_ARM64=c461b1f69795b34f1d2609681b11fa1763f42c2d773c43cf3162dd994f692508
+ARG QEMU_SHA256_XTENSA_AMD64=28ed7e8a7fc2da77080aa14a2a90cb293e1868da67810acda01c8410d167bd42
+ARG QEMU_SHA256_XTENSA_ARM64=ec8fc00f89613b0a567b184165012edad564bc3c889dd8c8209a495d4ebe2347
+ARG QEMU_SHA256_RISCV32_AMD64=d9e869dcc7224dd3923387629c35ac03791634158944031558bf358b73d645d5
+ARG QEMU_SHA256_RISCV32_ARM64=e67c2d2ff5517b1f516aeaa9ed9e88b9b1f33aba66d56acd971fdb13c784fc70
 ARG QEMU_SHA256_ESP32_V3_ROM=9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b
 ARG QEMU_SHA256_ESP32_V3_ROM_APP=6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442
 ARG QEMU_SHA256_ESP32C3_ROM=0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99
