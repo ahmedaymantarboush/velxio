@@ -74,7 +74,14 @@ env:
   # published release (the Dockerfile pins their sha256). This tag's .so
   # assets are strip --strip-unneeded; content is 0005 + 0009 on top of
   # qemu-source-31ac3334.
-  RELEASE_TAG: qemu-1.2.12-i2c1
+  #
+  # qemu-1.2.12-i2c1 is SUPERSEDED and must never be pinned: its binaries were
+  # built with patches 0005 + 0009 but the corresponding source it shipped is
+  # the unpatched tarball plus 0005 only, so its GPL-2.0 source is incomplete.
+  # The 0009 patch is in this repository, but the release is not a complete
+  # distribution. It stays as published - assets of a published release are
+  # never rewritten - and qemu-1.2.12-i2c1-r2 is the tag to use.
+  RELEASE_TAG: qemu-1.2.12-i2c1-r2
 
 jobs:
   # ── Endpoint probe (dispatch only, no build) ────────────────────────────────
@@ -107,8 +114,20 @@ jobs:
           fi
 
           # Find an existing draft by tag_name: the tags endpoint cannot see it.
-          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100" \
-            | jq -r --arg t "$TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+          # Same paginated walk the release job does.
+          REL_ID=""
+          page=1
+          while : ; do
+            chunk=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100&page=$page")
+            REL_ID=$(printf '%s' "$chunk" | jq -r --arg t "$TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+            if [ -n "$REL_ID" ]; then break; fi
+            if [ "$(printf '%s' "$chunk" | jq 'length')" -lt 100 ]; then break; fi
+            page=$((page+1))
+            if [ "$page" -gt 20 ]; then
+              echo "::error::gave up looking for a draft of $TAG after 20 pages"
+              exit 1
+            fi
+          done
           if [ -z "$REL_ID" ]; then
             REL_ID=$(jq -n --arg t "$TAG" \
               '{tag_name:$t, name:"endpoint probe (not a release)", body:"Created by the probe job to prove the draft-release API calls. No assets. Deleted at the end of the run.", draft:true, prerelease:true}' \
@@ -159,9 +178,21 @@ jobs:
             exit 1
           fi
 
-          # A draft is invisible to /releases/tags, so look for it in the list.
-          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100" \
-            | jq -r --arg t "$RELEASE_TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+          # A draft is invisible to /releases/tags, so look for it in the list,
+          # walking the pages until one holds it or the list runs out.
+          REL_ID=""
+          page=1
+          while : ; do
+            chunk=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100&page=$page")
+            REL_ID=$(printf '%s' "$chunk" | jq -r --arg t "$RELEASE_TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+            if [ -n "$REL_ID" ]; then break; fi
+            if [ "$(printf '%s' "$chunk" | jq 'length')" -lt 100 ]; then break; fi
+            page=$((page+1))
+            if [ "$page" -gt 20 ]; then
+              echo "::error::gave up looking for a draft of $RELEASE_TAG after 20 pages"
+              exit 1
+            fi
+          done
           if [ -z "$REL_ID" ]; then
             body=$(cat <<'EOF'
           Patched libqemu for ESP32-S3 octal PSRAM and the S3's second I2C controller.
@@ -340,22 +371,37 @@ jobs:
           REL=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID")
           test "$(printf '%s' "$REL" | jq -r .id)" = "$REL_ID" || { echo "::error::resolved a different release than $REL_ID"; exit 1; }
 
-          # Nothing is published until every expected asset is there. 11 today:
-          # 4 .so, 4 ROMs, the source tarball, and the two patches applied.
-          missing=0
-          for n in libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so \
-                   libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so \
-                   esp32-v3-rom.bin esp32-v3-rom-app.bin \
-                   esp32c3-rom.bin esp32s3_rev0_rom.bin \
-                   qemu-src.tar.gz \
-                   0005-esp32s3-spimem-psram-bounds.patch \
-                   0009-esp32s3-i2c1-controller.patch; do
-            if ! printf '%s' "$REL" | jq -e --arg n "$n" '[.assets[] | select(.name==$n)] | length == 1' > /dev/null; then
-              echo "::error::asset $n is missing from draft $REL_ID - not publishing"
-              missing=1
+          # Nothing is published until every expected asset is there exactly
+          # once, non-empty. 11 today: 4 .so, 4 ROMs, the source tarball, and
+          # the two patches applied.
+          EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch"
+          bad=0
+          for n in $EXPECTED; do
+            hit=$(printf '%s' "$REL" | jq -c --arg n "$n" '[.assets[] | select(.name==$n)]')
+            count=$(printf '%s' "$hit" | jq 'length')
+            if [ "$count" -ne 1 ]; then
+              echo "::error::asset $n appears $count times in draft $REL_ID - not publishing"
+              bad=1
+              continue
+            fi
+            # A null or non-numeric size must fail closed: an unset field is
+            # an asset whose bytes are not what we think they are.
+            size=$(printf '%s' "$hit" | jq -r '.[0].size // 0')
+            case "$size" in ''|*[!0-9]*) size=0;; esac
+            if [ "$size" -le 0 ]; then
+              echo "::error::asset $n is $size bytes in draft $REL_ID - not publishing"
+              bad=1
             fi
           done
-          [ "$missing" = "0" ] || exit 1
+          # And nothing else may ride along: an asset left behind by an earlier
+          # cancelled run would otherwise be published under this tag.
+          extra=$(printf '%s' "$REL" | jq -r --arg e "$EXPECTED" \
+            '.assets[].name as $n | select(($e | split(" ") | index($n)) | not) | $n')
+          if [ -n "$extra" ]; then
+            echo "::error::draft $REL_ID carries unexpected assets: $(printf '%s' "$extra" | tr '\n' ' ') - not publishing"
+            bad=1
+          fi
+          [ "$bad" = "0" ] || exit 1
 
           if [ "$(printf '%s' "$REL" | jq -r .draft)" = "true" ]; then
             jq -n '{draft:false}' \
