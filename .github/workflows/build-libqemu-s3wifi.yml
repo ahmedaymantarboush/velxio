@@ -119,6 +119,22 @@ jobs:
           . $IDF_PATH/export.sh >/dev/null 2>&1 || true
           echo '--- PC symbols ---' | tee -a serial.log
           grep -o 'PC samples.*' serial.log | grep -o "'[0-9a-f]\{8\}'" | tr -d "'" | sort -u | head -12 | while read a; do echo -n "$a "; xtensa-esp32s3-elf-addr2line -f -e esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf 0x$a | tr '\n' ' '; echo; done | tee -a serial.log || true
+          ELF=esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf
+          echo '--- panic disassembly ---' | tee -a serial.log
+          PC=$(grep -o 'PC      : 0x[0-9a-f]*' serial.log | head -1 | awk '{print $3}')
+          BT=$(grep -o 'Backtrace: .*' serial.log | head -1 | grep -o '0x40[0-9a-f]\{6\}' | head -6)
+          for a in $PC $BT; do
+            echo "== $a" | tee -a serial.log
+            xtensa-esp32s3-elf-addr2line -f -C -e "$ELF" "$a" 2>&1 | tee -a serial.log || true
+            xtensa-esp32s3-elf-objdump -d --start-address=$((a-96)) --stop-address=$((a+96)) "$ELF" 2>&1 | tail -50 | tee -a serial.log || true
+          done
+      - name: Upload the fixture ELF for offline analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wifi-net-elf
+          path: esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf
+          if-no-files-found: warn
       - name: Attach serial log to the spike release
         if: always()
         env:
