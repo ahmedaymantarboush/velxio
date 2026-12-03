@@ -34,6 +34,19 @@ RUN ./install.sh esp32,esp32s3,esp32c3,esp32c6
 RUN rm -rf .git docs examples \
     && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
+# ESP-IDF v6.1 (tag v6.1) — the default for pure ESP-IDF builds (VELXIO_IDF_MAJOR,
+# see IDF_DEFAULT_MAJOR below). It sits NEXT TO v5.5.4, it does not replace it:
+# arduino-esp32 3.3.x is built for IDF 5.5, so every Arduino sketch must keep
+# building on /opt/esp-idf-v5 + /opt/arduino-esp32-3. The compiler discovers
+# the tree by its directory name (/opt/esp-idf-*; override IDF6_PATH).
+ARG IDF6_VERSION=v6.1
+RUN git clone -b ${IDF6_VERSION} --recursive --depth=1 --shallow-submodules \
+    https://github.com/espressif/esp-idf.git /opt/esp-idf-v6 \
+ && cd /opt/esp-idf-v6 \
+ && ./install.sh esp32,esp32s3,esp32c3,esp32c6 \
+ && rm -rf .git docs examples \
+ && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
+
 # Arduino-as-component (3.x core, IDF 5.5 based) for full Arduino API support
 RUN git clone --branch 3.3.10 --depth=1 --recursive --shallow-submodules \
     https://github.com/espressif/arduino-esp32.git /opt/arduino-esp32-3 \

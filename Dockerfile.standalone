@@ -123,6 +123,19 @@ RUN ./install.sh esp32,esp32s3,esp32c3,esp32c6
 RUN rm -rf .git docs examples \
     && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
+# ESP-IDF v6.1 (tag v6.1) — the default for pure ESP-IDF builds (VELXIO_IDF_MAJOR,
+# see IDF_DEFAULT_MAJOR below). It sits NEXT TO v5.5.4, it does not replace it:
+# arduino-esp32 3.3.x is built for IDF 5.5, so every Arduino sketch must keep
+# building on /opt/esp-idf-v5 + /opt/arduino-esp32-3. The compiler discovers
+# the tree by its directory name (/opt/esp-idf-*; override IDF6_PATH).
+ARG IDF6_VERSION=v6.1
+RUN git clone -b ${IDF6_VERSION} --recursive --depth=1 --shallow-submodules \
+    https://github.com/espressif/esp-idf.git /opt/esp-idf-v6 \
+ && cd /opt/esp-idf-v6 \
+ && ./install.sh esp32,esp32s3,esp32c3,esp32c6 \
+ && rm -rf .git docs examples \
+ && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
+
 # Arduino-as-component (3.x core, IDF 5.5 based) for full Arduino API support
 RUN git clone --branch 3.3.10 --depth=1 --recursive --shallow-submodules \
     https://github.com/espressif/arduino-esp32.git /opt/arduino-esp32-3 \
@@ -305,6 +318,7 @@ ENV QEMU_RISCV32_LIB=/app/lib/libqemu-riscv32.so
 # ── ESP-IDF toolchain for ESP32 compilation ──────────────────────────────────
 # Copied from espidf-builder stage: IDF framework + cross-compiler toolchains
 COPY --from=espidf-builder /opt/esp-idf-v5 /opt/esp-idf-v5
+COPY --from=espidf-builder /opt/esp-idf-v6 /opt/esp-idf-v6
 COPY --from=espidf-builder /root/.espressif /root/.espressif
 COPY --from=espidf-builder /opt/arduino-esp32-3 /opt/arduino-esp32-3
 
@@ -321,13 +335,21 @@ RUN ln -sn /opt/esp-idf-v5 /opt/esp-idf \
 # one-file sketch - and its output is a pure function of its inputs. The
 # wrapper delegates to the untouched upstream script on a miss.
 COPY backend/scripts/ldgen_cache.py /tmp/ldgen_cache.py
-RUN if [ -f /opt/esp-idf/tools/ldgen/ldgen.py ]; then \
-      mv /opt/esp-idf/tools/ldgen/ldgen.py /opt/esp-idf/tools/ldgen/ldgen_upstream.py && \
-      cp /tmp/ldgen_cache.py /opt/esp-idf/tools/ldgen/ldgen.py && \
-      chmod +x /opt/esp-idf/tools/ldgen/ldgen.py; \
-    fi; rm -f /tmp/ldgen_cache.py
+RUN for d in /opt/esp-idf /opt/esp-idf-v6; do \
+      if [ -f $d/tools/ldgen/ldgen.py ]; then \
+        mv $d/tools/ldgen/ldgen.py $d/tools/ldgen/ldgen_upstream.py && \
+        cp /tmp/ldgen_cache.py $d/tools/ldgen/ldgen.py && \
+        chmod +x $d/tools/ldgen/ldgen.py; \
+      fi; \
+    done; rm -f /tmp/ldgen_cache.py
 
 ENV IDF_PATH=/opt/esp-idf
+ENV IDF6_PATH=/opt/esp-idf-v6
+# Which IDF pure ESP-IDF builds use: 6 = v6.1 (default), 5 = the v5.5.4 tree.
+# Arduino sketches always build on v5.5.4 + arduino-esp32 3.3.10 regardless.
+# Build with --build-arg IDF_DEFAULT_MAJOR=5 to get the previous behaviour.
+ARG IDF_DEFAULT_MAJOR=6
+ENV VELXIO_IDF_MAJOR=${IDF_DEFAULT_MAJOR}
 ENV IDF_TOOLS_PATH=/root/.espressif
 ENV ARDUINO_ESP32_PATH=/opt/arduino-esp32
 
@@ -410,6 +432,20 @@ RUN rm -rf /root/.espressif/python_env/idf5.5_* \
  && sed -i 's/^idf-component-manager.*/idf-component-manager>=2.2,<4/' \
       /root/.espressif/espidf.constraints.v5.5.txt \
       /opt/esp-idf-v5/tools/requirements/requirements.core.txt \
+ && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
+
+# Same for the v6.1 tree: its python env (idf6.1_py3.12_env) must be built by
+# the python that runs here, not the builder's. IDF_PATH is set INLINE because
+# idf_tools.py reads it from the environment first and the image-wide ENV
+# IDF_PATH points at v5: without it this would rebuild the v5.5 env again and
+# never create the v6.1 one. The test -d guards fail the build when either
+# env is missing instead of shipping an image whose compiles die at configure.
+RUN rm -rf /root/.espressif/python_env/idf6.1_* \
+ && rm -f /root/.espressif/espidf.constraints.v6.1.txt \
+ && cd /opt/esp-idf-v6 \
+ && IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env \
+ && test -d /root/.espressif/python_env/idf6.1_py3.12_env \
+ && test -d /root/.espressif/python_env/idf5.5_py3.12_env \
  && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
 # System-python IDF deps. IDF 5.x has no root requirements.txt (the 4.4
