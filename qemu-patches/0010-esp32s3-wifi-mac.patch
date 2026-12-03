@@ -322,7 +322,7 @@ index 985646b..ae54343 100644
    'esp_sha.c',
    'esp32s3_sha.c',
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 0adbf08..2b615ac 100644
+index b848948..a3ab5fb 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
 @@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)

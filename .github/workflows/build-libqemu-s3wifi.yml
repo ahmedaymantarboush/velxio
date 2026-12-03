@@ -1,7 +1,7 @@
 name: S3 Wi-Fi spike (libqemu build + serial test)
 
 # Spike, not a release workflow: builds libqemu-xtensa/riscv32 (amd64 only) from the
-# pinned QEMU source with patches 0005 + 0009 (esp32s3_wifi), publishes them to its
+# pinned QEMU source with patches 0005 + 0009 (I2C1) + 0010 (esp32s3_wifi), publishes them to its
 # OWN tag (never qemu-1.2.12-psramfix), then builds the wifi_net ESP-IDF test
 # firmware and runs it in that libqemu, attaching the serial log to the same tag.
 on:
@@ -50,13 +50,13 @@ jobs:
           set -euo pipefail
           curl -sfL --retry 3 "https://github.com/${{ github.repository }}/releases/download/qemu-assets-linux-x86_64-5574f436/${QEMU_SOURCE_ID}.tar.gz" -o qemu-src.tar.gz
           echo "${QEMU_SOURCE_SHA256}  qemu-src.tar.gz" | sha256sum -c -
-      - name: Extract source, apply patches 0005 and 0009
+      - name: Extract source, apply patches 0005, 0009 and 0010
         run: |
           set -euo pipefail
           mkdir qemu-src
           tar -xzf qemu-src.tar.gz -C qemu-src --strip-components=1
           cd qemu-src
-          for p in 0005-esp32s3-spimem-psram-bounds 0009-esp32s3-wifi-mac; do
+          for p in 0005-esp32s3-spimem-psram-bounds 0009-esp32s3-i2c1-controller 0010-esp32s3-wifi-mac; do
             git init -q . 2>/dev/null || true
             git apply --check "../qemu-patches/$p.patch"
             git apply "../qemu-patches/$p.patch"
@@ -72,11 +72,11 @@ jobs:
           mkdir out
           cp qemu-src/build/libqemu-xtensa.so out/libqemu-xtensa-amd64.so
           cp qemu-src/pc-bios/esp32s3_rev0_rom.bin qemu-src/pc-bios/esp32-v3-rom.bin qemu-src/pc-bios/esp32-v3-rom-app.bin out/
-          cp qemu-patches/0009-esp32s3-wifi-mac.patch out/
+          cp qemu-patches/0010-esp32s3-wifi-mac.patch out/
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
           if ! curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" >/dev/null; then
-            jq -n --arg t "$RELEASE_TAG" '{tag_name:$t,name:"S3 Wi-Fi spike 1 (not a release)",body:"Spike build: libqemu-xtensa with patches 0005+0009. Test log attached. Do not use in images.",prerelease:true}' \
+            jq -n --arg t "$RELEASE_TAG" '{tag_name:$t,name:"S3 Wi-Fi spike 1 (not a release)",body:"Spike build: libqemu-xtensa with patches 0005+0009+0010. Test log attached. Do not use in images.",prerelease:true}' \
               | curl -sf "${AUTH[@]}" -X POST "$API/releases" -d @- >/dev/null
           fi
           REL_ID=$(curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
