@@ -53,6 +53,13 @@ const CONTROL_SELECTOR = 'button, input, select, textarea, [role="button"]';
  * buttons dead while the part looked alive. Read the real innermost node from
  * composedPath() instead. `closest` stops at a shadow boundary, so this only
  * matches a control the part itself renders, never one above it.
+ *
+ * This only works while the part's shadow root is OPEN, which every velxio
+ * element uses (attachShadow({ mode: 'open' })). A closed root hides its inner
+ * nodes from composedPath(), so the wrapper would see nothing but the host
+ * element and the part's controls would go dead exactly as these did - the
+ * reason the rule reads the composed path rather than a list is that a list
+ * can never name a node it is not allowed to see.
  */
 export function pressIsOnPartControl(e: Event): boolean {
   const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
