@@ -239,14 +239,14 @@
       "id": "KG-014",
       "status": "open",
       "severity": "low",
-      "symptom": "The in-tab ESP32-C3 simulator boots through stubs (ROM, timer groups, SPI flash, cache, RTC). A feature needing real behaviour there could hang or misread. User symptom not traced.",
+      "symptom": "Nothing today, as far as the code shows: the in-tab ESP32-C3 simulator (ROM, timer group, SPI flash, cache and RTC stubs) is never built for a board a user can pick. The C3 kinds (esp32-c3, xiao-esp32-c3, aitewinrobot-esp32c3-supermini) go to the QEMU bridge, and the store's own comment calls the fallback branch unreachable. Unverified: the app was not run, so this rests on the store's code paths and comments; a pro board kind registered by an overlay could in principle still reach createSimulator.",
       "where": [
         {
           "file": "frontend/src/simulation/Esp32C3Simulator.ts",
           "anchor": "ESP32-C3 ROM stub"
         }
       ],
-      "nextStep": "Trace which of these a sketch can reach. The store builds Esp32C3Simulator for the C3 kinds, so the path is live; confirm it against the QEMU path first.",
+      "nextStep": "Product decision, not made: delete the dead in-tab C3 and CH32V003 simulators, or keep them. Nothing is deleted until that call. Same decision as KG-005.",
       "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
       "pinnedBy": [],
       "history": []
@@ -255,7 +255,7 @@
       "id": "KG-015",
       "status": "open",
       "severity": "medium",
-      "symptom": "On an HD44780 LCD, after a display shift moves the cursor's cell off screen, the cursor draws at row 0, column 0 (top left). The real controller shows no cursor.",
+      "symptom": "On an HD44780 LCD with the cursor switched on (0x0E or 0x0F), after a display shift moves the cursor's cell off screen the cursor draws at row 0, column 0 (top left). The real controller shows no cursor. With the cursor hidden there is nothing to see.",
       "where": [
         {
           "file": "frontend/src/simulation/HD44780Decoder.ts",
