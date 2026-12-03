@@ -40,7 +40,7 @@
       "history": [
         {
           "date": "2026-12-03",
-          "ref": "branch fix/hd44780-shift",
+          "ref": "merged a7611658",
           "note": "Display shift, cursor move and autoscroll modelled by a window offset over DDRAM; Clear and Return home reset it."
         }
       ]
@@ -64,8 +64,8 @@
       "history": [
         {
           "date": "2026-12-03",
-          "ref": "branch fix/mega-differential-adc",
-          "note": "Table 26-4 differential rows added; result is signed 10-bit per section 26.7. Rounding at code edges is floor, unverified against silicon."
+          "ref": "merged d3417bae",
+          "note": "Table 26-4 differential rows added (44 gain rows, checked by the reviewer against the table); result is signed 10-bit per section 26.7. Rounding at code edges is not specified: the datasheet's Table 26-2 matches floor at +0.998 (510) and round at +0.001 (1) and neither at -0.999 (-511), so it is a nominal illustration, not a quantizer spec. Floor is used, consistent with avr8js single-ended; error is at most one LSB at code edges."
         }
       ]
     },
@@ -248,6 +248,22 @@
       ],
       "nextStep": "Trace which of these a sketch can reach. The store builds Esp32C3Simulator for the C3 kinds, so the path is live; confirm it against the QEMU path first.",
       "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-015",
+      "status": "open",
+      "severity": "medium",
+      "symptom": "On an HD44780 LCD, after a display shift moves the cursor's cell off screen, the cursor draws at row 0, column 0 (top left). The real controller shows no cursor.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/HD44780Decoder.ts",
+          "anchor": "cursor off screen"
+        }
+      ],
+      "nextStep": "Return no cursor position when the address is outside the shifted window, and have the part hide the cursor.",
+      "evidence": "frontend/src/simulation/HD44780Decoder.ts",
       "pinnedBy": [],
       "history": []
     }

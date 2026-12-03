@@ -360,6 +360,7 @@ export class HD44780Decoder {
         if (this.windowAddress(base, c) === addr) return { row: r, col: c };
       }
     }
+    // known-gaps KG-015: cursor off screen (shifted out of the window) falls back to the top left.
     return { row: 0, col: 0 };
   }
 
