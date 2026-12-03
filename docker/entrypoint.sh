@@ -60,8 +60,10 @@ if [ -d /opt/arduino15-seed ]; then
 fi
 
 # Install missing cores.
-# ESP32 builds use ESP-IDF 5.5.4 + arduino-esp32 3.3.10 (the velxio.dev pair);
-# the arduino-cli 3.x core below is only the fallback when ESP-IDF is absent.
+# ESP32 builds use ESP-IDF (the image ships v6.1; ESP32 Arduino sketches need
+# ESP-IDF 5.5 + arduino-esp32 and are refused there, see
+# docs/DOCKER-IDF5-ARDUINO.md); the arduino-cli esp32 core below is only the
+# fallback when ESP-IDF is absent.
 arduino-cli core update-index 2>/dev/null || true
 arduino-cli core install arduino:avr 2>/dev/null || true
 arduino-cli core install rp2040:rp2040 2>/dev/null || true

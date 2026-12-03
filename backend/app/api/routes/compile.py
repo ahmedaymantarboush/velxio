@@ -1009,6 +1009,39 @@ async def _resolve_compile_scope(
     return allowed_libraries, owner_id
 
 
+def _esp32_arduino_unavailable_message(
+    request: CompileRequest, files: list[dict[str, str]], pure_idf: bool
+) -> str | None:
+    """A clear refusal for an ESP32 Arduino sketch on an image without the core.
+
+    The slim Docker image ships ESP-IDF 6.1 only: no ESP-IDF 5.5 and no
+    arduino-esp32 core, which Arduino-as-component builds need. It sets
+    VELXIO_NO_ESP32_ARDUINO=1. Without this check such a sketch would be
+    handed to the legacy translator and fail with an unrelated build error.
+    Returns None everywhere else (env var unset, a pure ESP-IDF project, a
+    program that defines app_main, a board that is not an ESP32, or a core
+    that is installed), so no other setup changes behavior.
+    """
+    if os.environ.get("VELXIO_NO_ESP32_ARDUINO", "").strip().lower() not in ("1", "true", "yes"):
+        return None
+    if pure_idf or not request.board_fqbn.startswith("esp32:"):
+        return None
+    if getattr(espidf_compiler, "has_arduino", False) or getattr(espidf_compiler, "has_arduino5", False):
+        return None
+    primary = next(
+        (f.get("content", "") for f in files if str(f.get("name", "")).endswith(".ino")),
+        files[0].get("content", "") if files else "",
+    )
+    if espidf_compiler._contains_app_main(primary):
+        return None
+    return (
+        "Arduino (.ino) sketches for ESP32 boards are not available in this Docker image: "
+        "it ships ESP-IDF 6.1 only, without ESP-IDF 5.5 and the arduino-esp32 core. "
+        "Switch the project to the ESP-IDF language (C/C++ with app_main), "
+        "or use an image that includes arduino-esp32 (see docs/DOCKER-IDF5-ARDUINO.md)."
+    )
+
+
 async def _run_compile(
     request: CompileRequest,
     files: list[dict[str, str]],
@@ -1050,6 +1083,10 @@ async def _run_compile(
             stderr="",
             error="ESP-IDF toolchain is not available on this server.",
         )
+
+    unavailable = _esp32_arduino_unavailable_message(request, files, pure_idf)
+    if unavailable:
+        return CompileResponse(success=False, stdout="", stderr="", error=unavailable)
 
     # One report per compile: never inherit the previous job's.
     scope_stats.set(None)
