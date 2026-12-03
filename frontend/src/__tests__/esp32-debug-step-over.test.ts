@@ -114,4 +114,14 @@ describe('stepOverBlockers', () => {
     expect(x.watchpoints.size).toBe(0);
     expect(x.breakpoints.size).toBe(0);
   });
+
+  it('arming the same breakpoint or watchpoint twice sends one packet (the panel re-applies its lists at every stop)', async () => {
+    const r = rig();
+    await r.client.addBreakpoint(0x1000);
+    await r.client.addBreakpoint(0x1000);
+    await r.client.addWatchpoint('write', 0x2000, 4);
+    await r.client.addWatchpoint('write', 0x2000, 4);
+    expect(r.sent.filter((p) => p === 'Z0,1000,1')).toHaveLength(1);
+    expect(r.sent.filter((p) => p === 'Z2,2000,4')).toHaveLength(1);
+  });
 });

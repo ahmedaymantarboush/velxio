@@ -359,6 +359,9 @@ export class Esp32DebugClient {
   }
 
   async addBreakpoint(addr: number): Promise<void> {
+    // Idempotent: the stub keeps one entry per Z0 it receives, so a second Z0
+    // for the same address would leave a breakpoint behind after one z0.
+    if (this.breakpoints.has(addr)) return;
     const r = await this.command(`Z0,${addr.toString(16)},1`);
     if (r !== 'OK') throw new Error(`breakpoint refused: ${r}`);
     this.breakpoints.add(addr);
@@ -388,6 +391,10 @@ export class Esp32DebugClient {
 
   /** Stop when the guest writes (Z2), reads (Z3) or touches (Z4) [addr, addr+len). */
   async addWatchpoint(kind: 'write' | 'read' | 'access', addr: number, len: number): Promise<void> {
+    // Idempotent for the same reason as addBreakpoint: the panel re-applies its
+    // lists at every stop, and QEMU's stub stacks duplicate watchpoints, so one
+    // z would no longer disarm the watch (the step over it then re-hits it).
+    if (this.watchpoints.has(`${kind}:${addr}:${len}`)) return;
     const z = kind === 'write' ? 2 : kind === 'read' ? 3 : 4;
     const r = await this.command(`Z${z},${addr.toString(16)},${len.toString(16)}`);
     if (r !== 'OK') throw new Error(`watchpoint refused: ${r || 'not supported'}`);
