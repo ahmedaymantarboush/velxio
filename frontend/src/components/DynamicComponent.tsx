@@ -38,7 +38,7 @@ import { getMixedModeScheduler } from '../simulation/spice/MixedModeScheduler';
 import { getBoardLogicFamily } from '../simulation/LogicFamilies';
 import { getSensorControlForComponent } from '../simulation/sensorControlConfig';
 import { mountReseatPolicy } from '../utils/mountReseatPolicy';
-import { tagOwnsPointer } from '../utils/partOwnsPointer';
+import { pressIsOnPartControl, tagOwnsPointer } from '../utils/partOwnsPointer';
 import { flagProperty } from '../utils/flagProperty';
 import { elementValueOf } from '../simulation/spice/valueFields';
 
@@ -418,6 +418,14 @@ export const DynamicComponent: React.FC<DynamicComponentProps> = ({
         e.stopPropagation();
         return;
       }
+      // A press on a control the part renders in its own shadow root (the SPK
+      // button on the MAX98357A, CAM/FILE on the OV2640, MIC/TONE/FILE on the
+      // INMP441) is the part's own: let it reach the control. The wrapper sees
+      // the event retargeted to the host element, so the tag whitelist below
+      // can never cover these; stopping the press here made the buttons dead
+      // while the part looked alive. Only while the sim runs, as with the
+      // whitelist: stopped, a press still picks the part up for a move.
+      if (interactionRunning && pressIsOnPartControl(e.nativeEvent)) return;
       const tag = target.tagName?.toLowerCase() ?? '';
       const ownsPointer =
         interactionRunning &&
@@ -811,7 +819,13 @@ export const DynamicComponent: React.FC<DynamicComponentProps> = ({
       onMouseDown={(e) => {
         if (!interactionRunning || e.button !== 0) return;
         const target = e.target as HTMLElement & { ownsPointer?: boolean };
-        if (tagOwnsPointer(target.tagName?.toLowerCase() ?? '') || target.ownsPointer === true) {
+        if (
+          tagOwnsPointer(target.tagName?.toLowerCase() ?? '') ||
+          target.ownsPointer === true ||
+          // A control inside the part's shadow root: the press reached it in
+          // the capture phase, so it must not also pan the canvas.
+          pressIsOnPartControl(e.nativeEvent)
+        ) {
           e.stopPropagation();
         }
       }}

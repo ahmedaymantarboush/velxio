@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * The canvas must let a press through to every part that handles its own.
  *
@@ -14,8 +15,8 @@
 import { describe, it, expect } from 'vitest';
 import { createRequire } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { OWN_POINTER_TAGS, tagOwnsPointer } from '../utils/partOwnsPointer';
+import { dirname, join, resolve } from 'node:path';
+import { OWN_POINTER_TAGS, pressIsOnPartControl, tagOwnsPointer } from '../utils/partOwnsPointer';
 
 /** Boards render through BoardOnCanvas, not the DynamicComponent wrapper, so
  *  their reset buttons are not this list's business. */
@@ -71,4 +72,76 @@ describe('parts that own their pointer while the simulation runs', () => {
       expect(tagOwnsPointer(tag)).toBe(false);
     }
   });
+});
+
+
+// ─── Our own parts: a control in the shadow root ─────────────────────────────
+//
+// The whitelist above is for wokwi elements, whose interactive surface is the
+// whole part. A velxio part is different: it draws a button inside its shadow
+// root and the rest of the part is still canvas surface. A shadow event is
+// retargeted to the host element, so a tag list can never name that button -
+// which is how the MAX98357A's SPK button, the INMP441's MIC/TONE/FILE and the
+// OV2640's CAM/FILE shipped dead while the parts looked alive. The fix is the
+// generic rule in pressIsOnPartControl(), and this scan makes sure a part added
+// later cannot quietly rely on something that is not there.
+
+const VELXIO_DIR = resolve(process.cwd(), 'src/components/velxio-components');
+const SHADOW_CONTROL = /<(button|input|select|textarea)\b/;
+
+/** Elements that render a control inside their own shadow root, from source. */
+function velxioElementsWithControls(): string[] {
+  const tags: string[] = [];
+  for (const f of readdirSync(VELXIO_DIR)) {
+    if (!f.endsWith('.ts')) continue;
+    const src = readFileSync(join(VELXIO_DIR, f), 'utf8');
+    if (!SHADOW_CONTROL.test(src)) continue;
+    const tag = src.match(/customElements\.define\(\s*['"]([a-z0-9-]+)['"]/)?.[1];
+    if (tag) tags.push(tag);
+  }
+  return tags.sort();
+}
+
+/** The module that registers each one, so the test can instantiate it. */
+const CONTROL_PART_MODULES: Record<string, () => Promise<unknown>> = {
+  'velxio-inmp441': () => import('../components/velxio-components/Inmp441Element'),
+  'velxio-max98357a': () => import('../components/velxio-components/Max98357aElement'),
+  'velxio-ov2640': () => import('../components/velxio-components/Ov2640Element'),
+};
+
+describe('a control in a velxio part shadow root', () => {
+  it('finds every such part in the tree, and knows how to load it', () => {
+    const found = velxioElementsWithControls();
+    // A guard on the scan itself: an empty list would make the tests below
+    // pass on nothing.
+    expect(found.length).toBeGreaterThan(0);
+    expect(found).toEqual(Object.keys(CONTROL_PART_MODULES).sort());
+  });
+
+  for (const [tag, load] of Object.entries(CONTROL_PART_MODULES)) {
+    it(`a press on ${tag}'s own control belongs to the part`, async () => {
+      await load();
+      const el = document.createElement(tag);
+      document.body.appendChild(el);
+      const control = el.shadowRoot?.querySelector(
+        'button, input, select, textarea, [role="button"]',
+      ) as HTMLElement | null;
+      expect(control, `${tag} renders a control in its shadow root`).not.toBeNull();
+
+      let pressOnControl: boolean | null = null;
+      let pressOnBody: boolean | null = null;
+      control!.addEventListener('mousedown', (e) => {
+        pressOnControl = pressIsOnPartControl(e);
+      });
+      el.addEventListener('mousedown', (e) => {
+        pressOnBody = pressIsOnPartControl(e);
+      });
+      control!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true }));
+      el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, composed: true }));
+
+      expect(pressOnControl, 'the control press reaches the part').toBe(true);
+      expect(pressOnBody, 'the part body is still canvas surface').toBe(false);
+      el.remove();
+    });
+  }
 });

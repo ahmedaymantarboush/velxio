@@ -37,3 +37,33 @@ export const OWN_POINTER_TAGS: ReadonlySet<string> = new Set([
 export function tagOwnsPointer(tag: string): boolean {
   return OWN_POINTER_TAGS.has(tag.toLowerCase());
 }
+
+/** What counts as the part's own control inside its shadow root. */
+const CONTROL_SELECTOR = 'button, input, select, textarea, [role="button"]';
+
+/**
+ * True when a press landed on a control the part renders inside its own shadow
+ * root: the SPK button on the MAX98357A, MIC/TONE/FILE on the INMP441, CAM and
+ * FILE on the OV2640.
+ *
+ * Those controls are invisible to the wrapper. A shadow event is retargeted to
+ * the host element, so `target` at the wrapper is `velxio-max98357a` itself and
+ * a tag whitelist cannot name the button; stopping the press in the capture
+ * phase (which the wrapper does for every tag it does not recognise) made the
+ * buttons dead while the part looked alive. Read the real innermost node from
+ * composedPath() instead. `closest` stops at a shadow boundary, so this only
+ * matches a control the part itself renders, never one above it.
+ *
+ * This only works while the part's shadow root is OPEN, which every velxio
+ * element uses (attachShadow({ mode: 'open' })). A closed root hides its inner
+ * nodes from composedPath(), so the wrapper would see nothing but the host
+ * element and the part's controls would go dead exactly as these did - the
+ * reason the rule reads the composed path rather than a list is that a list
+ * can never name a node it is not allowed to see.
+ */
+export function pressIsOnPartControl(e: Event): boolean {
+  const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+  const inner = path[0];
+  if (!(inner instanceof Element)) return false;
+  return inner.closest(CONTROL_SELECTOR) !== null;
+}
