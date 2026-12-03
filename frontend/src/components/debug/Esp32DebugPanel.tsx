@@ -13,18 +13,19 @@
  *
  * Honest limits (surfaced in the footer, not hidden):
  *   - instruction-level step only; no source lines, no locals;
- *   - registers are raw hex in QEMU's Xtensa numbering (register 0 = PC) —
- *     the stub serves no target description;
+ *   - registers are raw hex in QEMU's numbering: Xtensa register 0 = PC,
+ *     RISC-V (ESP32-C3) x0..x31 then PC as register 32; no names beyond that;
  *   - flash reads through the instruction-bus window return zeros until the
  *     guest sets up its cache (early boot), exact afterwards;
  *   - CPU0 only.
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Esp32DebugClient, RSP_PC_INDEX, type DebugState } from '../../simulation/Esp32DebugClient';
+import { Esp32DebugClient, type DebugState } from '../../simulation/Esp32DebugClient';
 import { apiBase } from '../../simulation/Esp32Bridge';
 import { getEsp32Bridge } from '../../store/useSimulatorStore';
 import { useDebugStore } from '../../store/useDebugStore';
+import { rspPcIndex, rspRegisterName } from '../../utils/esp32DebugKinds';
 import { functionAt, type ElfFunction } from '../../utils/elfSymbols';
 import './Esp32DebugPanel.css';
 
@@ -33,13 +34,15 @@ const CONNECT_RETRIES = 2;
 
 interface Props {
   boardId: string;
+  /** RISC-V board (ESP32-C3): the PC is register 32, not 0. */
+  riscv?: boolean;
   /** Parent closes the panel (debug stays armed on the bridge). */
   onClose: () => void;
 }
 
 const hex = (n: number, pad = 8) => '0x' + n.toString(16).padStart(pad, '0');
 
-export function Esp32DebugPanel({ boardId, onClose }: Props) {
+export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
   const symbols = useDebugStore((s) => s.symbols);
   const symbolsSource = useDebugStore((s) => s.symbolsSource);
   const breakpoints = useDebugStore((s) => s.breakpoints);
@@ -69,7 +72,7 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
     try {
       const r = await client.readRegisters();
       setRegs(r);
-      setPc(r[RSP_PC_INDEX] ?? null);
+      setPc(r[rspPcIndex(riscv)] ?? null);
     } catch {
       /* socket dropped; onclose reports */
     }
@@ -294,7 +297,7 @@ export function Esp32DebugPanel({ boardId, onClose }: Props) {
           <div className="esp32-debug-regs">
             {visibleRegs.map((v, i) => (
               <span key={i} className="esp32-debug-reg">
-                r{i}={hex(v)}
+                {rspRegisterName(i, riscv)}={hex(v)}
               </span>
             ))}
           </div>

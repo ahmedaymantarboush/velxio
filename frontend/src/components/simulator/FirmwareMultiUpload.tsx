@@ -132,7 +132,9 @@ export const FirmwareMultiUpload = ({ boardId, boardKind }: Props) => {
                 count: flashNames.length,
               })
             : flashNames.join(', '),
-        fileSize: result.parts.reduce((sum, p) => sum + p.size, 0),
+        // The merged image's size, as the success notice says; the sum of the
+        // parts would leave out the gaps between them.
+        fileSize: result.imageSize,
         format: 'bin',
         imageKind: 'merged',
         segments: result.parts.map((p) => ({ label: p.name, offset: p.offset, size: p.size })),

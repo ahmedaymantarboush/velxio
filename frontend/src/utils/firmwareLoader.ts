@@ -423,6 +423,10 @@ export interface FirmwarePartsResult extends FirmwareLoadResult {
   lines: string[];
   /** Where each merged part landed, for the UI's firmware details card. */
   parts: FirmwarePartPlacement[];
+  /** Size of the merged flash image in bytes (offset 0 to the end of the last
+   *  part, gaps included): the figure the notice reports, and the one the
+   *  details card must show too, not the sum of the parts. */
+  imageSize: number;
   /** Function symbols, when one of the files was the build's .elf. */
   symbols: ElfFunction[];
 }
@@ -576,6 +580,7 @@ export async function readFirmwareParts(
     elfInfo: null,
     message: merged.message,
     lines: merged.lines,
+    imageSize: merged.image.length,
     parts: flashables
       .map((p) => ({ name: p.name, offset: p.offset, size: p.data.length }))
       .sort((a, b) => a.offset - b.offset),
