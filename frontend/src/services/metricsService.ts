@@ -22,6 +22,11 @@ export interface RunEventPayload {
 }
 
 export async function reportRunEvent(payload: RunEventPayload): Promise<void> {
+  // The metrics router lives in the private PRO overlay only: the OSS backend
+  // registers none (see main.py), so in an OSS build this POST is a
+  // guaranteed 404 - swallowed by the catch below, but visible in DevTools on
+  // every run. PRO keeps its telemetry.
+  if (!import.meta.env.VITE_PRO_BUILD) return;
   // Best-effort fire-and-forget.
   try {
     await api.post('/metrics/run', payload);

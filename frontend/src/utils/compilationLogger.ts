@@ -123,12 +123,34 @@ export function parseCompileResult(
 
   // stderr — classify lines as warnings or errors
   if (result.stderr) {
+    // CMake prints its warnings to stderr as a BLOCK, not as a "warning:"
+    // line:
+    //   CMake Warning at <file>:<line> (message):
+    //     <text, indented>
+    //   Call Stack (most recent call first):
+    //     <file>:<line> (<fn>)
+    // Every line of that block is a warning. Defaulting stderr lines to
+    // 'error' painted a red x and "122 Errors" on a build that returned
+    // success (2026-12-03: IDF's component_validation warnings).
+    let inCmakeWarning = false;
     for (const line of result.stderr.split('\n')) {
       if (!line.trim()) continue;
       if (isNoiseBuildLine(line)) continue;
-      let type: CompilationLog['type'] = 'error';
+      const stripped = line.trim();
       const lower = line.toLowerCase();
-      if (lower.includes('warning:') || lower.includes('warn ')) {
+      const cmakeWarningHeader = /^CMake (Deprecation )?Warning\b/i.test(stripped);
+      const cmakeBlockLine =
+        inCmakeWarning &&
+        (line.startsWith('  ') || line.startsWith('\t') || /^Call Stack\b/.test(stripped));
+      if (cmakeWarningHeader || cmakeBlockLine) {
+        inCmakeWarning = true;
+      } else if (inCmakeWarning) {
+        inCmakeWarning = false;
+      }
+      let type: CompilationLog['type'] = 'error';
+      if (inCmakeWarning) {
+        type = 'warning';
+      } else if (lower.includes('warning:') || lower.includes('warn ')) {
         type = 'warning';
       } else if (
         lower.includes('note:') ||
@@ -137,7 +159,7 @@ export function parseCompileResult(
         lower.startsWith('libraries ') ||
         // IDF's CMake banners for esp-insights/esp-rainmaker print
         // "... Project commit: HEAD-HASH-NOTFOUND" to stderr when the
-        // component tree has no git metadata — build chatter, not an error,
+        // component tree has no git metadata - build chatter, not an error,
         // but the red error marker made users read it as one.
         lower.includes('project commit:')
       ) {
