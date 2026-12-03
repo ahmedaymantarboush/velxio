@@ -94,6 +94,17 @@ class TestTableKeying:
         assert t.event(0, 0x76, START_SEND) is None
         assert t.event(1, 0x76, START_SEND) == 0
 
+    def test_addresses_on_lists_only_what_answers_on_that_controller(self):
+        # A NO_SLAVE log line used to print every registered address, so a board
+        # with nothing on its own bus showed 0x3C "registered" next to a miss.
+        t = I2cBusTable()
+        t.add(('oled', 1), Probe(0), [0x3C], bus=0)
+        t.add(('imu', 2), Probe(0), [0x69], bus=0)
+        assert t.addresses() == [0x3C, 0x69]
+        assert t.addresses_on(0) == [0x3C, 0x69]
+        assert t.addresses_on(1) == []
+        assert t.event(1, 0x3C, START_SEND) is None
+
     def test_removal_is_by_identity_and_keeps_the_other_device_at_that_address(self):
         t = I2cBusTable()
         t.add(('sensor', 268), Probe(0x11), [0x68], bus=0)

@@ -187,6 +187,13 @@ class I2cBusTable:
             out.update(reg.addresses)
         return sorted(out)
 
+    def addresses_on(self, bus_id: int) -> list[int]:
+        """The addresses something answers on controller `bus_id`. `addresses()`
+        lists every registration of the worker, wired to this controller or not,
+        so a NO_SLAVE line that printed it looked like a lookup failure for an
+        address that was 'in the list' (a board with nothing on its own bus)."""
+        return [a for a in self.addresses() if self.targets(int(bus_id), a)]
+
     def __len__(self) -> int:
         return len(self._regs)
 
