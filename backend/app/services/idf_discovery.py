@@ -123,6 +123,34 @@ def _parse_version(text: str) -> Optional[tuple[int, int, int]]:
     return (int(m.group(1)), int(m.group(2)), int(m.group(3) or 0))
 
 
+def _header_version(root: Path) -> Optional[str]:
+    """``major.minor.patch`` from the tree's own version header, or None."""
+    try:
+        h = root / 'components' / 'esp_common' / 'include' / 'esp_idf_version.h'
+        if h.is_file():
+            text = h.read_text(encoding='utf-8', errors='ignore')
+            vals = {}
+            for k in ('MAJOR', 'MINOR', 'PATCH'):
+                m = re.search(rf'^\s*#\s*define\s+ESP_IDF_VERSION_{k}\s+(\d+)', text, re.MULTILINE)
+                if m:
+                    vals[k] = int(m.group(1))
+            if 'MAJOR' in vals and 'MINOR' in vals:
+                return f"{vals['MAJOR']}.{vals['MINOR']}.{vals.get('PATCH', 0)}"
+        c = root / 'tools' / 'cmake' / 'version.cmake'
+        if c.is_file():
+            text = c.read_text(encoding='utf-8', errors='ignore')
+            vals = {}
+            for k in ('MAJOR', 'MINOR', 'PATCH'):
+                m = re.search(rf'set\(IDF_VERSION_{k}\s+(\d+)\)', text)
+                if m:
+                    vals[k] = int(m.group(1))
+            if 'MAJOR' in vals and 'MINOR' in vals:
+                return f"{vals['MAJOR']}.{vals['MINOR']}.{vals.get('PATCH', 0)}"
+    except OSError:
+        pass
+    return None
+
+
 def idf_version(root: str | os.PathLike) -> Optional[str]:
     """Version string of an IDF tree (``5.5.4`` / ``6.0.0``), or None."""
     root = Path(root)
@@ -138,6 +166,13 @@ def idf_version(root: str | os.PathLike) -> Optional[str]:
                     return f'{parsed[0]}.{parsed[1]}.{parsed[2]}'
         except OSError:
             pass
+
+    # 1b. esp_idf_version.h (or cmake's version.cmake): the source of the tree
+    #     itself, so it beats anything inferred from a directory name or a
+    #     shallow clone. A tree under ~/.espressif/v6.1/ can really be 6.2.
+    hv = _header_version(root)
+    if hv:
+        return hv
 
     # 2. git describe on a source checkout (shallow clones often lack tags,
     #    in which case this quietly fails and we fall through).
@@ -873,7 +908,9 @@ class IdfVenvMismatch(IdfEnvError):
     """The tree's python venv was made for another ESP-IDF version. Installing over it fails the same way."""
 
 
-_VENV_MISMATCH_RE = re.compile(r'Python environment is set to (.+?) which was generated for ESP-IDF')
+_VENV_MISMATCH_RE = re.compile(
+    r'Python environment is set to (.+?) which was generated for ESP-IDF (\d+\.\d+)'
+    r'(?:\S*) instead of the current (\d+\.\d+)')
 
 
 def _export_checked(idf_path: str, target: str, log=print) -> dict[str, str]:
@@ -890,11 +927,13 @@ def _export_checked(idf_path: str, target: str, log=print) -> dict[str, str]:
         text = str(full)
         m = _VENV_MISMATCH_RE.search(text)
         if m:
-            venv = m.group(1)
+            venv, made_for, current = m.group(1), m.group(2), m.group(3)
             raise IdfVenvMismatch(
-                f'{text[:300]} Velxio will not install over it. Fix: remove that directory '
-                f'(rm -rf {shlex.quote(venv)}) and run: cd {shlex.quote(idf_path)} && '
-                f'./install.sh {target or "esp32s3"}') from full
+                f'The Python environment {venv} was made for ESP-IDF {made_for}, but {idf_path} '
+                f'is ESP-IDF {current}. Velxio will not install over it. To fix it, remove that '
+                f'directory ({"rd /s /q " + chr(34) + venv + chr(34) if _IS_WIN else "rm -rf " + shlex.quote(venv)}) '
+                f'and re-run the IDF install script for {idf_path}: '
+                f'{"install.bat" if _IS_WIN else "./install.sh"} {target or "esp32s3"}') from full
         if 'not an ESP-IDF tree' in text:
             raise
         wanted = [t.strip() for t in (target or 'esp32s3').split(',') if t.strip()]
