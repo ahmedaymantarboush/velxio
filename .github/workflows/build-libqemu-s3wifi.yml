@@ -27,6 +27,7 @@ env:
 
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[skip-build]') }}
     runs-on: ubuntu-22.04
     container: ubuntu:22.04
     steps:
@@ -89,6 +90,7 @@ jobs:
 
   test:
     needs: build
+    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ubuntu-22.04
     container: espressif/idf:v5.5.4
     steps:

@@ -47,11 +47,11 @@ gdb = os.environ.get('VX_GDB', 'xtensa-esp32s3-elf-gdb')
 if elf and not (b'VX_DONE' in uart):
     for rnd in range(3):
         cmds = ['set pagination off', 'set confirm off', 'target remote 127.0.0.1:1234',
-                'thread apply all bt 14', 'detach', 'quit']
+                'thread apply all bt 14', 'x/40i $pc-60', 'info registers', 'detach', 'quit']
         try:
             r = subprocess.run([gdb, '-q', '-batch', elf] + sum([['-ex', c] for c in cmds], []),
                                capture_output=True, text=True, timeout=60)
-            sys.stderr.write(f'\n[harness] gdb sample {rnd}:\n' + (r.stdout + r.stderr)[-2500:] + '\n')
+            sys.stderr.write(f'\n[harness] gdb sample {rnd}:\n' + (r.stdout + r.stderr)[-6000:] + '\n')
         except Exception as e:
             sys.stderr.write(f'[harness] gdb sample failed: {e!r}\n')
         time.sleep(4)
