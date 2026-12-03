@@ -17,7 +17,6 @@ import {
 import { AVRSimulator } from '../simulation/AVRSimulator';
 import { attachSlavesFromCanvas } from '../simulation/piSlaveScanner';
 import { RP2040Simulator } from '../simulation/RP2040Simulator';
-import { RiscVSimulator } from '../simulation/RiscVSimulator';
 import { Esp32C3Simulator } from '../simulation/Esp32C3Simulator';
 import { PinManager } from '../simulation/PinManager';
 import { ExternalPinScopeFeed } from '../simulation/externalPinScope';
@@ -1494,7 +1493,6 @@ const SEAT_RELEASE_MARGIN = 2 * BREADBOARD_PITCH;
 const simulatorMap = new BusBoundSimulatorMap<
   | AVRSimulator
   | RP2040Simulator
-  | RiscVSimulator
   | Esp32C3Simulator
   | Esp32BridgeShim
   | Stm32BridgeShim
@@ -1957,7 +1955,6 @@ interface SimulatorState {
   simulator:
     | AVRSimulator
     | RP2040Simulator
-    | RiscVSimulator
     | Esp32C3Simulator
     | Esp32BridgeShim
     | Stm32BridgeShim
@@ -2183,8 +2180,8 @@ function createSimulator(
   onSerial: (ch: string) => void,
   onBaud: (baud: number, link: SerialLink) => void,
   onPinTime: (pin: number, state: boolean, t: number) => void,
-): AVRSimulator | RP2040Simulator | RiscVSimulator | Esp32C3Simulator | ProBoardSimulator | null {
-  let sim: AVRSimulator | RP2040Simulator | RiscVSimulator | Esp32C3Simulator | ProBoardSimulator;
+): AVRSimulator | RP2040Simulator | Esp32C3Simulator | ProBoardSimulator | null {
+  let sim: AVRSimulator | RP2040Simulator | Esp32C3Simulator | ProBoardSimulator;
   const proDef = getProBoard(boardKind);
   if (proDef?.createSimulator) {
     // Overlay-provided in-browser simulator (e.g. the RP2350/Hazard3 engine).

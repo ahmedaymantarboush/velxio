@@ -87,19 +87,20 @@
     },
     {
       "id": "KG-005",
-      "status": "open",
+      "status": "closed",
       "severity": "low",
-      "symptom": "Nothing today: the CH32V003 board component and RiscVSimulator exist, but no board kind builds them, so a user cannot select it. If it is ever wired up, buttons and inputs would do nothing.",
-      "where": [
-        {
-          "file": "frontend/src/simulation/RiscVSimulator.ts",
-          "anchor": "Input pin injection not yet implemented"
-        }
-      ],
-      "nextStep": "Decide whether CH32V003 is a supported board. If yes, implement setPinState and register the board kind. If no, remove the dead code.",
-      "evidence": "frontend/src/simulation/RiscVSimulator.ts",
+      "symptom": "Closed: nothing a user could reach. The CH32V003 simulator, its board drawing and its pin map existed but no board kind built them, so a user could not select it; its input pins were an empty function.",
+      "where": [],
+      "nextStep": "None.",
+      "evidence": "frontend/src/store/useSimulatorStore.ts",
       "pinnedBy": [],
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-03",
+          "ref": "branch chore/remove-ch32v003",
+          "note": "Deleted RiscVSimulator.ts, RiscVBoard.tsx, the riscv-generic pin map, the store imports and types, and the test mocks that named the class. Decided by the lead as unreachable dead code. The SEO keyword ch32v003 in frontend/index.html was removed too, since it advertised the deleted simulator."
+        }
+      ]
     },
     {
       "id": "KG-006",
@@ -246,7 +247,7 @@
           "anchor": "ESP32-C3 ROM stub"
         }
       ],
-      "nextStep": "Product decision, not made: delete the dead in-tab C3 and CH32V003 simulators, or keep them. Nothing is deleted until that call. Same decision as KG-005.",
+      "nextStep": "Product decision, not made: delete the dead in-tab C3 simulator, or keep it. Nothing is deleted until that call. (The CH32V003 half of this decision was taken and done: KG-005.)",
       "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
       "pinnedBy": [],
       "history": []

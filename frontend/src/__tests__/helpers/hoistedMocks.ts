@@ -46,16 +46,6 @@ export const simulatorMocks = () => {
     this.setPinState = vi.fn();
   });
 
-  const RiscVSimulator = vi.fn(function (this: any) {
-    this.onSerialData = null;
-    this.serialWrite = vi.fn();
-    this.feedUart = vi.fn();
-    this.start = vi.fn();
-    this.stop = vi.fn();
-    this.reset = vi.fn();
-    this.setPinState = vi.fn();
-  });
-
   const Esp32C3Simulator = vi.fn(function (this: any) {
     this.onSerialData = null;
     this.serialWrite = vi.fn();
@@ -128,7 +118,6 @@ export const simulatorMocks = () => {
   return {
     AVRSimulator,
     RP2040Simulator,
-    RiscVSimulator,
     Esp32C3Simulator,
     Esp32Bridge,
     Esp32BridgeShim,
