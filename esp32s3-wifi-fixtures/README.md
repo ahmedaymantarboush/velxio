@@ -34,6 +34,13 @@ VX_DONE
 The station MAC comes from the eFuse default and reads `c4:0a:24:fe:10:01` on a chip
 that never burned a MAC block, the same value the C3 model gives.
 
+## Opt-in
+
+The S3 Wi-Fi model only appears when the NIC is asked for explicitly:
+`backend/app/services/esp32_worker.py` adds `-nic user,model=esp32s3_wifi,net=192.168.4.0/24`
+only when `VELXIO_S3_WIFI=1` is set. Without it the machine gets no Wi-Fi NIC at all, so an
+older library can never be handed a device it does not know.
+
 ## Known, and deliberately not fixed
 
 `-d guest_errors` logs three reads per boot of
@@ -42,6 +49,14 @@ that never burned a MAC block, the same value the C3 model gives.
 not touch address 0, and the whole chain passes with it in the log. Chase it if it
 grows in count or moves address; otherwise leave it, so the log stays readable for the
 next real fault.
+
+The station MAC `c4:0a:24:fe:10:01` is the C3 model's default, byte for byte, and that is a
+choice: `c4:0a:24` is a real-looking unicast address whose OUI is not registered to
+Espressif, the locally-administered bit is not set, and every simulated S3 on the same
+network gets the same MAC, so two of them would collide on one bridge. Parity with the C3
+was chosen over a locally-administered default, because the C3's value is load-bearing for
+existing fixtures and a cosmetic address is not worth a regression. Change both models
+together, deliberately, if that ever needs to change.
 
 The addr-0 reads that used to fill the same log (1086 lines per boot) are fixed: the
 GDMA descriptor walk read a null descriptor at the end of a list. See patch 0010.

@@ -61,10 +61,10 @@ index f1f4034..fa3cd7d 100644
       * The MAC receives into the guest's RX descriptor chain in order, and only into a
 diff --git a/hw/misc/esp32s3_wifi.c b/hw/misc/esp32s3_wifi.c
 new file mode 100644
-index 0000000..b63f682
+index 0000000..9c99291
 --- /dev/null
 +++ b/hw/misc/esp32s3_wifi.c
-@@ -0,0 +1,294 @@
+@@ -0,0 +1,284 @@
 +#include "qemu/osdep.h"
 +#include "qemu/log.h"
 +#include "qemu/error-report.h"
@@ -97,7 +97,6 @@ index 0000000..b63f682
 +#define A_S3_WIFI_RX_LAST   0x090
 +#define A_S3_WIFI_RX_HI     0xc64
 +
-+static int s3_rx_dbg;
 +
 +static uint64_t esp32s3_wifi_read(void *opaque, hwaddr addr, unsigned int size)
 +{
@@ -284,15 +283,6 @@ index 0000000..b63f682
 +        s->mem[A_S3_WIFI_RX_NEXT / 4] = nxt;
 +        s->mem[A_S3_WIFI_RX_LAST / 4] =
 +            (s->mem[A_S3_WIFI_RX_LAST / 4] & 0xfff00000u) | (filled & 0xfffffu);
-+        if (s3_rx_dbg < 8) {
-+            fprintf(stderr, "[s3wifi] rx fill dscr=%08x buf=%08x len=%d next=%08x "
-+                    "base=%08x reg_next=%08x reg_last=%08x hi=%08x\n",
-+                    filled, item.address, length, item.next,
-+                    s->mem[A_C3_WIFI_DMA_INLINK / 4],
-+                    s->mem[A_S3_WIFI_RX_NEXT / 4], s->mem[A_S3_WIFI_RX_LAST / 4],
-+                    s->mem[A_S3_WIFI_RX_HI / 4]);
-+            s3_rx_dbg++;
-+        }
 +    }
 +    set_interrupt(s, 0x1004024);  
 +    free(header);
@@ -395,10 +385,10 @@ index c6a8038..29c065c 100644
      }
  }
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index b848948..a3ab5fb 100644
+index b848948..e20a472 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+@@ -355,6 +355,123 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
  }
  
  
@@ -487,47 +477,6 @@ index b848948..a3ab5fb 100644
 +#define DR_REG_PHYA_BASE 0x60034000
 +#endif
 +
-+/* Spike diagnostics: counts every access that falls through to no real device in the
-+ * 0x60000000..0x600FFFFF peripheral window (priority below everything that exists) and
-+ * prints the first touch of each register plus a top-8 table every 1M accesses. It
-+ * answers "which register is the guest polling" without flooding a log. */
-+static uint32_t vx_rd[0x40000], vx_wr[0x40000];
-+static uint64_t vx_total;
-+static void vx_dump(void)
-+{
-+    for (int k = 0; k < 8; k++) {
-+        uint32_t best = 0, bi = 0;
-+        for (uint32_t i = 0; i < 0x40000; i++) {
-+            if (vx_rd[i] > best) { best = vx_rd[i]; bi = i; }
-+        }
-+        if (!best) break;
-+        fprintf(stderr, "[vxtrace] top read 0x%08x n=%u\n", 0x60000000u + (bi << 2), best);
-+        vx_rd[bi] = 0;
-+    }
-+}
-+static uint64_t vx_read(void *opaque, hwaddr addr, unsigned int size)
-+{
-+    uint32_t i = (addr >> 2) & 0x3ffff;
-+    if (vx_rd[i]++ == 0) {
-+        fprintf(stderr, "[vxtrace] first read 0x%08lx size %u\n", (unsigned long)(0x60000000 + addr), size);
-+    }
-+    if ((++vx_total & 0xfffff) == 0) {
-+        vx_dump();
-+    }
-+    return 0;
-+}
-+static void vx_write(void *opaque, hwaddr addr, uint64_t v, unsigned int size)
-+{
-+    uint32_t i = (addr >> 2) & 0x3ffff;
-+    if (vx_wr[i]++ == 0) {
-+        fprintf(stderr, "[vxtrace] first write 0x%08lx = 0x%08lx\n", (unsigned long)(0x60000000 + addr), (unsigned long)v);
-+    }
-+}
-+static const MemoryRegionOps vx_trace_ops = {
-+    .read = vx_read, .write = vx_write, .endianness = DEVICE_LITTLE_ENDIAN,
-+    .impl = { .min_access_size = 1, .max_access_size = 4 },
-+};
-+
 +static void esp32s3_init_wifi(Esp32s3SocState *ms)
 +{
 +    NICInfo *nd = qemu_find_nic_info("esp32s3_wifi", false, NULL);
@@ -555,11 +504,6 @@ index b848948..a3ab5fb 100644
 +    memory_region_add_subregion_overlap(sys_mem, DR_REG_FE_BASE,
 +                                        sysbus_mmio_get_region(SYS_BUS_DEVICE(fe), 0), 10);
 +
-+    {
-+        MemoryRegion *tr = g_new0(MemoryRegion, 1);
-+        memory_region_init_io(tr, NULL, &vx_trace_ops, NULL, "vx.trace", 0x100000);
-+        memory_region_add_subregion_overlap(sys_mem, 0x60000000, tr, -999);
-+    }
 +    create_unimplemented_device("esp32s3.wifi.fe2", DR_REG_FE2_BASE, 0x1000);
 +    create_unimplemented_device("esp32s3.wifi.nrx", DR_REG_NRX_BASE, 0x400);
 +    create_unimplemented_device("esp32s3.wifi.bb", DR_REG_BB_BASE, 0x1000);
@@ -568,7 +512,7 @@ index b848948..a3ab5fb 100644
  static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
  {
      Esp32s3SocState *s = ESP32S3_SOC(dev);
-@@ -673,6 +836,8 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -673,6 +790,8 @@ static void esp32s3_machine_init(MachineState *machine)
  
      /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
      esp32s3_init_openeth(ss);
@@ -577,7 +521,7 @@ index b848948..a3ab5fb 100644
  
      /* USB Serial JTAG realization */
      {
-@@ -1135,12 +1300,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
+@@ -1135,12 +1254,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
  #define ESP32S3_SENS_SAR_ATTEN1     0x14
  #define ESP32S3_SENS_MEAS2_CTRL2    0x30
  #define ESP32S3_SENS_SAR_ATTEN2     0x38
@@ -601,7 +545,7 @@ index b848948..a3ab5fb 100644
  
  /* What a conversion of `unit` (0 = ADC1, 1 = ADC2) channel `ch` returns: the pad voltage
   * the host's sample stands for, at the channel's attenuation, on the S3's calibration
-@@ -1170,6 +1346,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -1170,6 +1300,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
          return picsimlab_s3_sens_atten[0];
      case ESP32S3_SENS_SAR_ATTEN2:
          return picsimlab_s3_sens_atten[1];
@@ -611,7 +555,7 @@ index b848948..a3ab5fb 100644
      default:
          /* meas_status pre-poll (+0x40) and everything else read as 0 */
          return 0;
-@@ -1182,6 +1361,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -1182,6 +1315,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
      /* en_pad one-hot channel select lives in bits 19..30 (same field the
       * classic machine latches from). ctz of the field = channel index. */
      uint32_t pad = (value >> 19) & 0xFFF;

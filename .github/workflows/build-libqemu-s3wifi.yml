@@ -4,10 +4,10 @@ name: S3 Wi-Fi spike (libqemu build + serial test)
 # pinned QEMU source with patches 0005 + 0009 (I2C1) + 0010 (esp32s3_wifi), publishes them to its
 # OWN tag (never qemu-1.2.12-psramfix), then builds the wifi_net ESP-IDF test
 # firmware and runs it in that libqemu, attaching the serial log to the same tag.
+# Dispatch only, on purpose: this workflow publishes a prerelease and must never run
+# because someone pushed to a branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/s3-wifi-spike]
 
 concurrency:
   group: s3wifi-${{ github.ref }}
