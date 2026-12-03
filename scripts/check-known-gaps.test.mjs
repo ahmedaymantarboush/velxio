@@ -15,3 +15,7 @@ test('closed without history fails', () => assert.match(run([row({ status: 'clos
 test('closed with history passes', () => assert.deepEqual(run([row({ status: 'closed', history: [{ date: '2026-12-03', ref: 'abc' }] })]), []));
 test('a vanished anchor fails', () => assert.match(run([row()], { 'a.ts': 'KG-1 only' }).join(), /anchor not found/));
 test('a file that does not name the id fails', () => assert.match(run([row()], { 'a.ts': 'gap' }).join(), /does not name the row id/));
+test('a missing field fails', () => assert.match(run([row({ symptom: '' })]).join(), /missing symptom/));
+test('a missing nextStep fails', () => assert.match(run([row({ nextStep: undefined })]).join(), /missing nextStep/));
+test('an unknown status fails', () => assert.match(run([row({ status: 'wip' })]).join(), /status must be open or closed/));
+test('an unknown severity fails', () => assert.match(run([row({ severity: 'critical' })]).join(), /severity must be high, medium or low/));

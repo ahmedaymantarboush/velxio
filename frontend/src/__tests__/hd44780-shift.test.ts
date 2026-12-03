@@ -91,6 +91,18 @@ describe('HD44780 display shift', () => {
   });
 });
 
+describe('HD44780 one-line mode', () => {
+  it('wraps after 80 cells, not 40', () => {
+    const d = new HD44780Decoder({ cols: 16, rows: 1, rowOffsets: [0] });
+    cmd(d, 0x33); cmd(d, 0x32); cmd(d, 0x20); cmd(d, 0x0c); cmd(d, 0x06); cmd(d, 0x01); // N=0
+    text(d, 'ABC');
+    for (let i = 0; i < 40; i++) cmd(d, 0x18);
+    expect(row(d, 0)).toBe(' '.repeat(16)); // 40 cells on: still inside the 80-cell line
+    for (let i = 0; i < 40; i++) cmd(d, 0x18);
+    expect(row(d, 0)).toBe('ABC' + ' '.repeat(13)); // 80 cells on: back where it started
+  });
+});
+
 describe('HD44780 cursor move and autoscroll', () => {
   it('cursor move changes the address, not the text', () => {
     const d = lcd();
