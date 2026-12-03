@@ -7,7 +7,7 @@
  * - UART0 MMIO @ 0x60000000 (serial I/O)
  * - GPIO MMIO @ 0x60004000 (pin output via OUT/W1TS/W1TC registers)
  * - 160 MHz clock, requestAnimationFrame execution loop
- * - Same public interface as AVRSimulator / RiscVSimulator
+ * - Same public interface as AVRSimulator
  */
 
 import { RiscVCore } from './RiscVCore';

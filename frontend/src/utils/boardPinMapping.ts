@@ -619,17 +619,6 @@ export function boardPinToNumber(boardId: string, pinName: string): number | nul
     return null;
   }
 
-  // RISC-V generic (CH32V003 target) — PA0-PA7=0-7, PC0-PC7=8-15, PD0-PD7=16-23
-  if (boardId === 'riscv-generic' || boardId.startsWith('riscv-generic')) {
-    if (/^PA(\d+)$/.test(pinName)) return parseInt(pinName.substring(2), 10);
-    if (/^PC(\d+)$/.test(pinName)) return 8 + parseInt(pinName.substring(2), 10);
-    if (/^PD(\d+)$/.test(pinName)) return 16 + parseInt(pinName.substring(2), 10);
-    // Numeric fallback
-    const num = parseInt(pinName, 10);
-    if (!isNaN(num) && num >= 0 && num <= 23) return num;
-    return null;
-  }
-
   return null;
 }
 
