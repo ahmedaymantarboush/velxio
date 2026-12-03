@@ -64,9 +64,15 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          build-args: |
-            ESPIDF_IMAGE=ghcr.io/davidmonterocrespo24/velxio-espidf-toolchain:latest
-            VELXIO_LICENSE_KEY=${{ secrets.VELXIO_BUILD_LICENSE_KEY }}
+          # The QEMU license key goes in as a BuildKit secret, never a build
+          # ARG: build-arg values can surface in provenance attestations on
+          # public repos. Dockerfile.standalone mounts it as
+          # id=qemu_license_key and prefers /run/secrets/qemu_license_key.
+          secrets: |
+            qemu_license_key=${{ secrets.VELXIO_BUILD_LICENSE_KEY }}
+          # Belt and braces: no provenance attestation at all, so no build
+          # inputs can leak through one.
+          provenance: false
           cache-from: type=gha
           # mode=min only stores the layers used in the final image. mode=max
           # also stores all intermediate layers, which doubles or triples the
