@@ -22,8 +22,13 @@ on:
   # solely on a non-default branch cannot be started through the dispatch
   # API (404), so pushes to those branches run the build. Harmless on
   # develop after merge: the release clobber logic makes reruns idempotent.
+  #
+  # The asset branches come OFF this list once their release is pinned in
+  # Dockerfile.standalone: the release is mutable, so one more push there
+  # would rebuild and clobber the exact bytes the image verifies. The
+  # stripped release is pinned as of 2026-12-03 (review 9).
   push:
-    branches: [fix/libqemu-s3-octal-psram, fix/libqemu-stripped-assets]
+    branches: [fix/libqemu-s3-octal-psram]
 
 # A rebuilt branch replaces the previous run's release assets; don't stack
 # 40-minute builds when review fixes land in quick succession.
