@@ -38,7 +38,7 @@ from pathlib import Path, PurePosixPath
 from typing import Callable, Optional
 
 from app.core.hooks import materialize_library_scope, scope_retry_allowed
-from app.services import esp32_elf_symbols, idf_discovery
+from app.services import esp32_elf_symbols, idf_discovery, idf_docker
 
 logger = logging.getLogger(__name__)
 
@@ -441,6 +441,10 @@ def _idf_version_signature(idf_root: str = '') -> str:
         found = shutil.which(exe)
         if found:
             parts.append(f'{exe}={os.path.dirname(os.path.realpath(found))}')
+    if idf_docker.enabled():
+        # The build runs in the image, whatever the host has installed: a
+        # different image (tag or digest) must never reuse this build dir.
+        parts.append(f'DOCKER={idf_docker.image()}')
     if not parts:
         parts.append('no-idf')
     return '|'.join(parts)
@@ -2584,6 +2588,8 @@ class ESPIDFCompiler:
     @property
     def available(self) -> bool:
         """Whether ESP-IDF toolchain is available."""
+        if idf_docker.enabled():
+            return idf_docker.docker_found()
         return bool(self.idf_path) and os.path.isdir(self.idf_path)
 
     # Targets that only exist in ESP-IDF v5.x — the pinned v4.4.7 tree
@@ -7183,6 +7189,18 @@ class ESPIDFCompiler:
         Arduino library resolution is skipped. Gets its own persistent
         build-dir variant via the eff_hash fold below.
         """
+        if idf_docker.enabled():
+            # Optional Docker mode: the build runs in the espressif/idf image.
+            if not idf_docker.docker_found():
+                _m = idf_docker.missing_message()
+                return {'success': False, 'error': _m, 'stdout': '', 'stderr': _m}
+            if not pure_idf:
+                _m = (
+                    'Docker compile mode (VELXIO_IDF_DOCKER) builds pure ESP-IDF '
+                    'projects only; the Arduino core is not in the espressif/idf image. '
+                    'Unset VELXIO_IDF_DOCKER to build this sketch with a local ESP-IDF.'
+                )
+                return {'success': False, 'error': _m, 'stdout': '', 'stderr': _m}
         if not self.available:
             return {
                 'success': False,
@@ -7197,7 +7215,7 @@ class ESPIDFCompiler:
         # the pinned v4.4.7 tree that `available` checks has no such target.
         # (Other targets merely PREFER v5 and quietly fall back to v4.4 when
         # the v5 install is absent — see _use_idf5.)
-        if idf_target in self._IDF5_TARGETS:
+        if idf_target in self._IDF5_TARGETS and not idf_docker.enabled():
             idf5 = self.idf5_path
             if not idf5 or not os.path.isdir(idf5):
                 return {
@@ -7272,11 +7290,17 @@ class ESPIDFCompiler:
             and not pure_idf
         )
         use_idf5 = self._use_idf5(idf_target, arduino_mode)
-        _actual_root = self._idf_root(use_idf5, arduino_mode) if use_idf5 else self.idf_path
-        logger.info(
-            f'[espidf] mode={"arduino" if arduino_mode else "pure-idf"} '
-            f'building with ESP-IDF {idf_discovery.idf_version(_actual_root) or "?"} ({_actual_root})'
-        )
+        if idf_docker.enabled():
+            logger.info(
+                f'[espidf] mode=pure-idf building with ESP-IDF in Docker '
+                f'image {idf_docker.image()}'
+            )
+        else:
+            _actual_root = self._idf_root(use_idf5, arduino_mode) if use_idf5 else self.idf_path
+            logger.info(
+                f'[espidf] mode={"arduino" if arduino_mode else "pure-idf"} '
+                f'building with ESP-IDF {idf_discovery.idf_version(_actual_root) or "?"} ({_actual_root})'
+            )
 
         async def _attempt(
             allowed: set[str] | None,
@@ -8111,10 +8135,13 @@ class ESPIDFCompiler:
             configure_skipped = False
 
         try:
-            env = await self._build_env_async(
-                idf_target, use_idf5=use_idf5, arduino_mode=arduino_mode,
-                pure_idf=pure_idf, progress_callback=progress_callback,
-            )
+            if idf_docker.enabled():
+                env = idf_docker.host_env()
+            else:
+                env = await self._build_env_async(
+                    idf_target, use_idf5=use_idf5, arduino_mode=arduino_mode,
+                    pure_idf=pure_idf, progress_callback=progress_callback,
+                )
         except ToolchainMissingError as exc:
             logger.error(f'[espidf] {exc}')
             return {'success': False, 'error': str(exc), 'stdout': '', 'stderr': str(exc)}
@@ -8122,6 +8149,12 @@ class ESPIDFCompiler:
             # The objects of this build hold the user's network: ccache
             # serves the ones it has (the core, the libraries) and keeps none.
             env['CCACHE_READONLY'] = '1'
+
+        def _in_image(cmd: list[str]) -> list[str]:
+            """The command as it is run: inside the Docker image in Docker mode."""
+            if idf_docker.enabled():
+                return idf_docker.wrap(cmd, project_dir, build_dir)
+            return cmd
 
         # Step 1: cmake configure
         cmake_cmd = [
@@ -8142,7 +8175,7 @@ class ESPIDFCompiler:
         # through PATH at use time — pin it to the IDF python env interpreter so
         # an ambient venv (Velxio's own .venv) can never answer instead: it has
         # no idf_component_manager and the configure fails.
-        _idf_py = _idf_env_python(env)
+        _idf_py = None if idf_docker.enabled() else _idf_env_python(env)
         if _idf_py:
             cmake_cmd.insert(-1, f'-DPYTHON={_idf_py}')
 
@@ -8151,7 +8184,7 @@ class ESPIDFCompiler:
         # `idf.py` (which would translate the env var for us), so wire it
         # in here. Default ON; set IDF_CCACHE_ENABLE=0 in the env to
         # bypass without rebuilding the image.
-        if os.environ.get('IDF_CCACHE_ENABLE', '1') not in ('0', 'false', 'False', ''):
+        if not idf_docker.enabled() and os.environ.get('IDF_CCACHE_ENABLE', '1') not in ('0', 'false', 'False', ''):
             cmake_cmd.append('-DCCACHE_ENABLE=1')
 
         # IDF 5.x configure does more work per cold run (component manager,
@@ -8160,7 +8193,7 @@ class ESPIDFCompiler:
 
         def _run_cmake():
             return _run_with_streaming(
-                cmake_cmd,
+                _in_image(cmake_cmd),
                 cwd=str(build_dir),
                 env=env,
                 timeout=cmake_timeout,
@@ -8304,7 +8337,7 @@ class ESPIDFCompiler:
 
         def _run_ninja():
             return _run_with_streaming(
-                ninja_cmd,
+                _in_image(ninja_cmd),
                 cwd=str(build_dir),
                 env=env,
                 timeout=NINJA_TIMEOUT_S,
