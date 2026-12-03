@@ -354,10 +354,10 @@ index c6a8038..29c065c 100644
      }
  }
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index b848948..a3ab5fb 100644
+index b848948..08a48df 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+@@ -355,6 +355,178 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
  }
  
  
@@ -420,6 +420,15 @@ index b848948..a3ab5fb 100644
 +    .endianness = DEVICE_LITTLE_ENDIAN,
 +    .impl = { .min_access_size = 1, .max_access_size = 4 },
 +};
++
++void vx_unmapped_hook(hwaddr addr, unsigned size)
++{
++    CPUState *cs = current_cpu;
++
++    fprintf(stderr, "[unmapped-pc] addr=0x%08lx size=%u pc=0x%08x\n",
++            (unsigned long)addr, size,
++            cs ? (unsigned)((XtensaCPU *)cs)->env.pc : 0);
++}
 +
 +static void esp32s3_init_sens_ana(void)
 +{
@@ -527,7 +536,7 @@ index b848948..a3ab5fb 100644
  static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
  {
      Esp32s3SocState *s = ESP32S3_SOC(dev);
-@@ -673,6 +836,8 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -673,6 +845,8 @@ static void esp32s3_machine_init(MachineState *machine)
  
      /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
      esp32s3_init_openeth(ss);
@@ -536,7 +545,7 @@ index b848948..a3ab5fb 100644
  
      /* USB Serial JTAG realization */
      {
-@@ -1135,12 +1300,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
+@@ -1135,12 +1309,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
  #define ESP32S3_SENS_SAR_ATTEN1     0x14
  #define ESP32S3_SENS_MEAS2_CTRL2    0x30
  #define ESP32S3_SENS_SAR_ATTEN2     0x38
@@ -560,7 +569,7 @@ index b848948..a3ab5fb 100644
  
  /* What a conversion of `unit` (0 = ADC1, 1 = ADC2) channel `ch` returns: the pad voltage
   * the host's sample stands for, at the channel's attenuation, on the S3's calibration
-@@ -1170,6 +1346,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -1170,6 +1355,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
          return picsimlab_s3_sens_atten[0];
      case ESP32S3_SENS_SAR_ATTEN2:
          return picsimlab_s3_sens_atten[1];
@@ -570,7 +579,7 @@ index b848948..a3ab5fb 100644
      default:
          /* meas_status pre-poll (+0x40) and everything else read as 0 */
          return 0;
-@@ -1182,6 +1361,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -1182,6 +1370,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
      /* en_pad one-hot channel select lives in bits 19..30 (same field the
       * classic machine latches from). ctz of the field = channel index. */
      uint32_t pad = (value >> 19) & 0xFFF;
@@ -606,10 +615,22 @@ index c4d955d..be7655d 100644
  /* RX DMA control. The ESP32 WiFi driver sets bit 0 after it links a recycled RX
   * descriptor to the end of the chain, then polls until the MAC clears it: the MAC
 diff --git a/system/memory.c b/system/memory.c
-index 85f6834..a58a321 100644
+index 85f6834..0988bb6 100644
 --- a/system/memory.c
 +++ b/system/memory.c
-@@ -1410,8 +1410,24 @@ bool memory_region_access_valid(MemoryRegion *mr,
+@@ -1404,14 +1404,37 @@ static const MemoryRegionOps ram_device_mem_ops = {
+     },
+ };
+ 
++/* Diagnostic hook: the target model supplies a strong definition that prints the
++ * guest PC of the access. Weak here so other targets link unchanged. */
++__attribute__((weak)) void vx_unmapped_hook(hwaddr addr, unsigned size)
++{
++}
++
+ bool memory_region_access_valid(MemoryRegion *mr,
+                                 hwaddr addr,
+                                 unsigned size,
                                  bool is_write,
                                  MemTxAttrs attrs)
  {
@@ -621,6 +642,7 @@ index 85f6834..a58a321 100644
      if (mr->ops->valid.accepts
          && !mr->ops->valid.accepts(mr->opaque, addr, size, is_write, attrs)) {
 +        if (vx_invalid_dbg < 12 && getenv("VX_TRACE_UNMAPPED")) {
++            vx_unmapped_hook(addr, size);
 +            fprintf(stderr, "[unmapped] %s addr=0x%" HWADDR_PRIX " size=%u region='%s'"
 +                    " mr_addr=0x%" HWADDR_PRIX " mr_size=0x%" PRIx64
 +                    " container='%s' owner=%p\n",
