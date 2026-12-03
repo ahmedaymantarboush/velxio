@@ -266,6 +266,22 @@
       "evidence": "frontend/src/simulation/HD44780Decoder.ts",
       "pinnedBy": [],
       "history": []
+    },
+    {
+      "id": "KG-016",
+      "status": "open",
+      "severity": "high",
+      "symptom": "On an ESP32-S3 in the shipped image, every CCOUNT-based delay (delay(), vTaskDelay, esp_rom_delay_us) takes about 4x as long as the sketch asks: the repo's own measurement is a 1000 us ROM delay taking 4.5 ms. A loop that sleeps 20 ms runs at about 80 ms, so a sketch looks slow and its timing-sensitive exchanges drift. Unverified by me: I read the README and the release patch list, I did not run the pinned library or measure ticks.",
+      "where": [
+        {
+          "file": "qemu-patches/README.md",
+          "anchor": "release-source build ticks CCOUNT at 40 MHz"
+        }
+      ],
+      "nextStep": "Measure it on the pinned release: an S3 sketch toggling a pin every vTaskDelay(100), guest ticks against wall time. If it holds, ship patch 0002 (160 MHz CPU clock) in the release set; that is a library rebuild and a new pin, built in our environment, and it changes timing for every S3 run.",
+      "evidence": "qemu-patches/0002-esp32s3-cpu-clock-160mhz.patch",
+      "pinnedBy": [],
+      "history": []
     }
   ]
 }

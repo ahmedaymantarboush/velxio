@@ -117,7 +117,7 @@ The legacy set is neither a superset nor a subset of the release: it leaves out
 `0009` and applies `0005` in its late list instead of first.
 
 Verified the same day: the legacy set gives 0 differing files against the tree
-the combined build was made from. What the difference costs, concretely: a
+the combined build was made from. What the difference costs, concretely (known-gaps KG-016): a
 release-source build ticks CCOUNT at 40 MHz (IDF/ROM delays run 4x long), a
 floating `INPUT_PULLUP` pad reads 0, LEDC and I2C pad waveforms are not laid out
 on the pads, GPSPI2 transactions never raise TRANS_DONE, and there is no RMT or
