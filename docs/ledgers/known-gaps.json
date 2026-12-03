@@ -98,7 +98,7 @@
         {
           "date": "2026-12-03",
           "ref": "branch chore/remove-ch32v003",
-          "note": "Deleted RiscVSimulator.ts, RiscVBoard.tsx, the riscv-generic pin map, the store imports and types, and the test mocks that named the class. Decided by the lead as unreachable dead code."
+          "note": "Deleted RiscVSimulator.ts, RiscVBoard.tsx, the riscv-generic pin map, the store imports and types, and the test mocks that named the class. Decided by the lead as unreachable dead code. The SEO keyword ch32v003 in frontend/index.html was removed too, since it advertised the deleted simulator."
         }
       ]
     },
@@ -247,7 +247,7 @@
           "anchor": "ESP32-C3 ROM stub"
         }
       ],
-      "nextStep": "Product decision, not made: delete the dead in-tab C3 and CH32V003 simulators, or keep them. Nothing is deleted until that call. Same decision as KG-005.",
+      "nextStep": "Product decision, not made: delete the dead in-tab C3 simulator, or keep it. Nothing is deleted until that call. (The CH32V003 half of this decision was taken and done: KG-005.)",
       "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
       "pinnedBy": [],
       "history": []
