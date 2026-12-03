@@ -289,6 +289,22 @@
         }
       ],
       "closedReason": "Measured on the S3 worker, pinned release qemu-1.2.12-i2c1-r4: configTICK_RATE_HZ is 1000, eight iterations of vTaskDelay(100) took 1914 ms of wall time and 1909 ticks, ratio 0.997; per-iteration ratios 1.000, 0.978, 0.996, 1.000, 1.000, 1.000, 1.005, 1.000. A 40 MHz CCOUNT would give about 0.25. The README's 40 MHz statement describes release-source builds other than the one we pin; it does not describe what we ship. Sub-spans differ by up to about 20 ms either way because the tick is quantised to 1 ms and is read microseconds apart from the other clock; the totals taken at the same two instants match, so do not reopen over a 20 ms delta."
+    },
+    {
+      "id": "KG-017",
+      "status": "open",
+      "severity": "low",
+      "symptom": "A sketch that waits on the PN532 IRQ pin instead of polling the status byte waits forever: the pin is never driven. No such sketch is known. The TOOTA firmware only reads GPIO 16 once per loop for a log line and waits by polling the status byte, and Adafruit_PN532 1.3.4 in I2C mode does not wait on IRQ either (guest time to READY, UID and WRITE was identical with IRQ driven, floating and held high).",
+      "where": [
+        {
+          "file": "frontend/src/components/velxio-components/Pn532Element.ts",
+          "anchor": "are not modelled (known-gaps KG-017)"
+        }
+      ],
+      "nextStep": "Two branches exist and are deliberately NOT merged: fix/pn532-irq c7f35225 (worker, drives the pad low while a frame is pending) and feat/pn532-irq-tab 92e5616c (browser twin). They were built when the IRQ model was thought to cause a user's multi-second stalls; a paired run showed develop 825f9a2c and the fix gave the same gap shape (his own loop was the cause), so no observed failure motivates them. Neither carries a test that fails on develop for a behavioural reason: their tests exercise the branch's own API (int_pad, intPad) and their expected levels are the branch's own rule (IRQ low while a frame is pending), not a rule cited from UM0701-02, so on develop they would error, not show the model disagreeing with the datasheet. They also conflict in the Pn532Part.ts attachEvents irqPin block. Reconsider only if a sketch is found that waits on IRQ, and then derive the expected pad levels from the datasheet text first. Branches are kept; deleting them is the owner's call.",
+      "evidence": "frontend/src/components/velxio-components/Pn532Element.ts",
+      "pinnedBy": [],
+      "history": []
     }
   ]
 }

@@ -8,7 +8,7 @@
  * prints for I2C mode (PN532 NFC RFID Module User Guide v3, "Interface": the
  * I2C pins share the HSU pins, VCC, GND, SDA and SCL on the front, the
  * toggle switch choosing the interface). IRQ and RSTO are broken out too and
- * are not modelled: a sketch that reads the IRQ line instead of polling the
+ * are not modelled (known-gaps KG-017): a sketch that reads the IRQ line instead of polling the
  * status byte will wait forever, which is what the monitor says.
  *
  * The I2C behaviour lives in `simulation/parts/Pn532Part.ts::VirtualPn532`
