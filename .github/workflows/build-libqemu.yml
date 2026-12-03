@@ -39,15 +39,18 @@ on:
         required: false
         default: ''
         type: string
-  # Push trigger on the listed fix branches only: a workflow that exists
-  # solely on a non-default branch cannot be started through the dispatch
-  # API (404), so pushes to those branches run the build. Once a release is
-  # pinned in Dockerfile.standalone the branch comes OFF this list: a push
-  # after the pin cannot destroy the release any more (see IMMUTABILITY), but
-  # it would still spend ~40 minutes rebuilding bytes nobody can use.
-  # The stripped release is pinned as of 2026-12-03 (review 9).
-  push:
-    branches: [fix/libqemu-s3-octal-psram]
+  # Dispatch only, deliberately. The push trigger existed because a workflow
+  # that lives only on a non-default branch cannot be started through the
+  # dispatch API, so the old asset branches needed a push to build. It is now a
+  # hazard rather than a convenience: an unmerged branch still carrying this
+  # file's OLD body (draft:false, clobber upload) would run that old logic on a
+  # push and rewrite a published release - the psramfix tag among them - which
+  # is exactly the failure this file's IMMUTABILITY note is about. A dispatch
+  # always runs the workflow as it exists on the ref it names, so it cannot
+  # resurrect stale logic. Nothing here needs a push trigger any more.
+  #
+  # The workflow file lives on develop, and dispatching by filename with
+  # ref=develop works even though master is the default branch.
 
 # One fixed group for every run: every run writes the same release tag, so two
 # runs in flight (a branch push and a dispatch, say) would race on the same
