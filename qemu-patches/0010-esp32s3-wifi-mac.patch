@@ -1,0 +1,592 @@
+diff --git a/hw/dma/esp_gdma.c b/hw/dma/esp_gdma.c
+index 6640fca..cc50805 100644
+--- a/hw/dma/esp_gdma.c
++++ b/hw/dma/esp_gdma.c
+@@ -148,6 +148,12 @@ static void esp_gdma_reset_fifo(DmaConfigState* s)
+  */
+ static bool esp_gdma_read_descr(ESPGdmaState *s, uint32_t addr, GdmaLinkedList* out)
+ {
++    /* Address 0 is the end of a descriptor list that was never filled in, never a real
++     * descriptor. Reading it fails exactly the same way, but QEMU logs it as three
++     * invalid reads at 0x0/0x4/0x8 and the log then hides the next real fault. */
++    if (addr == 0) {
++        return false;
++    }
+     MemTxResult res = dma_memory_read(&s->dma_as, addr, out, sizeof(GdmaLinkedList), MEMTXATTRS_UNSPECIFIED);
+     return res == MEMTX_OK;
+ }
+@@ -162,6 +168,10 @@ static bool esp_gdma_read_descr(ESPGdmaState *s, uint32_t addr, GdmaLinkedList*
+  */
+ static bool esp_gdma_write_descr(ESPGdmaState *s, uint32_t addr, GdmaLinkedList* in)
+ {
++    /* Same as the read side: nothing to write to at address 0. */
++    if (addr == 0) {
++        return false;
++    }
+     MemTxResult res = dma_memory_write(&s->dma_as, addr, in, sizeof(GdmaLinkedList), MEMTXATTRS_UNSPECIFIED);
+     return res == MEMTX_OK;
+ }
+@@ -233,6 +243,12 @@ static void esp_gdma_push_descriptor(ESPGdmaState *s, uint32_t chan, uint32_t di
+ static inline bool esp_gdma_next_list_node(ESPGdmaState *s, uint32_t chan, uint32_t dir, GdmaLinkedList* node)
+ {
+     const uint32_t current = node->next_addr;
++
++    /* A next address of 0 is the end of the list (suc_eof): there is no next node, and
++     * pushing descriptor 0 would only record a bogus state register. */
++    if (current == 0) {
++        return false;
++    }
+     esp_gdma_push_descriptor(s, chan, dir, current);
+     return esp_gdma_read_descr(s, current, node);
+ }
+diff --git a/hw/misc/esp32_wifi.c b/hw/misc/esp32_wifi.c
+index f1f4034..fa3cd7d 100644
+--- a/hw/misc/esp32_wifi.c
++++ b/hw/misc/esp32_wifi.c
+@@ -73,6 +73,7 @@ static void set_interrupt(Esp32WifiState *s,int e) {
+ }
+ 
+ void Esp32_WLAN_frame_delivered(Esp32WifiState *s){
++    if (s->s3_variant) { Esp32S3_frame_delivered(s); return; }
+     s->raw_interrupt |= 0x80;
+     qemu_set_irq(s->irq, 1);
+ }
+@@ -126,6 +127,7 @@ static int match_mac_address(uint8_t *a1,uint8_t *a2) {
+ // frame from ap to esp32
+ void Esp32_sendFrame(Esp32WifiState *s, mac80211_frame *frame,int length, int signal_strength) {
+     dma_list_item item;
++    if (s->s3_variant) { Esp32S3_sendFrame(s, frame, length, signal_strength); return; }
+ 
+     /*
+      * The MAC receives into the guest's RX descriptor chain in order, and only into a
+diff --git a/hw/misc/esp32s3_wifi.c b/hw/misc/esp32s3_wifi.c
+new file mode 100644
+index 0000000..9c99291
+--- /dev/null
++++ b/hw/misc/esp32s3_wifi.c
+@@ -0,0 +1,284 @@
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/error-report.h"
++#include "qemu/guest-random.h"
++#include "qapi/error.h"
++#include "sysemu/sysemu.h"
++#include "hw/hw.h"
++#include "hw/irq.h"
++#include "hw/sysbus.h"
++#include "hw/misc/esp32c3_wifi.h"
++#define TYPE_ESP32S3_WIFI "esp32s3_wifi"
++#include "exec/address-spaces.h"
++#include "esp32_wlan_packet.h"
++#include "hw/qdev-properties.h"
++#include "esp32_wlan.h"
++
++/* Defined in esp32_wifi_ap.c — used to resolve channel for non-beacon frames */
++extern access_point_info access_points[];
++extern int nb_aps;
++
++#define DEBUG 0
++
++/* MAC RX-ring registers the S3 driver reads back after a frame arrives
++ * (IDF: hal_mac_rx_read_rxdscrnext / hal_mac_rx_get_last_dscr / hal_mac_rx_set_base).
++ * A real MAC updates the next/last descriptor registers as it fills the ring; a
++ * model that leaves them at 0 makes wDev_AppendRxBlocks() compose a bogus pointer
++ * out of the "last descriptor" pair and die with LoadStorePIFAddrError. */
++#define A_S3_WIFI_RX_BASE   0x088
++#define A_S3_WIFI_RX_NEXT   0x08c
++#define A_S3_WIFI_RX_LAST   0x090
++#define A_S3_WIFI_RX_HI     0xc64
++
++
++static uint64_t esp32s3_wifi_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    
++    Esp32WifiState *s = ESP32_WIFI(opaque);
++    uint32_t r = s->mem[addr/4];
++    
++    switch(addr) {
++        case A_C3_WIFI_DMA_IN_STATUS:
++            r=0;
++            break;
++        case A_C3_WIFI_DMA_INT_STATUS:
++        case A_C3_WIFI_DMA_INT_CLR:
++            r=s->raw_interrupt;
++            break;
++        case A_C3_WIFI_STATUS:
++        case A_C3_WIFI_DMA_OUT_STATUS:
++            r=1;
++            break;           
++    }
++
++    if(DEBUG) printf("esp32s3_wifi_read  0x%04lx= 0x%08x\n",(unsigned long) addr,r);
++
++    return r;
++}
++static void set_interrupt(Esp32WifiState *s,int e) {
++    s->raw_interrupt |= e;
++    qemu_set_irq(s->irq, 1);
++}
++
++void Esp32S3_frame_delivered(Esp32WifiState *s){
++    s->raw_interrupt |= 0x80;
++    qemu_set_irq(s->irq, 1);
++}
++
++static void esp32s3_wifi_write(void *opaque, hwaddr addr, uint64_t value,
++                                 unsigned int size) {
++    Esp32WifiState *s = ESP32_WIFI(opaque);
++    if(DEBUG) printf("esp32s3_wifi_write 0x%04lx= 0x%08lx\n",(unsigned long) addr, (unsigned long) value);
++
++    switch (addr) {
++        case A_C3_WIFI_DMA_INLINK:
++            s->dma_inlink_address = value;
++            break;
++        case A_C3_WIFI_DMA_INT_CLR:
++            s->raw_interrupt &= ~value;
++            if(s->raw_interrupt == 0)
++                qemu_set_irq(s->irq, 0);
++            break;
++        case A_C3_WIFI_DMA_OUTLINK:
++            if (value & 0xc0000000) {                        
++                // do a DMA transfer to the hardware from esp32 memory
++                mac80211_frame frame;
++                dma_list_item item;
++                unsigned memaddr = (0x3fc00000 | (value & 0xfffff));
++                address_space_read(&address_space_memory, memaddr,
++                            MEMTXATTRS_UNSPECIFIED, &item, 12);
++                address_space_read(&address_space_memory, item.address,
++                            MEMTXATTRS_UNSPECIFIED, &frame, item.length);
++                // frame from esp32 to ap
++                frame.frame_length=item.length;
++                frame.next_frame=0;
++                Esp32_WLAN_handle_frame(s, &frame);
++                set_interrupt(s,0x80);
++            }
++    }
++    s->mem[addr/4]=value;
++    if (addr >= 0x40 && addr < 0x48) {
++        const uint8_t *m = (const uint8_t *)s->mem + 0x40;
++        static const uint8_t zero[6];
++        if (memcmp(m, zero, 6)) {
++            memcpy(s->macaddr, m, 6);
++        }
++    }
++}
++
++static int match_mac_address(uint8_t *a1,uint8_t *a2) {
++    if(!memcmp(a1,a2,6)) return 1;
++    if(!memcmp(a1,BROADCAST,6)) return 1;
++    return 0;
++}
++// frame from ap to esp32
++void Esp32S3_sendFrame(Esp32WifiState *s, mac80211_frame *frame,int length, int signal_strength) {    
++    if(s->dma_inlink_address==0) return;
++    uint8_t *header=malloc(sizeof(wifi_pkt_rx_ctrl_c3_t)+length);
++    memset(header,0,sizeof(wifi_pkt_rx_ctrl_c3_t)+length);
++    wifi_pkt_rx_ctrl_c3_t *pkt=(wifi_pkt_rx_ctrl_c3_t *)header;
++
++    /* Resolve channel: prefer DS Parameter Set IE for beacons, then AP MAC lookup,
++     * then esp32_wifi_channel (may be 0 on VPS, causing firmware to discard the frame). */
++    int pkt_channel = esp32_wifi_channel;
++    if (frame->frame_control.type == IEEE80211_TYPE_MGT) {
++        if (frame->frame_control.sub_type == IEEE80211_TYPE_MGT_SUBTYPE_BEACON) {
++            int data_len = length - IEEE80211_HEADER_SIZE;
++            int pos = 12;
++            while (pos + 2 <= data_len) {
++                uint8_t tag = frame->data_and_fcs[pos];
++                uint8_t ie_len = frame->data_and_fcs[pos + 1];
++                if (tag == 0x03 && ie_len >= 1) {
++                    pkt_channel = frame->data_and_fcs[pos + 2];
++                    break;
++                }
++                pos += 2 + ie_len;
++            }
++        }
++        if (pkt_channel == 0) {
++            for (int i = 0; i < nb_aps; i++) {
++                if (memcmp(access_points[i].mac_address, frame->source_address, 6) == 0) {
++                    pkt_channel = access_points[i].channel;
++                    break;
++                }
++            }
++        }
++    } else if (frame->frame_control.type == IEEE80211_TYPE_DATA) {
++        if (pkt_channel == 0) {
++            for (int i = 0; i < nb_aps; i++) {
++                if (memcmp(access_points[i].mac_address, frame->bssid_address, 6) == 0) {
++                    pkt_channel = access_points[i].channel;
++                    break;
++                }
++            }
++        }
++    }
++
++    *pkt=(wifi_pkt_rx_ctrl_c3_t){
++        /* The frame's signal in dBm plus 96: ESP-IDF reports the byte minus 96, so
++         * an AP at -20 dBm reads -20. A rand() % 10 on top made every reading 0-9 dB
++         * stronger than the AP, never weaker (velxio/velxio-prod#183). */
++        .rssi = signal_strength + 96,
++        .rate=11,
++        .sig_len=length,
++        .sig_len_copy=length,
++        .legacy_length=length,
++        .noise_floor=-97,
++        .channel=pkt_channel,
++        .timestamp=qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL)/1000,
++    };
++    // These 4 bits are set if the mac addresses previously stored at 0x40 and 0x48
++    // match the destination or bssid addresses in the frame
++    if(match_mac_address(frame->destination_address,(uint8_t *)s->mem+0x40)) 
++        pkt->damatch0=1;
++    if(match_mac_address(frame->destination_address,(uint8_t *)s->mem+0x48)) 
++        pkt->damatch1=1;
++    if(match_mac_address(frame->bssid_address,(uint8_t *)s->mem+0x40)) 
++        pkt->bssidmatch0=1;
++    if(match_mac_address(frame->bssid_address,(uint8_t *)s->mem+0x48)) 
++        pkt->bssidmatch1=1;
++    //printf("...%x %x\n",header[3],frame->destination_address[0]);
++
++    memcpy(header+sizeof(wifi_pkt_rx_ctrl_c3_t),frame,length);
++    length+=sizeof(wifi_pkt_rx_ctrl_c3_t);
++    /* No RX chain linked yet (the driver has not written A_WIFI_DMA_INLINK): the MAC
++     * has nowhere to put the frame, so drop it and count it, exactly as the classic and
++     * C3 path above does. Reading the descriptor through the null pointer only made
++     * QEMU log "Invalid read at addr 0x0/0x4/0x8" 350 times a boot, which buried the
++     * next real fault in the log. */
++    if (s->dma_inlink_address == 0) {
++        s->rx_dropped++;
++        return;
++    }
++    // do a DMA transfer from the hardware to esp32 memory
++    dma_list_item item;
++    uint32_t desc_addr = s->dma_inlink_address;
++    address_space_read(&address_space_memory, s->dma_inlink_address, MEMTXATTRS_UNSPECIFIED, &item, 12);
++    address_space_write(&address_space_memory, item.address, MEMTXATTRS_UNSPECIFIED, header, length);
++    item.length=length;
++    item.eof=1;
++    address_space_write(&address_space_memory, s->dma_inlink_address, MEMTXATTRS_UNSPECIFIED,&item,4);
++    if (item.next != 0) {
++        s->dma_inlink_address = item.next;
++    } else {
++        /* Firmware cleared the next pointer during buffer recycling, breaking the
++         * circular ring.  Reset to the ring head (last value written to
++         * A_C3_WIFI_DMA_INLINK) so subsequent frames are not permanently dropped. */
++        s->dma_inlink_address = s->mem[A_C3_WIFI_DMA_INLINK/4];
++    }
++    /* Keep the MAC's RX-ring readback registers coherent with the descriptor we
++     * just filled: next = where the MAC would go next, last = the descriptor that
++     * now holds the newest frame (low 20 bits; the driver ORs in the high bits it
++     * reads from A_S3_WIFI_RX_HI). */
++    {
++        uint32_t filled = desc_addr;
++        uint32_t nxt = item.next ? item.next : s->mem[A_C3_WIFI_DMA_INLINK / 4];
++        s->mem[A_S3_WIFI_RX_NEXT / 4] = nxt;
++        s->mem[A_S3_WIFI_RX_LAST / 4] =
++            (s->mem[A_S3_WIFI_RX_LAST / 4] & 0xfff00000u) | (filled & 0xfffffu);
++    }
++    set_interrupt(s, 0x1004024);  
++    free(header);
++}
++
++static const MemoryRegionOps esp32s3_wifi_ops = {
++    .read =  esp32s3_wifi_read,
++    .write = esp32s3_wifi_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
++static void esp32s3_wifi_reset_enter(Object *obj, ResetType type)
++{
++    Esp32WifiState *s = ESP32_WIFI(obj);
++
++    s->dma_inlink_address=0;
++    memset(s->mem,0,sizeof(s->mem));
++    Esp32_WLAN_reset_ap(s);
++}
++
++static void esp32s3_wifi_realize(DeviceState *dev, Error **errp)
++{
++    Esp32WifiState *s = ESP32_WIFI(dev);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(dev);
++    s->dma_inlink_address=0;
++
++    memory_region_init_io(&s->iomem, OBJECT(dev), &esp32s3_wifi_ops, s,
++                          TYPE_ESP32S3_WIFI, 0x1000);
++    sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++    memset(s->mem,0,sizeof(s->mem));
++    Esp32_WLAN_setup_ap(dev, s);
++    
++}
++
++static void esp32s3_wifi_class_init(ObjectClass *klass, void *data)
++{
++	ResettablePhases rp;
++    DeviceClass *dc = DEVICE_CLASS(klass);
++
++    dc->realize = esp32s3_wifi_realize;
++    set_bit(DEVICE_CATEGORY_NETWORK, dc->categories);
++    dc->desc = "Esp32S3 WiFi";
++    ResettableClass *rc = RESETTABLE_CLASS(klass);
++    resettable_class_set_parent_phases(rc, esp32s3_wifi_reset_enter, NULL, NULL, &rp);
++}
++
++
++static void esp32s3_wifi_instance_init(Object *obj)
++{
++    ESP32_WIFI(obj)->s3_variant = true;
++}
++
++static const TypeInfo esp32s3_wifi_info = {
++    .name = TYPE_ESP32S3_WIFI,
++    .parent = TYPE_ESP32_WIFI,
++    .instance_init = esp32s3_wifi_instance_init,
++    .class_init    = esp32s3_wifi_class_init,
++};
++
++static void esp32s3_wifi_register_types(void)
++{
++    type_register_static(&esp32s3_wifi_info);
++}
++
++type_init(esp32s3_wifi_register_types)
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 985646b..ae54343 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -186,6 +186,7 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32C3', if_true: files(
+ 
+ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   'esp32s3_cache.c',
++  'esp32s3_wifi.c',
+   'ssi_psram.c',
+   'esp_sha.c',
+   'esp32s3_sha.c',
+diff --git a/hw/nvram/esp32s3_efuse.c b/hw/nvram/esp32s3_efuse.c
+index c6a8038..29c065c 100644
+--- a/hw/nvram/esp32s3_efuse.c
++++ b/hw/nvram/esp32s3_efuse.c
+@@ -33,6 +33,18 @@ static void esp32s3_efuse_realize(DeviceState *dev, Error **errp)
+         s->efuses.blocks.rd_sys_part1_data6 |= 0xd2e2de00;
+         s->efuses.blocks.rd_sys_part1_data7 |= 0x385accea;
+         s->efuses.blocks.rd_mac_spi_sys_5 |= 0x70000000;
++        /* Same default MAC the C3 model gives a blank chip (hw/nvram/esp32c3_efuse.c).
++         * Without it esp_read_mac() returns 00:00:00:00:00:00 and the Wi-Fi station
++         * runs, associates and DHCPs with an all-zero MAC, which reads as a broken
++         * chip to any sketch that prints or filters on its own address.
++         * Byte-for-byte the C3's value on purpose, not a prettier Espressif OUI: parity
++         * keeps the two models from drifting, and a cosmetic address is not worth a
++         * regression in fixtures that already depend on the C3's. IDF prints this one
++         * as c4:0a:24:fe:10:01 (it reverses the eFuse byte order). */
++        {
++            const char macaddr[6] = {0x01, 0x10, 0xfe, 0x24, 0x0a, 0xc4};
++            memcpy(((uint8_t *) (&s->efuses.blocks.rd_mac_spi_sys_0)), macaddr, 6);
++        }
+         memcpy(s->mirror, &s->efuses.blocks, sizeof(ESPEfuseBlocks));
+     }
+ }
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index b848948..e20a472 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -355,6 +355,123 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+ }
+ 
+ 
++/*
++ * SENS / analog front end (0x6000E000) - required by the Wi-Fi PHY calibration.
++ * The ROM path esp_phy_enable -> register_chipv7_phy -> get_bias_ref_code ->
++ * ram_read_sar2_code polls SENS_SAR_TSENS_CTRL (0x6000E050) for bits [26:24] == 7
++ * (extui a8,a8,0x18,3 ; bnei a8,7,-8 at ROM 0x40036a46). Silicon reads 7 there;
++ * with the block unmapped the read returns 0 and the S3 spins forever in Wi-Fi
++ * start. Same register model as the C3's hw/misc/esp32c3_ana.c, which is built
++ * only for the RISC-V C3, so its QOM type is unavailable in this build.
++ */
++#define ESP32S3_SENS_ANA_BASE 0x6000E000
++#define ESP32S3_SENS_ANA_SIZE 0x1000
++
++static uint32_t picsimlab_s3_ana_mem[ESP32S3_SENS_ANA_SIZE / 4];
++extern int esp32_wifi_channel;
++
++static uint64_t esp32s3_ana_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    uint32_t r = picsimlab_s3_ana_mem[addr / 4];
++
++    switch (addr) {
++    case 0x00:
++    case 0x48:
++        r = 0x00FFFFFF;
++        break;
++    case 0x04:
++        r = 0xFDFFFFFF;
++        break;
++    case 0x44:
++    case 0x4C:
++    case 0xC4:
++        r = 0xFFFFFFFF;
++        break;
++    case 0x50:
++        r = 0x07000000 | picsimlab_s3_ana_mem[addr / 4];
++        break;
++    default:
++        break;
++    }
++    return r;
++}
++
++static void esp32s3_ana_write(void *opaque, hwaddr addr, uint64_t value,
++                              unsigned int size)
++{
++    picsimlab_s3_ana_mem[addr / 4] = value;
++    if (addr == 0x150) {
++        int v = (value & 0x0FF00000) >> 0x14;
++        int ch = (v - 7) / 5;
++
++        esp32_wifi_channel = ch > 14 ? 14 : ch;
++    }
++}
++
++static const MemoryRegionOps esp32s3_ana_ops = {
++    .read = esp32s3_ana_read,
++    .write = esp32s3_ana_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 1, .max_access_size = 4 },
++};
++
++static void esp32s3_init_sens_ana(void)
++{
++    MemoryRegion *mr = g_new0(MemoryRegion, 1);
++
++    memory_region_init_io(mr, NULL, &esp32s3_ana_ops, NULL, "esp32s3.sens-ana",
++                          ESP32S3_SENS_ANA_SIZE);
++    memory_region_add_subregion_overlap(get_system_memory(), ESP32S3_SENS_ANA_BASE,
++                                        mr, 1);
++}
++
++/*
++ * Wi-Fi spike (velxio): the C3 fake-802.11 MAC (hw/misc/esp32s3_wifi.c) on the S3,
++ * plus the C3's PHY-side stubs, created ONLY when the command line carries
++ * `-nic user,model=esp32s3_wifi`. Without that NIC nothing below is touched, so
++ * every existing run is unchanged. It shares interrupt source 0 with openeth
++ * (ETS_ETH_MAC_INTR_SOURCE == ETS_WIFI_MAC_INTR_SOURCE), so a run uses one NIC
++ * model, never both.
++ */
++#ifndef DR_REG_WIFI_BASE
++#define DR_REG_WIFI_BASE 0x60033000
++#endif
++#ifndef DR_REG_PHYA_BASE
++#define DR_REG_PHYA_BASE 0x60034000
++#endif
++
++static void esp32s3_init_wifi(Esp32s3SocState *ms)
++{
++    NICInfo *nd = qemu_find_nic_info("esp32s3_wifi", false, NULL);
++    if (!nd) {
++        return;
++    }
++    MemoryRegion *sys_mem = get_system_memory();
++
++    DeviceState *wifi = qdev_new("esp32s3_wifi");
++    qdev_set_nic_properties(wifi, nd);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(wifi);
++    sysbus_realize_and_unref(sbd, &error_fatal);
++    memory_region_add_subregion_overlap(sys_mem, DR_REG_WIFI_BASE,
++                                        sysbus_mmio_get_region(sbd, 0), 10);
++    sysbus_connect_irq(sbd, 0,
++                       qdev_get_gpio_in(DEVICE(&ms->intmatrix), ETS_WIFI_MAC_INTR_SOURCE));
++
++    DeviceState *phya = qdev_new("misc.esp32.phya");
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(phya), &error_fatal);
++    memory_region_add_subregion_overlap(sys_mem, DR_REG_PHYA_BASE,
++                                        sysbus_mmio_get_region(SYS_BUS_DEVICE(phya), 0), 10);
++
++    DeviceState *fe = qdev_new("misc.esp32.fe");
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(fe), &error_fatal);
++    memory_region_add_subregion_overlap(sys_mem, DR_REG_FE_BASE,
++                                        sysbus_mmio_get_region(SYS_BUS_DEVICE(fe), 0), 10);
++
++    create_unimplemented_device("esp32s3.wifi.fe2", DR_REG_FE2_BASE, 0x1000);
++    create_unimplemented_device("esp32s3.wifi.nrx", DR_REG_NRX_BASE, 0x400);
++    create_unimplemented_device("esp32s3.wifi.bb", DR_REG_BB_BASE, 0x1000);
++}
++
+ static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
+ {
+     Esp32s3SocState *s = ESP32S3_SOC(dev);
+@@ -673,6 +790,8 @@ static void esp32s3_machine_init(MachineState *machine)
+ 
+     /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
+     esp32s3_init_openeth(ss);
++    esp32s3_init_wifi(ss);
++    esp32s3_init_sens_ana();
+ 
+     /* USB Serial JTAG realization */
+     {
+@@ -1135,12 +1254,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
+ #define ESP32S3_SENS_SAR_ATTEN1     0x14
+ #define ESP32S3_SENS_MEAS2_CTRL2    0x30
+ #define ESP32S3_SENS_SAR_ATTEN2     0x38
++#define ESP32S3_SENS_TSENS_CTRL     0x50
++#define ESP32S3_SENS_TSENS_READY    (1 << 8)
+ 
+ static int picsimlab_s3_sens_ch1 = 0;
+ static int picsimlab_s3_sens_ch2 = 0;
+ /* SENS_SAR_ATTEN1/2: the attenuation of each channel of ADC1/ADC2, two bits a channel
+  * (0, 2.5, 6, 12 dB), 12 dB at reset; the driver writes it before every conversion. */
+ static uint32_t picsimlab_s3_sens_atten[2] = {0xffffffff, 0xffffffff};
++/* SENS_SAR_TSENS_CTRL (+0x50): the temperature sensor. The PHY calibration path
++ * (register_chipv7_phy -> bb_init) reaches the IDF driver's
++ * temperature_sensor_ll_get_raw_value(), which sets TSENS_DUMP_OUT and then spins
++ * on TSENS_READY (bit 8) with interrupts off; the stub returning 0 for the whole
++ * register is what kept esp_phy_enable() hanging after the RF-calibration fallback.
++ * Report ready always, and a raw code that reads about 26 C on the S3 curve
++ * (T = (raw - offset) * 0.4386, offset 0 with a blank efuse). */
++#define ESP32S3_SENS_TSENS_RAW      60
++static uint32_t picsimlab_s3_sens_tsens;
+ 
+ /* What a conversion of `unit` (0 = ADC1, 1 = ADC2) channel `ch` returns: the pad voltage
+  * the host's sample stands for, at the channel's attenuation, on the S3's calibration
+@@ -1170,6 +1300,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+         return picsimlab_s3_sens_atten[0];
+     case ESP32S3_SENS_SAR_ATTEN2:
+         return picsimlab_s3_sens_atten[1];
++    case ESP32S3_SENS_TSENS_CTRL:
++        return (picsimlab_s3_sens_tsens & ~0xffu) | ESP32S3_SENS_TSENS_READY |
++               ESP32S3_SENS_TSENS_RAW;
+     default:
+         /* meas_status pre-poll (+0x40) and everything else read as 0 */
+         return 0;
+@@ -1182,6 +1315,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+     /* en_pad one-hot channel select lives in bits 19..30 (same field the
+      * classic machine latches from). ctz of the field = channel index. */
+     uint32_t pad = (value >> 19) & 0xFFF;
++    if (addr == ESP32S3_SENS_TSENS_CTRL) {
++        picsimlab_s3_sens_tsens = value;
++        return;
++    }
+     if (addr == ESP32S3_SENS_SAR_ATTEN1 || addr == ESP32S3_SENS_SAR_ATTEN2) {
+         picsimlab_s3_sens_atten[addr == ESP32S3_SENS_SAR_ATTEN2] = value;
+         return;
+diff --git a/include/hw/misc/esp32_wifi.h b/include/hw/misc/esp32_wifi.h
+index c4d955d..be7655d 100644
+--- a/include/hw/misc/esp32_wifi.h
++++ b/include/hw/misc/esp32_wifi.h
+@@ -61,6 +61,10 @@ typedef struct Esp32WifiState {
+ 
+     uint8_t mode;  
+ 
++    /* true for the esp32s3_wifi variant (esp32s3_wifi.c): the shared AP code calls
++     * Esp32_sendFrame / Esp32_WLAN_frame_delivered, which dispatch on it. */
++    bool s3_variant;
++
+ } Esp32WifiState;
+ 
+ #define Esp32_Mode_Station 0
+@@ -72,6 +76,8 @@ void Esp32_WLAN_setup_ap(DeviceState *dev,Esp32WifiState *s);
+ void Esp32_WLAN_reset_ap(Esp32WifiState *s);
+ void Esp32_sendFrame(Esp32WifiState *s, struct mac80211_frame *frame,int length, int signal_strength);
+ void Esp32_WLAN_frame_delivered(Esp32WifiState *s);
++void Esp32S3_sendFrame(Esp32WifiState *s, struct mac80211_frame *frame,int length, int signal_strength);
++void Esp32S3_frame_delivered(Esp32WifiState *s);
+ 
+ /* RX DMA control. The ESP32 WiFi driver sets bit 0 after it links a recycled RX
+  * descriptor to the end of the chain, then polls until the MAC clears it: the MAC

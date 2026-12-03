@@ -1,0 +1,156 @@
+name: S3 Wi-Fi spike (libqemu build + serial test)
+
+# Spike, not a release workflow: builds libqemu-xtensa/riscv32 (amd64 only) from the
+# pinned QEMU source with patches 0005 + 0009 (I2C1) + 0010 (esp32s3_wifi), publishes them to its
+# OWN tag (never qemu-1.2.12-psramfix), then builds the wifi_net ESP-IDF test
+# firmware and runs it in that libqemu, attaching the serial log to the same tag.
+# Dispatch only, on purpose: this workflow publishes a prerelease and must never run
+# because someone pushed to a branch.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: s3wifi-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  QEMU_SOURCE_ID: qemu-source-31ac3334
+  QEMU_SOURCE_SHA256: 3e539ff1101e4859220e5f684cb9b5be9eb48d6477f2ba0467d63e400043db56
+  # Every run publishes its own prerelease tag. A published tag on this repo is
+  # immutable, so this workflow never overwrites or deletes an asset on one.
+  RELEASE_TAG: qemu-s3wifi-spike-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container: ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          set -euo pipefail
+          apt-get update -y -q
+          apt-get install -y -q --no-install-recommends \
+            build-essential git wget curl python3-pip python3-setuptools \
+            ninja-build pkg-config flex bison libglib2.0-dev libgcrypt-dev libslirp-dev \
+            libpixman-1-dev libfdt-dev zlib1g-dev jq
+          pip3 install meson==1.2.3 tomli
+          LIBDIR=$(dpkg-architecture -q DEB_HOST_MULTIARCH 2>/dev/null || echo "$(uname -m)-linux-gnu")
+          ar rcs "/usr/lib/${LIBDIR}/libiconv.a"
+      - name: Fetch pinned QEMU source and verify
+        run: |
+          set -euo pipefail
+          curl -sfL --retry 3 "https://github.com/${{ github.repository }}/releases/download/qemu-assets-linux-x86_64-5574f436/${QEMU_SOURCE_ID}.tar.gz" -o qemu-src.tar.gz
+          echo "${QEMU_SOURCE_SHA256}  qemu-src.tar.gz" | sha256sum -c -
+      - name: Extract source, apply patches 0005, 0009 and 0010
+        run: |
+          set -euo pipefail
+          mkdir qemu-src
+          tar -xzf qemu-src.tar.gz -C qemu-src --strip-components=1
+          cd qemu-src
+          for p in 0005-esp32s3-spimem-psram-bounds 0009-esp32s3-i2c1-controller 0010-esp32s3-wifi-mac; do
+            git init -q . 2>/dev/null || true
+            git apply --check "../qemu-patches/$p.patch"
+            git apply "../qemu-patches/$p.patch"
+          done
+      - name: Build libqemu
+        working-directory: qemu-src
+        run: bash build_libqemu-esp32.sh
+      - name: Stage and upload to the spike release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir out
+          cp qemu-src/build/libqemu-xtensa.so out/libqemu-xtensa-amd64.so
+          # riscv32 as well: patch 0010 touches hw/dma/esp_gdma.c, which the C3 shares,
+          # so the C3 has to be bootable on a build that carries 0010.
+          cp qemu-src/build/libqemu-riscv32.so out/libqemu-riscv32-amd64.so
+          cp qemu-src/pc-bios/esp32s3_rev0_rom.bin qemu-src/pc-bios/esp32-v3-rom.bin qemu-src/pc-bios/esp32-v3-rom-app.bin qemu-src/pc-bios/esp32c3-rom.bin out/
+          cp qemu-patches/0010-esp32s3-wifi-mac.patch out/
+          API="https://api.github.com/repos/${{ github.repository }}"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          if ! curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" >/dev/null; then
+            jq -n --arg t "$RELEASE_TAG" '{tag_name:$t,name:"S3 Wi-Fi spike (not a release)",body:"Spike build: libqemu-xtensa with patches 0005+0009+0010. Test log attached. Do not use in images.",prerelease:true}' \
+              | curl -sf "${AUTH[@]}" -X POST "$API/releases" -d @- >/dev/null
+          fi
+          REL_ID=$(curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
+          for f in out/*; do
+            n=$(basename "$f")
+            curl -sf "${AUTH[@]}" -H "Content-Type: application/octet-stream" --data-binary @"$f" \
+              "https://uploads.github.com/repos/${{ github.repository }}/releases/$REL_ID/assets?name=$n" >/dev/null
+          done
+
+  test:
+    needs: build
+    if: ${{ always() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    runs-on: ubuntu-22.04
+    container: espressif/idf:v5.5.4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build wifi_net firmware
+        run: |
+          set -eo pipefail
+          . $IDF_PATH/export.sh
+          cd esp32s3-wifi-fixtures/wifi_net
+          idf.py -DSDKCONFIG_DEFAULTS=sdkconfig.defaults set-target esp32s3
+          idf.py build
+          cd build
+          esptool.py --chip esp32s3 merge_bin --fill-flash-size 4MB -o ../../flash.bin --flash_mode dio --flash_size 4MB @flash_args
+      - name: Fetch libqemu and ROMs from the spike release
+        run: |
+          set -euo pipefail
+          B="https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG"
+          curl -sfL "$B/libqemu-xtensa-amd64.so" -o libqemu-xtensa.so
+          for r in esp32s3_rev0_rom.bin esp32-v3-rom.bin esp32-v3-rom-app.bin; do curl -sfL "$B/$r" -o "$r"; done
+          apt-get update -y -q && apt-get install -y -q --no-install-recommends libglib2.0-0 libslirp0 libgcrypt20 libpixman-1-0 libfdt1 jq xz-utils || true
+          ldd ./libqemu-xtensa.so | grep -i 'not found' || true
+      - name: Run in QEMU (esp32s3_wifi NIC)
+        run: |
+          . $IDF_PATH/export.sh >/dev/null 2>&1 || true
+                    VX_ELF=$PWD/esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf python3 esp32s3-wifi-fixtures/run_wifi.py esp32s3-wifi-fixtures/flash.bin 120 nic 2>&1 | tee serial.log || true
+          . $IDF_PATH/export.sh >/dev/null 2>&1 || true
+          echo '--- PC symbols ---' | tee -a serial.log
+          grep -o 'PC samples.*' serial.log | grep -o "'[0-9a-f]\{8\}'" | tr -d "'" | sort -u | head -12 | while read a; do echo -n "$a "; xtensa-esp32s3-elf-addr2line -f -e esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf 0x$a | tr '\n' ' '; echo; done | tee -a serial.log || true
+          ELF=esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf
+          echo '--- panic disassembly ---'
+          PC=$(grep -o 'PC *: *0x[0-9a-f]*' serial.log | head -1 | awk '{print $NF}') || true
+          BT=$(grep -o 'Backtrace: .*' serial.log | head -1 | grep -o '0x40[0-9a-f]\{6\}' | head -6) || true
+          echo "panic PC=$PC backtrace=$BT"
+          for a in $PC $BT; do
+            echo "== $a"
+            xtensa-esp32s3-elf-addr2line -f -C -e "$ELF" "$a" || true
+            lo=$((a-128)); hi=$((a+128))
+            xtensa-esp32s3-elf-objdump -d --start-address=$lo --stop-address=$hi "$ELF" | tail -60 || true
+          done
+          for f in wDev_AppendRxBlocks wDev_IndicateFrame wDev_ProcessRxSucData; do
+            echo "== symbol $f"
+            xtensa-esp32s3-elf-objdump -d --disassemble=$f "$ELF" || true
+          done
+      - name: Upload the fixture ELF for offline analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wifi-net-elf
+          path: esp32s3-wifi-fixtures/wifi_net/build/wifi_net.elf
+          if-no-files-found: warn
+      - name: Attach serial log to the spike release
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          API="https://api.github.com/repos/${{ github.repository }}"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          REL_ID=$(curl -sf "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
+          n="serial-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.log"
+          curl -sf "${AUTH[@]}" -H "Content-Type: text/plain" --data-binary @serial.log \
+            "https://uploads.github.com/repos/${{ github.repository }}/releases/$REL_ID/assets?name=$n" >/dev/null

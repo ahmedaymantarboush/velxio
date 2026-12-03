@@ -563,6 +563,10 @@ def wifi_nic_arg(machine: str, wifi_enabled: bool,
         model = 'esp32c3_wifi'
     elif machine in _WIFI_MACHINES:
         model = 'esp32_wifi'
+    elif machine == 'esp32s3-picsimlab' and wifi_enabled and os.environ.get('VELXIO_S3_WIFI') == '1':
+        # Spike (qemu-patches/0010): only a libqemu built with it knows this
+        # model, so it is opt-in. An older lib would refuse the unknown model.
+        model = 'esp32s3_wifi'
     else:
         # The S3 machine models no WiFi radio, but it DOES model an OpenCores
         # Ethernet MAC: esp32s3_init_openeth (hw/xtensa/esp32s3.c) realizes it
