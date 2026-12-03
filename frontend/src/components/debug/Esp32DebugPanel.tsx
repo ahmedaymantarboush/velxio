@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Esp32DebugClient, type DebugState, type StopInfo } from '../../simulation/Esp32DebugClient';
 import { apiBase } from '../../simulation/Esp32Bridge';
 import { getEsp32Bridge } from '../../store/useSimulatorStore';
+import { Esp32LiveSections } from './Esp32LiveSections';
 import { useDebugStore } from '../../store/useDebugStore';
 import { rspPcIndex, rspRegisterName } from '../../utils/esp32DebugKinds';
 import { functionAt, type ElfFunction } from '../../utils/elfSymbols';
@@ -122,6 +123,36 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
       setMemError('Could not read memory there.');
     }
   };
+
+  // Live memory: while the guest is NOT stopped, the shown range is read from the
+  // running guest through the simulation socket (no halt, no gdb session).
+  useEffect(() => {
+    if (state === 'stopped' || memAddr === null) return;
+    let stop = false;
+    let busy = false;
+    const tick = async () => {
+      const bridge = getEsp32Bridge(boardId);
+      const addr = memAddrRef.current;
+      if (stop || busy || !bridge || !bridge.connected || addr === null) return;
+      busy = true;
+      try {
+        const b = await bridge.requestMemory(addr, MEM_BYTES);
+        if (stop) return;
+        setMemError('');
+        const shown = memShown.current;
+        setMemPrev(shown && shown.addr === addr ? shown.bytes : null);
+        memShown.current = { addr, bytes: b };
+        setMem(b);
+      } catch (e) {
+        if (!stop) setMemError(`Live read refused: ${e instanceof Error ? e.message : e}`);
+      } finally {
+        busy = false;
+      }
+    };
+    const id = setInterval(() => void tick(), 500);
+    void tick();
+    return () => { stop = true; clearInterval(id); };
+  }, [state, memAddr, boardId]);
 
   const refreshWatches = async (client: Esp32DebugClient) => {
     const list = watchesRef.current;
@@ -583,7 +614,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
             onKeyDown={(e) => { if (e.key === 'Enter') showMemory(); }}
           />
           <button onClick={showMemory}>Show</button>
-          {memAddr !== null && state === 'stopped' && (
+          {memAddr !== null && (
             <>
               <button onClick={() => { const a = ((memAddr - MEM_BYTES) >>> 0); setMemAddr(a); memAddrRef.current = a; setMemInput(hex(a)); if (clientRef.current) void refreshMemory(clientRef.current); }}>◀</button>
               <button onClick={() => { const a = ((memAddr + MEM_BYTES) >>> 0); setMemAddr(a); memAddrRef.current = a; setMemInput(hex(a)); if (clientRef.current) void refreshMemory(clientRef.current); }}>▶</button>
@@ -591,7 +622,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
           )}
         </div>
         {memError && <div className="esp32-debug-error">{memError}</div>}
-        {state !== 'stopped' && memAddr !== null && <div className="esp32-debug-hint">Memory reads while the guest is stopped.</div>}
+        {state !== 'stopped' && memAddr !== null && <div className="esp32-debug-hint">Live: read from the running guest twice a second, no halt.</div>}
         {memRows.length > 0 && (
           <div className="esp32-debug-hexdump">
             {memRows.map((r) => (
@@ -610,6 +641,8 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
           </div>
         )}
       </div>
+
+      <Esp32LiveSections boardId={boardId} />
 
       <div className="esp32-debug-footer">
         {symbols.length > 0

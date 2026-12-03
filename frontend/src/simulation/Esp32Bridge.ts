@@ -636,6 +636,20 @@ export class Esp32Bridge {
           }
           break;
         }
+        case 'mem_read':
+        case 'perf': {
+          // The answer to a live read (requestMemory / requestPerf): settle the
+          // request with the same seq. An answer nobody waits for is dropped.
+          const seq = msg.data.seq;
+          const pending = typeof seq === 'number' ? this.liveRequests.get(seq) : undefined;
+          if (pending) {
+            this.liveRequests.delete(seq as number);
+            clearTimeout(pending.timer);
+            if (typeof msg.data.error === 'string') pending.reject(new Error(msg.data.error));
+            else pending.resolve(msg.data);
+          }
+          break;
+        }
         case 'serial_output': {
           const text = (msg.data.data as string) ?? '';
           const uart = msg.data.uart as number | undefined;
@@ -1356,6 +1370,59 @@ export class Esp32Bridge {
    */
   sendKey(row: number, col: number, pressed: boolean): void {
     this._send({ type: 'esp32_keyboard_key', data: { row, col, pressed } });
+  }
+
+  /** Live reads in flight, by seq: the worker answers on the same socket. */
+  private liveRequests = new Map<number, {
+    resolve: (d: Record<string, unknown>) => void;
+    reject: (e: Error) => void;
+    timer: ReturnType<typeof setTimeout>;
+  }>();
+  private liveSeq = 0;
+
+  private _liveRequest(type: string, data: Record<string, unknown>, timeoutMs = 3000): Promise<Record<string, unknown>> {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
+      return Promise.reject(new Error('the board is not running'));
+    }
+    const seq = ++this.liveSeq;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.liveRequests.delete(seq);
+        reject(new Error('no answer from the guest'));
+      }, timeoutMs);
+      this.liveRequests.set(seq, { resolve, reject, timer });
+      this._send({ type, data: { ...data, seq } });
+    });
+  }
+
+  /**
+   * Read `len` bytes (1..4096) of guest memory at `addr` WHILE THE GUEST RUNS.
+   * No debug session and no halt: the worker reads RAM and the flash/PSRAM
+   * cache windows directly. Refuses peripheral space. Rejects with the reason.
+   */
+  async requestMemory(addr: number, len: number): Promise<Uint8Array> {
+    const r = await this._liveRequest('esp32_mem_read', { addr, len });
+    const b64 = typeof r.b64 === 'string' ? r.b64 : '';
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    if (out.length !== len) throw new Error('short read');
+    return out;
+  }
+
+  /**
+   * The guest clock, and the retired-instruction count when the run is under
+   * -icount (otherwise `insns` is absent: QEMU keeps no count and none is made up).
+   */
+  async requestPerf(): Promise<{ guestNs: number; cpuMhz: number; insns?: number }> {
+    const r = await this._liveRequest('esp32_perf', {});
+    const guestNs = Number(r.guest_ns);
+    if (!Number.isFinite(guestNs)) throw new Error('no clock');
+    return {
+      guestNs,
+      cpuMhz: Number(r.cpu_mhz) || 0,
+      ...(typeof r.insns === 'number' ? { insns: r.insns } : {}),
+    };
   }
 
   private _send(payload: unknown): void {

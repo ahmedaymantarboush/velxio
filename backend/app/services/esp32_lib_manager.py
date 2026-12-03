@@ -732,6 +732,22 @@ class EspLibManager:
         if inst and inst.running and inst.process.returncode is None:
             self._write_cmd(inst, {'cmd': 'set_pin', 'pin': int(pin), 'value': state_val})
 
+    def request_memory(self, client_id: str, seq: int, addr: int, length: int) -> None:
+        """Ask the running worker for a live read of guest memory. The answer
+        comes back as a `mem_read` event; a stopped run has nobody to ask."""
+        with self._instances_lock:
+            inst = self._instances.get(client_id)
+        if inst and inst.running and inst.process.returncode is None:
+            self._write_cmd(inst, {'cmd': 'mem_read', 'seq': seq, 'addr': addr, 'len': length})
+
+    def request_perf(self, client_id: str, seq: int) -> None:
+        """Ask the running worker for the guest clock (and the instruction
+        count when the run has one). Answered as a `perf` event."""
+        with self._instances_lock:
+            inst = self._instances.get(client_id)
+        if inst and inst.running and inst.process.returncode is None:
+            self._write_cmd(inst, {'cmd': 'perf', 'seq': seq})
+
     async def send_serial_bytes(
         self, client_id: str, data: bytes, uart_id: int = 0
     ) -> None:

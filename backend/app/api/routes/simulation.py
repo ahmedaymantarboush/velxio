@@ -266,6 +266,18 @@ async def simulation_websocket(websocket: WebSocket, client_id: str):
                 else:
                     esp_qemu_manager.set_pin_state(client_id, pin, state)
 
+            # ── ESP32 live debug reads (no halt, no gdb session) ─────────
+            elif msg_type in ('esp32_mem_read', 'esp32_perf'):
+                seq = msg_data.get('seq')
+                if _use_lib() and isinstance(seq, int) and not isinstance(seq, bool):
+                    if msg_type == 'esp32_perf':
+                        esp_lib_manager.request_perf(client_id, seq)
+                    else:
+                        addr, length = msg_data.get('addr'), msg_data.get('len')
+                        if (isinstance(addr, int) and isinstance(length, int)
+                                and not isinstance(addr, bool) and not isinstance(length, bool)):
+                            esp_lib_manager.request_memory(client_id, seq, addr, length)
+
             # ── ESP32 ADC (analog input from potentiometer, sensor, etc.) ─
             elif msg_type == 'esp32_adc_set':
                 # Frontend sends {channel: int, millivolts: float}
