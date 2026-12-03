@@ -84,7 +84,7 @@ env:
   # The 0009 patch is in this repository, but the release is not a complete
   # distribution. It stays as published - assets of a published release are
   # never rewritten - and qemu-1.2.12-i2c1-r2 is the tag to use.
-  RELEASE_TAG: qemu-1.2.12-i2c1-r2
+  RELEASE_TAG: qemu-1.2.12-i2c1-r4
 
 jobs:
   # ── Endpoint probe (dispatch only, no build) ────────────────────────────────
@@ -208,7 +208,32 @@ jobs:
           qemu-patches/0009-esp32s3-i2c1-controller.patch, which models the S3's
           second I2C controller (I2C1 @ 0x60027000) so a driver on I2C port 1 -
           esp32-camera's SCCB default - is answered instead of hitting unmapped
-          memory.
+          memory, plus the S3 audio and camera devices. Seven patches, applied in
+          this order on the pinned source:
+
+            0005-esp32s3-spimem-psram-bounds.patch
+              SPI_MEM 64-byte DLEN clamp and the unsigned PSRAM address, without
+              which an octal-PSRAM boot corrupts emulator memory.
+            0009-esp32s3-i2c1-controller.patch
+              the S3's second I2C controller (I2C1 @ 0x60027000), so a driver on
+              I2C port 1 - esp32-camera's SCCB default - is answered.
+            i2s-device/0001-hw-dma-esp_gdma-add-streaming-read-write-API...
+              the GDMA streaming read/write API both devices below use.
+            i2s-device/0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX...
+              the S3 I2S std-mode controller (TX/RX, 16/32-bit, stereo).
+            0001-esp32s3-i2s-wiring.patch
+              instantiates that I2S controller on the S3 machine and wires its
+              pins; the device patch alone builds it but never creates it.
+            lcd-cam/0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r...
+              the S3 LCD_CAM receive device (DVP camera front end).
+            lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th...
+              its machine wiring.
+
+          Why both: the S3 captures camera frames through LCD_CAM and plays audio
+          through I2S. A libqemu carrying only one of them passes half the tests:
+          esp_camera_init() succeeds and every frame times out without LCD_CAM,
+          and I2S frames never move without the controller and its wiring. Both
+          devices sit on the same GDMA streaming API, so they ship in one build.
 
           Contents: libqemu-xtensa-{amd64,arm64}.so, libqemu-riscv32-{amd64,arm64}.so,
           the four ESP32 ROM blobs, the exact QEMU source tarball built from, and
@@ -220,7 +245,7 @@ jobs:
           EOF
             )
             REL_ID=$(jq -n --arg tag "$RELEASE_TAG" \
-              --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds + S3 I2C1, stripped)" \
+              --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds, S3 I2C1, S3 I2S, S3 LCD_CAM camera, stripped)" \
               --arg body "$body" \
               '{tag_name:$tag, name:$name, body:$body, draft:true, prerelease:false}' \
               | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @- | jq -r .id)
@@ -280,14 +305,19 @@ jobs:
             -o qemu-src.tar.gz
           echo "${QEMU_SOURCE_SHA256}  qemu-src.tar.gz" | sha256sum -c -
 
-      - name: Extract source and apply patches 0005 + 0009
+      - name: Extract source and apply the seven patches
         run: |
           set -euo pipefail
           mkdir qemu-src
           tar -xzf qemu-src.tar.gz -C qemu-src --strip-components=1
           cd qemu-src
           for p in ../qemu-patches/0005-esp32s3-spimem-psram-bounds.patch \
-                   ../qemu-patches/0009-esp32s3-i2c1-controller.patch; do
+                   ../qemu-patches/0009-esp32s3-i2c1-controller.patch \
+                   ../qemu-patches/i2s-device/0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch \
+                   ../qemu-patches/i2s-device/0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch \
+                   ../qemu-patches/0001-esp32s3-i2s-wiring.patch \
+                   ../qemu-patches/lcd-cam/0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch \
+                   ../qemu-patches/lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch; do
             git apply --check "$p"
             git apply "$p"
           done
@@ -319,6 +349,11 @@ jobs:
             cp qemu-src.tar.gz out/
             cp qemu-patches/0005-esp32s3-spimem-psram-bounds.patch out/
             cp qemu-patches/0009-esp32s3-i2c1-controller.patch      out/
+            cp qemu-patches/i2s-device/0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch out/
+            cp qemu-patches/i2s-device/0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch out/
+            cp qemu-patches/0001-esp32s3-i2s-wiring.patch out/
+            cp qemu-patches/lcd-cam/0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch out/
+            cp qemu-patches/lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch out/
           fi
           ls -lh out/
 
@@ -375,9 +410,9 @@ jobs:
           test "$(printf '%s' "$REL" | jq -r .id)" = "$REL_ID" || { echo "::error::resolved a different release than $REL_ID"; exit 1; }
 
           # Nothing is published until every expected asset is there exactly
-          # once, non-empty. 11 today: 4 .so, 4 ROMs, the source tarball, and
-          # the two patches applied.
-          EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch"
+          # once, non-empty. 14 today: 4 .so, 4 ROMs, the source tarball, and
+          # the seven patches applied.
+          EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch 0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch 0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch 0001-esp32s3-i2s-wiring.patch 0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch 0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch"
           bad=0
           for n in $EXPECTED; do
             hit=$(printf '%s' "$REL" | jq -c --arg n "$n" '[.assets[] | select(.name==$n)]')
