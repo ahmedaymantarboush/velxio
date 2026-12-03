@@ -26,6 +26,11 @@ cbs = w._CallbacksT(
     picsimlab_rmt_event=KEEP['rmt'], picsimlab_gpio_matrix_cb=KEEP['gm'])
 lib.qemu_picsimlab_register_callbacks(ctypes.byref(cbs))
 args = [b'qemu', b'-M', b'esp32s3-picsimlab', b'-nographic', b'-L', b'.',
+        # The machine's UART TX also goes to QEMU's stdio chardev under -nographic, so
+        # every byte reached the log twice (once from the chardev, once from the
+        # picsimlab_uart_tx_event callback below). Null the chardev: the callback is
+        # then the single source of the serial log.
+        b'-serial', b'null',
         b'-drive', f'file={flash},if=mtd,format=raw'.encode()]
 if nic == 'nic':
     args += [b'-nic', b'user,model=esp32s3_wifi,net=192.168.4.0/24']
@@ -64,4 +69,6 @@ try:
 except Exception as e:
     sys.stderr.write(f'[harness] no qemu.log: {e!r}\n')
 sys.stderr.write(f'\n[harness] ran {time.time()-t0:.0f}s, uart bytes={len(uart)}\n')
+sys.stderr.write('--- serial (buffered, %d bytes) ---\n' % len(uart))
+sys.stderr.write(uart.decode('utf-8', 'replace') + '\n')
 os._exit(0)
