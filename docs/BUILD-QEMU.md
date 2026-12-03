@@ -138,6 +138,13 @@ cd velxio-qemu-<commit>
 bash build_libqemu-esp32.sh
 ```
 
+That archive is the stock Velxio tree. The release binaries add the seven
+patches in `qemu-patches/` (S3 octal-PSRAM bounds, S3 I2C1, S3 I2S + GDMA,
+LCD_CAM camera); `scripts/build-qemu.sh` in this repository applies exactly
+those seven, so use it if you want to match the shipped library rather than
+build the stock tree. `qemu-patches/README.md` lists them and the older opt-in
+extras the release does not carry.
+
 Do not try to hand-roll the configure line. QEMU has no
 `--enable-shared-lib` option (earlier revisions of this document
 invented one); the library is produced by building `qemu-system-*`

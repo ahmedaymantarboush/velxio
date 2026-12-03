@@ -74,25 +74,57 @@ The simulation keeps its own timing: blocks are scheduled against the audio
 clock with a 60 ms lead, and a block that arrives with more than half a second
 already queued is dropped rather than played late.
 
-## Current combined build
+## What the release builds, and the opt-in extras
 
-`libqemu-xtensa.so-2423378b.stripped`, sha256
-`5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c`:
-I2S wiring and device (`i2s-device/`, `0001-esp32s3-i2s-wiring.patch`), LCD_CAM
-(`lcd-cam/`, device commit cb05fde, with the VSYNC frame-start delay and the
-real-length tail chunk), and the ESP32-S3 I2C master model (`s3-i2c/`, series B).
+The published release `qemu-1.2.12-i2c1-r4` builds exactly seven patches from
+`qemu-source-31ac3334`, in this order (the list is in
+`.github/workflows/build-libqemu.yml`):
 
-Checked with `check_lib_i2s.py`: `abi = 1`, `register_callbacks with I2S tail:
-ok (sizeof 88)`. Point `VELXIO_QEMU_I2S_LIB` at it (see above). The
-`lcd-cam/0001` patch is regenerated from `lcd-cam/src/`, so a build made from
-the patch files alone carries the same frame fix as this binary.
+1. `0005-esp32s3-spimem-psram-bounds.patch`
+2. `0009-esp32s3-i2c1-controller.patch`
+3. `i2s-device/0001` (GDMA streaming API), `i2s-device/0002` (I2S std-mode)
+4. `0001-esp32s3-i2s-wiring.patch`
+5. `lcd-cam/0001` (device), `lcd-cam/0002` (wiring)
+
+`scripts/build-qemu.sh` applies that set by default (`QEMU_PATCH_SET=release`),
+so a macOS or arm64 source build comes from the same source as the library the
+image downloads. Verified 2026-12-03: the script's default set on a fresh
+extract of the archive gives a tree with 0 differing files against the release's
+own patch list applied to the same extract. That is the same source, not a
+byte-identical binary — compiler, libc and host still differ — and the release's
+Linux `.so` (22,566,912 bytes, sha256 `28ed7e8a…`) remains the thing the image
+pins and checks.
+
+The older combined build (stripped `libqemu-xtensa.so-2423378b`, sha256
+`5574f4366b1c21f0d59c03d10b6068dcb13fe5c9cb5e74f36ae61aaebd49a69c`) carried S3
+fixes the release does **not** have. They are still here and still apply, but as
+an opt-in set, because they change emulator behaviour:
+
+- `s3-i2c/0001` + `s3-i2c/src` — the series-B native I2C master device
+  (`hw/misc/esp32s3_i2c.c`, two instances, full S3 register map) instead of
+  `0009`, which maps I2C1 onto the existing `picsimlab_i2c` device.
+- `0002` 160 MHz CPU clock, `0003` LEDC pad edges, `0004` I2C pad edges (needs
+  series B), `0006` GPSPI TRANS_DONE IRQ, `0007` GPIO input-pull reads, `0008`
+  RMT TX and touch counters.
+
+```
+QEMU_PATCH_SET=legacy ./scripts/build-qemu.sh
+```
+
+Verified the same day: the legacy set gives 0 differing files against the tree
+the combined build was made from. What the difference costs, concretely: a
+release-source build ticks CCOUNT at 40 MHz (IDF/ROM delays run 4x long), a
+floating `INPUT_PULLUP` pad reads 0, LEDC and I2C pad waveforms are not laid out
+on the pads, GPSPI2 transactions never raise TRANS_DONE, and there is no RMT or
+touch device. Nothing the app does today needs them — the r4 library booted the
+S3, streamed I2S both directions and captured OV2640 on I2C0 and OV3660 on I2C1.
 
 ## CPU clock patch
 
 `0002-esp32s3-cpu-clock-160mhz.patch` (top-level, apply after the combined series): the S3 core
 declared `clock_freq_khz = 40000` (the XTAL), so CCOUNT ticked at 40 MHz while IDF and the ROM
 delay loop assume 160 MHz. Every CCOUNT-based delay ran 4x long (`esp_rom_delay_us(1000)` took
-4.5 ms; FreeRTOS tick delays likewise). Now 160000. `scripts/build-qemu.sh` applies it by default.
+4.5 ms; FreeRTOS tick delays likewise). Now 160000. Not in the release build: `QEMU_PATCH_SET=legacy scripts/build-qemu.sh` applies it.
 
 ## LEDC pad edges (opt-in)
 

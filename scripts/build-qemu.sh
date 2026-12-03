@@ -66,28 +66,47 @@ else
   SRC="$(find "$SRC" -maxdepth 2 -name build_libqemu-esp32.sh -exec dirname {} \; | head -1)"
 fi
 [ -f "$SRC/build_libqemu-esp32.sh" ] || die "build_libqemu-esp32.sh not found in the QEMU source."
-# Our patch set (S3 I2S + GDMA streaming, LCD_CAM/camera, I2C master), in the order that produced
-# the published prebuilt libqemu (qemu-patches/README.md, "Combined build"). All apply with patch -p1
-# on qemu-source-31ac3334; the lcd-cam/src and s3-i2c/src files equal the patched result.
+# Which patch set to apply.
+#   release (default): exactly the seven patches the published release
+#     qemu-1.2.12-i2c1-r4 applies (qemu-patches/README.md, and the same list the
+#     release workflow builds). A source build made with this set gives the same
+#     emulator the pinned prebuilt library is built from.
+#   legacy: the earlier combined build: the series-B S3 I2C model plus the extra
+#     S3 fixes (160 MHz CPU clock, LEDC pad edges, pad-edge opt-in, GPSPI/input/
+#     RMT-touch). It does NOT match the release: it adds devices the release does
+#     not have and it leaves 0009 out. Opt-in only.
 # QEMU_PATCHES="a b" replaces the list; QEMU_PATCHES=none builds the stock source.
 PD="$ROOT/qemu-patches"
-DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch)"
-# Applied AFTER the src/ overlay below: 0004 edits esp32s3_i2c.c, which the s3-i2c/src overlay would overwrite.
-DEFAULT_LATE_PATCHES="$PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch $PD/0005-esp32s3-spimem-psram-bounds.patch"
-# 0006-0008 are later fixes (S3 SPI, input pulls, RMT/touch); apply in number order. Skip any that is absent.
-for p in "$PD"/0006-esp32s3-gpspi-trans-done-irq.patch "$PD"/0007-esp32-input-pull-reads.patch "$PD"/0008-esp32s3-rmt-touch.patch; do
-  [ ! -f "$p" ] || DEFAULT_LATE_PATCHES="$DEFAULT_LATE_PATCHES $p"
-done
+case "${QEMU_PATCH_SET:-release}" in
+  release)
+    PATCHES_RELEASE="$PD/0005-esp32s3-spimem-psram-bounds.patch $PD/0009-esp32s3-i2c1-controller.patch $(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch)"
+    OVERLAY_DIRS="lcd-cam i2s-device"
+    DEFAULT_PATCHES="$PATCHES_RELEASE"
+    DEFAULT_LATE_PATCHES=""
+    ;;
+  legacy)
+    DEFAULT_PATCHES="$(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $(ls "$PD"/s3-i2c/0001-*.patch)"
+    # Applied AFTER the src/ overlay below: 0004 edits esp32s3_i2c.c, which the s3-i2c/src overlay would overwrite.
+    DEFAULT_LATE_PATCHES="$PD/0002-esp32s3-cpu-clock-160mhz.patch $PD/0003-ledc-pad-edges-opt-in.patch $PD/0004-s3-i2c-pad-edges-opt-in.patch $PD/0005-esp32s3-spimem-psram-bounds.patch"
+    # 0006-0008 are later fixes (S3 SPI, input pulls, RMT/touch); apply in number order. Skip any that is absent.
+    for p in "$PD"/0006-esp32s3-gpspi-trans-done-irq.patch "$PD"/0007-esp32-input-pull-reads.patch "$PD"/0008-esp32s3-rmt-touch.patch; do
+      [ ! -f "$p" ] || DEFAULT_LATE_PATCHES="$DEFAULT_LATE_PATCHES $p"
+    done
+    OVERLAY_DIRS="lcd-cam s3-i2c i2s-device"
+    ;;
+  *) die "QEMU_PATCH_SET must be release or legacy (got '$QEMU_PATCH_SET')" ;;
+esac
 LATE_PATCHES="${QEMU_LATE_PATCHES:-$DEFAULT_LATE_PATCHES}"
 [ "${QEMU_PATCHES:-}" != none ] || LATE_PATCHES=none
 PATCHES="${QEMU_PATCHES:-$DEFAULT_PATCHES}"
 if [ "$PATCHES" != none ] && [ ! -f "$SRC/.velxio-patched" ]; then
-  say "Applying $(echo $PATCHES | wc -w | tr -d ' ') patches"
+  say "Applying $(echo $PATCHES | wc -w | tr -d ' ') patches (set: ${QEMU_PATCH_SET:-release})"
   for p in $PATCHES; do
     ( cd "$SRC" && patch -p1 -s --no-backup-if-mismatch < "$p" ) || die "patch failed: $p (use a clean source tree or QEMU_PATCHES=none)"
   done
-  # lcd-cam 0001 is older than its src/ (cb05fde); src/ is the truth.
-  for d in lcd-cam s3-i2c i2s-device; do [ -d "$PD/$d/src" ] && cp -R "$PD/$d/src/." "$SRC/"; done
+  # The patches are regenerated from their src/ trees, so copying src/ over the
+  # result is a no-op that keeps src/ the truth.
+  for d in $OVERLAY_DIRS; do [ -d "$PD/$d/src" ] && cp -R "$PD/$d/src/." "$SRC/"; done
   if [ "$LATE_PATCHES" != none ]; then
     for p in $LATE_PATCHES; do
       ( cd "$SRC" && patch -p1 -s --no-backup-if-mismatch < "$p" ) || die "patch failed: $p"

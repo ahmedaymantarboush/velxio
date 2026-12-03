@@ -93,6 +93,13 @@ image, with the START_SEND/WRITE/START_RECV/READ/FINISH sequence per transaction
 
 ## Combined build (all S3 series)
 
+Not in the release build. `qemu-1.2.12-i2c1-r4` models I2C1 with
+`0009-esp32s3-i2c1-controller.patch`, which adds a `bus-id` property to the
+existing `picsimlab_i2c` device and instantiates a second controller in
+`esp32s3-picsimlab` — no new device file, no series B. The series-B model below
+is kept and still applies, opt-in: `QEMU_PATCH_SET=legacy scripts/build-qemu.sh`.
+Both pass the port-1 camera test; see `qemu-patches/README.md`.
+
 Applied in this order on `qemu-source-31ac3334`:
 `i2s-device/0001` (GDMA streaming API), `i2s-device/0002` (I2S std-mode
 controller), `0001-esp32s3-i2s-wiring`, `lcd-cam/0001`, `lcd-cam/0002`, then

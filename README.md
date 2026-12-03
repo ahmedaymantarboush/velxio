@@ -418,7 +418,8 @@ starts the backend (:8001) and frontend (:5173), and prints the URL.
   [release](https://github.com/ahmedaymantarboush/velxio/releases/tag/qemu-1.2.12-i2c1-r4)
   and checked against pinned sha256 values. You need `libfdt1 libslirp0 libglib2.0-0
   libpixman-1-0 libgcrypt20`. On macOS and non-x86_64 Linux, `run.sh` offers to build from
-  source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS), applying the repo's `qemu-patches/` set (S3 I2S, LCD_CAM/camera, I2C). The QEMU
+  source with `scripts/build-qemu.sh` (about 15-40 min, ~3 GB; Homebrew on macOS), applying the same seven patches the released library is built from (S3 I2S +
+  GDMA, LCD_CAM/camera, I2C1). The QEMU
   source is downloaded keylessly from the same release (override with `QEMU_SRC_URL`,
   `QEMU_SRC_DIR` or `VELXIO_LICENSE_KEY`); see
   [docs/BUILD-QEMU.md](docs/BUILD-QEMU.md). On Windows, run `./run.sh` inside WSL2 (uses the
