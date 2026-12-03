@@ -244,13 +244,14 @@ RUN set -e; \
 
 
 # ---- ESP-IDF v6.1 toolchains ----
-FROM ubuntu:22.04 AS idf-tools
-
-RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
-    git wget flex bison gperf python3 python3-pip python3-venv \
-    cmake ninja-build ccache libffi-dev libssl-dev \
-    libusb-1.0-0 ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# Built ON TOP of idf5-tools (same apt packages, v5 already installed) so ONE
+# /root/.espressif is produced by two sequential installs, as the original
+# image did: idf-env.json then records both trees. Two separate stages merged
+# by COPY would leave only the last stage's idf-env.json, and `idf_tools.py
+# export` for the other tree would then demand tools for targets it never
+# installed. (A v5 change re-runs this install, the price of that layout;
+# the downloads themselves come from the shared dist cache mount.)
+FROM idf5-tools AS idf-tools
 
 COPY --from=idf-src /opt/esp-idf-v6 /opt/esp-idf-v6
 WORKDIR /opt/esp-idf-v6
@@ -271,6 +272,11 @@ RUN --mount=type=cache,id=velxio-idf-dist,target=/root/.espressif/dist,sharing=l
       [ "$i" = 3 ] && exit 1; echo "install.sh failed (attempt $i), retrying"; sleep 10; \
     done; \
     rm -rf .git docs examples
+
+# Both trees must be recorded in idf-env.json; fail the build if not, so a
+# stage layout change can never ship an image with only one of them.
+RUN set -e; \
+    python3 -c "import json; d=json.load(open('/root/.espressif/idf-env.json')); print(sorted(d['idfInstalled'])); assert len(d['idfInstalled']) >= 2, d"
 
 # mkspiffs (arduino-esp32 0.2.3 flavor) — bakes uploaded files into the SPIFFS
 # data-partition image at compile time. Without it espidf_compiler._build_spiffs_image
@@ -524,12 +530,10 @@ ENV QEMU_RISCV32_LIB=/app/lib/libqemu-riscv32.so
 
 # ── ESP-IDF toolchain for ESP32 compilation ──────────────────────────────────
 # Copied from the idf5-* / idf-* stages: IDF frameworks + cross-compiler
-# toolchains. The two stages each built their own /root/.espressif; the
-# directories hold different tool versions side by side (toolchains,
-# python_env) and are merged here, with the shared tools identical in both.
-COPY --from=idf5-tools /opt/esp-idf-v5 /opt/esp-idf-v5
+# toolchains. idf-tools builds on idf5-tools, so a single /root/.espressif
+# (both installs, one idf-env.json) is copied.
+COPY --from=idf-tools /opt/esp-idf-v5 /opt/esp-idf-v5
 COPY --from=idf-tools /opt/esp-idf-v6 /opt/esp-idf-v6
-COPY --from=idf5-tools /root/.espressif /root/.espressif
 COPY --from=idf-tools /root/.espressif /root/.espressif
 COPY --from=arduino-esp32-src /opt/arduino-esp32-3 /opt/arduino-esp32-3
 
@@ -658,6 +662,7 @@ RUN --mount=type=cache,id=velxio-pip,target=/root/.cache/pip,sharing=locked \
     IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env; \
     test -d /root/.espressif/python_env/idf5.5_py3.12_env; \
     test -d /root/.espressif/python_env/idf6.1_py3.12_env; \
+    python3 -c "import json; d=json.load(open('/root/.espressif/idf-env.json')); assert len(d['idfInstalled']) >= 2, d"; \
     find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
 # System-python IDF deps (IDF 5.x and 6.x have no root requirements.txt; the
