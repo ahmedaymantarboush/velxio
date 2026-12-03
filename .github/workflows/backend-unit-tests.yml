@@ -44,4 +44,8 @@ jobs:
         # CI=true is set automatically by GitHub Actions.
         # Tests decorated with @unittest.skipIf(CI=='true', ...) are skipped here
         # (e.g. timing-sensitive tests that use busy-wait).
-        run: pytest test/backend/unit/ -v --tb=short
+        # REQUIRE_WASMTIME=1: a worker test that skips for a missing wasmtime
+        # fails instead (test/backend/conftest.py). -rs lists every skip.
+        env:
+          REQUIRE_WASMTIME: '1'
+        run: pytest test/backend/unit/ -v --tb=short -rs --continue-on-collection-errors
