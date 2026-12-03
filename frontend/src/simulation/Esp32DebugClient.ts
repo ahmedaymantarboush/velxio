@@ -11,10 +11,12 @@
  *    then Continue runs the firmware;
  *  - after that first stopped state, Ctrl-C (0x03) interrupts the running
  *    guest — this is what Pause sends;
- *  - register 0 of the 'g' dump is the PC (QEMU's Xtensa numbering; there is
- *    no target.xml, so registers are shown raw, indexed).
+ *  - the PC's place in the 'g' dump depends on the chip: register 0 on Xtensa
+ *    (RSP_PC_INDEX), register 32 on RISC-V (see utils/esp32DebugKinds.ts).
+ *    Registers are shown raw, indexed.
  */
 
+/** PC index in the Xtensa 'g' dump. */
 export const RSP_PC_INDEX = 0;
 
 /** Splits an incoming byte stream into RSP packets. Pure, so the tests
