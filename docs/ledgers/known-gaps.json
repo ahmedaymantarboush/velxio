@@ -47,7 +47,7 @@
     },
     {
       "id": "KG-003",
-      "status": "open",
+      "status": "closed",
       "severity": "high",
       "symptom": "On an ATmega2560, analogRead on a differential input silently returns 0 V.",
       "where": [
@@ -56,10 +56,18 @@
           "anchor": "Differential inputs are not modelled"
         }
       ],
-      "nextStep": "Model the differential mux codes with gain, or make them fail loudly.",
-      "evidence": "frontend/src/simulation/AVRSimulator.ts",
-      "pinnedBy": [],
-      "history": []
+      "nextStep": "None.",
+      "evidence": "frontend/src/__tests__/avr-mega-differential-adc.test.ts",
+      "pinnedBy": [
+        "frontend/src/__tests__/avr-mega-differential-adc.test.ts"
+      ],
+      "history": [
+        {
+          "date": "2026-12-03",
+          "ref": "branch fix/mega-differential-adc",
+          "note": "Table 26-4 differential rows added; result is signed 10-bit per section 26.7. Rounding at code edges is floor, unverified against silicon."
+        }
+      ]
     },
     {
       "id": "KG-004",

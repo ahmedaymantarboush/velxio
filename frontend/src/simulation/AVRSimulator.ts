@@ -1047,14 +1047,56 @@ const MEGA_USART3: USARTConfig = {
  * selects ADC8-15 (MUX5:0 = 1000xx, avr8js folds MUX5 in as channel 0x20+),
  * 0x1E is the 1.1 V bandgap and 0x1F GND. The 328P's table it reused had a
  * 4-bit mask, which dropped MUX5: analogRead(A8..A15) read A0..A7.
- * Differential inputs are not modelled (they read 0 V; known-gaps KG-003).
+ * Differential inputs are Table 26-4's rows 001000-001111, 010000-011101,
+ * 101000-101111 and 110000-111101 (known-gaps KG-003 closed): positive and
+ * negative pad plus a gain of 1x, 10x or 200x. Their result is a signed 10-bit
+ * value, see differentialAdcResult().
  */
+// [MUX5:0, positive ADC, negative ADC, gain], transcribed from Table 26-4
+// (ATmega640/1280/1281/2560/2561 datasheet DS40002211A, pages 283-284).
+const ATMEGA2560_DIFFERENTIAL_ROWS: Array<[number, number, number, number]> = (() => {
+  const rows: Array<[number, number, number, number]> = [];
+  for (const [base, a] of [[0x08, 0], [0x28, 8]] as const) {
+    // x10 and x200 pairs: (a+0,a+0) (a+1,a+0) at 10x then 200x, then (a+2,a+2) (a+3,a+2).
+    rows.push([base + 0, a + 0, a + 0, 10], [base + 1, a + 1, a + 0, 10]);
+    rows.push([base + 2, a + 0, a + 0, 200], [base + 3, a + 1, a + 0, 200]);
+    rows.push([base + 4, a + 2, a + 2, 10], [base + 5, a + 3, a + 2, 10]);
+    rows.push([base + 6, a + 2, a + 2, 200], [base + 7, a + 3, a + 2, 200]);
+  }
+  // 1x rows: negative ADC1 (010000-010111), ADC2 (011000-011101); ADC9 (110000-110111), ADC10 (111000-111101).
+  for (let i = 0; i < 8; i++) rows.push([0x10 + i, i, 1, 1]);
+  for (let i = 0; i < 6; i++) rows.push([0x18 + i, i, 2, 1]);
+  for (let i = 0; i < 8; i++) rows.push([0x30 + i, 8 + i, 9, 1]);
+  for (let i = 0; i < 6; i++) rows.push([0x38 + i, 8 + i, 10, 1]);
+  return rows;
+})();
+
+/**
+ * What the ADC reads for a differential input: (Vpos - Vneg) * gain * 512 / Vref
+ * (datasheet section 26.7), clamped to -512..+511 and returned as 10-bit two's
+ * complement. avr8js's default converts as if the result were unsigned, which
+ * clamps every negative difference to 0 and reads a positive one at twice its
+ * value. Rounding is floor, as avr8js does for single-ended reads; the
+ * datasheet does not say how the quantizer rounds, so a one-LSB difference at
+ * the edges of a code is unverified.
+ */
+export function differentialAdcResult(vPos: number, vNeg: number, gain: number, vRef: number): number {
+  const code = Math.floor(((vPos - vNeg) * gain * 512) / vRef);
+  return Math.min(Math.max(code, -512), 511) & 0x3ff;
+}
+
 const ATMEGA2560_ADC_CHANNELS: ADCMuxConfiguration = {
   ...Object.fromEntries(
     Array.from({ length: 8 }, (_, i) => [i, { type: ADCMuxInputType.SingleEnded, channel: i }]),
   ),
   ...Object.fromEntries(
     Array.from({ length: 8 }, (_, i) => [0x20 + i, { type: ADCMuxInputType.SingleEnded, channel: 8 + i }]),
+  ),
+  ...Object.fromEntries(
+    ATMEGA2560_DIFFERENTIAL_ROWS.map(([mux, pos, neg, gain]) => [
+      mux,
+      { type: ADCMuxInputType.Differential, positiveChannel: pos, negativeChannel: neg, gain },
+    ]),
   ),
   0x1e: { type: ADCMuxInputType.Constant, voltage: 1.1 },
   0x1f: { type: ADCMuxInputType.Constant, voltage: 0 },
@@ -1834,6 +1876,24 @@ export class AVRSimulator implements LineCapable, BusCapableSimulator {
       }
 
       this.adc = new AVRADC(cpu, cfg.adc);
+      if (this.boardVariant === 'mega') {
+        // Differential reads are signed; see differentialAdcResult().
+        const adc = this.adc;
+        const singleEnded = adc.onADCRead;
+        adc.onADCRead = (input) => {
+          if (input.type !== ADCMuxInputType.Differential) {
+            singleEnded(input);
+            return;
+          }
+          const code = differentialAdcResult(
+            adc.channelValues[input.positiveChannel] ?? 0,
+            adc.channelValues[input.negativeChannel] ?? 0,
+            input.gain,
+            adc.referenceVoltage,
+          );
+          cpu.addClockEvent(() => adc.completeADCRead(code), adc.sampleCycles);
+        };
+      }
 
       // ── GPIO ports ──────────────────────────────────────────────────────
       if (this.boardVariant === 'mega') {
