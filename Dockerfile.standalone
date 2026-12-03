@@ -166,10 +166,11 @@ RUN mkdir -p /root/.espressif/tools/mkspiffs/0.2.3/mkspiffs \
 FROM node:20 AS frontend-builder
 
 # A slow link must not kill the build: npm reads these as its fetch settings.
-ENV npm_config_fetch_retries=5 \
+ENV npm_config_fetch_retries=8 \
     npm_config_fetch_retry_mintimeout=20000 \
     npm_config_fetch_retry_maxtimeout=120000 \
-    npm_config_fetch_timeout=300000
+    npm_config_fetch_timeout=900000 \
+    npm_config_maxsockets=5
 
 WORKDIR /app
 
@@ -187,10 +188,20 @@ WORKDIR /app/frontend
 # building the tree from scratch ("Cannot read properties of null (reading
 # 'edgesOut')", a peer-set bug in arborist) since vitest 4.1.12 was published
 # on 2026-10-15. npm 11 resolves the same package.json.
-RUN npm install -g npm@11 --no-audit --no-fund \
- && rm -f package-lock.json \
- && npm install --include=optional \
- && npm run build:docker
+# Only the network steps are retried (a stalled registry connection can end
+# one attempt with EIDLETIMEOUT); `npm run build:docker` is not, so a real
+# build error fails at once.
+RUN set -e; \
+    for i in 1 2 3; do \
+      npm install -g npm@11 --no-audit --no-fund && break; \
+      [ "$i" = 3 ] && exit 1; echo "npm install -g failed (attempt $i), retrying"; sleep 10; \
+    done; \
+    rm -f package-lock.json; \
+    for i in 1 2 3; do \
+      npm install --include=optional && break; \
+      [ "$i" = 3 ] && exit 1; echo "npm install failed (attempt $i), retrying"; sleep 10; \
+    done; \
+    npm run build:docker
 
 
 # ---- Stage 2: Final Production Image ----
