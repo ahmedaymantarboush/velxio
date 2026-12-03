@@ -1,0 +1,239 @@
+{
+  "schema": "id, status (open|closed), severity (high|medium|low), symptom (what a user sees), where ([{file, anchor}] anchor is text that must still be in the file, and the file must name the row id), nextStep, evidence (a file that exists), pinnedBy (test files, empty if nothing pins it), history (required when closed)",
+  "rows": [
+    {
+      "id": "KG-001",
+      "status": "open",
+      "severity": "medium",
+      "symptom": "On an MPU-9250 the compass axes never give a real reading: a heading sketch gets zeros or a NACK (exact failure not traced).",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/ProtocolParts.ts",
+          "anchor": "AK8963 magnetometer is not modelled"
+        },
+        {
+          "file": "backend/app/services/esp32_i2c_slaves.py",
+          "anchor": "AK8963 magnetometer is not modelled"
+        }
+      ],
+      "nextStep": "Model the AK8963 behind the MPU-9250 I2C bypass, or have the part say it has no magnetometer. Do it when someone uses an MPU-9250.",
+      "evidence": "frontend/src/simulation/parts/ProtocolParts.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-002",
+      "status": "open",
+      "severity": "high",
+      "symptom": "On an HD44780 LCD, scrollDisplayLeft/Right and cursor-move commands do nothing: text does not scroll.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/HD44780Decoder.ts",
+          "anchor": "Cursor / display shift"
+        }
+      ],
+      "nextStep": "Implement display shift (0x18/0x1C) and cursor shift (0x10/0x14) in the decoder.",
+      "evidence": "frontend/src/simulation/HD44780Decoder.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-003",
+      "status": "open",
+      "severity": "high",
+      "symptom": "On an ATmega2560, analogRead on a differential input silently returns 0 V.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/AVRSimulator.ts",
+          "anchor": "Differential inputs are not modelled"
+        }
+      ],
+      "nextStep": "Model the differential mux codes with gain, or make them fail loudly.",
+      "evidence": "frontend/src/simulation/AVRSimulator.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-004",
+      "status": "open",
+      "severity": "medium",
+      "symptom": "On an ATtiny85, analogRead with the 2.56 V internal reference scales wrongly, with no message.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/AVRSimulator.ts",
+          "anchor": "so the rare 2.56 V internal reference"
+        }
+      ],
+      "nextStep": "Handle REFS2 (ADMUX bit 4) for the ATtiny85, or warn when it is selected.",
+      "evidence": "frontend/src/simulation/AVRSimulator.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-005",
+      "status": "open",
+      "severity": "low",
+      "symptom": "Nothing today: the CH32V003 board component and RiscVSimulator exist, but no board kind builds them, so a user cannot select it. If it is ever wired up, buttons and inputs would do nothing.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/RiscVSimulator.ts",
+          "anchor": "Input pin injection not yet implemented"
+        }
+      ],
+      "nextStep": "Decide whether CH32V003 is a supported board. If yes, implement setPinState and register the board kind. If no, remove the dead code.",
+      "evidence": "frontend/src/simulation/RiscVSimulator.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-006",
+      "status": "open",
+      "severity": "medium",
+      "symptom": "A custom chip's own pull-up or pull-down does not hold a board pin: a pin nothing drives reads LOW instead of following the pull.",
+      "where": [
+        {
+          "file": "backend/app/services/wasm_chip_runtime.py",
+          "anchor": "is not modelled on a board pin"
+        }
+      ],
+      "nextStep": "Give pin injections a strength so a pull can lose to a real driver, in the host and in the browser PinManager.",
+      "evidence": "backend/app/services/wasm_chip_runtime.py",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-007",
+      "status": "open",
+      "severity": "low",
+      "symptom": "On AVR, an I2C slave that stretches the clock is not slowed down, and bus-free time between transactions is zero.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/AVRSimulator.ts",
+          "anchor": "Bus-free time and clock"
+        }
+      ],
+      "nextStep": "Model stretching in the TWI bus timing hook if a device that needs it shows up.",
+      "evidence": "frontend/src/simulation/AVRSimulator.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-008",
+      "status": "open",
+      "severity": "low",
+      "symptom": "On the LCD I2C backpack the data pins read high while the controller would drive them; drivers that never read the LCD are unaffected.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/ProtocolParts.ts",
+          "anchor": "that read of the controller is not modelled"
+        }
+      ],
+      "nextStep": "None unless a sketch reads the LCD over the backpack.",
+      "evidence": "frontend/src/simulation/parts/ProtocolParts.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-009",
+      "status": "open",
+      "severity": "low",
+      "symptom": "A host that raises the SD clock above 20 MHz and sends CMD6 gets no high-speed switch. Unreachable with the default host config.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/sdSpiCard.ts",
+          "anchor": "CMD6 SWITCH_FUNC"
+        }
+      ],
+      "nextStep": "Implement SWITCH_FUNC if a firmware uses a faster SD clock.",
+      "evidence": "frontend/src/simulation/parts/sdSpiCard.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-010",
+      "status": "open",
+      "severity": "low",
+      "symptom": "A PN532 command the model does not know, or a non-106 kbps Type A modulation, returns an error frame and a visible diagnostic note.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/Pn532Part.ts",
+          "anchor": "nfc-command-unmodelled"
+        },
+        {
+          "file": "frontend/src/simulation/parts/Pn532Part.ts",
+          "anchor": "nfc-modulation-unmodelled"
+        }
+      ],
+      "nextStep": "Add commands as firmware needs them.",
+      "evidence": "frontend/src/simulation/parts/Pn532Part.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-011",
+      "status": "open",
+      "severity": "low",
+      "symptom": "MAX98357A output volts and THD are first-order estimates, labelled APPROXIMATE.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/AudioParts.ts",
+          "anchor": "marked APPROXIMATE"
+        }
+      ],
+      "nextStep": "None unless a user needs measured amplitude.",
+      "evidence": "frontend/src/simulation/parts/AudioParts.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-012",
+      "status": "open",
+      "severity": "low",
+      "symptom": "A flip-flop in an analog (SPICE) circuit does not take part in the solve; it works in digital simulation only.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/parts/LogicGateParts.ts",
+          "anchor": "digital-sim only"
+        }
+      ],
+      "nextStep": "None planned.",
+      "evidence": "frontend/src/simulation/parts/LogicGateParts.ts",
+      "pinnedBy": [],
+      "history": []
+    },
+    {
+      "id": "KG-013",
+      "status": "open",
+      "severity": "low",
+      "symptom": "A Pico W sketch that needs Bluetooth cannot work; compile gives a note saying so.",
+      "where": [
+        {
+          "file": "backend/app/services/arduino_cli.py",
+          "anchor": "Bluetooth side is not emulated"
+        }
+      ],
+      "nextStep": "None planned.",
+      "evidence": "backend/app/services/arduino_cli.py",
+      "pinnedBy": [
+        "test/backend/unit/test_arduino_cli_bt_note.py"
+      ],
+      "history": []
+    },
+    {
+      "id": "KG-014",
+      "status": "open",
+      "severity": "low",
+      "symptom": "The in-tab ESP32-C3 simulator boots through stubs (ROM, timer groups, SPI flash, cache, RTC). A feature needing real behaviour there could hang or misread. User symptom not traced.",
+      "where": [
+        {
+          "file": "frontend/src/simulation/Esp32C3Simulator.ts",
+          "anchor": "ESP32-C3 ROM stub"
+        }
+      ],
+      "nextStep": "Trace which of these a sketch can reach. The store builds Esp32C3Simulator for the C3 kinds, so the path is live; confirm it against the QEMU path first.",
+      "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
+      "pinnedBy": [],
+      "history": []
+    }
+  ]
+}

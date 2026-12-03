@@ -97,7 +97,7 @@ MPU6050_RULES = {
     # section 3.1, RM 4.17). It powers on awake: PWR_MGMT_1 resets to 0x01,
     # CLKSEL on the auto-selected clock and SLEEP clear (RM rev 1.4 section
     # 3), where the MPU-6050 resets to 0x40; decision D1 follows each die's
-    # map. Its AK8963 magnetometer is not modelled.
+    # map. Its AK8963 magnetometer is not modelled (known-gaps KG-001).
     'variants': {
         'mpu9250': {'power_on': {0x6B: 0x01}, 'who_am_i': 0x71, 'temp_lsb_per_c': 333.87, 'temp_offset_c': 21,
                     'accel_offs_reg': (0x77, 0x7A, 0x7D), 'fifo_size': 512},

@@ -809,7 +809,7 @@ export const MPU6050_RULES = {
    * section 3.1, RM 4.17). It powers on awake: PWR_MGMT_1 resets to 0x01,
    * CLKSEL on the auto-selected clock and SLEEP clear (RM rev 1.4 section 3),
    * where the MPU-6050 resets to 0x40; decision D1 follows each die's map.
-   * Its AK8963 magnetometer is not modelled.
+   * Its AK8963 magnetometer is not modelled (known-gaps KG-001).
    */
   variants: {
     mpu9250: {
@@ -2759,7 +2759,7 @@ PartSimulationRegistry.register('pcf8574', {
  * What the pins of the LCD backpack's PCF8574 read when the expander releases
  * them all. RS, RW, E and D4-D7 go to HD44780 inputs and float up on the
  * expander's weak pull-up. (The HD44780 drives D4-D7 while RW and E are both
- * high; that read of the controller is not modelled, and the pins read high.) P3 goes to the base of the
+ * high; that read of the controller is not modelled (known-gaps KG-008), and the pins read high.) P3 goes to the base of the
  * backlight's NPN transistor, whose emitter is on ground, so the base-emitter
  * junction holds a released P3 low. hd44780_I2Cexp reads exactly that to
  * decide the backlight polarity (hd44780_I2Cexp.h autocfg8574(): "for active

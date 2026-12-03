@@ -278,7 +278,7 @@ export class HD44780Decoder {
       return;
     }
     if ((byte & 0xf0) === 0x10) {
-      // Cursor / display shift — recognised but visual effect is a no-op
+      // Cursor / display shift (known-gaps KG-002) — recognised but visual effect is a no-op
       // because we don't slide DDRAM contents.
       return;
     }

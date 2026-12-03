@@ -28,7 +28,7 @@
  *   INMP441: datasheet figures above (sensitivity, SNR, AOP, bit format).
  *   MAX98357A: digital decoding, gain table, channel select and shutdown are
  *   datasheet exact; the analogue output amplitude (digital full scale to
- *   volts) and THD are a first-order model, marked APPROXIMATE.
+ *   volts) and THD are a first-order model, marked APPROXIMATE (known-gaps KG-011).
  */
 
 import { PartSimulationRegistry } from './PartSimulationRegistry';

@@ -96,6 +96,7 @@ const SYSCON_SIZE = 0x800;
 const ETS_SYSTIMER_TARGET0_SRC = 37;
 const ETS_FROM_CPU_INTR0_SRC = 28; // FROM_CPU_INTR0..3 → sources 28-31
 
+// known-gaps KG-014: ROM, TIMG, SPI flash, EXTMEM and RTC below are stubs.
 // ── ESP32-C3 ROM stub @ 0x40000000 ──────────────────────────────────────────
 // ROM lives at 0x40000000-0x4001FFFF.  Without a ROM image every ROM call
 // fetches 0x0000 → CPU executes reserved C.ADDI4SPN and loops at 0x0.
