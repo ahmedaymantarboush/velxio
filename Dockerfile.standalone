@@ -55,12 +55,31 @@ ARG QEMU_ASSETS_REV=xtensa-1.2.11
 # The gated endpoint serves the same byte-for-byte content as the legacy
 # GitHub Release path; asset paths just drop the .so extension since the
 # license module's manifest carries the real filename.
+#
+# The downloads are resumable and survive a failed build. Each file goes to
+# /qemu-dl/<rev>-<arch>/<file>.part inside a BuildKit cache mount, which
+# outlives a failed RUN and a changed Dockerfile, and curl continues a
+# partial file (--continue-at -) instead of starting over. A finished and
+# checked file is renamed to <file> and reused by the next build without a
+# request. The directory name carries the assets rev and the arch, so a bumped
+# rev never reuses an old file. A mirror or key change inside one rev does:
+# `docker builder prune` clears it.
+# curl's own --retry would restart from byte 0, so the retry is this loop of
+# fresh curl calls (up to 30), each continuing the .part. --speed-limit/-time
+# ends a stalled transfer after 60 s so the loop resumes it. A server that
+# ignores Range makes curl stop with exit 33 (it never appends a full body to
+# a partial file); a stale .part gives 416, curl exit 22. Both drop the .part
+# and start that file again (at most twice). Every .so is checked for the ELF
+# magic before it is kept.
 RUN --mount=type=secret,id=qemu_license_key \
+    --mount=type=cache,id=velxio-qemu-dl,target=/qemu-dl,sharing=locked \
     set -eu; \
     cd /qemu; \
     echo "[qemu-provider] assets rev ${QEMU_ASSETS_REV}"; \
     key="${VELXIO_LICENSE_KEY}"; \
     if [ -s /run/secrets/qemu_license_key ]; then key="$(cat /run/secrets/qemu_license_key)"; fi; \
+    dl="/qemu-dl/${QEMU_ASSETS_REV}-${TARGETARCH}"; \
+    mkdir -p "$dl"; \
     for file in libqemu-xtensa.so libqemu-riscv32.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin; do \
       if [ -s "$file" ]; then echo "Using local $file"; continue; fi; \
       asset="${file%.*}"; \
@@ -83,8 +102,35 @@ RUN --mount=type=secret,id=qemu_license_key \
           echo ""; } >&2; \
         exit 1; \
       fi; \
-      echo "Downloading $file"; \
-      curl --fail --silent --show-error --location --retry 3 --output "$file" "$url"; \
+      if [ -s "$dl/$file" ]; then \
+        echo "Using cached $file"; \
+      else \
+        echo "Downloading $file"; \
+        attempt=0; restarts=0; \
+        while :; do \
+          attempt=$((attempt+1)); \
+          rc=0; \
+          curl --fail --silent --show-error --location --retry 0 --connect-timeout 30 --speed-limit 1024 --speed-time 60 \
+               --continue-at - --output "$dl/$file.part" "$url" || rc=$?; \
+          [ "$rc" -eq 0 ] && break; \
+          if [ "$attempt" -ge 30 ]; then echo "ERROR: could not download $file (curl exit $rc)" >&2; exit 1; fi; \
+          case "$rc" in 22|33) \
+            restarts=$((restarts+1)); \
+            if [ "$restarts" -gt 2 ]; then echo "ERROR: could not download $file (curl exit $rc)" >&2; exit 1; fi; \
+            echo "restarting $file from zero (curl exit $rc)"; rm -f "$dl/$file.part";; \
+          esac; \
+          echo "retrying $file from byte $(wc -c < "$dl/$file.part" 2>/dev/null || echo 0) (attempt $attempt, curl exit $rc)"; \
+          sleep 5; \
+        done; \
+        test -s "$dl/$file.part"; \
+        mv "$dl/$file.part" "$dl/$file"; \
+      fi; \
+      case "$file" in *.so) \
+        if [ "$(head -c4 "$dl/$file" | od -An -c | tr -d ' ')" != "177ELF" ]; then \
+          rm -f "$dl/$file"; echo "ERROR: $file is not an ELF file (truncated or an error page); retry the build" >&2; exit 1; \
+        fi;; \
+      esac; \
+      cp "$dl/$file" "$file"; \
       test -s "$file"; \
     done
 
