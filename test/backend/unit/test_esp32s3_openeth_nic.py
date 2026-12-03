@@ -4,18 +4,21 @@ Tests for ESP32-S3 OpenCores Ethernet (openeth) NIC argument injection.
 The S3 machine models no WiFi radio, but esp32s3_init_openeth realizes an
 OpenCores Ethernet MAC whenever a NIC exists, at the MMIO/IRQ layout
 ESP-IDF's CONFIG_ETH_USE_OPENETH driver expects. The worker therefore hands
-esp32s3-picsimlab `-nic user,model=open_eth` unconditionally, giving an
-openeth sketch real outbound networking (slirp: DNS, TCP, TLS).
+esp32s3-picsimlab `-nic user,net=192.168.4.0/24` with NO model= (the
+default NIC is what the openeth device claims via qemu_create_nic_device
+match_default), unconditionally, giving an openeth sketch real outbound
+networking (slirp: DNS, TCP, TLS, WSS).
 
 Verified end-to-end on libqemu 1.2.12-psramfix: an IDF 6.1 ETH_USE_OPENETH
-app on esp32s3-picsimlab leased 10.0.2.15 via DHCP and passed DNS +
-HTTP + HTTPS (cert bundle validated) against a real host.
+app on esp32s3-picsimlab leased 192.168.4.15 via DHCP and passed DNS +
+HTTP + HTTPS (cert bundle validated) against a real host; the openeth lane
+verified the same shape on IDF 5.5.4 plus SNTP and a WSS echo.
 
 Verifies that:
-  - esp32s3-picsimlab gets `-nic user,model=open_eth` whether or not the
-    sketch was scanned as WiFi-using (the guess is never load-bearing)
-  - no hostfwd is generated for the S3 (its guest IP is slirp's 10.0.2.15,
-    not the WiFi net's 192.168.4.15, and nothing proxies to it yet)
+  - esp32s3-picsimlab gets `-nic user,net=192.168.4.0/24` (no model=)
+    whether or not the sketch was scanned as WiFi-using
+  - a WiFi-scanned S3 with a port gets the same hostfwd suffix shape as the
+    WiFi boards (guest IP 192.168.4.15 on the shared net)
   - the classic ESP32 and C3 decisions are untouched
 """
 import unittest
