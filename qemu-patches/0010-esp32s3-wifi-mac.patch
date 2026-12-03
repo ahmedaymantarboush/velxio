@@ -321,11 +321,30 @@ index 985646b..ae54343 100644
    'ssi_psram.c',
    'esp_sha.c',
    'esp32s3_sha.c',
+diff --git a/hw/nvram/esp32s3_efuse.c b/hw/nvram/esp32s3_efuse.c
+index c6a8038..b6d8e06 100644
+--- a/hw/nvram/esp32s3_efuse.c
++++ b/hw/nvram/esp32s3_efuse.c
+@@ -33,6 +33,14 @@ static void esp32s3_efuse_realize(DeviceState *dev, Error **errp)
+         s->efuses.blocks.rd_sys_part1_data6 |= 0xd2e2de00;
+         s->efuses.blocks.rd_sys_part1_data7 |= 0x385accea;
+         s->efuses.blocks.rd_mac_spi_sys_5 |= 0x70000000;
++        /* Same default MAC the C3 model gives a blank chip (hw/nvram/esp32c3_efuse.c).
++         * Without it esp_read_mac() returns 00:00:00:00:00:00 and the Wi-Fi station
++         * runs, associates and DHCPs with an all-zero MAC, which reads as a broken
++         * chip to any sketch that prints or filters on its own address. */
++        {
++            const char macaddr[6] = {0x01, 0x10, 0xfe, 0x24, 0x0a, 0xc4};
++            memcpy(((uint8_t *) (&s->efuses.blocks.rd_mac_spi_sys_0)), macaddr, 6);
++        }
+         memcpy(s->mirror, &s->efuses.blocks, sizeof(ESPEfuseBlocks));
+     }
+ }
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index b848948..a3ab5fb 100644
+index b848948..f8518c7 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+@@ -355,6 +355,212 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
  }
  
  
@@ -388,6 +407,49 @@ index b848948..a3ab5fb 100644
 +    .endianness = DEVICE_LITTLE_ENDIAN,
 +    .impl = { .min_access_size = 1, .max_access_size = 4 },
 +};
++
++/* Diagnostic (VX_TRACE_ZERO=1): a zero-returning window at address 0 that prints the
++ * PC of the first guest reads there. Address 0 is unmapped on a real S3 too, so the
++ * guest already gets 0; this only says who asked. Used to chase the "Invalid read at
++ * addr 0x0" lines in -d guest_errors. */
++static int vx_zero_dbg;
++
++static uint64_t vx_zero_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    if (vx_zero_dbg < 8) {
++        CPUState *cs = current_cpu;
++        uint32_t pc = cs ? (uint32_t)((XtensaCPU *)cs)->env.pc : 0;
++
++        fprintf(stderr, "[s3zero] read addr=0x%08lx size=%u pc=0x%08x\n",
++                (unsigned long)addr, size, pc);
++        vx_zero_dbg++;
++    }
++    return 0;
++}
++
++static void vx_zero_write(void *opaque, hwaddr addr, uint64_t value,
++                          unsigned int size)
++{
++}
++
++static const MemoryRegionOps vx_zero_ops = {
++    .read = vx_zero_read,
++    .write = vx_zero_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 1, .max_access_size = 4 },
++};
++
++static void esp32s3_init_zero_trace(void)
++{
++    MemoryRegion *mr;
++
++    if (!getenv("VX_TRACE_ZERO")) {
++        return;
++    }
++    mr = g_new0(MemoryRegion, 1);
++    memory_region_init_io(mr, NULL, &vx_zero_ops, NULL, "esp32s3.null-trace", 0x1000);
++    memory_region_add_subregion_overlap(get_system_memory(), 0, mr, 0);
++}
 +
 +static void esp32s3_init_sens_ana(void)
 +{
@@ -495,16 +557,17 @@ index b848948..a3ab5fb 100644
  static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
  {
      Esp32s3SocState *s = ESP32S3_SOC(dev);
-@@ -673,6 +836,8 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -673,6 +879,9 @@ static void esp32s3_machine_init(MachineState *machine)
  
      /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
      esp32s3_init_openeth(ss);
 +    esp32s3_init_wifi(ss);
 +    esp32s3_init_sens_ana();
++    esp32s3_init_zero_trace();
  
      /* USB Serial JTAG realization */
      {
-@@ -1135,12 +1300,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
+@@ -1135,12 +1344,23 @@ static void esp32s3_picsimlab_set_apin_waveform(int chn, const uint16_t *samples
  #define ESP32S3_SENS_SAR_ATTEN1     0x14
  #define ESP32S3_SENS_MEAS2_CTRL2    0x30
  #define ESP32S3_SENS_SAR_ATTEN2     0x38
@@ -528,7 +591,7 @@ index b848948..a3ab5fb 100644
  
  /* What a conversion of `unit` (0 = ADC1, 1 = ADC2) channel `ch` returns: the pad voltage
   * the host's sample stands for, at the channel's attenuation, on the S3's calibration
-@@ -1170,6 +1346,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
+@@ -1170,6 +1390,9 @@ static uint64_t esp32s3_sens_read(void *opaque, hwaddr addr, unsigned int size)
          return picsimlab_s3_sens_atten[0];
      case ESP32S3_SENS_SAR_ATTEN2:
          return picsimlab_s3_sens_atten[1];
@@ -538,7 +601,7 @@ index b848948..a3ab5fb 100644
      default:
          /* meas_status pre-poll (+0x40) and everything else read as 0 */
          return 0;
-@@ -1182,6 +1361,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
+@@ -1182,6 +1405,10 @@ static void esp32s3_sens_write(void *opaque, hwaddr addr, uint64_t value,
      /* en_pad one-hot channel select lives in bits 19..30 (same field the
       * classic machine latches from). ctz of the field = channel index. */
      uint32_t pad = (value >> 19) & 0xFFF;
