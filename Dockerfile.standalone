@@ -335,11 +335,13 @@ RUN ln -sn /opt/esp-idf-v5 /opt/esp-idf \
 # one-file sketch - and its output is a pure function of its inputs. The
 # wrapper delegates to the untouched upstream script on a miss.
 COPY backend/scripts/ldgen_cache.py /tmp/ldgen_cache.py
-RUN if [ -f /opt/esp-idf/tools/ldgen/ldgen.py ]; then \
-      mv /opt/esp-idf/tools/ldgen/ldgen.py /opt/esp-idf/tools/ldgen/ldgen_upstream.py && \
-      cp /tmp/ldgen_cache.py /opt/esp-idf/tools/ldgen/ldgen.py && \
-      chmod +x /opt/esp-idf/tools/ldgen/ldgen.py; \
-    fi; rm -f /tmp/ldgen_cache.py
+RUN for d in /opt/esp-idf /opt/esp-idf-v6; do \
+      if [ -f $d/tools/ldgen/ldgen.py ]; then \
+        mv $d/tools/ldgen/ldgen.py $d/tools/ldgen/ldgen_upstream.py && \
+        cp /tmp/ldgen_cache.py $d/tools/ldgen/ldgen.py && \
+        chmod +x $d/tools/ldgen/ldgen.py; \
+      fi; \
+    done; rm -f /tmp/ldgen_cache.py
 
 ENV IDF_PATH=/opt/esp-idf
 ENV IDF6_PATH=/opt/esp-idf-v6
@@ -433,11 +435,17 @@ RUN rm -rf /root/.espressif/python_env/idf5.5_* \
  && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
 # Same for the v6.1 tree: its python env (idf6.1_py3.12_env) must be built by
-# the python that runs here, not the builder's.
+# the python that runs here, not the builder's. IDF_PATH is set INLINE because
+# idf_tools.py reads it from the environment first and the image-wide ENV
+# IDF_PATH points at v5: without it this would rebuild the v5.5 env again and
+# never create the v6.1 one. The test -d guards fail the build when either
+# env is missing instead of shipping an image whose compiles die at configure.
 RUN rm -rf /root/.espressif/python_env/idf6.1_* \
  && rm -f /root/.espressif/espidf.constraints.v6.1.txt \
  && cd /opt/esp-idf-v6 \
- && ./tools/idf_tools.py install-python-env \
+ && IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env \
+ && test -d /root/.espressif/python_env/idf6.1_py3.12_env \
+ && test -d /root/.espressif/python_env/idf5.5_py3.12_env \
  && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
 # System-python IDF deps. IDF 5.x has no root requirements.txt (the 4.4
