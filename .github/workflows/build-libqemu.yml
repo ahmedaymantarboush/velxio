@@ -18,12 +18,12 @@ name: Build patched libqemu (fork release)
 # time and is needed only when the QEMU version or patch set changes.
 on:
   workflow_dispatch:
-  # Push trigger on this fix branch only: a workflow that exists solely on a
-  # non-default branch cannot be started through the dispatch API (404), so
-  # pushes to the branch run the build. Harmless on develop after merge: the
-  # release clobber logic makes reruns idempotent.
+  # Push trigger on the listed fix branches only: a workflow that exists
+  # solely on a non-default branch cannot be started through the dispatch
+  # API (404), so pushes to those branches run the build. Harmless on
+  # develop after merge: the release clobber logic makes reruns idempotent.
   push:
-    branches: [fix/libqemu-s3-octal-psram]
+    branches: [fix/libqemu-s3-octal-psram, fix/libqemu-stripped-assets]
 
 # A rebuilt branch replaces the previous run's release assets; don't stack
 # 40-minute builds when review fixes land in quick succession.
@@ -44,7 +44,11 @@ env:
   QEMU_SOURCE_ID: qemu-source-31ac3334
   # sha256 of the source tarball, from the license download manifest.
   QEMU_SOURCE_SHA256: 3e539ff1101e4859220e5f684cb9b5be9eb48d6477f2ba0467d63e400043db56
-  RELEASE_TAG: qemu-1.2.12-psramfix
+  # New tag per published-asset change: never mutate assets on an already
+  # published release (the Dockerfile pins their sha256). This tag's .so
+  # assets are strip --strip-unneeded; content is otherwise identical to
+  # qemu-1.2.12-psramfix.
+  RELEASE_TAG: qemu-1.2.12-psramfix-stripped
 
 jobs:
   # Create (or find) the release first so the parallel build jobs can upload
@@ -77,9 +81,13 @@ jobs:
           Contents: libqemu-xtensa-{amd64,arm64}.so, libqemu-riscv32-{amd64,arm64}.so,
           the four ESP32 ROM blobs, the exact QEMU source tarball built from, and
           the applied patch (GPL-2.0 corresponding source).
+
+          The .so files are strip --strip-unneeded (debug info removed; roughly
+          halves the assets and the image layer they land in). To debug QEMU
+          itself, rebuild from the attached source + patch without stripping.
           EOF
             )
-            created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds)" --arg body "$body" \
+            created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds, stripped)" --arg body "$body" \
               '{tag_name:$tag, name:$name, body:$body, draft:false, prerelease:false}' \
               | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @-)
           fi
@@ -152,6 +160,11 @@ jobs:
           mkdir out
           cp qemu-src/build/libqemu-xtensa.so  "out/libqemu-xtensa-${{ matrix.arch }}.so"
           cp qemu-src/build/libqemu-riscv32.so "out/libqemu-riscv32-${{ matrix.arch }}.so"
+          # Strip before upload: the .so ships with full debug info (~47MB),
+          # strip --strip-unneeded keeps every dynamic symbol (dlopen-safe)
+          # and roughly halves the file. Do NOT strip the ROM .bin blobs.
+          strip --strip-unneeded "out/libqemu-xtensa-${{ matrix.arch }}.so" \
+                                 "out/libqemu-riscv32-${{ matrix.arch }}.so"
           # ROMs and GPL source correspondence ship once, from the amd64 job.
           if [ "${{ matrix.arch }}" = "amd64" ]; then
             cp qemu-src/pc-bios/esp32-v3-rom.bin     out/

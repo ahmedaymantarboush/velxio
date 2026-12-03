@@ -33,7 +33,7 @@ ARG VELXIO_BINARY_BASE_URL=https://velxio.dev/api/pro/license/downloads
 # is the default, since the gated velxio.dev endpoint still serves 1.2.11,
 # which hangs ESP32-S3 octal-PSRAM boots. Set to empty (or pass a key) to
 # go back to the gated path. When set, takes precedence over the gated path.
-ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-psramfix
+ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-psramfix-stripped
 
 # Copy the prebuilt directory (may contain .so+ROM files or just the .gitkeep)
 RUN mkdir -p /qemu
@@ -55,9 +55,14 @@ COPY prebuilt/qemu/ /qemu/
 # velxio QEMU source 31ac3334 (the 1.2.11 tree) plus qemu-patches/0005, which
 # fixes ESP32-S3 octal PSRAM corrupting emulator memory at boot. The assets
 # come from this fork's GitHub Release (QEMU_RELEASE_URL default below).
-ARG QEMU_ASSETS_REV=xtensa-1.2.12-psramfix
+# 2026-12-03: same build, stripped. The .so assets are --strip-unneeded'd
+# before upload (release qemu-1.2.12-psramfix-stripped): 46.9MB -> 22.5MB raw
+# and 14.8MB -> 5.1MB gzipped per xtensa asset. Same code, only debug symbols
+# dropped; the amd64 twin was boot-tested through DHCP/DNS/HTTP/HTTPS before
+# these pins were set.
+ARG QEMU_ASSETS_REV=xtensa-1.2.12-psramfix-stripped
 # sha256 pins for the six downloaded assets, computed from the
-# qemu-1.2.12-psramfix release. The release is mutable (the build workflow
+# qemu-1.2.12-psramfix-stripped release. The release is mutable (the build workflow
 # clobber-uploads same-name assets so reruns stay idempotent), so the build
 # verifies every fetched file against these: a re-tagged or tampered asset
 # fails the build instead of silently shipping. The pins describe the assets
@@ -65,10 +70,10 @@ ARG QEMU_ASSETS_REV=xtensa-1.2.12-psramfix
 # QEMU_RELEASE_URL or pass a license key for different content, override the
 # pins to match (or set one empty to skip that file, with a build warning).
 # Files dropped into prebuilt/qemu/ locally are the user's own and unchecked.
-ARG QEMU_SHA256_XTENSA_AMD64=7053d34ec2c98fd4b14ebb3622d8b6b2f60b7802ba3128730592a88a3123f752
-ARG QEMU_SHA256_XTENSA_ARM64=2e1a1e19cc4bb19e0c59dc79253debefd560c1adde299d0c18cdad928ff37f66
-ARG QEMU_SHA256_RISCV32_AMD64=d3c34193e3111e4c5fe879949e6e9a27b199a9d384718366bd3892300d5cbfa5
-ARG QEMU_SHA256_RISCV32_ARM64=3cfbdf24f8ddfb8a7f3eb976dea8e15abe25b659381032bdbb2e9a1635fcecdb
+ARG QEMU_SHA256_XTENSA_AMD64=b5afd8d433b4637141a2477a9badff56dad00b6365fec81cdd2ca3270a080f8d
+ARG QEMU_SHA256_XTENSA_ARM64=49979a3f6758f7a8bff5201f1eac4a435c9eea6d912693d8df2b0ddcf8decfce
+ARG QEMU_SHA256_RISCV32_AMD64=0b31662e67eb0fcda16a52a1c253c51ea72745d4857b521045b82f3e3f7de4d3
+ARG QEMU_SHA256_RISCV32_ARM64=f8c6ef45fd777b25d4a99205868f002f475844fdb5f54a4f56f90f0693b4b4cd
 ARG QEMU_SHA256_ESP32_V3_ROM=9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b
 ARG QEMU_SHA256_ESP32_V3_ROM_APP=6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442
 ARG QEMU_SHA256_ESP32C3_ROM=0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99
