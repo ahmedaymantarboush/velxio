@@ -40,3 +40,19 @@ falling-edge interrupt only after the ACK read would wait forever here.
 So the measurement must also record which wait style the firmware uses (level
 poll on IRQ, edge interrupt, or status-byte polling). If the stall survives
 this change, that is the first place to look.
+
+## Open premise: is IRQ the wait TOOTA does?
+
+That the TOOTA firmware blocks on the IRQ line (GPIO 16) is a hypothesis fitted
+to the gaps, not yet shown from its source. Evidence against assuming it:
+Adafruit_PN532 1.3.4 in I2C mode does not wait on IRQ at all, it polls the
+status byte. Measured on AVRSimulator with the fixture
+fixtures/avr-adafruit-pn532 (IRQ on pin 2, tag on the air), three ways: IRQ
+floating (reads 0), IRQ held high by the board, IRQ driven by the tab twin's
+new pad. First prints at 25 ms (FW), 32 (READY), 38 (UID), 65 (WRITE), 66
+(PAGE4) of guest time in all three. IRQ made no difference to that library.
+
+So before this branch is merged, the firmware's wait path must be read (file
+and line: does it read GPIO 16, level or edge, which library, what starts the
+wait). If the firmware polls status, the 3 to 12 s gaps have another cause and
+the measurement here will show the gaps unchanged.
