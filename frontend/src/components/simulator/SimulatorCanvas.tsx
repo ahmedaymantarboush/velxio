@@ -37,6 +37,7 @@ import { WireLayer } from './WireLayer';
 import type { SegmentHandle, WaypointHandle, AlignmentGuide } from './WireLayer';
 import { ElectricalOverlay } from '../analog-ui/ElectricalOverlay';
 import { BoardOnCanvas } from './BoardOnCanvas';
+import { installPartControlHitPad } from '../../utils/partControlHitPad';
 import { boardSize, normalizeRotation, normalizeScale } from '../../utils/boardGeometry';
 import { BoardDock } from './BoardDock';
 import { PartSimulationRegistry } from '../../simulation/parts';
@@ -706,6 +707,18 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
   runningRef.current = running;
   const interactionRunningRef = useRef(interactionRunning);
   interactionRunningRef.current = interactionRunning;
+
+  // Small part controls (pushbuttons, the SPK button) get a 16x16 screen-px
+  // hit area, so they stay reachable when the canvas is zoomed out.
+  useEffect(() => {
+    const surface = canvasRef.current;
+    if (!surface) return;
+    return installPartControlHitPad(
+      surface,
+      () => surface.querySelector('.components-area'),
+      () => interactionRunningRef.current,
+    );
+  }, []);
 
   // When a run starts the canvas becomes interact-only — drop any edit
   // selection so leftover wire/segment handles don't linger over the circuit.
