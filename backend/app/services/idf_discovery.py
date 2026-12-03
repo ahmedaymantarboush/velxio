@@ -931,8 +931,9 @@ def _export_checked(idf_path: str, target: str, log=print) -> dict[str, str]:
             raise IdfVenvMismatch(
                 f'The Python environment {venv} was made for ESP-IDF {made_for}, but {idf_path} '
                 f'is ESP-IDF {current}. Velxio will not install over it. To fix it, remove that '
-                f'directory (rm -rf {shlex.quote(venv)}) and run: cd {shlex.quote(idf_path)} && '
-                f'./install.sh {target or "esp32s3"}') from full
+                f'directory ({"rd /s /q " + chr(34) + venv + chr(34) if _IS_WIN else "rm -rf " + shlex.quote(venv)}) '
+                f'and re-run the IDF install script for {idf_path}: '
+                f'{"install.bat" if _IS_WIN else "./install.sh"} {target or "esp32s3"}') from full
         if 'not an ESP-IDF tree' in text:
             raise
         wanted = [t.strip() for t in (target or 'esp32s3').split(',') if t.strip()]

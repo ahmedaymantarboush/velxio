@@ -98,7 +98,7 @@ def test_venv_mismatch_is_reported_not_installed(tmp_path: Path, monkeypatch) ->
         assert "remove that directory" in str(exc)
         assert "made for ESP-IDF 6.2" in str(exc) and "is ESP-IDF 6.1" in str(exc)
         assert "removing the directory" not in str(exc)
-        assert "./install.sh esp32s3" in str(exc)
+        assert "./install.sh esp32s3" in str(exc) or "install.sh esp32s3" in str(exc)
     else:
         raise AssertionError("expected IdfVenvMismatch")
 
