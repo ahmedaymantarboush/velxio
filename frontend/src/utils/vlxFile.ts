@@ -108,6 +108,11 @@ function serialisableBoard(b: BoardInstance) {
 /**
  * Snapshot the current editor + simulator state into a VlxPayload object.
  * Pure function: no side effects.
+ *
+ * A part's board is not stored on the part: it is derived from the wires, so
+ * the wires in this payload are what keep a part on its board (pinned by
+ * __tests__/vlx-part-board-ownership.test.ts). A part with no wires follows the
+ * active board.
  */
 export function buildVlxPayload(opts: { name?: string } = {}): VlxPayload {
   const sim = useSimulatorStore.getState();
