@@ -48,4 +48,4 @@ jobs:
         # fails instead (test/backend/conftest.py). -rs lists every skip.
         env:
           REQUIRE_WASMTIME: '1'
-        run: pytest test/backend/unit/ -v --tb=short -rs
+        run: pytest test/backend/unit/ -v --tb=short -rs --continue-on-collection-errors
