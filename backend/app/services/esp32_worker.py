@@ -3442,8 +3442,11 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             looked = self._looked_ns
             if self._pulses is not None and self.slave.int_pulses() != self._pulses:
                 return 0 if looked is None else looked + _MPU_INT_LOOK_NS
-            return self.slave.int_wake_ns(
-                None if looked is None else looked + _MPU_INT_LOOK_NS)
+            wake = getattr(self.slave, 'int_wake_ns', None)
+            if wake is None:
+                # A twin that only moves at bus events (the PN532's IRQ).
+                return None
+            return wake(None if looked is None else looked + _MPU_INT_LOOK_NS)
 
         def fire_due_timers(self) -> None:
             self._looked_ns = _chip_now_ns()
@@ -3456,9 +3459,10 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     # past it.
     _MPU_INT_LOOK_NS = 1_000_000
 
-    def _mpu_int_attach(sensor_data: dict, slave, record: dict) -> None:
-        """Drive the pad INT is wired to, when the tab says it is wired."""
-        pin = record.get('int_pin')
+    def _mpu_int_attach(sensor_data: dict, slave, record: dict, key: str = 'int_pin') -> None:
+        """Drive the pad INT is wired to, when the tab says it is wired.
+        The PN532's IRQ is the same shape under the record's `irq_pin`."""
+        pin = record.get(key)
         if isinstance(pin, bool) or not isinstance(pin, int) or pin < 0:
             return
         drv = _MpuIntPin(slave, pin)
@@ -3536,6 +3540,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                 # to the tab as nfc_tag_write.
                 slave = _pn532_slave(s, _emit)
                 _i2c_add(gpio, s, slave, i2c_addr)
+                _mpu_int_attach(sensor_data, slave, s, 'irq_pin')
                 sensor_data['i2c_addr'] = i2c_addr
                 sensor_data['slave'] = slave
             elif sensor_type in ('ssd1306', 'pcf8574', 'i2c-write-sink'):
@@ -3995,6 +4000,7 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
                     i2c_addr = int(cmd.get('addr', 0x24))
                     slave = _pn532_slave(cmd, _emit)
                     _i2c_add(gpio, cmd, slave, i2c_addr)
+                    _mpu_int_attach(sensor_data, slave, cmd, 'irq_pin')
                     sensor_data['i2c_addr'] = i2c_addr
                     sensor_data['slave'] = slave
                 elif sensor_type in ('ssd1306', 'pcf8574', 'i2c-write-sink'):

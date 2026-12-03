@@ -42,7 +42,10 @@
 
 import type { I2CDevice } from '../I2CBusManager';
 import { attachI2cPart, parseI2cAddress } from './i2cPart';
-import { PartSimulationRegistry } from './PartSimulationRegistry';
+import { PartSimulationRegistry, type AnySimulator } from './PartSimulationRegistry';
+import { isSyntheticChipPin } from '../customChips/syntheticPins';
+import { setBoardPinDrive, type BoardPinHost } from '../customChips/busNets';
+import { HIGHZ_DRIVE, Strength } from '../customChips/busLogic';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import {
   CASCADE_TAG,
@@ -171,6 +174,25 @@ export class VirtualPn532 implements I2CDevice {
 
   /** The field this reader turned on. */
   private fieldOn = false;
+  /**
+   * Called when what the IRQ pad does may have changed. The host that drives
+   * the pin reads intPad() again. DELIBERATELY PARALLEL to the worker's
+   * Pn532Slave (backend/app/services/esp32_i2c_slaves.py): same five change
+   * points, same levels. Edit one, edit the other.
+   */
+  onIntChange: (() => void) | null = null;
+
+  /**
+   * What the IRQ pad does now: low while a frame is pending (UM0701-02
+   * §6.2.4 "data ready"), high otherwise. Driven high rather than released:
+   * a sketch that sets the pin to a plain INPUT has no pull-up of its own.
+   * Low only while there is something to read, and back to high on the host's
+   * read of the frame, never on a timer.
+   */
+  intPad(): 'low' | 'high' {
+    return this.pending.length > 0 ? 'low' : 'high';
+  }
+
   /** The target activated by InListPassiveTarget, if any. */
   private target: Pn532Target | null = null;
   /** SAMConfiguration, as last accepted (§7.2.10). */
@@ -220,10 +242,12 @@ export class VirtualPn532 implements I2CDevice {
     // "If an I2C STOP condition is sent before a complete frame is read, the
     // remaining bytes are lost" (§6.2.4). A status-only poll (one byte) is
     // not a frame read: the frame stays for the next read.
-    if (this.readFromPending && this.readPos > 1) this.pending.shift();
+    const shifted = this.readFromPending && this.readPos > 1;
+    if (shifted) this.pending.shift();
     this.readBuf = null;
     this.readPos = 0;
     this.readFromPending = false;
+    if (shifted) this.onIntChange?.();                          // change point 2
   }
 
   /** The MCU was reset: the chip kept its supply, the run did not. */
@@ -231,6 +255,7 @@ export class VirtualPn532 implements I2CDevice {
     this.rx = [];
     this.pending = [];
     this.lastResponse = null;
+    this.onIntChange?.();                                       // change point 5
     this.readBuf = null;
     this.readPos = 0;
     this.readFromPending = false;
@@ -280,13 +305,18 @@ export class VirtualPn532 implements I2CDevice {
     // ACK from the host: it aborts whatever the chip was doing (§6.2.1.3).
     if (len === 0x00 && lcs === 0xff) {
       this.rx = [];
+      const had = this.pending.length > 0;
       this.pending = [];
+      if (had) this.onIntChange?.();                            // change point 3
       return;
     }
     // NACK from the host: send the last response again (§6.2.1.4).
     if (len === 0xff && lcs === 0x00) {
       this.rx = [];
-      if (this.lastResponse) this.pending.push([...this.lastResponse]);
+      if (this.lastResponse) {
+        this.pending.push([...this.lastResponse]);
+        this.onIntChange?.();                                   // change point 4
+      }
       return;
     }
     if (((len + lcs) & 0xff) !== 0x00) {
@@ -325,6 +355,7 @@ export class VirtualPn532 implements I2CDevice {
 
   private pushFrame(frame: number[]): void {
     this.pending.push(frame);
+    this.onIntChange?.();                                       // change point 1
     if (frame[2] === 0xff && frame[3] === 0x01) return; // an error frame is not a response
     this.lastResponse = frame;
   }
@@ -524,11 +555,56 @@ export class VirtualPn532 implements I2CDevice {
 // ── The part ────────────────────────────────────────────────────────────────
 
 /**
+ * The PN532's IRQ pad on the board pin it is wired to (the tab's half of the
+ * worker's `irq_pin`). Copied from hostMpu6050Int (ProtocolParts.ts) without
+ * its wake timer: the PN532 only moves at bus events, which call onIntChange.
+ * The pad is one driver of the pin's net, STRONG low while a frame is pending
+ * and STRONG high otherwise, so the level reaches the guest's input register
+ * and its pin interrupt. Not used when the worker owns the pad (part.remote).
+ */
+export function hostPn532Irq(
+  device: VirtualPn532,
+  simulator: AnySimulator,
+  pin: number,
+  componentId: string,
+): () => void {
+  const host = simulator.pinManager as unknown as BoardPinHost | undefined;
+  const sink = (level: boolean) => {
+    try {
+      simulator.setPinState(pin, level);
+    } catch {
+      /* the board is not up yet */
+    }
+  };
+  const driverId = `${componentId}::IRQ`;
+  const onNet = !!host && typeof host.triggerPinChange === 'function';
+  let last: 'low' | 'high' | null = null;
+  const refresh = (): void => {
+    const pad = device.intPad();
+    if (pad === last) return;
+    last = pad;
+    const level = pad === 'high' ? 1 : 0;
+    if (onNet) {
+      setBoardPinDrive(host!, pin, driverId, { value: level, strength: Strength.STRONG }, sink);
+    } else {
+      // A board with no pin nets: the level goes straight to the guest.
+      sink(pad === 'high');
+    }
+  };
+  device.onIntChange = refresh;
+  refresh();
+  return () => {
+    device.onIntChange = null;
+    if (onNet) setBoardPinDrive(host!, pin, driverId, HIGHZ_DRIVE, sink);
+  };
+}
+
+/**
  * The PN532 module (I2C). Its wires put it on the bus; its channel property
  * puts it in a room with the tags that share it.
  */
 PartSimulationRegistry.register('pn532', {
-  attachEvents: (element, simulator, _getPin, componentId) => {
+  attachEvents: (element, simulator, getPin, componentId) => {
     const el = element as HTMLElement & { setFieldOn?: (on: boolean) => void };
     const { components } = useSimulatorStore.getState();
     const comp = components.find((c) => c.id === componentId);
@@ -555,13 +631,25 @@ PartSimulationRegistry.register('pn532', {
     // The worker's copy answers the guest, and it cannot call this tab inside
     // a bus read: it is handed the field's cards in its record and kept in
     // step (docs/nfc-air-spec.md §8).
+    // A board pin, not a rail (-1) and not a net between chips. The worker
+    // drives it low while a frame is waiting and high otherwise.
+    const wiredIrq = getPin('IRQ');
+    const irqPin =
+      wiredIrq !== null && wiredIrq >= 0 && !isSyntheticChipPin(wiredIrq) ? wiredIrq : null;
     part = attachI2cPart({
       simulator,
       componentId,
       device,
       pins: { scl: 'SCL', sda: 'SDA' },
-      worker: { type: 'pn532', props: { cards: cardsOnAir(channelOf()) } },
+      worker: {
+        type: 'pn532',
+        props: { cards: cardsOnAir(channelOf()), ...(irqPin !== null ? { irq_pin: irqPin } : {}) },
+      },
     });
+    // A QEMU board's worker drives the pad itself; this one answers every
+    // board whose firmware runs in the tab.
+    const releaseIrq =
+      irqPin !== null && !part.remote ? hostPn532Irq(device, simulator, irqPin, componentId) : null;
 
     // A tag that joins or leaves the room while the sketch runs has to reach
     // the worker's copy: the field-change hook above only fires when THIS tab
@@ -587,6 +675,7 @@ PartSimulationRegistry.register('pn532', {
     });
 
     return () => {
+      releaseIrq?.();
       stopRun();
       stopAir();
       part?.dispose();

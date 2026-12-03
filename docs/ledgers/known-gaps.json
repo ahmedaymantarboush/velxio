@@ -293,19 +293,21 @@
     },
     {
       "id": "KG-017",
-      "status": "open",
+      "status": "closed",
       "severity": "low",
-      "symptom": "A sketch that waits on the PN532 IRQ pin instead of polling the status byte waits forever: the pin is never driven. No such sketch is known. The TOOTA firmware only reads GPIO 16 once per loop for a log line and waits by polling the status byte, and Adafruit_PN532 1.3.4 in I2C mode does not wait on IRQ either (guest time to READY, UID and WRITE was identical with IRQ driven, floating and held high).",
-      "where": [
+      "symptom": "Closed: the pad is driven. The PN532 model now drives the IRQ line the datasheet specifies (UM0701-02 \u00a76.2.4, \"data ready\"): low while a frame is pending for the host, high otherwise, back to high on the host's read of the frame. Both halves do it, the QEMU worker's Pn532Slave (irq_pin in the part's record) and the tab twin VirtualPn532 (hostPn532Irq), so a sketch that waits on the line now sees a level instead of a pin nobody drives.",
+      "where": [],
+      "nextStep": "None. The pad levels are the model's rule taken from the datasheet. A firmware that arms a falling-edge interrupt only after the ACK read still waits, because the model computes the ACK and the response at write time; that difference is written up in docs/pn532-irq-measurement.md (\"Known difference from silicon\").",
+      "evidence": "frontend/src/simulation/parts/Pn532Part.ts",
+      "pinnedBy": [],
+      "history": [
         {
-          "file": "frontend/src/components/velxio-components/Pn532Element.ts",
-          "anchor": "are not modelled (known-gaps KG-017)"
+          "date": "2026-12-03",
+          "ref": "merge/pn532-irq (fix/pn532-irq c7f35225 + feat/pn532-irq-tab 92e5616c)",
+          "note": "Merged the two branches as one resolved change: worker pad and tab twin together, because the twins being deliberately parallel is the property worth having and shipping one without the other is how they drift. Decided by the lead after the premise settled against the stall theory. The Pn532Part.ts attachEvents region carries one irqPin block (the tab side, which is a superset of the worker side's change to that file). The docs were rewritten to say what the change is and that it changes no timings."
         }
       ],
-      "nextStep": "Two branches exist and are deliberately NOT merged: fix/pn532-irq c7f35225 (worker, drives the pad low while a frame is pending) and feat/pn532-irq-tab 92e5616c (browser twin). They were built when the IRQ model was thought to cause a user's multi-second stalls; a paired run showed develop 825f9a2c and the fix gave the same gap shape (his own loop was the cause), so no observed failure motivates them. Neither carries a test that fails on develop for a behavioural reason: their tests exercise the branch's own API (int_pad, intPad) and their expected levels are the branch's own rule (IRQ low while a frame is pending), not a rule cited from UM0701-02, so on develop they would error, not show the model disagreeing with the datasheet. They also conflict in the Pn532Part.ts attachEvents irqPin block. Reconsider only if a sketch is found that waits on IRQ, and then derive the expected pad levels from the datasheet text first. Branches are kept; deleting them is the owner's call.",
-      "evidence": "frontend/src/components/velxio-components/Pn532Element.ts",
-      "pinnedBy": [],
-      "history": []
+      "closedReason": "The IRQ model was built when it was thought to cause multi-second gaps in a user's TOOTA ESP32-S3 firmware. The premise was checked and settled against that: the firmware reads GPIO 16 once per UI iteration at main.c:239 for a status log line and gates nothing, its waits are its own poll loops, and a paired run on the same box showed develop 825f9a2c and d60e4266 (the worker pad) with the same gap shape. The gaps were buf_stats in the firmware's own loop. Adafruit_PN532 1.3.4 in I2C mode does not wait on IRQ either: it polls the status byte, and driving the line did not move its guest-time prints (FW 25 ms, READY 32, UID 38, WRITE 65, PAGE4 66 in all three AVR runs). So this is a fidelity fix, not a stall fix, and it is not described as making any firmware faster. The two branches' tests exercise the branch's own API, so they were never a failure signal on develop; they are merged for the pad, not to close a symptom."
     }
   ]
 }
