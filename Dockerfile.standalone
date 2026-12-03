@@ -29,11 +29,11 @@ RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 instal
 ARG TARGETARCH
 ARG VELXIO_LICENSE_KEY=
 ARG VELXIO_BINARY_BASE_URL=https://velxio.dev/api/pro/license/downloads
-# Fork mirror: this fork's patched libqemu (qemu-1.2.12-psramfix release)
+# Fork mirror: this fork's patched libqemu (qemu-1.2.12-i2c1-r2 release)
 # is the default, since the gated velxio.dev endpoint still serves 1.2.11,
 # which hangs ESP32-S3 octal-PSRAM boots. Set to empty (or pass a key) to
 # go back to the gated path. When set, takes precedence over the gated path.
-ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-psramfix-stripped
+ARG QEMU_RELEASE_URL=https://github.com/ahmedaymantarboush/velxio/releases/download/qemu-1.2.12-i2c1-r2
 
 # Copy the prebuilt directory (may contain .so+ROM files or just the .gitkeep)
 RUN mkdir -p /qemu
@@ -60,20 +60,31 @@ COPY prebuilt/qemu/ /qemu/
 # and 14.8MB -> 5.1MB gzipped per xtensa asset. Same code, only debug symbols
 # dropped; the amd64 twin was boot-tested through DHCP/DNS/HTTP/HTTPS before
 # these pins were set.
-ARG QEMU_ASSETS_REV=xtensa-1.2.12-psramfix-stripped
+# 2026-12-03: qemu-1.2.12-i2c1-r2 adds qemu-patches/0009, the ESP32-S3's second
+# I2C controller (I2C1 @ 0x60027000). Without it a driver on I2C port 1 - which
+# is esp32-camera's SCCB default - writes to unmapped memory, so the OV3660 at
+# 0x3C never answers and the camera stops at 0x106. Boot-tested before pinning:
+# the amd64 asset answered a probe of 0x3C on port 1 with PID 0x3660, while the
+# previous asset timed out on the same firmware. The four ROM blobs are
+# unchanged from the psramfix release.
+# The earlier tag qemu-1.2.12-i2c1 is superseded and must not be pinned: its
+# binaries were built with 0005 + 0009 but it shipped only the 0005 patch, so
+# its GPL-2.0 corresponding source is incomplete. r2 ships both patches.
+ARG QEMU_ASSETS_REV=xtensa-1.2.12-i2c1-r2
 # sha256 pins for the six downloaded assets, computed from the
-# qemu-1.2.12-psramfix-stripped release. The release is mutable (the build workflow
-# clobber-uploads same-name assets so reruns stay idempotent), so the build
-# verifies every fetched file against these: a re-tagged or tampered asset
-# fails the build instead of silently shipping. The pins describe the assets
+# qemu-1.2.12-i2c1-r2 release. The build workflow creates a release as a draft,
+# publishes it once every asset is uploaded and verified, and refuses to write
+# to a tag that is already published, so a pinned tag does not change under us.
+# The build still verifies every fetched file against these pins, so a re-tagged
+# or tampered asset fails the build instead of silently shipping. The pins describe the assets
 # QEMU_RELEASE_URL / the gated endpoint serve for THIS rev; if you override
 # QEMU_RELEASE_URL or pass a license key for different content, override the
 # pins to match (or set one empty to skip that file, with a build warning).
 # Files dropped into prebuilt/qemu/ locally are the user's own and unchecked.
-ARG QEMU_SHA256_XTENSA_AMD64=b5afd8d433b4637141a2477a9badff56dad00b6365fec81cdd2ca3270a080f8d
-ARG QEMU_SHA256_XTENSA_ARM64=49979a3f6758f7a8bff5201f1eac4a435c9eea6d912693d8df2b0ddcf8decfce
-ARG QEMU_SHA256_RISCV32_AMD64=e23882729b3844015b45475dfd88a4994493d31075afc72ab083b92a26d26b21
-ARG QEMU_SHA256_RISCV32_ARM64=263a47962d7ebf3ac50565889bd0c0fb57511188595f5a781d79c3548cac8499
+ARG QEMU_SHA256_XTENSA_AMD64=ce3f540591de31ebea0dafe307082af7ad2e4df5d943ca965d5e91ef5144640f
+ARG QEMU_SHA256_XTENSA_ARM64=f290826ce91dbeaf3ab8c090c11579bebcd3ee7d39044c5c180a3676cc0e26b9
+ARG QEMU_SHA256_RISCV32_AMD64=b02ee76f6cac6dfd8a53cbd942b4ceda1719b325f697c728db4d8dcc8c4951ae
+ARG QEMU_SHA256_RISCV32_ARM64=c461b1f69795b34f1d2609681b11fa1763f42c2d773c43cf3162dd994f692508
 ARG QEMU_SHA256_ESP32_V3_ROM=9115bbcd03da9f54d3baca5ad94d588a43da54ed332347137ba3dc9010df258b
 ARG QEMU_SHA256_ESP32_V3_ROM_APP=6d3240e7cdb1ec9c1d683515e0a8578e9fb8ece3e7736cb9a996512c656e8442
 ARG QEMU_SHA256_ESP32C3_ROM=0de1e65020e803bea0d7443dca149d61895e01fca3bb9c82d073234eebd73f99
