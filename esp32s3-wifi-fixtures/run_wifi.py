@@ -31,7 +31,7 @@ if nic == 'nic':
     args += [b'-nic', b'user,model=esp32s3_wifi,net=192.168.4.0/24']
 elif nic == 'openeth':
     args += [b'-nic', b'user,model=open_eth']
-args += [b'-monitor', b'unix:/tmp/vxmon,server=on,wait=off',
+args += [b'-gdb', b'tcp:127.0.0.1:1234',
          b'-d', b'unimp,guest_errors', b'-D', b'/tmp/qemu.log']
 argv = (ctypes.c_char_p * len(args))(*args)
 def run():
@@ -41,29 +41,20 @@ t0 = time.time()
 while time.time() - t0 < secs:
     time.sleep(1)
     if b'VX_DONE' in uart or b'VX_FAIL' in uart: time.sleep(2); break
-import socket, re, collections
-def hmp(cmd, cpu=None):
-    c = socket.socket(socket.AF_UNIX); c.settimeout(5); c.connect('/tmp/vxmon')
-    try: c.recv(4096)
-    except Exception: pass
-    out = b''
-    for line in ([f'cpu {cpu}'] if cpu is not None else []) + [cmd]:
-        c.send((line + '\n').encode()); time.sleep(0.4)
-        try: out = c.recv(65536)
-        except Exception: pass
-    c.close(); return out.decode('latin1')
-try:
-    pcs = collections.Counter()
-    for i in range(16):
-        for cpu in (0, 1):
-            t = hmp('info registers', cpu)
-            m = re.search(r'\bPC=([0-9a-fA-F]{8})', t) or re.search(r'pc[ =:]+(?:0x)?([0-9a-fA-F]{8})', t, re.I)
-            if m: pcs[(cpu, m.group(1).lower())] += 1
-        time.sleep(0.3)
-    sys.stderr.write('\n[harness] PC samples (cpu, pc): ' + repr(pcs.most_common(12)) + '\n')
-    sys.stderr.write('[harness] last info registers:\n' + t[:1200] + '\n')
-except Exception as e:
-    sys.stderr.write(f'[harness] monitor sampling failed: {e!r}\n')
+import subprocess, re, collections
+elf = os.environ.get('VX_ELF')
+gdb = os.environ.get('VX_GDB', 'xtensa-esp32s3-elf-gdb')
+if elf and not (b'VX_DONE' in uart):
+    for rnd in range(3):
+        cmds = ['set pagination off', 'set confirm off', 'target remote 127.0.0.1:1234',
+                'thread apply all bt 14', 'detach', 'quit']
+        try:
+            r = subprocess.run([gdb, '-q', '-batch', elf] + sum([['-ex', c] for c in cmds], []),
+                               capture_output=True, text=True, timeout=60)
+            sys.stderr.write(f'\n[harness] gdb sample {rnd}:\n' + (r.stdout + r.stderr)[-2500:] + '\n')
+        except Exception as e:
+            sys.stderr.write(f'[harness] gdb sample failed: {e!r}\n')
+        time.sleep(4)
 try:
     cnt = collections.Counter()
     for ln in open('/tmp/qemu.log', errors='replace'):
