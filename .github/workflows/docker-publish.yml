@@ -12,7 +12,12 @@ env:
 
 jobs:
   build-and-push-image:
-    runs-on: ubuntu-latest
+    # His Mac is Apple Silicon and pulls only linux/arm64, so build arm64
+    # natively on the arm runner (free for public repos) - no QEMU emulation.
+    # To ship amd64 again: set runs-on back to ubuntu-latest and platforms
+    # back to linux/amd64,linux/arm64 (the setup-qemu step below emulates the
+    # non-native arch).
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
       packages: write
@@ -55,7 +60,7 @@ jobs:
         with:
           context: .
           file: Dockerfile.standalone
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/arm64  # see runs-on comment above to restore linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
