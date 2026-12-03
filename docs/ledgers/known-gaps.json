@@ -269,19 +269,26 @@
     },
     {
       "id": "KG-016",
-      "status": "open",
-      "severity": "high",
-      "symptom": "On an ESP32-S3 in the shipped image, every CCOUNT-based delay (delay(), vTaskDelay, esp_rom_delay_us) takes about 4x as long as the sketch asks: the repo's own measurement is a 1000 us ROM delay taking 4.5 ms. A loop that sleeps 20 ms runs at about 80 ms, so a sketch looks slow and its timing-sensitive exchanges drift. Unverified by me: I read the README and the release patch list, I did not run the pinned library or measure ticks. Existing evidence is not conclusive either way: on 2026-12-03 a firmware's own pre=31295 ms matched a harness wall gap of 32760 ms (within about 4 percent). That rules out a slow guest clock only if the firmware's timer is the CCOUNT-driven FreeRTOS tick count. If it came from esp_timer or millis (systimer, driven by the virtual clock) it would agree with wall time even with CCOUNT at 40 MHz, because only CCOUNT-based delays stretch.",
+      "status": "closed",
+      "severity": "low",
+      "symptom": "Not reproducible on the shipped build. The concern was that every CCOUNT-based delay on an ESP32-S3 takes about 4x as long as asked, as qemu-patches/README.md says of release-source builds (a 1000 us ROM delay taking 4.5 ms). Measured on the pinned release qemu-1.2.12-i2c1-r4 the delays run 1:1 (see history).",
       "where": [
         {
           "file": "qemu-patches/README.md",
           "anchor": "release-source build ticks CCOUNT at 40 MHz"
         }
       ],
-      "nextStep": "Measure on the pinned release: an S3 sketch calling vTaskDelay(100) in a loop and logging xTaskGetTickCount, esp_timer_get_time and a pin toggle, compared with wall time in the harness. Ticks per wall second near 100 closes this row as not reproducible on release qemu-1.2.12-i2c1-r4, with the numbers in history; near 25 makes shipping patch 0002 a real decision (library rebuild and new pin, built in our environment, changes timing for every S3 run). Not run yet: the environment this row was written in has no libqemu, docker or license key.",
+      "nextStep": "None.",
       "evidence": "qemu-patches/0002-esp32s3-cpu-clock-160mhz.patch",
       "pinnedBy": [],
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-03",
+          "ref": "measurement on the S3 worker, relayed by main",
+          "note": "Closed as not reproducible on release qemu-1.2.12-i2c1-r4; ticks 1909 vs wall 1914 ms. See closedReason."
+        }
+      ],
+      "closedReason": "Measured on the S3 worker, pinned release qemu-1.2.12-i2c1-r4: configTICK_RATE_HZ is 1000, eight iterations of vTaskDelay(100) took 1914 ms of wall time and 1909 ticks, ratio 0.997; per-iteration ratios 1.000, 0.978, 0.996, 1.000, 1.000, 1.000, 1.005, 1.000. A 40 MHz CCOUNT would give about 0.25. The README's 40 MHz statement describes release-source builds other than the one we pin; it does not describe what we ship. Sub-spans differ by up to about 20 ms either way because the tick is quantised to 1 ms and is read microseconds apart from the other clock; the totals taken at the same two instants match, so do not reopen over a 20 ms delta."
     }
   ]
 }
