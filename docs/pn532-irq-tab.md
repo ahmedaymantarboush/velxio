@@ -1,5 +1,10 @@
 # PN532 IRQ in the tab (AVR and the other tab-run boards)
 
+Summary: this makes the tab match the worker. It is NOT shown to fix an AVR
+stall: Adafruit_PN532 1.3.4 in I2C mode polls the status byte and does not wait
+on IRQ, and its timing did not move when IRQ was driven (25/32/38/65/66 ms of
+guest time to FW/READY/UID/WRITE/PAGE4 in all three runs below).
+
 Branch feat/pn532-irq-tab. The tab twin `VirtualPn532` (Pn532Part.ts) now has
 `intPad()` and `onIntChange`, and `hostPn532Irq` puts the pad on the board pin
 the IRQ wire reaches (through the pin net, as hostMpu6050Int does for the MPU,
