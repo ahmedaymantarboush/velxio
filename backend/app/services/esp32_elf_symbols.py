@@ -25,7 +25,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-MAX_SYMBOLS = 4000
+MAX_SYMBOLS = 40000
 
 _SHT_SYMTAB = 2
 _STT_FUNC = 2
