@@ -12,30 +12,50 @@ name: Build patched libqemu (fork release)
 # Dockerfile's QEMU_RELEASE_URL/QEMU_ASSETS_REV point at the release below.
 #
 # GPL-2.0 note: QEMU is GPL-2.0, so the release also carries the exact source
-# tarball the binaries were built from plus the patch applied on top (GPLv2
+# tarball the binaries were built from plus every patch applied on top (GPLv2
 # section 3: binary and corresponding source distributed side by side).
 #
-# Manual trigger only: a full two-arch QEMU build takes ~30-40 min of runner
-# time and is needed only when the QEMU version or patch set changes.
+# A build costs ~30-40 min of runner time, so it is not run on every push: only
+# workflow_dispatch (a real build, or a cheap endpoint probe - see probe_tag
+# below) and pushes to the branches listed in the push trigger start it.
+#
+# IMMUTABILITY: a published release is never written to again.
+# Dockerfile.standalone verifies each asset's sha256, so rewriting one breaks
+# every image build that follows. That is not hypothetical: on 2026-12-03 a
+# branch push re-uploaded a pinned release, libqemu-riscv32.so turned out not
+# to be byte-reproducible across builds, and the next publish run died on a
+# sha256 mismatch. So the release is created as a DRAFT, every asset is
+# uploaded into the draft, and only then is it published. A run that finds the
+# tag already published fails fast. To ship new bytes, bump RELEASE_TAG.
 on:
   workflow_dispatch:
+    inputs:
+      probe_tag:
+        description: >-
+          Prove the draft-release API calls without building: create (or reuse)
+          a draft for this throwaway tag, resolve it by id, print the id and the
+          draft flag, then delete it. Leave empty for a real build. Never pass a
+          real release tag.
+        required: false
+        default: ''
+        type: string
   # Push trigger on the listed fix branches only: a workflow that exists
   # solely on a non-default branch cannot be started through the dispatch
-  # API (404), so pushes to those branches run the build. Harmless on
-  # develop after merge: the release clobber logic makes reruns idempotent.
-  #
-  # The asset branches come OFF this list once their release is pinned in
-  # Dockerfile.standalone: the release is mutable, so one more push there
-  # would rebuild and clobber the exact bytes the image verifies. The
-  # stripped release is pinned as of 2026-12-03 (review 9).
+  # API (404), so pushes to those branches run the build. Once a release is
+  # pinned in Dockerfile.standalone the branch comes OFF this list: a push
+  # after the pin cannot destroy the release any more (see IMMUTABILITY), but
+  # it would still spend ~40 minutes rebuilding bytes nobody can use.
+  # The stripped release is pinned as of 2026-12-03 (review 9).
   push:
-    branches: [fix/libqemu-s3-octal-psram, fix/libqemu-s3-i2c1]
+    branches: [fix/libqemu-s3-octal-psram]
 
-# A rebuilt branch replaces the previous run's release assets; don't stack
-# 40-minute builds when review fixes land in quick succession.
+# One fixed group for every run: every run writes the same release tag, so two
+# runs in flight (a branch push and a dispatch, say) would race on the same
+# draft. Queueing is the safe behaviour here - a cancelled run can leave a
+# half-uploaded draft, and two concurrent uploaders can interleave.
 concurrency:
-  group: build-libqemu-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-libqemu-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -52,18 +72,78 @@ env:
   QEMU_SOURCE_SHA256: 3e539ff1101e4859220e5f684cb9b5be9eb48d6477f2ba0467d63e400043db56
   # New tag per published-asset change: never mutate assets on an already
   # published release (the Dockerfile pins their sha256). This tag's .so
-  # assets are strip --strip-unneeded; content is otherwise identical to
-  # qemu-1.2.12-psramfix.
+  # assets are strip --strip-unneeded; content is 0005 + 0009 on top of
+  # qemu-source-31ac3334.
   RELEASE_TAG: qemu-1.2.12-i2c1
 
 jobs:
-  # Create (or find) the release first so the parallel build jobs can upload
-  # straight to it. Release assets are not metered by the Actions artifact
-  # storage quota, so there is no artifact hand-off between jobs.
-  release:
+  # ── Endpoint probe (dispatch only, no build) ────────────────────────────────
+  # The blocker this job exists for: GET /releases/tags/{tag} returns only
+  # PUBLISHED releases - it 404s for a draft. Any code that finds a draft
+  # through that endpoint would create a duplicate on every rerun and then die
+  # after the 40-minute build. This job proves the real endpoints against the
+  # live API for the cost of a few API calls: a draft is found by listing
+  # /releases and matching tag_name, and everything after that uses
+  # /releases/{id}. It deletes what it created.
+  probe:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.probe_tag != '' }}
     runs-on: ubuntu-22.04
     steps:
-      - name: Create release if missing
+      - name: Create, resolve by id, then delete a throwaway draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.probe_tag }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${{ github.repository }}"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          test -n "$TAG" || { echo "::error::probe_tag is empty"; exit 1; }
+          case "$TAG" in *qemu-1.2.12*|*psramfix*) echo "::error::$TAG looks like a real release tag; use a throwaway one"; exit 1;; esac
+
+          # A published tag is off limits, exactly as in the release job.
+          if curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$TAG" > /dev/null; then
+            echo "::error::$TAG is already a published release; use a throwaway tag"
+            exit 1
+          fi
+
+          # Find an existing draft by tag_name: the tags endpoint cannot see it.
+          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100" \
+            | jq -r --arg t "$TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+          if [ -z "$REL_ID" ]; then
+            REL_ID=$(jq -n --arg t "$TAG" \
+              '{tag_name:$t, name:"endpoint probe (not a release)", body:"Created by the probe job to prove the draft-release API calls. No assets. Deleted at the end of the run.", draft:true, prerelease:true}' \
+              | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @- | jq -r .id)
+            echo "created draft $TAG (id $REL_ID)"
+          else
+            echo "reused existing draft $TAG (id $REL_ID)"
+          fi
+
+          # Everything downstream resolves the release by id, never by tag.
+          curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID" > /tmp/probe.json
+          jq -r '"resolved by id: id=\(.id) draft=\(.draft) tag=\(.tag_name) assets=\(.assets|length)"' /tmp/probe.json
+          test "$(jq -r .draft /tmp/probe.json)" = "true" || { echo "::error::release $REL_ID is not a draft"; exit 1; }
+
+          # And show the trap itself: the tags endpoint does not resolve a draft.
+          if curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$TAG" > /dev/null; then
+            echo "::warning::releases/tags/$TAG resolved a draft - the premise behind this probe no longer holds, re-check the API"
+          else
+            echo "confirmed: releases/tags/$TAG does not resolve a draft, which is why the release id must be carried"
+          fi
+
+          curl -sf --retry 3 -X DELETE "${AUTH[@]}" "$API/releases/$REL_ID" > /dev/null
+          echo "deleted draft $REL_ID - probe clean"
+
+  # ── Release (draft) ────────────────────────────────────────────────────────
+  # Creates the draft, or reuses one left behind by an earlier cancelled run,
+  # and hands its id to the build and publish jobs so neither can resolve a
+  # different release than the one created here.
+  release:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.probe_tag == '' }}
+    runs-on: ubuntu-22.04
+    outputs:
+      release_id: ${{ steps.rel.outputs.release_id }}
+    steps:
+      - name: Create the draft release, or reuse an unfinished one
         id: rel
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -71,12 +151,20 @@ jobs:
           set -euo pipefail
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-          if existing=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG"); then
-            echo "release $RELEASE_TAG already exists"
-            echo "reusing existing release"
-          else
+
+          # Published is final. The tags endpoint DOES work for published
+          # releases, which is exactly what this check needs.
+          if curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" > /dev/null; then
+            echo "::error::release $RELEASE_TAG is already published; refusing to modify it. Bump RELEASE_TAG to publish new assets."
+            exit 1
+          fi
+
+          # A draft is invisible to /releases/tags, so look for it in the list.
+          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases?per_page=100" \
+            | jq -r --arg t "$RELEASE_TAG" '[.[] | select(.tag_name==$t)][0].id // empty')
+          if [ -z "$REL_ID" ]; then
             body=$(cat <<'EOF'
-          Patched libqemu for ESP32-S3 octal PSRAM.
+          Patched libqemu for ESP32-S3 octal PSRAM and the S3's second I2C controller.
 
           Base: velxio QEMU source qemu-source-31ac3334 (same tree as upstream
           libqemu 1.2.11) plus qemu-patches/0005-esp32s3-spimem-psram-bounds.patch
@@ -90,17 +178,24 @@ jobs:
 
           Contents: libqemu-xtensa-{amd64,arm64}.so, libqemu-riscv32-{amd64,arm64}.so,
           the four ESP32 ROM blobs, the exact QEMU source tarball built from, and
-          the applied patch (GPL-2.0 corresponding source).
+          every patch applied (GPL-2.0 corresponding source).
 
           The .so files are strip --strip-unneeded (debug info removed; roughly
           halves the assets and the image layer they land in). To debug QEMU
-          itself, rebuild from the attached source + patch without stripping.
+          itself, rebuild from the attached source + patches without stripping.
           EOF
             )
-            created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds + S3 I2C1, stripped)" --arg body "$body" \
-              '{tag_name:$tag, name:$name, body:$body, draft:false, prerelease:false}' \
-              | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @-)
+            REL_ID=$(jq -n --arg tag "$RELEASE_TAG" \
+              --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds + S3 I2C1, stripped)" \
+              --arg body "$body" \
+              '{tag_name:$tag, name:$name, body:$body, draft:true, prerelease:false}' \
+              | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @- | jq -r .id)
+            echo "created draft release $RELEASE_TAG (id $REL_ID)"
+          else
+            echo "reusing draft release $RELEASE_TAG (id $REL_ID) left by an earlier run"
           fi
+          test -n "$REL_ID" && test "$REL_ID" != null
+          echo "release_id=$REL_ID" >> "$GITHUB_OUTPUT"
 
   build:
     needs: release
@@ -179,6 +274,9 @@ jobs:
           strip --strip-unneeded "out/libqemu-xtensa-${{ matrix.arch }}.so" \
                                  "out/libqemu-riscv32-${{ matrix.arch }}.so"
           # ROMs and GPL source correspondence ship once, from the amd64 job.
+          # Every patch the build applied goes with the source tarball: the
+          # binary is built from source + patches, so the patches are part of
+          # the corresponding source.
           if [ "${{ matrix.arch }}" = "amd64" ]; then
             cp qemu-src/pc-bios/esp32-v3-rom.bin     out/
             cp qemu-src/pc-bios/esp32-v3-rom-app.bin out/
@@ -186,24 +284,32 @@ jobs:
             cp qemu-src/pc-bios/esp32s3_rev0_rom.bin out/
             cp qemu-src.tar.gz out/
             cp qemu-patches/0005-esp32s3-spimem-psram-bounds.patch out/
+            cp qemu-patches/0009-esp32s3-i2c1-controller.patch      out/
           fi
           ls -lh out/
 
-      - name: Upload files to release
+      - name: Upload files to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_ID: ${{ needs.release.outputs.release_id }}
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${{ github.repository }}"
           AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-          REL_ID=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/tags/$RELEASE_TAG" | jq -r .id)
-          test -n "$REL_ID" && test "$REL_ID" != null
+          test -n "$REL_ID" || { echo "::error::release job produced no release id"; exit 1; }
+          # Re-check the draft flag here, not only in the release job: this is
+          # the step that deletes and rewrites assets, and the release could
+          # have been published by another run in between.
+          if [ "$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID" | jq -r .draft)" != "true" ]; then
+            echo "::error::release $REL_ID is published; refusing to touch its assets"
+            exit 1
+          fi
           ASSETS=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID/assets?per_page=100")
           for f in out/*; do
             name=$(basename "$f")
             old_id=$(printf '%s' "$ASSETS" | jq -r ".[] | select(.name==\"$name\") | .id")
             if [ -n "$old_id" ]; then
-              echo "clobber: deleting existing asset $name (id $old_id)"
+              echo "replacing asset $name (id $old_id) in the draft"
               curl -sf --retry 3 -X DELETE "${AUTH[@]}" "$API/releases/assets/$old_id" > /dev/null
             fi
             echo "uploading $name ($(du -h "$f" | cut -f1))"
@@ -212,4 +318,52 @@ jobs:
               --data-binary @"$f" \
               "https://uploads.github.com/repos/${{ github.repository }}/releases/$REL_ID/assets?name=$name" > /dev/null
           done
-          echo "done: https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG"
+          echo "uploaded into draft $REL_ID: https://github.com/${{ github.repository }}/releases/tag/$RELEASE_TAG"
+
+  # ── Publish ────────────────────────────────────────────────────────────────
+  # Publishing is the point of no return: the assets are complete and must
+  # never change again. The digests printed here are the ones that go into
+  # Dockerfile.standalone's QEMU_SHA256_* pins.
+  publish:
+    needs: [release, build]
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Verify every asset is present, then publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL_ID: ${{ needs.release.outputs.release_id }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${{ github.repository }}"
+          AUTH=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          test -n "$REL_ID" || { echo "::error::release job produced no release id"; exit 1; }
+          REL=$(curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID")
+          test "$(printf '%s' "$REL" | jq -r .id)" = "$REL_ID" || { echo "::error::resolved a different release than $REL_ID"; exit 1; }
+
+          # Nothing is published until every expected asset is there. 11 today:
+          # 4 .so, 4 ROMs, the source tarball, and the two patches applied.
+          missing=0
+          for n in libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so \
+                   libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so \
+                   esp32-v3-rom.bin esp32-v3-rom-app.bin \
+                   esp32c3-rom.bin esp32s3_rev0_rom.bin \
+                   qemu-src.tar.gz \
+                   0005-esp32s3-spimem-psram-bounds.patch \
+                   0009-esp32s3-i2c1-controller.patch; do
+            if ! printf '%s' "$REL" | jq -e --arg n "$n" '[.assets[] | select(.name==$n)] | length == 1' > /dev/null; then
+              echo "::error::asset $n is missing from draft $REL_ID - not publishing"
+              missing=1
+            fi
+          done
+          [ "$missing" = "0" ] || exit 1
+
+          if [ "$(printf '%s' "$REL" | jq -r .draft)" = "true" ]; then
+            jq -n '{draft:false}' \
+              | curl -sf --retry 3 "${AUTH[@]}" -X PATCH "$API/releases/$REL_ID" -d @- > /dev/null
+            echo "published $RELEASE_TAG (id $REL_ID)"
+          else
+            echo "release $RELEASE_TAG was already published; left untouched"
+          fi
+          echo "asset digests - paste into Dockerfile.standalone:"
+          curl -sf --retry 3 "${AUTH[@]}" "$API/releases/$REL_ID/assets?per_page=100" \
+            | jq -r '.[] | "\(.digest)\t\(.size)\t\(.name)"' | sort -k3
