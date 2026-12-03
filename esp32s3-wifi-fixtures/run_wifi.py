@@ -31,6 +31,8 @@ if nic == 'nic':
     args += [b'-nic', b'user,model=esp32s3_wifi,net=192.168.4.0/24']
 elif nic == 'openeth':
     args += [b'-nic', b'user,model=open_eth']
+args += [b'-monitor', b'unix:/tmp/vxmon,server=on,wait=off',
+         b'-d', b'unimp,guest_errors', b'-D', b'/tmp/qemu.log']
 argv = (ctypes.c_char_p * len(args))(*args)
 def run():
     lib.qemu_init(len(args), argv, None); lib.qemu_main_loop()
@@ -39,5 +41,36 @@ t0 = time.time()
 while time.time() - t0 < secs:
     time.sleep(1)
     if b'VX_DONE' in uart or b'VX_FAIL' in uart: time.sleep(2); break
+import socket, re, collections
+def hmp(cmd, cpu=None):
+    c = socket.socket(socket.AF_UNIX); c.settimeout(5); c.connect('/tmp/vxmon')
+    try: c.recv(4096)
+    except Exception: pass
+    out = b''
+    for line in ([f'cpu {cpu}'] if cpu is not None else []) + [cmd]:
+        c.send((line + '\n').encode()); time.sleep(0.4)
+        try: out = c.recv(65536)
+        except Exception: pass
+    c.close(); return out.decode('latin1')
+try:
+    pcs = collections.Counter()
+    for i in range(16):
+        for cpu in (0, 1):
+            t = hmp('info registers', cpu)
+            m = re.search(r'\bPC=([0-9a-fA-F]{8})', t) or re.search(r'pc[ =:]+(?:0x)?([0-9a-fA-F]{8})', t, re.I)
+            if m: pcs[(cpu, m.group(1).lower())] += 1
+        time.sleep(0.3)
+    sys.stderr.write('\n[harness] PC samples (cpu, pc): ' + repr(pcs.most_common(12)) + '\n')
+    sys.stderr.write('[harness] last info registers:\n' + t[:1200] + '\n')
+except Exception as e:
+    sys.stderr.write(f'[harness] monitor sampling failed: {e!r}\n')
+try:
+    cnt = collections.Counter()
+    for ln in open('/tmp/qemu.log', errors='replace'):
+        m = re.match(r'(.*?):\s*(?:unimplemented|Unimplemented).*?(?:read|write).*?offset\s+0x([0-9a-f]+)', ln)
+        cnt[ln.strip()[:90]] += 1
+    sys.stderr.write('[harness] top qemu.log lines:\n' + '\n'.join(f'{n:7d} {l}' for l, n in cnt.most_common(25)) + '\n')
+except Exception as e:
+    sys.stderr.write(f'[harness] no qemu.log: {e!r}\n')
 sys.stderr.write(f'\n[harness] ran {time.time()-t0:.0f}s, uart bytes={len(uart)}\n')
 os._exit(0)
