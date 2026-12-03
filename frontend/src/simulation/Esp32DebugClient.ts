@@ -114,6 +114,8 @@ export class Esp32DebugClient {
   private queue: ((payload: string) => void)[] = [];
   /** Watchpoints currently armed in the stub, as 'kind:addr:len'. */
   private watchpoints = new Map<string, { kind: 'write' | 'read' | 'access'; addr: number; len: number }>();
+  /** Breakpoint addresses armed in the stub. */
+  private breakpoints = new Set<number>();
   /** True when the last stop was a watchpoint hit (the stop is BEFORE the access). */
   private stoppedOnWatch = false;
   /** While > 0 a stop reply is internal (the step over a watchpoint) and is not reported. */
@@ -246,34 +248,42 @@ export class Esp32DebugClient {
   }
 
   /**
-   * QEMU reports a watchpoint hit BEFORE the access executes, and a plain
-   * step or continue from there hits the same watchpoint again at the same
-   * pc, forever. Like gdb, take the watchpoints out, execute that one
-   * instruction, and put them back. Returns true when it ran a stop that the
-   * caller must treat as the result (the step landed on a breakpoint).
+   * Two QEMU stub behaviours make a plain continue/step loop in place:
+   *  - a watchpoint hit is reported BEFORE the access executes, and a step or
+   *    continue from there hits the same watchpoint again at the same pc;
+   *  - with any watchpoint armed, a continue from a pc that has a breakpoint
+   *    stops there again at once.
+   * Like gdb, take the blockers out, execute that one instruction, put them
+   * back. `pc` is the current pc when the caller knows it (needed for the
+   * breakpoint case).
    */
-  private async stepOverWatch(): Promise<void> {
-    if (!this.stoppedOnWatch || this.watchpoints.size === 0) return;
+  private async stepOverBlockers(pc?: number): Promise<void> {
+    const onBp = pc !== undefined && this.breakpoints.has(pc);
+    const needWatch = this.stoppedOnWatch && this.watchpoints.size > 0;
+    const needBp = onBp && this.watchpoints.size > 0;
+    if (!needWatch && !needBp) return;
     this.stoppedOnWatch = false;
-    const armed = [...this.watchpoints.values()];
-    for (const w of armed) await this.removeWatchpoint(w.kind, w.addr, w.len);
+    const armedW = [...this.watchpoints.values()];
+    for (const w of armedW) await this.removeWatchpoint(w.kind, w.addr, w.len);
+    if (onBp) await this.removeBreakpoint(pc!);
     this.quiet++;
     try {
       await this.command('s');
     } finally {
       this.quiet--;
     }
-    for (const w of armed) await this.addWatchpoint(w.kind, w.addr, w.len);
+    if (onBp) await this.addBreakpoint(pc!);
+    for (const w of armedW) await this.addWatchpoint(w.kind, w.addr, w.len);
   }
 
-  async resume(): Promise<void> {
-    await this.stepOverWatch();
+  async resume(pc?: number): Promise<void> {
+    await this.stepOverBlockers(pc);
     this.setState('running');
     await this.commandUntilStop('c');
   }
 
-  async step(): Promise<void> {
-    await this.stepOverWatch();
+  async step(pc?: number): Promise<void> {
+    await this.stepOverBlockers(pc);
     this.setState('running');
     await this.commandUntilStop('s');
   }
@@ -292,6 +302,7 @@ export class Esp32DebugClient {
   async addBreakpoint(addr: number): Promise<void> {
     const r = await this.command(`Z0,${addr.toString(16)},1`);
     if (r !== 'OK') throw new Error(`breakpoint refused: ${r}`);
+    this.breakpoints.add(addr);
   }
 
   /** Pick the core the next g/m/s/c commands act on (1 = CPU0, 2 = CPU1). */
@@ -334,5 +345,6 @@ export class Esp32DebugClient {
   async removeBreakpoint(addr: number): Promise<void> {
     const r = await this.command(`z0,${addr.toString(16)},1`);
     if (r !== 'OK') throw new Error(`breakpoint remove refused: ${r}`);
+    this.breakpoints.delete(addr);
   }
 }

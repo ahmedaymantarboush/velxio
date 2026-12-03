@@ -6,7 +6,9 @@
   padding: 8px;
   margin: 6px 0;
   background: var(--panel-bg, rgba(0, 0, 0, 0.25));
-  max-width: 520px;
+  max-width: 640px;
+  max-height: 70vh;
+  overflow-y: auto;
 }
 
 .esp32-debug-header {
@@ -118,3 +120,13 @@
   opacity: 0.65;
   font-size: 11px;
 }
+
+.esp32-debug-changed { background: rgba(56, 189, 248, 0.25); color: #7dd3fc; border-radius: 3px; }
+.esp32-debug-reason { font-size: 11px; opacity: 0.85; }
+.esp32-debug-hint { font-size: 11px; opacity: 0.7; margin: 2px 0; }
+.esp32-debug-frame-n { opacity: 0.6; min-width: 24px; }
+.esp32-debug-frame-fn { font-weight: 600; }
+.esp32-debug-hexdump { font-family: ui-monospace, Menlo, monospace; font-size: 11px; overflow-x: auto; margin-top: 4px; }
+.esp32-debug-hexrow { display: flex; gap: 10px; white-space: pre; }
+.esp32-debug-hexaddr { color: #7dd3fc; }
+.esp32-debug-hexascii { opacity: 0.7; }

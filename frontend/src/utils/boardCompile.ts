@@ -198,6 +198,9 @@ export async function compileBoardForFlash(
       (result.debug_symbols ?? []).map(([name, addr, size]) => ({ name, addr, size })),
       'compile',
     );
+    useDebugStore.getState().setDataSymbols(
+      (result.debug_data_symbols ?? []).map(([name, addr, size]) => ({ name, addr, size })),
+    );
     const uf2 = result.uf2_content ?? null;
     const currentBoard = useSimulatorStore.getState().boards.find((item) => item.id === board.id);
     if (useProjectStore.getState().workspaceVersion !== workspace.workspaceVersion ||

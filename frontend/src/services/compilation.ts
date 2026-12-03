@@ -56,6 +56,8 @@ export interface CompileResult {
    * that predates the field, and empty when the ELF had no usable table.
    */
   debug_symbols?: [string, number, number][] | null;
+  /** Variables (name, address, size) for watch-by-name in the debug panel. */
+  debug_data_symbols?: [string, number, number][] | null;
   /**
    * ESP32: this build's WiFi credentials were rewritten for the simulated
    * networks. A real board needs a build of its own then (`forHardware`).

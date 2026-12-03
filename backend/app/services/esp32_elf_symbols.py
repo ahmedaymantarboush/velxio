@@ -29,6 +29,7 @@ MAX_SYMBOLS = 40000
 
 _SHT_SYMTAB = 2
 _STT_FUNC = 2
+_STT_OBJECT = 1
 
 
 def function_symbols(elf_bytes: bytes) -> list[list]:
@@ -41,6 +42,25 @@ def function_symbols(elf_bytes: bytes) -> list[list]:
         return []
 
 
+def data_symbols(elf_bytes: bytes) -> list[list]:
+    """[[name, addr, size], ...] for variables (STT_OBJECT), address-sorted.
+    Names and addresses only, same rule as function_symbols."""
+    try:
+        return _parse(elf_bytes, _STT_OBJECT)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning('ELF data symbol scan failed: %r', exc)
+        return []
+
+
+def data_symbols_from(path: Path) -> list[list]:
+    try:
+        data = path.read_bytes()
+    except OSError as exc:
+        logger.warning('ELF symbol scan: %s unreadable: %r', path, exc)
+        return []
+    return data_symbols(data)
+
+
 def function_symbols_from(path: Path) -> list[list]:
     try:
         data = path.read_bytes()
@@ -50,7 +70,7 @@ def function_symbols_from(path: Path) -> list[list]:
     return function_symbols(data)
 
 
-def _parse(b: bytes) -> list[list]:
+def _parse(b: bytes, want: int = _STT_FUNC) -> list[list]:
     if len(b) < 52 or b[:4] != b'\x7fELF':
         return []
     is32 = b[4] == 1
@@ -97,7 +117,7 @@ def _parse(b: bytes) -> list[list]:
         for off in range(sh_offset, sh_offset + sh_size - 15, 16):
             st_name, st_value, st_size = struct.unpack_from(e + 'III', b, off)
             st_info = b[off + 12]
-            if (st_info & 0x0F) != _STT_FUNC or st_value == 0 or st_name == 0:
+            if (st_info & 0x0F) != want or st_value == 0 or st_name == 0:
                 continue
             name = name_at(st_name)
             if not name or name in seen:

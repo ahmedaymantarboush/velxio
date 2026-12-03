@@ -243,7 +243,7 @@ import {
   parseFlasherArgs,
   type FirmwarePart,
 } from './espFirmwareImage';
-import { elfFunctionSymbols, type ElfFunction } from './elfSymbols';
+import { elfFunctionSymbols, elfObjectSymbols, type ElfFunction } from './elfSymbols';
 
 const AVR_BOARDS = new Set<BoardKind>(['arduino-uno', 'arduino-nano', 'arduino-mega', 'attiny85']);
 
@@ -429,6 +429,8 @@ export interface FirmwarePartsResult extends FirmwareLoadResult {
   imageSize: number;
   /** Function symbols, when one of the files was the build's .elf. */
   symbols: ElfFunction[];
+  /** Variables of the same .elf (watch by name). */
+  dataSymbols: ElfFunction[];
 }
 
 /**
@@ -531,6 +533,7 @@ export async function readFirmwareParts(
   const argOffsets = new Map<string, number>();
   const flashables: FirmwarePart[] = [];
   let symbols: ElfFunction[] = [];
+  let dataSymbols: ElfFunction[] = [];
   const missing: string[] = [];
 
   // Two passes: a flasher_args.json anywhere in the set places every part,
@@ -547,6 +550,7 @@ export async function readFirmwareParts(
     }
     if (format === 'elf') {
       symbols = elfFunctionSymbols(bytes);
+      dataSymbols = elfObjectSymbols(bytes);
       continue;
     }
     if (format === 'hex') {
@@ -585,5 +589,6 @@ export async function readFirmwareParts(
       .map((p) => ({ name: p.name, offset: p.offset, size: p.data.length }))
       .sort((a, b) => a.offset - b.offset),
     symbols,
+    dataSymbols,
   };
 }

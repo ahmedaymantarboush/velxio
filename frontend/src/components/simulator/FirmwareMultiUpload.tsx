@@ -147,6 +147,7 @@ export const FirmwareMultiUpload = ({ boardId, boardKind }: Props) => {
       // symbols when an .elf came along, drop whatever it had otherwise.
       if (result.symbols.length > 0) {
         useDebugStore.getState().setSymbols(result.symbols, 'elf');
+        useDebugStore.getState().setDataSymbols(result.dataSymbols);
       } else {
         useDebugStore.getState().clearSymbols();
       }

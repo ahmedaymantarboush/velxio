@@ -8623,6 +8623,9 @@ class ESPIDFCompiler:
         # a sketch's own network secrets sit.
         result_ok['debug_symbols'] = esp32_elf_symbols.function_symbols_from(
             build_dir / 'velxio-sketch.elf')
+        # Variables too, so the debug panel can watch a global by name.
+        result_ok['debug_data_symbols'] = esp32_elf_symbols.data_symbols_from(
+            build_dir / 'velxio-sketch.elf')
         # Scan-all build (no manifest): tell the client exactly which
         # libraries the build really used, shaped like the existing
         # manifest_suggested_libraries ({header: [candidates]}) so one
