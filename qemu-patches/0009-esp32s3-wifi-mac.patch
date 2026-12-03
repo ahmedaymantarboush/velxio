@@ -289,13 +289,83 @@ index 985646b..ae54343 100644
    'esp_sha.c',
    'esp32s3_sha.c',
 diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
-index 0adbf08..8df3a22 100644
+index 0adbf08..aaa0179 100644
 --- a/hw/xtensa/esp32s3.c
 +++ b/hw/xtensa/esp32s3.c
-@@ -355,6 +355,99 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
+@@ -355,6 +355,169 @@ static void esp32s3_init_openeth(Esp32s3SocState *ms)
  }
  
  
++/*
++ * SENS / analog front end (0x6000E000) - required by the Wi-Fi PHY calibration.
++ * The ROM path esp_phy_enable -> register_chipv7_phy -> get_bias_ref_code ->
++ * ram_read_sar2_code polls SENS_SAR_TSENS_CTRL (0x6000E050) for bits [26:24] == 7
++ * (extui a8,a8,0x18,3 ; bnei a8,7,-8 at ROM 0x40036a46). Silicon reads 7 there;
++ * with the block unmapped the read returns 0 and the S3 spins forever in Wi-Fi
++ * start. Same register model as the C3's hw/misc/esp32c3_ana.c, which is built
++ * only for the RISC-V C3, so its QOM type is unavailable in this build.
++ */
++#define ESP32S3_SENS_ANA_BASE 0x6000E000
++#define ESP32S3_SENS_ANA_SIZE 0x1000
++
++static uint32_t picsimlab_s3_ana_mem[ESP32S3_SENS_ANA_SIZE / 4];
++extern int esp32_wifi_channel;
++
++static uint64_t esp32s3_ana_read(void *opaque, hwaddr addr, unsigned int size)
++{
++    uint32_t r = picsimlab_s3_ana_mem[addr / 4];
++
++    switch (addr) {
++    case 0x00:
++    case 0x48:
++        r = 0x00FFFFFF;
++        break;
++    case 0x04:
++        r = 0xFDFFFFFF;
++        break;
++    case 0x44:
++    case 0x4C:
++    case 0xC4:
++        r = 0xFFFFFFFF;
++        break;
++    case 0x50:
++        r = 0x07000000 | picsimlab_s3_ana_mem[addr / 4];
++        break;
++    default:
++        break;
++    }
++    return r;
++}
++
++static void esp32s3_ana_write(void *opaque, hwaddr addr, uint64_t value,
++                              unsigned int size)
++{
++    picsimlab_s3_ana_mem[addr / 4] = value;
++    if (addr == 0x150) {
++        int v = (value & 0x0FF00000) >> 0x14;
++        int ch = (v - 7) / 5;
++
++        esp32_wifi_channel = ch > 14 ? 14 : ch;
++    }
++}
++
++static const MemoryRegionOps esp32s3_ana_ops = {
++    .read = esp32s3_ana_read,
++    .write = esp32s3_ana_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .impl = { .min_access_size = 1, .max_access_size = 4 },
++};
++
++static void esp32s3_init_sens_ana(void)
++{
++    MemoryRegion *mr = g_new0(MemoryRegion, 1);
++
++    memory_region_init_io(mr, NULL, &esp32s3_ana_ops, NULL, "esp32s3.sens-ana",
++                          ESP32S3_SENS_ANA_SIZE);
++    memory_region_add_subregion_overlap(get_system_memory(), ESP32S3_SENS_ANA_BASE,
++                                        mr, 1);
++}
++
 +/*
 + * Wi-Fi spike (velxio): the C3 fake-802.11 MAC (hw/misc/esp32s3_wifi.c) on the S3,
 + * plus the C3's PHY-side stubs, created ONLY when the command line carries
@@ -392,11 +462,12 @@ index 0adbf08..8df3a22 100644
  static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
  {
      Esp32s3SocState *s = ESP32S3_SOC(dev);
-@@ -673,6 +766,7 @@ static void esp32s3_machine_init(MachineState *machine)
+@@ -673,6 +836,8 @@ static void esp32s3_machine_init(MachineState *machine)
  
      /* Initialize OpenCores Ethernet controller now sicne it requires the interrupt matrix */
      esp32s3_init_openeth(ss);
 +    esp32s3_init_wifi(ss);
++    esp32s3_init_sens_ana();
  
      /* USB Serial JTAG realization */
      {
