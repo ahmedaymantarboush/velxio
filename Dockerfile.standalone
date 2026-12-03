@@ -221,10 +221,14 @@ FROM ubuntu:22.04 AS arduino-cli-dl
 RUN apt-get -o Acquire::Retries=5 update && apt-get -o Acquire::Retries=5 install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /out \
- && curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
-      https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
-    | BINDIR=/out sh
+# The installer is saved to a file first (a failed curl in a pipe would exit 0
+# without pipefail) and the binary is checked.
+RUN set -e; \
+    mkdir -p /out; \
+    curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o /tmp/arduino-cli-install.sh \
+      https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh; \
+    BINDIR=/out sh /tmp/arduino-cli-install.sh; \
+    test -x /out/arduino-cli
 
 
 # ---- WASI-SDK: the custom-chip compiler ----
@@ -550,13 +554,14 @@ VOLUME ["/app/data", "/root/.arduino15", "/root/Arduino", "/var/cache/ccache", "
 # whatever the image-wide ENV says. The test -d guard fails the build when the
 # env is missing instead of shipping an image whose compiles die at configure.
 RUN --mount=type=cache,id=velxio-pip,target=/root/.cache/pip,sharing=locked \
+    set -e; \
     export PIP_DEFAULT_TIMEOUT=120 PIP_RETRIES=5; \
-    rm -rf /root/.espressif/python_env/idf6.1_* \
- && rm -f /root/.espressif/espidf.constraints.v6.1.txt \
- && cd /opt/esp-idf-v6 \
- && IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env \
- && test -d /root/.espressif/python_env/idf6.1_py3.12_env \
- && find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
+    rm -rf /root/.espressif/python_env/idf6.1_*; \
+    rm -f /root/.espressif/espidf.constraints.v6.1.txt; \
+    cd /opt/esp-idf-v6; \
+    IDF_PATH=/opt/esp-idf-v6 ./tools/idf_tools.py install-python-env; \
+    test -d /root/.espressif/python_env/idf6.1_py3.12_env; \
+    find /root/.espressif -name '*.tar.*' -delete 2>/dev/null || true
 
 # System-python IDF deps (IDF has no root requirements.txt; its equivalent is
 # tools/requirements/requirements.core.txt).
