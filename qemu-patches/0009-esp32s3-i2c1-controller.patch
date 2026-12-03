@@ -1,0 +1,67 @@
+From: Velxio <dev@velxio.local>
+Subject: [PATCH] esp32s3: model both I2C controllers (I2C1 was unmapped)
+
+The ESP32-S3 machine created a single I2C controller, at DR_REG_I2C_EXT_BASE
+(0x60013000 = I2C0). DR_REG_I2C1_EXT_BASE (0x60027000 = I2C1) stayed
+unimplemented, so any guest transaction on I2C1 hit unmapped memory: no ACK,
+no interrupt, no event for the worker's I2C devices.
+
+That is not academic. esp32-camera's SCCB driver defaults to I2C port 1
+(CONFIG_SCCB_HARDWARE_I2C_PORT1), so a board whose camera sits on I2C1 - the
+ESP32-S3-CAM's OV3660 at SCCB 0x3C - failed its probe with
+ESP_ERR_NOT_SUPPORTED (0x106) on a board whose camera is plainly modelled.
+The classic ESP32 machine has always had both controllers (esp32.c loops
+ESP32_I2C_COUNT over DR_REG_I2C_EXT_BASE and DR_REG_I2C1_EXT_BASE); the S3
+machine now matches it.
+
+picsimlab_i2c takes its bus id from a realize counter, so the controllers are
+created in order: I2C0 first (id 0), I2C1 second (id 1), which is the bus
+number the worker and the board record both use.
+
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -1282,21 +1282,35 @@
+         ssi_create_peripheral(gpspi_bus, "picsimlab_spi");
+     }
+ 
+-    /* I2C controller (@ 0x60013000) for I2C sensors / OLED displays. The S3
+-     * I2C is the same command-based peripheral as the C3, so reuse
+-     * TYPE_ESP32_I2C with the newer-chip register map (I2C_MODEL_ESP32C3).
+-     * Attach the "picsimlab_i2c" host slave so the worker's I2C devices see
+-     * every transaction -> picsimlab_i2c_event (parity with the ESP32 machine's
+-     * i2c[0]). The plain esp32s3 machine leaves this base unimplemented. */
+-    {
++    /* I2C controllers (@ 0x60013000 = I2C0, @ 0x60027000 = I2C1) for I2C
++     * sensors / OLED displays / the camera SCCB. The S3 I2C is the same
++     * command-based peripheral as the C3, so reuse TYPE_ESP32_I2C with the
++     * newer-chip register map (I2C_MODEL_ESP32C3). Attach the "picsimlab_i2c"
++     * host slave to each so the worker's I2C devices see every transaction ->
++     * picsimlab_i2c_event (parity with the ESP32 machine's i2c[0] and i2c[1]).
++     * The plain esp32s3 machine leaves both bases unimplemented.
++     *
++     * BOTH controllers are required: esp32-camera's SCCB defaults to I2C port
++     * 1 (CONFIG_SCCB_HARDWARE_I2C_PORT1), so a board whose camera sits on I2C1
++     * - the S3-CAM's OV3660 - addressed an unmapped peripheral and its probe
++     * failed with ESP_ERR_NOT_SUPPORTED (0x106). picsimlab_i2c takes its bus
++     * id from a realize counter, so the controllers are created in order:
++     * I2C0 first (id 0), I2C1 second (id 1). */
++    for (int i = 0; i < 2; i++) {
++        const hwaddr i2c_base[] = {
++            DR_REG_I2C_EXT_BASE, DR_REG_I2C1_EXT_BASE
++        };
++        const int i2c_irq[] = {
++            ETS_I2C_EXT0_INTR_SOURCE, ETS_I2C_EXT1_INTR_SOURCE
++        };
+         DeviceState *i2c = qdev_new(TYPE_ESP32_I2C);
+         Esp32_I2C(i2c)->model = I2C_MODEL_ESP32C3;
+         sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c), &error_fatal);
+-        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(i2c), 0, DR_REG_I2C_EXT_BASE, 1);
++        sysbus_mmio_map_overlap(SYS_BUS_DEVICE(i2c), 0, i2c_base[i], 1);
+         I2CBus *i2c_bus = I2C_BUS(qdev_get_child_bus(i2c, "i2c"));
+         i2c_slave_create_simple(i2c_bus, "picsimlab_i2c", 0x00);
+         sysbus_connect_irq(SYS_BUS_DEVICE(i2c), 0,
+-            qdev_get_gpio_in(DEVICE(&ss->intmatrix), ETS_I2C_EXT0_INTR_SOURCE));
++            qdev_get_gpio_in(DEVICE(&ss->intmatrix), i2c_irq[i]));
+     }
+ 
+     /* LEDC (PWM @ 0x60019000) for analogWrite / ledcWrite / servo / tone. The

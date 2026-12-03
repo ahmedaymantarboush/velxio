@@ -2,7 +2,8 @@ name: Build patched libqemu (fork release)
 
 # Builds libqemu-xtensa + libqemu-riscv32 for linux/amd64 + linux/arm64 from
 # the pinned velxio QEMU source, with qemu-patches/0005-esp32s3-spimem-psram-bounds.patch
-# applied, and publishes the result as a GitHub Release on this fork.
+# and qemu-patches/0009-esp32s3-i2c1-controller.patch applied, and publishes the
+# result as a GitHub Release on this fork.
 #
 # Why this exists: the newest prebuilt libqemu on velxio.dev (1.2.11) predates
 # patch 0005, and on ESP32-S3 with octal PSRAM the emulator corrupts host
@@ -28,7 +29,7 @@ on:
   # would rebuild and clobber the exact bytes the image verifies. The
   # stripped release is pinned as of 2026-12-03 (review 9).
   push:
-    branches: [fix/libqemu-s3-octal-psram]
+    branches: [fix/libqemu-s3-octal-psram, fix/libqemu-s3-i2c1]
 
 # A rebuilt branch replaces the previous run's release assets; don't stack
 # 40-minute builds when review fixes land in quick succession.
@@ -53,7 +54,7 @@ env:
   # published release (the Dockerfile pins their sha256). This tag's .so
   # assets are strip --strip-unneeded; content is otherwise identical to
   # qemu-1.2.12-psramfix.
-  RELEASE_TAG: qemu-1.2.12-psramfix-stripped
+  RELEASE_TAG: qemu-1.2.12-i2c1
 
 jobs:
   # Create (or find) the release first so the parallel build jobs can upload
@@ -81,7 +82,11 @@ jobs:
           libqemu 1.2.11) plus qemu-patches/0005-esp32s3-spimem-psram-bounds.patch
           (ssi_psram signed-address wrap + SPI_MEM 64-byte DLEN clamp), which fixes
           the ESP32-S3 octal-PSRAM boot corrupting emulator memory and halting
-          right after the ROM "entry" line.
+          right after the ROM "entry" line, and
+          qemu-patches/0009-esp32s3-i2c1-controller.patch, which models the S3's
+          second I2C controller (I2C1 @ 0x60027000) so a driver on I2C port 1 -
+          esp32-camera's SCCB default - is answered instead of hitting unmapped
+          memory.
 
           Contents: libqemu-xtensa-{amd64,arm64}.so, libqemu-riscv32-{amd64,arm64}.so,
           the four ESP32 ROM blobs, the exact QEMU source tarball built from, and
@@ -92,7 +97,7 @@ jobs:
           itself, rebuild from the attached source + patch without stripping.
           EOF
             )
-            created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds, stripped)" --arg body "$body" \
+            created=$(jq -n --arg tag "$RELEASE_TAG" --arg name "libqemu 1.2.12 (patched: S3 octal PSRAM bounds + S3 I2C1, stripped)" --arg body "$body" \
               '{tag_name:$tag, name:$name, body:$body, draft:false, prerelease:false}' \
               | curl -sf --retry 3 "${AUTH[@]}" -X POST "$API/releases" -d @-)
           fi
@@ -146,14 +151,17 @@ jobs:
             -o qemu-src.tar.gz
           echo "${QEMU_SOURCE_SHA256}  qemu-src.tar.gz" | sha256sum -c -
 
-      - name: Extract source and apply patch 0005
+      - name: Extract source and apply patches 0005 + 0009
         run: |
           set -euo pipefail
           mkdir qemu-src
           tar -xzf qemu-src.tar.gz -C qemu-src --strip-components=1
           cd qemu-src
-          git apply --check "../qemu-patches/0005-esp32s3-spimem-psram-bounds.patch"
-          git apply "../qemu-patches/0005-esp32s3-spimem-psram-bounds.patch"
+          for p in ../qemu-patches/0005-esp32s3-spimem-psram-bounds.patch \
+                   ../qemu-patches/0009-esp32s3-i2c1-controller.patch; do
+            git apply --check "$p"
+            git apply "$p"
+          done
 
       - name: Build libqemu-xtensa.so + libqemu-riscv32.so
         working-directory: qemu-src
