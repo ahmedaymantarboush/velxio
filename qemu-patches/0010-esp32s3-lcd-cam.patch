@@ -1,0 +1,430 @@
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -36,6 +36,7 @@
+ 
+ #include "hw/misc/esp32s3_rtc_cntl.h"
+ #include "hw/xtensa/esp32s3_intc.h"
++#include "hw/misc/esp32s3_lcd_cam.h"
+ 
+ #include "hw/sd/dwc_sdmmc.h"
+ #include "hw/misc/ssi_psram.h"
+@@ -156,6 +157,7 @@
+ 
+     ESP32C3UsbJtagState jtag;
+     ESPRgbState rgb;
++    Esp32s3LcdCamState lcd_cam;
+ 
+     MemoryRegion iomem;
+     DWCSDMMCState sdmmc;
+@@ -806,6 +808,21 @@
+                                         qdev_get_gpio_in(intmatrix_dev, ETS_DMA_OUT_CH0_INTR_SOURCE + i));
+         }
+    }
++
++    /* LCD_CAM (camera receive) realization: the S3 does not capture through
++     * I2S0 like the LX6, it pushes pixels from LCD_CAM into a GDMA RX channel.
++     * esp32-camera's S3 target waits on that channel's in_suc_eof, so without
++     * this device a camera init succeeds and every frame times out. */
++    {
++        object_initialize_child(OBJECT(ss), "lcd_cam", &ss->lcd_cam,
++                                TYPE_ESP32S3_LCD_CAM);
++        sysbus_realize(SYS_BUS_DEVICE(&ss->lcd_cam), &error_fatal);
++        MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(&ss->lcd_cam), 0);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_LCD_CAM_BASE, mr, 0);
++        sysbus_connect_irq(SYS_BUS_DEVICE(&ss->lcd_cam), 0,
++                           qdev_get_gpio_in(intmatrix_dev, ETS_LCD_CAM_INTR_SOURCE));
++        ss->lcd_cam.gdma = ESP_GDMA(&ss->gdma);
++    }
+ 
+     /* SHA realization */
+     {
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -199,7 +199,9 @@
+   # esp32s3-picsimlab machine reuses the C3 device models (see esp32s3.c).
+   'esp32c3_ledc.c',
+   'esp32c3_saradc.c',
+-  'esp_adc_cal.c'
++  'esp_adc_cal.c',
++  # The S3 captures camera frames through LCD_CAM, not the LX6's I2S slave-RX.
++  'esp32s3_lcd_cam.c'
+ ))
+ 
+ if gcrypt.found()
+diff --git a/include/hw/misc/esp32s3_lcd_cam.h b/include/hw/misc/esp32s3_lcd_cam.h
+new file mode 100644
+--- /dev/null
++++ b/include/hw/misc/esp32s3_lcd_cam.h
+@@ -0,0 +1,97 @@
++/*
++ * ESP32-S3 LCD_CAM receive (camera DVP) path - QEMU peripheral.
++ *
++ * The ESP32 (LX6) captures through I2S0 in slave-RX mode; the S3 does not. Its
++ * camera pins go to LCD_CAM, which pushes pixel bytes into a GDMA RX channel
++ * and marks each descriptor's end-of-frame. esp32-camera's S3 target
++ * (target/esp32s3/ll_cam.c) drives exactly that: it starts a GDMA RX channel
++ * bound to peripheral 5 (LCD_CAM), points in_link at its descriptor chain, and
++ * waits for in_suc_eof. Without this device the driver's sensor probe answers
++ * on I2C but no frame ever arrives, and cam_hal reports
++ * "Failed to get frame: timeout".
++ *
++ * This model implements the receive half only: the register block the driver
++ * touches, delivery of bytes into the guest's descriptor chain through the
++ * shared GDMA model, and the interrupt. Frame content comes from the host
++ * through esp32s3_lcd_cam_push_frame(); until a frame is pushed it delivers an
++ * idle stream, so the descriptor path can be verified without a sensor.
++ *
++ * License: GPL v2+ (matches the rest of this fork).
++ */
++#ifndef HW_MISC_ESP32S3_LCD_CAM_H
++#define HW_MISC_ESP32S3_LCD_CAM_H
++
++#include "hw/sysbus.h"
++#include "hw/irq.h"
++#include "qemu/timer.h"
++#include "hw/dma/esp_gdma.h"
++
++#define TYPE_ESP32S3_LCD_CAM "esp32s3.lcd_cam"
++#define ESP32S3_LCD_CAM(obj) \
++    OBJECT_CHECK(Esp32s3LcdCamState, (obj), TYPE_ESP32S3_LCD_CAM)
++
++#define ESP32S3_LCD_CAM_REGION_SIZE 0x1000
++
++/* Register offsets, from soc/lcd_cam_reg.h. */
++#define LCD_CAM_CAM_CTRL_REG        0x04
++#define LCD_CAM_CAM_CTRL1_REG       0x08
++#define LCD_CAM_CAM_RGB_YUV_REG     0x0C
++#define LCD_CAM_LC_DMA_INT_ENA_REG  0x64
++#define LCD_CAM_LC_DMA_INT_RAW_REG  0x68
++#define LCD_CAM_LC_DMA_INT_ST_REG   0x6C
++#define LCD_CAM_LC_DMA_INT_CLR_REG  0x70
++
++/* CAM_CTRL bits used here. */
++#define LCD_CAM_CAM_UPDATE          (1u << 4)
++#define LCD_CAM_CAM_VS_EOF_EN       (1u << 8)
++
++/* CAM_CTRL1 bits used here. */
++#define LCD_CAM_CAM_REC_DATA_BYTELEN_MASK 0x0000FFFFu
++#define LCD_CAM_CAM_VSYNC_FILTER_EN (1u << 23)
++#define LCD_CAM_CAM_START           (1u << 29)
++#define LCD_CAM_CAM_RESET           (1u << 30)
++#define LCD_CAM_CAM_AFIFO_RESET     (1u << 31)
++
++/* Interrupt bits: one per received chunk, mirroring the receive-EOF status. */
++#define LCD_CAM_INT_RX_EOF          (1u << 0)
++
++/* Largest frame the host may push, and the largest chunk one EOF covers. */
++#define ESP32S3_LCD_CAM_MAX_FRAME   (256 * 1024)
++#define ESP32S3_LCD_CAM_MAX_CHUNK   4096
++
++typedef struct Esp32s3LcdCamState {
++    SysBusDevice parent_obj;
++
++    MemoryRegion iomem;
++    qemu_irq irq;
++    QEMUTimer *tick;
++
++    uint32_t cam_ctrl;
++    uint32_t cam_ctrl1;
++    uint32_t cam_rgb_yuv;
++    uint32_t int_ena;
++    uint32_t int_raw;
++
++    bool started;
++    uint32_t chunks;        /* chunks delivered since the last start */
++
++    /* The GDMA this peripheral feeds. Not owned; the machine sets it after
++     * both devices are realized. */
++    ESPGdmaState *gdma;
++
++    /* Host frame source. */
++    uint8_t *frame;
++    uint32_t frame_len;
++    uint32_t frame_pos;
++    uint32_t frames_pushed;
++} Esp32s3LcdCamState;
++
++/**
++ * Hand a frame to the peripheral. The bytes are delivered to the guest through
++ * the descriptor chain, wrapping at frame boundaries. A call made while a
++ * transfer is running takes effect from the next chunk on.
++ */
++void esp32s3_lcd_cam_push_frame(Esp32s3LcdCamState *s, const uint8_t *data,
++                                uint32_t len);
++
++#endif
+diff --git a/hw/misc/esp32s3_lcd_cam.c b/hw/misc/esp32s3_lcd_cam.c
+new file mode 100644
+--- /dev/null
++++ b/hw/misc/esp32s3_lcd_cam.c
+@@ -0,0 +1,268 @@
++/*
++ * ESP32-S3 LCD_CAM receive (camera DVP) path - QEMU peripheral.
++ * See include/hw/misc/esp32s3_lcd_cam.h for what this models and why.
++ *
++ * License: GPL v2+ (matches the rest of this fork).
++ */
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include "qemu/timer.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/misc/esp32s3_lcd_cam.h"
++
++/* How often a running transfer hands the next chunk to the DMA. The guest only
++ * needs the bytes to arrive while it waits; the exact PCLK pacing is not
++ * modelled. */
++#define LCD_CAM_CHUNK_PERIOD_NS (500 * 1000)
++
++static void esp32s3_lcd_cam_update_irq(Esp32s3LcdCamState *s)
++{
++    qemu_set_irq(s->irq, (s->int_ena & s->int_raw) != 0);
++}
++
++/* The stream delivered when the host has pushed no frame: a minimal JPEG
++ * (SOI, padding, EOI), so the driver's JPEG pass-through sees well-formed
++ * markers and the dump fixture sees non-zero bytes. */
++static void esp32s3_lcd_cam_make_idle_frame(Esp32s3LcdCamState *s)
++{
++    const uint32_t pad = 1024;
++
++    if (!s->frame) {
++        s->frame = g_malloc(ESP32S3_LCD_CAM_MAX_FRAME);
++    }
++    memset(s->frame, 0, ESP32S3_LCD_CAM_MAX_FRAME);
++    s->frame[0] = 0xFF;
++    s->frame[1] = 0xD8;
++    memset(s->frame + 2, 0xAA, pad);
++    s->frame[2 + pad] = 0xFF;
++    s->frame[3 + pad] = 0xD9;
++    s->frame_len = 4 + pad;
++    s->frame_pos = 0;
++}
++
++void esp32s3_lcd_cam_push_frame(Esp32s3LcdCamState *s, const uint8_t *data,
++                                uint32_t len)
++{
++    if (!s || !data || len == 0) {
++        return;
++    }
++    if (len > ESP32S3_LCD_CAM_MAX_FRAME) {
++        len = ESP32S3_LCD_CAM_MAX_FRAME;
++    }
++    if (!s->frame) {
++        s->frame = g_malloc(ESP32S3_LCD_CAM_MAX_FRAME);
++    }
++    memcpy(s->frame, data, len);
++    s->frame_len = len;
++    s->frame_pos = 0;
++    s->frames_pushed++;
++}
++
++static void esp32s3_lcd_cam_fill(Esp32s3LcdCamState *s, uint8_t *dst,
++                                 uint32_t len)
++{
++    uint32_t done = 0;
++
++    if (!s->frame || s->frame_len == 0) {
++        esp32s3_lcd_cam_make_idle_frame(s);
++    }
++
++    while (done < len) {
++        uint32_t avail = s->frame_len - s->frame_pos;
++        uint32_t take = MIN(avail, len - done);
++
++        memcpy(dst + done, s->frame + s->frame_pos, take);
++        s->frame_pos += take;
++        done += take;
++        if (s->frame_pos == s->frame_len) {
++            /* Next frame starts over: the guest sees a continuous stream. */
++            s->frame_pos = 0;
++        }
++    }
++}
++
++static void esp32s3_lcd_cam_tick(void *opaque)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(opaque);
++    uint8_t chunk[ESP32S3_LCD_CAM_MAX_CHUNK];
++    uint32_t chan = 0;
++    uint32_t len;
++
++    if (!s->started) {
++        return;
++    }
++
++    /* No channel bound to LCD_CAM yet: the driver starts the peripheral before
++     * it starts the DMA link, so wait rather than drop the transfer. */
++    if (!s->gdma ||
++        !esp_gdma_get_channel_periph(s->gdma, GDMA_LCDCAM, ESP_GDMA_IN_IDX,
++                                     &chan)) {
++        timer_mod(s->tick, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
++                           LCD_CAM_CHUNK_PERIOD_NS);
++        return;
++    }
++
++    len = (s->cam_ctrl1 & LCD_CAM_CAM_REC_DATA_BYTELEN_MASK) + 1;
++    if (len > ESP32S3_LCD_CAM_MAX_CHUNK) {
++        len = ESP32S3_LCD_CAM_MAX_CHUNK;
++    }
++    esp32s3_lcd_cam_fill(s, chunk, len);
++
++    if (!esp_gdma_write_channel(s->gdma, chan, chunk, len)) {
++        /* The descriptor chain is exhausted or a node is unusable: the
++         * transfer ends, as the hardware stops on a descriptor error. The
++         * status bits the GDMA set describe why. */
++        s->started = false;
++        return;
++    }
++
++    s->chunks++;
++    s->int_raw |= LCD_CAM_INT_RX_EOF;
++    esp32s3_lcd_cam_update_irq(s);
++
++    timer_mod(s->tick, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
++                       LCD_CAM_CHUNK_PERIOD_NS);
++}
++
++static uint64_t esp32s3_lcd_cam_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(opaque);
++
++    switch (addr) {
++    case LCD_CAM_CAM_CTRL_REG:
++        return s->cam_ctrl;
++    case LCD_CAM_CAM_CTRL1_REG:
++        return s->cam_ctrl1;
++    case LCD_CAM_CAM_RGB_YUV_REG:
++        return s->cam_rgb_yuv;
++    case LCD_CAM_LC_DMA_INT_ENA_REG:
++        return s->int_ena;
++    case LCD_CAM_LC_DMA_INT_RAW_REG:
++        return s->int_raw;
++    case LCD_CAM_LC_DMA_INT_ST_REG:
++        return s->int_ena & s->int_raw;
++    default:
++        return 0;
++    }
++}
++
++static void esp32s3_lcd_cam_write(void *opaque, hwaddr addr, uint64_t value,
++                                  unsigned size)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(opaque);
++    uint32_t v = value;
++
++    switch (addr) {
++    case LCD_CAM_CAM_CTRL_REG:
++        s->cam_ctrl = v;
++        break;
++    case LCD_CAM_CAM_CTRL1_REG:
++        s->cam_ctrl1 = v & ~(LCD_CAM_CAM_RESET | LCD_CAM_CAM_AFIFO_RESET);
++        if (v & LCD_CAM_CAM_RESET) {
++            s->chunks = 0;
++        }
++        if (v & LCD_CAM_CAM_START) {
++            if (!s->started) {
++                s->started = true;
++                s->chunks = 0;
++                timer_mod(s->tick, qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) +
++                                   LCD_CAM_CHUNK_PERIOD_NS);
++            }
++        } else {
++            s->started = false;
++            timer_del(s->tick);
++        }
++        break;
++    case LCD_CAM_CAM_RGB_YUV_REG:
++        s->cam_rgb_yuv = v;
++        break;
++    case LCD_CAM_LC_DMA_INT_ENA_REG:
++        s->int_ena = v;
++        esp32s3_lcd_cam_update_irq(s);
++        break;
++    case LCD_CAM_LC_DMA_INT_CLR_REG:
++        s->int_raw &= ~v;
++        esp32s3_lcd_cam_update_irq(s);
++        break;
++    default:
++        break;
++    }
++}
++
++static const MemoryRegionOps esp32s3_lcd_cam_ops = {
++    .read = esp32s3_lcd_cam_read,
++    .write = esp32s3_lcd_cam_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid = {
++        .min_access_size = 4,
++        .max_access_size = 4,
++    },
++};
++
++static void esp32s3_lcd_cam_reset(DeviceState *dev)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(dev);
++
++    s->cam_ctrl = 0;
++    s->cam_ctrl1 = 0;
++    s->cam_rgb_yuv = 0;
++    s->int_ena = 0;
++    s->int_raw = 0;
++    s->started = false;
++    s->chunks = 0;
++    s->frame_pos = 0;
++    s->frames_pushed = 0;
++    if (s->tick) {
++        timer_del(s->tick);
++    }
++}
++
++static void esp32s3_lcd_cam_init(Object *obj)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(obj);
++
++    memory_region_init_io(&s->iomem, obj, &esp32s3_lcd_cam_ops, s,
++                          TYPE_ESP32S3_LCD_CAM, ESP32S3_LCD_CAM_REGION_SIZE);
++    sysbus_init_mmio(SYS_BUS_DEVICE(obj), &s->iomem);
++    sysbus_init_irq(SYS_BUS_DEVICE(obj), &s->irq);
++    s->tick = timer_new_ns(QEMU_CLOCK_VIRTUAL, esp32s3_lcd_cam_tick, s);
++}
++
++static void esp32s3_lcd_cam_finalize(Object *obj)
++{
++    Esp32s3LcdCamState *s = ESP32S3_LCD_CAM(obj);
++
++    if (s->tick) {
++        timer_del(s->tick);
++        timer_free(s->tick);
++        s->tick = NULL;
++    }
++    g_free(s->frame);
++    s->frame = NULL;
++}
++
++static void esp32s3_lcd_cam_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++
++    dc->reset = esp32s3_lcd_cam_reset;
++    dc->desc = "ESP32-S3 LCD_CAM receive path";
++}
++
++static const TypeInfo esp32s3_lcd_cam_info = {
++    .name = TYPE_ESP32S3_LCD_CAM,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32s3LcdCamState),
++    .instance_init = esp32s3_lcd_cam_init,
++    .instance_finalize = esp32s3_lcd_cam_finalize,
++    .class_init = esp32s3_lcd_cam_class_init,
++};
++
++static void esp32s3_lcd_cam_register_types(void)
++{
++    type_register_static(&esp32s3_lcd_cam_info);
++}
++
++type_init(esp32s3_lcd_cam_register_types)
