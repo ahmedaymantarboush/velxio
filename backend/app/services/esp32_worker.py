@@ -2324,7 +2324,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
             return result
 
         _log(f'I2C bus={bus_id} addr=0x{addr:02x} event=0x{event:04x} op={op_name} '
-             f'NO_SLAVE registered={_i2c_table.addresses()}')
+             f'NO_SLAVE on_this_bus={_i2c_table.addresses_on(bus_id)} '
+             f'all_registered={_i2c_table.addresses()}')
         resp = _i2c_responses.get(addr, 0)
         if not _stopped.is_set():
             _emit({'type': 'i2c_event', 'bus': bus_id, 'addr': addr,
