@@ -7268,7 +7268,9 @@ class ESPIDFCompiler:
         except ValueError as exc:
             return {
                 'success': False,
-                'error': str(exc),
+                # Never an empty message: an exception with an empty str()
+                # renders as a bare ✕ in the editor.
+                'error': str(exc) or type(exc).__name__,
                 'stdout': '',
                 'stderr': '',
             }
@@ -8174,7 +8176,13 @@ class ESPIDFCompiler:
                 )
         except ToolchainMissingError as exc:
             logger.error(f'[espidf] {exc}')
-            return {'success': False, 'error': str(exc), 'stdout': '', 'stderr': str(exc)}
+            return {
+                'success': False,
+                # Same never-empty guard as the option-validation path.
+                'error': str(exc) or type(exc).__name__,
+                'stdout': '',
+                'stderr': str(exc) or type(exc).__name__,
+            }
         _docker_cache: Path | None = None
         if idf_docker.enabled():
             # The component manager's download cache persists across runs: a
