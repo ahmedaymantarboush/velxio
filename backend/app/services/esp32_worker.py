@@ -568,19 +568,24 @@ def wifi_nic_arg(machine: str, wifi_enabled: bool,
         # Ethernet MAC: esp32s3_init_openeth (hw/xtensa/esp32s3.c) realizes it
         # whenever a NIC exists, MMIO at 0x600CD000 on the WiFi interrupt
         # source — exactly the layout ESP-IDF's CONFIG_ETH_USE_OPENETH driver
-        # expects (components/esp_eth/src/openeth/esp_openeth.h). Handing the
-        # machine `user,model=open_eth` gives an openeth sketch real outbound
-        # networking (slirp: DNS, TCP, TLS) instead of no network at all.
+        # expects (components/esp_eth/src/openeth/esp_openeth.h). It gets the
+        # same 192.168.4.0/24 slirp net as the WiFi boards with no model= (the
+        # default NIC is what openeth claims), so the guest leases 192.168.4.15
+        # and the shared hostfwd suffix + gateway proxy work for it unchanged.
         # Attached unconditionally, for the same reason the classic ESP32's
         # radio is: whether the sketch brings the interface up is its own
         # business, and a source-scanning guess must not be load-bearing.
-        # Verified end-to-end on libqemu 1.2.12-psramfix: IDF 6.1
-        # ETH_USE_OPENETH app on esp32s3-picsimlab got 10.0.2.15 via DHCP and
-        # passed DNS + HTTP + TLS (cert bundle validated) to a real host.
-        # No hostfwd: a guest server would listen on slirp's 10.0.2.15, not
-        # the WiFi net's 192.168.4.15, and nothing proxies to it yet.
-        return 'user,model=open_eth'
-    arg = f'user,model={model},net=192.168.4.0/24'
+        # Verified end-to-end on libqemu 1.2.12-psramfix with octal PSRAM: an
+        # IDF 6.1 ETH_USE_OPENETH app on esp32s3-picsimlab leased 192.168.4.15
+        # and passed DNS, HTTP 200, SNTP, cert-validated HTTPS 200 and a WSS
+        # echo round trip. Caveats: inbound hostfwd to a guest server, IPv6
+        # and icount are untested on this machine; the openeth MAC has no
+        # multicast filter (lwIP logs a benign "not supported").
+        model = None
+    arg = 'user,'
+    if model:
+        arg += f'model={model},'
+    arg += 'net=192.168.4.0/24'
     if wifi_enabled and hostfwd_port:
         arg += f',hostfwd=tcp:127.0.0.1:{hostfwd_port}-192.168.4.15:80'
     return arg
@@ -1107,8 +1112,8 @@ def main() -> None:  # noqa: C901  (complexity OK for inline worker)
     nic_arg = wifi_nic_arg(machine, wifi_enabled, wifi_hostfwd_port)
     if nic_arg:
         args_list.extend([b'-nic', nic_arg.encode()])
-        if 'model=open_eth' in nic_arg:
-            _log(f'Ethernet attached (openeth; sketch must select '
+        if machine.startswith('esp32s3'):
+            _log(f'Ethernet attached (openeth; sketch must enable '
                  f'CONFIG_ETH_USE_OPENETH): -nic {nic_arg}')
         else:
             _log(f'WiFi radio attached (sketch wants WiFi: {wifi_enabled}): -nic {nic_arg}')

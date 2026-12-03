@@ -57,7 +57,8 @@ class TestWifiNicArg(unittest.TestCase):
         of the old no-NIC decision."""
         nic = wifi_nic_arg('esp32s3-picsimlab', wifi_enabled=False)
         self.assertIsNotNone(nic)
-        self.assertIn('model=open_eth', nic)
+        self.assertNotIn('model=', nic)
+        self.assertIn('net=192.168.4.0/24', nic)
 
     def test_hostfwd_included_when_port_set(self):
         arg = wifi_nic_arg('esp32-picsimlab', wifi_enabled=True, hostfwd_port=12345)

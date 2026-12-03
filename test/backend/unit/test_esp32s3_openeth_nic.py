@@ -28,10 +28,15 @@ S3 = 'esp32s3-picsimlab'
 class TestEsp32S3OpenEthNic(unittest.TestCase):
     """QEMU arg construction for ESP32-S3 openeth networking."""
 
-    def test_s3_gets_open_eth_nic(self):
+    def test_s3_gets_default_nic_on_wifi_subnet(self):
+        """The S3 NIC carries no model=: the default NIC is what the openeth
+        device claims (qemu_create_nic_device match_default), and it sits on
+        the same 192.168.4.0/24 slirp net as the WiFi boards so the shared
+        hostfwd/gateway path applies unchanged."""
         nic = wifi_nic_arg(S3, wifi_enabled=False)
         self.assertIsNotNone(nic)
-        self.assertIn('model=open_eth', nic)
+        self.assertNotIn('model=', nic)
+        self.assertIn('net=192.168.4.0/24', nic)
         self.assertTrue(nic.startswith('user,'))
 
     def test_s3_nic_unconditional_on_wifi_scan(self):
@@ -41,18 +46,25 @@ class TestEsp32S3OpenEthNic(unittest.TestCase):
         self.assertEqual(wifi_nic_arg(S3, wifi_enabled=False),
                          wifi_nic_arg(S3, wifi_enabled=True))
 
-    def test_s3_no_hostfwd(self):
-        """No hostfwd on the S3: the guest sits on slirp's default net
-        (10.0.2.15), not the WiFi net, and nothing proxies to it yet."""
+    def test_s3_hostfwd_shaped_like_wifi_boards(self):
+        """A WiFi-using sketch with a hostfwd port gets the same forward as
+        the WiFi boards: the S3 guest leases 192.168.4.15 on the shared net.
+        (Inbound hostfwd to a guest server is untested on the S3 — the rule
+        is passed through, not yet a promised path.)"""
         nic = wifi_nic_arg(S3, wifi_enabled=True, hostfwd_port=12345)
-        self.assertNotIn('hostfwd', nic)
+        self.assertIn('hostfwd=tcp:127.0.0.1:12345-192.168.4.15:80', nic)
 
-    def test_s3_no_wifi_net(self):
-        """The S3 NIC must not claim the WiFi model or its 192.168.4.0/24
-        net; there is no esp32_wifi device on this machine."""
+    def test_s3_hostfwd_absent_without_wifi_or_port(self):
+        self.assertNotIn('hostfwd', wifi_nic_arg(S3, wifi_enabled=False,
+                                                 hostfwd_port=12345))
+        self.assertNotIn('hostfwd', wifi_nic_arg(S3, wifi_enabled=True,
+                                                 hostfwd_port=0))
+
+    def test_s3_no_wifi_model(self):
+        """The S3 NIC must not claim a WiFi device model; there is no
+        esp32_wifi device on this machine."""
         nic = wifi_nic_arg(S3, wifi_enabled=True)
         self.assertNotIn('esp32_wifi', nic)
-        self.assertNotIn('192.168.4', nic)
 
     def test_classic_esp32_unchanged(self):
         nic = wifi_nic_arg('esp32-picsimlab', wifi_enabled=True,
