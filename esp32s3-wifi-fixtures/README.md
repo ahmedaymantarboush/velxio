@@ -60,3 +60,7 @@ together, deliberately, if that ever needs to change.
 
 The addr-0 reads that used to fill the same log (1086 lines per boot) are fixed: the
 GDMA descriptor walk read a null descriptor at the end of a list. See patch 0010.
+
+## Fixture evidence
+
+The I2S, camera and C3 logs from the round-4 fixture runs are attached to the release tag `qemu-s3wifi-r4evidence-47058395819-1` (run `47058395819`), with a manifest that states the patch order and the method.
