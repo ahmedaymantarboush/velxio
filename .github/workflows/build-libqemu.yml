@@ -1,8 +1,9 @@
 name: Build patched libqemu (fork release)
 
 # Builds libqemu-xtensa + libqemu-riscv32 for linux/amd64 + linux/arm64 from
-# the pinned velxio QEMU source, with qemu-patches/0005-esp32s3-spimem-psram-bounds.patch
-# and qemu-patches/0009-esp32s3-i2c1-controller.patch applied, and publishes the
+# the pinned velxio QEMU source, with qemu-patches/0005-esp32s3-spimem-psram-bounds.patch,
+# qemu-patches/0009-esp32s3-i2c1-controller.patch, the S3 audio and camera device
+# patches and qemu-patches/0010-esp32s3-wifi-mac.patch applied, and publishes the
 # result as a GitHub Release on this fork.
 #
 # Why this exists: the newest prebuilt libqemu on velxio.dev (1.2.11) predates
@@ -84,7 +85,7 @@ env:
   # The 0009 patch is in this repository, but the release is not a complete
   # distribution. It stays as published - assets of a published release are
   # never rewritten - and qemu-1.2.12-i2c1-r2 is the tag to use.
-  RELEASE_TAG: qemu-1.2.12-i2c1-r4
+  RELEASE_TAG: qemu-1.2.12-s3wifi-r1
 
 jobs:
   # ── Endpoint probe (dispatch only, no build) ────────────────────────────────
@@ -208,8 +209,8 @@ jobs:
           qemu-patches/0009-esp32s3-i2c1-controller.patch, which models the S3's
           second I2C controller (I2C1 @ 0x60027000) so a driver on I2C port 1 -
           esp32-camera's SCCB default - is answered instead of hitting unmapped
-          memory, plus the S3 audio and camera devices. Seven patches, applied in
-          this order on the pinned source:
+          memory, plus the S3 audio and camera devices and the S3 Wi-Fi MAC.
+          Eight patches, applied in this order on the pinned source:
 
             0005-esp32s3-spimem-psram-bounds.patch
               SPI_MEM 64-byte DLEN clamp and the unsigned PSRAM address, without
@@ -228,6 +229,14 @@ jobs:
               the S3 LCD_CAM receive device (DVP camera front end).
             lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th...
               its machine wiring.
+            0010-esp32s3-wifi-mac.patch
+              the S3's Wi-Fi MAC (esp32s3_wifi, -nic model=esp32s3_wifi) so an
+              IDF sketch joins an AP, resolves DNS and speaks HTTP, HTTPS and
+              WSS; it also fixes the GDMA descriptor walk, which read a null
+              descriptor past the end of a list and filled the guest_errors log
+              with address-0 reads. The NIC stays opt-in behind VELXIO_S3_WIFI=1
+              in the worker; a library that carries this model is safe for every
+              other board.
 
           Why both: the S3 captures camera frames through LCD_CAM and plays audio
           through I2S. A libqemu carrying only one of them passes half the tests:
@@ -305,7 +314,7 @@ jobs:
             -o qemu-src.tar.gz
           echo "${QEMU_SOURCE_SHA256}  qemu-src.tar.gz" | sha256sum -c -
 
-      - name: Extract source and apply the seven patches
+      - name: Extract source and apply the eight patches
         run: |
           set -euo pipefail
           mkdir qemu-src
@@ -317,7 +326,8 @@ jobs:
                    ../qemu-patches/i2s-device/0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch \
                    ../qemu-patches/0001-esp32s3-i2s-wiring.patch \
                    ../qemu-patches/lcd-cam/0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch \
-                   ../qemu-patches/lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch; do
+                   ../qemu-patches/lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch \
+                   ../qemu-patches/0010-esp32s3-wifi-mac.patch; do
             git apply --check "$p"
             git apply "$p"
           done
@@ -354,6 +364,7 @@ jobs:
             cp qemu-patches/0001-esp32s3-i2s-wiring.patch out/
             cp qemu-patches/lcd-cam/0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch out/
             cp qemu-patches/lcd-cam/0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch out/
+            cp qemu-patches/0010-esp32s3-wifi-mac.patch out/
           fi
           ls -lh out/
 
@@ -410,9 +421,9 @@ jobs:
           test "$(printf '%s' "$REL" | jq -r .id)" = "$REL_ID" || { echo "::error::resolved a different release than $REL_ID"; exit 1; }
 
           # Nothing is published until every expected asset is there exactly
-          # once, non-empty. 16 today: 4 .so, 4 ROMs, the source tarball, and
-          # the seven patches applied.
-          EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch 0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch 0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch 0001-esp32s3-i2s-wiring.patch 0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch 0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch"
+          # once, non-empty. 17 today: 4 .so, 4 ROMs, the source tarball, and
+          # the eight patches applied.
+          EXPECTED="libqemu-xtensa-amd64.so libqemu-xtensa-arm64.so libqemu-riscv32-amd64.so libqemu-riscv32-arm64.so esp32-v3-rom.bin esp32-v3-rom-app.bin esp32c3-rom.bin esp32s3_rev0_rom.bin qemu-src.tar.gz 0005-esp32s3-spimem-psram-bounds.patch 0009-esp32s3-i2c1-controller.patch 0001-hw-dma-esp_gdma-add-streaming-read-write-API-for-con.patch 0002-hw-misc-add-ESP32-S3-I2S-controller-std-mode-TX-RX-o.patch 0001-esp32s3-i2s-wiring.patch 0001-hw-misc-add-ESP32-S3-LCD_CAM-controller-camera-DVP-r.patch 0002-hw-xtensa-wire-LCD_CAM-into-esp32s3-picsimlab-and-th.patch 0010-esp32s3-wifi-mac.patch"
           bad=0
           for n in $EXPECTED; do
             hit=$(printf '%s' "$REL" | jq -c --arg n "$n" '[.assets[] | select(.name==$n)]')
