@@ -76,7 +76,7 @@ already queued is dropped rather than played late.
 
 ## What the release builds, and the opt-in extras
 
-The published release `qemu-1.2.12-i2c1-r4` builds exactly seven patches from
+The published release `qemu-1.2.12-s3wifi-r1` builds exactly eight patches from
 `qemu-source-31ac3334`, in this order (the list is in
 `.github/workflows/build-libqemu.yml`):
 
@@ -85,6 +85,7 @@ The published release `qemu-1.2.12-i2c1-r4` builds exactly seven patches from
 3. `i2s-device/0001` (GDMA streaming API), `i2s-device/0002` (I2S std-mode)
 4. `0001-esp32s3-i2s-wiring.patch`
 5. `lcd-cam/0001` (device), `lcd-cam/0002` (wiring)
+6. `0010-esp32s3-wifi-mac.patch` (S3 Wi-Fi MAC, plus the GDMA descriptor-walk fix)
 
 `scripts/build-qemu.sh` applies that set by default (`QEMU_PATCH_SET=release`),
 so a macOS or arm64 source build comes from the same source as the library the

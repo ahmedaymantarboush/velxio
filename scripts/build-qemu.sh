@@ -67,7 +67,7 @@ else
 fi
 [ -f "$SRC/build_libqemu-esp32.sh" ] || die "build_libqemu-esp32.sh not found in the QEMU source."
 # Which patch set to apply.
-#   release (default): exactly the seven patches the published release
+#   release (default): exactly the eight patches the published release
 #     qemu-1.2.12-i2c1-r4 applies (qemu-patches/README.md, and the same list the
 #     release workflow builds). A source build made with this set gives the same
 #     emulator the pinned prebuilt library is built from.
@@ -79,7 +79,7 @@ fi
 PD="$ROOT/qemu-patches"
 case "${QEMU_PATCH_SET:-release}" in
   release)
-    PATCHES_RELEASE="$PD/0005-esp32s3-spimem-psram-bounds.patch $PD/0009-esp32s3-i2c1-controller.patch $(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch)"
+    PATCHES_RELEASE="$PD/0005-esp32s3-spimem-psram-bounds.patch $PD/0009-esp32s3-i2c1-controller.patch $(ls "$PD"/i2s-device/0001-*.patch "$PD"/i2s-device/0002-*.patch) $PD/0001-esp32s3-i2s-wiring.patch $(ls "$PD"/lcd-cam/0001-*.patch "$PD"/lcd-cam/0002-*.patch) $PD/0010-esp32s3-wifi-mac.patch"
     OVERLAY_DIRS="lcd-cam i2s-device"
     DEFAULT_PATCHES="$PATCHES_RELEASE"
     DEFAULT_LATE_PATCHES=""
