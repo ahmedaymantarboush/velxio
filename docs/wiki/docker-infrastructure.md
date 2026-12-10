@@ -201,6 +201,8 @@ The git submodule pointers in this repo for `rp2040js` and `wokwi-elements` are 
 
 **`build:docker` vs `build`:** The `build:docker` script runs `vite build` only (no `tsc -b` type-checking). This is intentional because there are known pre-existing TypeScript errors (wokwi-elements JSX custom element types, `@monaco-editor/react` compatibility with React 19) that don't affect runtime behavior.
 
+Neither script regenerates `frontend/public/sitemap.xml`. The committed copy is what vite copies into `dist/` and what ships, so a local build leaves the tree clean; refresh it deliberately with `cd frontend && npm run generate:sitemap` when routes or example projects change. `node scripts/check-sitemap-fresh.mjs` (run in the repo-checks workflow) fails when the committed copy drifts from the route tables.
+
 ### Stage 2: Final Production Image
 
 **Base image:** `python:3.12-slim`

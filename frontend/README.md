@@ -49,6 +49,11 @@ npm run build
 
 Output will be in the `dist/` directory.
 
+The build does not regenerate `public/sitemap.xml`. That committed file is what
+ships, so refresh it with `npm run generate:sitemap` when you add or remove a
+route or an example project. `node ../scripts/check-sitemap-fresh.mjs` (also run
+in CI) fails when the committed copy is stale.
+
 ### Lint
 ```bash
 npm run lint
