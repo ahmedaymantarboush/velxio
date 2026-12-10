@@ -27,6 +27,7 @@ import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
 import { usePlotterStore } from '../../store/usePlotterStore';
 import { useCpuPanelStore } from '../../store/useCpuPanelStore';
 import { useFaultsPanelStore } from '../../store/useFaultsPanelStore';
+import { useComponentStateStore } from '../../store/useComponentStateStore';
 import { useEditorStore, type EditorViewMode } from '../../store/useEditorStore';
 import { useThemeMode } from '../../hooks/useTheme';
 import type { ThemeMode } from '../../lib/theme';
@@ -95,6 +96,8 @@ export const EditorMenuBar: React.FC = () => {
   const toggleCpuPanel = useCpuPanelStore((s) => s.toggle);
   const faultsPanelOpen = useFaultsPanelStore((s) => s.open);
   const toggleFaultsPanel = useFaultsPanelStore((s) => s.toggle);
+  const componentStateOpen = useComponentStateStore((s) => s.open);
+  const toggleComponentState = useComponentStateStore((s) => s.toggle);
   const toggleOscilloscope = useOscilloscopeStore((s) => s.toggleOscilloscope);
   // Layout rows: the same switches as the toolbar's explorer / Code / Both /
   // Circuit toggle, which hides on a narrow bar (App.css) — the menu is then
@@ -400,6 +403,18 @@ export const EditorMenuBar: React.FC = () => {
               >
                 <span>{t('editor.menu.toggleFaults', 'Faults')}</span>
                 <span className="emb-shortcut">{faultsPanelOpen ? '✓' : ''}</span>
+              </button>
+              <button
+                role="menuitemcheckbox"
+                aria-checked={componentStateOpen}
+                className="emb-item"
+                onClick={() => {
+                  setOpen(null);
+                  toggleComponentState();
+                }}
+              >
+                <span>{t('editor.menu.toggleComponentState', 'Component state')}</span>
+                <span className="emb-shortcut">{componentStateOpen ? '✓' : ''}</span>
               </button>
               <div className="emb-separator" />
               {/* Layout: explorer pane + Code / Both / Circuit. Mirrors the
