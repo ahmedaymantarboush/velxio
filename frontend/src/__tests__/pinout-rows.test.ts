@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { formatPinFunction, pinoutRows } from '../utils/pinoutRows';
+import { fallbackPadsForBoardKind } from '../simulation/boardPads';
+import { functionsOfPin } from '../simulation/buses/pinFunctions';
+import '../simulation/buses/boardPinTables';
 
 const pads = [
   { pin: 0, label: 'RX' },
@@ -67,5 +70,32 @@ describe('pinoutRows', () => {
       wires: wires.filter((w) => w.start.pinName !== 'D13'),
     });
     expect(after.find((r) => r.label === 'D13')!.targets).toEqual([]);
+  });
+});
+
+describe('the header count and the rows are the same list', () => {
+  // The Uno's fallback pads are the whole header: D0-D13 then A0-A5, 20 pads.
+  // The panel's counts are computed from these rows, so if the two ever disagree
+  // the disagreement is in the render (a scroll), never in the numbers.
+  const unoPads = fallbackPadsForBoardKind('arduino-uno');
+  const unoRows = pinoutRows({
+    boardId: 'uno',
+    pads: unoPads,
+    functionsFor: (pin) => functionsOfPin('arduino-uno', pin),
+    components: [],
+    boards: [{ id: 'uno', boardKind: 'arduino-uno' }],
+    wires: [],
+  });
+
+  it('lists all 20 Uno pads, ending on A4 and A5', () => {
+    expect(unoRows).toHaveLength(20);
+    expect(unoRows.map((r) => r.label).slice(-4)).toEqual(['A2', 'A3', 'A4', 'A5']);
+  });
+
+  it('counts 8 pads with a bus function, and A4/A5 are two of them', () => {
+    const withFunction = unoRows.filter((r) => r.functions.length > 0);
+    expect(withFunction).toHaveLength(8);
+    expect(unoRows.find((r) => r.label === 'A4')!.functions).toEqual(['I2C0 SDA']);
+    expect(unoRows.find((r) => r.label === 'A5')!.functions).toEqual(['I2C0 SCL']);
   });
 });

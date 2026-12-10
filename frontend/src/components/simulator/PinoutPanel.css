@@ -71,7 +71,8 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-muted);
-  background: var(--bg-panel, var(--bg-elevated));
+  /* Opaque under the sticky header: rows must not show through it. */
+  background: var(--bg-panel, var(--bg-elevated, #151821));
   padding: 3px 10px;
   border-bottom: 1px solid var(--border);
 }
