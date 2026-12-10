@@ -489,7 +489,8 @@
       "find": "Find",
       "replace": "Replace",
       "togglePlotter": "Serial Plotter",
-      "toggleCpu": "CPU state"
+      "toggleCpu": "CPU state",
+      "toggleFaults": "Faults"
     },
     "inspector": {
       "propertiesTab": "Properties",
@@ -623,6 +624,17 @@
       "hint": "Read live from the running engine. ESP32 registers, call stack and stepping are in the Debugger panel.",
       "noEngine": "No engine",
       "noEngineTitle": "No engine is registered for this board, so there is nothing to read"
+    },
+    "faults": {
+      "title": "Faults",
+      "noRun": "No check yet. Press Run and the circuit is verified first.",
+      "errors": "{{count}} error",
+      "warnings": "{{count}} warning",
+      "checkedAgo": "checked {{age}} ago",
+      "stale": "The circuit changed since that run. These findings describe the circuit as it was; press Run to check it again.",
+      "clean": "No faults found in {{count}} components.",
+      "error": "Error",
+      "warning": "Warning"
     }
   },
   "about": {

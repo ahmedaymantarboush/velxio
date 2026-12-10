@@ -12,6 +12,8 @@ import { useElectricalStore } from '../../store/useElectricalStore';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
 import { type VerificationResult } from '../../simulation/verify/circuitVerifier';
 import { verifyCircuitFromStore } from '../../simulation/verify/verifyFromStore';
+import { useVerificationStore } from '../../store/useVerificationStore';
+import { circuitSignature } from '../../utils/faultsSummary';
 import { CircuitVerificationModal } from '../simulator/CircuitVerificationModal';
 import type { BoardKind, LanguageMode } from '../../types/board';
 import { BOARD_KIND_FQBN, BOARD_SUPPORTS_ESPIDF, BOARD_SUPPORTS_MICROPYTHON, fqbnForLanguage, isKnownBoardKind, isPiBoardKind, boardDisplayName } from '../../types/board';
@@ -764,6 +766,13 @@ export const EditorToolbar = ({
       // Cancel decision; the console keeps the persistent red record.
       pendingRunRef.current = resume;
       setVerification(result);
+      // Keep the findings for the Faults panel, with a fingerprint of the
+      // circuit they describe so the panel can tell later whether they still
+      // apply.
+      {
+        const sim = useSimulatorStore.getState();
+        useVerificationStore.getState().setResult(result, circuitSignature(sim.components, sim.wires));
+      }
       return false;
     },
     [runVerification, setCompileLogs, setConsoleOpen],
