@@ -1,0 +1,91 @@
+/* Serial Plotter panel: toolbar row plus a canvas that fills the rest. */
+.plotter-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-panel, var(--bg-elevated));
+  border-top: 1px solid var(--border);
+}
+
+.plotter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.plotter-title {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.plotter-btn {
+  padding: 2px 10px;
+  font-size: 11.5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.plotter-btn:hover {
+  border-color: var(--accent);
+}
+
+.plotter-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+}
+
+.plotter-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.plotter-muted {
+  color: var(--text-muted);
+}
+
+.plotter-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.plotter-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plotter-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.plotter-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}

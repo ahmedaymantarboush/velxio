@@ -487,7 +487,8 @@
       "copy": "Copy",
       "paste": "Paste",
       "find": "Find",
-      "replace": "Replace"
+      "replace": "Replace",
+      "togglePlotter": "Serial Plotter"
     },
     "inspector": {
       "propertiesTab": "Properties",
@@ -596,6 +597,14 @@
           "noFiles": "no space for files"
         }
       }
+    },
+    "plotter": {
+      "title": "Serial Plotter",
+      "pause": "Pause",
+      "run": "Run",
+      "clear": "Clear",
+      "empty": "Print numbers to Serial (for example Serial.println(analogRead(A0))) and they plot here.",
+      "hidden": "{{count}} more not drawn"
     }
   },
   "about": {

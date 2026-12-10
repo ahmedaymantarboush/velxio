@@ -19,6 +19,7 @@ import { SimulatorCanvas } from '../components/simulator/SimulatorCanvas';
 import { FirmwareWorkspacePanel } from '../components/simulator/FirmwareWorkspacePanel';
 import { SerialMonitor } from '../components/simulator/SerialMonitor';
 import { Oscilloscope } from '../components/simulator/Oscilloscope';
+import { Plotter } from '../components/simulator/Plotter';
 import { tradeHeight } from '../utils/panelSplit';
 import { AppHeader } from '../components/layout/AppHeader';
 import { triggerSaveAction } from '../lib/proSaveAction';
@@ -28,6 +29,7 @@ import { useSimulatorStore } from '../store/useSimulatorStore';
 import { useEditorStore } from '../store/useEditorStore';
 import { useCompileLogsStore } from '../store/useCompileLogsStore';
 import { useOscilloscopeStore } from '../store/useOscilloscopeStore';
+import { usePlotterStore } from '../store/usePlotterStore';
 import { useProjectStore } from '../store/useProjectStore';
 import {
   NewProjectDialog,
@@ -103,6 +105,7 @@ export const EditorPage: React.FC = () => {
     (s) => s.boards.find((b) => b.id === s.activeBoardId)?.uploadedFirmware,
   );
   const oscilloscopeOpen = useOscilloscopeStore((s) => s.open);
+  const plotterOpen = usePlotterStore((s) => s.open);
   const [consoleOpen, setConsoleOpen] = useState(false);
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
   // (mounted in a separate React tree via slotMounter) can subscribe and
@@ -115,6 +118,7 @@ export const EditorPage: React.FC = () => {
   // handle between them grew or shrank both at once.
   const [serialPanelHeight, setSerialPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [scopePanelHeight, setScopePanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
+  const [plotterPanelHeight, setPlotterPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [showStarBanner, setShowStarBanner] = useState(false);
   const [starRound, setStarRound] = useState<1 | 2>(1);
 
@@ -462,6 +466,12 @@ export const EditorPage: React.FC = () => {
   const handleSerialResizeMouseDown = (e: React.MouseEvent) => {
     const start = serialPanelHeight;
     startRowResize(e, (up) => setSerialPanelHeight(clampPanel(start + up)));
+  };
+
+  // The handle above the plotter trades height with whatever is above it.
+  const handlePlotterResizeMouseDown = (e: React.MouseEvent) => {
+    const start = plotterPanelHeight;
+    startRowResize(e, (up) => setPlotterPanelHeight(clampPanel(start + up)));
   };
 
   // The handle above the scope: with the serial monitor open it sits between
@@ -878,6 +888,19 @@ export const EditorPage: React.FC = () => {
               />
               <div style={{ height: scopePanelHeight, flexShrink: 0 }} data-testid="scope-panel">
                 <Oscilloscope />
+              </div>
+            </>
+          )}
+          {plotterOpen && (
+            <>
+              <div
+                onMouseDown={handlePlotterResizeMouseDown}
+                style={resizeHandleStyle}
+                title={t('editor.shell.dragResize')}
+                data-testid="plotter-resize-handle"
+              />
+              <div style={{ height: plotterPanelHeight, flexShrink: 0 }} data-testid="plotter-panel">
+                <Plotter />
               </div>
             </>
           )}

@@ -24,6 +24,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { isEsp32Family } from '../../types/boardOptions';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
+import { usePlotterStore } from '../../store/usePlotterStore';
 import { useEditorStore, type EditorViewMode } from '../../store/useEditorStore';
 import { useThemeMode } from '../../hooks/useTheme';
 import type { ThemeMode } from '../../lib/theme';
@@ -86,6 +87,8 @@ export const EditorMenuBar: React.FC = () => {
   const serialOpen = useSimulatorStore((s) => s.serialMonitorOpen);
   const toggleSerialMonitor = useSimulatorStore((s) => s.toggleSerialMonitor);
   const scopeOpen = useOscilloscopeStore((s) => s.open);
+  const plotterOpen = usePlotterStore((s) => s.open);
+  const togglePlotter = usePlotterStore((s) => s.toggle);
   const toggleOscilloscope = useOscilloscopeStore((s) => s.toggleOscilloscope);
   // Layout rows: the same switches as the toolbar's explorer / Code / Both /
   // Circuit toggle, which hides on a narrow bar (App.css) — the menu is then
@@ -355,6 +358,18 @@ export const EditorMenuBar: React.FC = () => {
               >
                 <span>{t('editor.menu.toggleScope', 'Oscilloscope / Logic Analyzer')}</span>
                 <span className="emb-shortcut">{scopeOpen ? '✓' : ''}</span>
+              </button>
+              <button
+                role="menuitemcheckbox"
+                aria-checked={plotterOpen}
+                className="emb-item"
+                onClick={() => {
+                  setOpen(null);
+                  togglePlotter();
+                }}
+              >
+                <span>{t('editor.menu.togglePlotter', 'Serial Plotter')}</span>
+                <span className="emb-shortcut">{plotterOpen ? '✓' : ''}</span>
               </button>
               <div className="emb-separator" />
               {/* Layout: explorer pane + Code / Both / Circuit. Mirrors the
