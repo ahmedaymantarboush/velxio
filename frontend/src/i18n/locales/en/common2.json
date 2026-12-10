@@ -490,7 +490,8 @@
       "replace": "Replace",
       "togglePlotter": "Serial Plotter",
       "toggleCpu": "CPU state",
-      "toggleFaults": "Faults"
+      "toggleFaults": "Faults",
+      "toggleComponentState": "Component state"
     },
     "inspector": {
       "propertiesTab": "Properties",
@@ -624,6 +625,18 @@
       "hint": "Read live from the running engine. ESP32 registers, call stack and stepping are in the Debugger panel.",
       "noEngine": "No engine",
       "noEngineTitle": "No engine is registered for this board, so there is nothing to read"
+    },
+    "componentState": {
+      "title": "Component state",
+      "counts": "{{total}} parts, {{live}} with a live value",
+      "filter": "Filter parts",
+      "empty": "No parts on the canvas yet.",
+      "part": "Part",
+      "type": "Type",
+      "state": "Live value",
+      "properties": "Properties",
+      "noLiveHint": "The simulation writes no value to this part; what it holds is in Properties.",
+      "legend": "A dash means the part has no live value: nothing in the simulation writes to it. 0 is a live value of zero."
     },
     "faults": {
       "title": "Faults",
