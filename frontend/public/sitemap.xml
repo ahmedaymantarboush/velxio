@@ -734,6 +734,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://velxio.dev/examples/esp32s3cam-webcam-demo/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://velxio.dev/examples/esp32cam-lcd-preview/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
