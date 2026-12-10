@@ -15,3 +15,12 @@ jobs:
           node-version: '20'
       - run: node --test scripts/check-known-gaps.test.mjs
       - run: node scripts/check-known-gaps.mjs
+      # The committed sitemap is what ships (the build no longer regenerates
+      # it), so this is the only thing keeping it from drifting. It lives here
+      # rather than in frontend-tests.yml because this workflow also runs on
+      # develop.
+      # Built and passing locally, but it has never fired here: this
+      # repository's Actions endpoint answers 422 "Actions has been disabled"
+      # on every dispatch, so no workflow runs at all - see KG-018.
+      - name: Sitemap freshness
+        run: node scripts/check-sitemap-fresh.mjs

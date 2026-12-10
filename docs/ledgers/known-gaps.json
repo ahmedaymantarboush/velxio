@@ -313,6 +313,22 @@
         }
       ],
       "closedReason": "The IRQ model was built when it was thought to cause multi-second gaps in a user's TOOTA ESP32-S3 firmware. The premise was checked and settled against that: the firmware reads GPIO 16 once per UI iteration at main.c:239 for a status log line and gates nothing, its waits are its own poll loops, and a paired run on the same box showed develop 825f9a2c and d60e4266 (the worker pad) with the same gap shape. The gaps were buf_stats in the firmware's own loop. Adafruit_PN532 1.3.4 in I2C mode does not wait on IRQ either: it polls the status byte, and driving the line did not move its guest-time prints (FW 25 ms, READY 32, UID 38, WRITE 65, PAGE4 66 in all three AVR runs). So this is a fidelity fix, not a stall fix, and it is not described as making any firmware faster. The two branches' tests exercise the branch's own API, so they were never a failure signal on develop; they are merged for the pad, not to close a symptom."
+    },
+    {
+      "id": "KG-018",
+      "status": "open",
+      "severity": "low",
+      "symptom": "The sitemap freshness check (scripts/check-sitemap-fresh.mjs) exists and passes locally but has never run in CI: this repository's Actions endpoint answers 422 \"Actions has been disabled for this repository.\" on every dispatch, so no workflow runs at all. Until Actions is re-enabled the committed frontend/public/sitemap.xml can drift again with nothing failing, which is the failure the check was added to stop.",
+      "where": [
+        {
+          "file": ".github/workflows/known-gaps.yml",
+          "anchor": "see KG-018"
+        }
+      ],
+      "nextStep": "Once Actions is re-enabled, confirm the Sitemap freshness step runs green on a develop push, then close this row with the run URL as evidence.",
+      "evidence": "scripts/check-sitemap-fresh.mjs",
+      "pinnedBy": [],
+      "history": []
     }
   ]
 }

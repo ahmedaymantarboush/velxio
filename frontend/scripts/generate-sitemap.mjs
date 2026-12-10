@@ -1,10 +1,14 @@
 /**
  * Auto-generates public/sitemap.xml by parsing seoRoutes.ts
  * Pure Node.js — no tsx/ts-node needed.
- * Run: node scripts/generate-sitemap.mjs [--ping]
+ * Run: node scripts/generate-sitemap.mjs [--out <path>] [--ping]
+ *
+ * Without --out it writes the committed public/sitemap.xml. The build does not
+ * call it any more: that copy is what ships, and scripts/check-sitemap-fresh.mjs
+ * (run in CI) fails when it drifts from these route tables.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
@@ -104,8 +108,8 @@ const exampleUrls = listedExampleIds.map((id) => ({
   priority: 0.6,
 }));
 
-// No <lastmod>: this runs at build time with no per-page history to draw
-// on, so every URL used to carry the build date. A lastmod that changes on
+// No <lastmod>: this runs from the route tables with no per-page history to
+// draw on, so every URL used to carry the run date. A lastmod that changes on
 // every deploy for every page is provably unreliable and search engines
 // discard the whole signal; omitting it is the honest option (the projects
 // sitemap, which has real updated_at timestamps, keeps its lastmod).
@@ -142,7 +146,22 @@ ${exampleUrls
 </urlset>
 `;
 
-const outPath = resolve(__dirname, '../public/sitemap.xml');
+// --out lets the freshness check write into a temp directory instead of
+// touching the committed file. Default stays the committed copy.
+function optionValue(name) {
+  const i = process.argv.indexOf(name);
+  if (i === -1) return undefined;
+  const value = process.argv[i + 1];
+  if (!value || value.startsWith('--')) {
+    console.error(`${name} needs a path`);
+    process.exit(1);
+  }
+  return value;
+}
+
+const outArg = optionValue('--out');
+const outPath = outArg ? resolve(process.cwd(), outArg) : resolve(__dirname, '../public/sitemap.xml');
+mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, xml.trimStart(), 'utf-8');
 console.log(`sitemap.xml generated → ${indexable.length + listedExampleIds.length} URLs (${TODAY}) [${indexable.length} routes + ${listedExampleIds.length} examples]`);
 

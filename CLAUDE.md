@@ -66,6 +66,15 @@ npm run build
 npm run build:docker
 ```
 
+**Refresh the committed sitemap (only when routes or example projects change):**
+```bash
+cd frontend
+npm run generate:sitemap
+```
+Neither `build` nor `build:docker` regenerates `frontend/public/sitemap.xml`: the
+committed copy is what ships, and `node scripts/check-sitemap-fresh.mjs` (run in
+CI) fails when it drifts from the route tables.
+
 **Lint:**
 ```bash
 cd frontend
