@@ -51,7 +51,7 @@
       "compileStep1": "Бэкенд компилирует ваш скетч с помощью <code>arduino-cli</code>, используя ядро <code>esp32:esp32</code>.",
       "compileStep2": "Полученный бинарный файл представляет собой <strong>объединённый образ flash размером 4 МБ</strong>: загрузчик по адресу <code>0x1000</code>, таблица разделов по адресу <code>0x8000</code>, приложение по адресу <code>0x10000</code>.",
       "compileStep3": "Фронтенд <code>esp32ImageParser.ts</code> находит приложение по смещению <code>0x10000</code>, читает 24-байтовый заголовок образа ESP32 (магическое число <code>0xE9</code>) и извлекает все сегменты (адрес загрузки + данные).",
-      "compileStep4": "Каждый сегмент записывается в соответствующую область памяти (IROM, DROM, DRAM или IRAM) симулятора <code>Esp32C3Simulator</code>.",
+      "compileStep4": "Каждый сегмент записывается в соответствующую область памяти (IROM, DROM, DRAM или IRAM) симулятора <code>libqemu-riscv32</code>.",
       "compileStep5": "CPU начинает выполнение с точки входа, указанной в заголовке образа.",
       "gpioHeading": "Регистры GPIO",
       "thRegister": "Регистр",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "Ключевые исходные файлы",
       "thFile": "Файл",
       "thRole": "Роль",
-      "fileRiscVCoreDesc": "Интерпретатор RV32IMC (шаг, MMIO хуки)",
-      "fileEsp32C3SimDesc": "Периферия ESP32-C3, карта памяти, жизненный цикл",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "Разбор объединённого образа flash, извлечение сегментов",
       "fullDetailsCallout": "<strong>Полные детали:</strong> <a>docs/RISCV_EMULATION.md</a> в репозитории."
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 МГц",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (браузер)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>Живое демо:</strong> <a>velxio.dev</a>, установка не требуется, откройте редактор и начните симуляцию немедленно."
     },

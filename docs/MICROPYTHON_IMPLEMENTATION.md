@@ -235,7 +235,7 @@ Frontend                          Backend (QEMU)
 
 ### Key Finding
 
-ESP32-C3 boards were documented as "browser emulation (Esp32C3Simulator)" in the type definitions, but the actual runtime code routes them through `Esp32Bridge` (QEMU backend) — the `Esp32C3Simulator` is dead code. This was corrected.
+ESP32-C3 boards were documented as "browser emulation (Esp32C3Simulator)" in the type definitions, but the runtime routed them through `Esp32Bridge` (QEMU backend), which made the `Esp32C3Simulator` dead code. The comments were corrected then; the dead simulator itself was deleted on 2026-12-10 (ledger row KG-014).
 
 The `isEsp32Kind()` function in `useSimulatorStore.ts` already included C3 boards, so the QEMU bridge infrastructure was already wired up. Only the MicroPython-specific additions were needed.
 

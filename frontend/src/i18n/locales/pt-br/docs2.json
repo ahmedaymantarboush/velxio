@@ -51,7 +51,7 @@
       "compileStep1": "O backend compila seu sketch com <code>arduino-cli</code> usando o core <code>esp32:esp32</code>.",
       "compileStep2": "O binário resultante é uma <strong>imagem flash mesclada de 4 MB</strong>: bootloader em <code>0x1000</code>, tabela de partições em <code>0x8000</code>, aplicação em <code>0x10000</code>.",
       "compileStep3": "O <code>esp32ImageParser.ts</code> do frontend encontra a aplicação no offset <code>0x10000</code>, lê o cabeçalho de imagem ESP32 de 24 bytes (magic <code>0xE9</code>) e extrai todos os segmentos (endereço de carga + dados).",
-      "compileStep4": "Cada segmento é escrito na região de memória correta (IROM, DROM, DRAM ou IRAM) do <code>Esp32C3Simulator</code>.",
+      "compileStep4": "Cada segmento é escrito na região de memória correta (IROM, DROM, DRAM ou IRAM) do <code>libqemu-riscv32</code>.",
       "compileStep5": "A CPU começa a executar a partir do ponto de entrada especificado no cabeçalho da imagem.",
       "gpioHeading": "Registradores GPIO",
       "thRegister": "Registrador",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "Arquivos Fonte Principais",
       "thFile": "Arquivo",
       "thRole": "Função",
-      "fileRiscVCoreDesc": "Interpretador RV32IMC (step, hooks MMIO)",
-      "fileEsp32C3SimDesc": "Periféricos ESP32-C3, mapa de memória, ciclo de vida",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "Analisa imagem flash mesclada, extrai segmentos",
       "fullDetailsCallout": "<strong>Detalhes completos:</strong> <a>docs/RISCV_EMULATION.md</a> no repositório."
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 MHz",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (navegador)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>Demonstração ao vivo:</strong> <a>velxio.dev</a>, sem necessidade de instalação, abra o editor e comece a simular imediatamente."
     },

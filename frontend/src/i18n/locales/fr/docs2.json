@@ -51,7 +51,7 @@
       "compileStep1": "Le backend compile votre sketch avec <code>arduino-cli</code> en utilisant le cœur <code>esp32:esp32</code>.",
       "compileStep2": "Le binaire résultant est une <strong>image flash fusionnée de 4 Mo</strong> : bootloader à <code>0x1000</code>, table de partition à <code>0x8000</code>, application à <code>0x10000</code>.",
       "compileStep3": "Le <code>esp32ImageParser.ts</code> du frontend trouve l'application à l'offset <code>0x10000</code>, lit l'en-tête d'image ESP32 de 24 octets (magic <code>0xE9</code>), et extrait tous les segments (adresse de chargement + données).",
-      "compileStep4": "Chaque segment est écrit dans la région mémoire correcte (IROM, DROM, DRAM ou IRAM) du <code>Esp32C3Simulator</code>.",
+      "compileStep4": "Chaque segment est écrit dans la région mémoire correcte (IROM, DROM, DRAM ou IRAM) du <code>libqemu-riscv32</code>.",
       "compileStep5": "Le CPU commence l'exécution à partir du point d'entrée spécifié dans l'en-tête de l'image.",
       "gpioHeading": "Registres GPIO",
       "thRegister": "Registre",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "Fichiers source clés",
       "thFile": "Fichier",
       "thRole": "Rôle",
-      "fileRiscVCoreDesc": "Interpréteur RV32IMC (step, hooks MMIO)",
-      "fileEsp32C3SimDesc": "Périphériques ESP32-C3, carte mémoire, cycle de vie",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "Analyse l'image flash fusionnée, extrait les segments",
       "fullDetailsCallout": "<strong>Détails complets :</strong> <a>docs/RISCV_EMULATION.md</a> dans le dépôt."
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 MHz",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (navigateur)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>Démo en direct :</strong> <a>velxio.dev</a>, aucune installation nécessaire, ouvrez l'éditeur et commencez à simuler immédiatement."
     },

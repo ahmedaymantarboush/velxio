@@ -4,8 +4,9 @@
 > Engine: **QEMU lcgamboa — riscv32-softmmu** compiled with `esp32c3-picsimlab` machine
 > Platform: **ESP32-C3 @ 160 MHz** — 32-bit RISC-V RV32IMC architecture
 
-> **Unit-test / ISA layer:** `RiscVCore.ts` and `Esp32C3Simulator.ts` are TypeScript implementations
-> used exclusively for Vitest unit tests; they are **not** the production emulation path.
+> **Removed 2026-12-10:** the TypeScript `RiscVCore.ts` + `Esp32C3Simulator.ts` layer is gone. It was
+> never the production path, nothing started it (ledger row KG-014), and QEMU `libqemu-riscv32` is the
+> only ESP32-C3 engine.
 
 ---
 
@@ -33,14 +34,14 @@
 
 Boards based on **ESP32-C3** use Espressif's **ESP32-C3** processor, implementing the **RISC-V RV32IMC** architecture. In production the system uses the same QEMU backend pattern as ESP32/ESP32-S3, but with a different library (`libqemu-riscv32`) and a different machine target (`esp32c3-picsimlab`).
 
-> The browser-side TypeScript emulator (`RiscVCore.ts` + `Esp32C3Simulator.ts`) cannot handle the 150+ ROM functions that ESP-IDF needs during initialization. All production runs go through the QEMU backend. The TypeScript layer is kept as unit-test infrastructure for the RV32IMC ISA.
+> There is no browser-side TypeScript emulator any more. `RiscVCore.ts` + `Esp32C3Simulator.ts` were deleted on 2026-12-10: they could not run the 150+ ROM functions ESP-IDF needs, and no board a user can pick ever reached them (ledger row KG-014). Every ESP32-C3 run goes through the QEMU backend.
 
 ### Emulation Engine Comparison
 
 | Board | CPU | Production Engine | Unit-Test Engine |
 | ----- | --- | ----------------- | ---------------- |
 | ESP32, ESP32-S3 | Xtensa LX6/LX7 | QEMU lcgamboa `libqemu-xtensa` | — |
-| **ESP32-C3, XIAO-C3, C3 SuperMini** | **RV32IMC @ 160 MHz** | **QEMU lcgamboa `libqemu-riscv32`** | RiscVCore.ts (Vitest) |
+| **ESP32-C3, XIAO-C3, C3 SuperMini** | **RV32IMC @ 160 MHz** | **QEMU lcgamboa `libqemu-riscv32`** | — |
 | Arduino Uno/Nano/Mega | AVR ATmega | avr8js (browser) | — |
 | Raspberry Pi Pico | RP2040 | rp2040js (browser) | — |
 
@@ -108,14 +109,18 @@ User (browser)
 | `libqemu-riscv32.dll` | ~58 MB | Compiled from `third-party/qemu-lcgamboa` (see §4) |
 | `esp32c3-rom.bin` | 384 KB | `third-party/qemu-lcgamboa/pc-bios/esp32c3-rom.bin` |
 
-### TypeScript / Browser layer (unit tests only)
+### The TypeScript layer that used to be here
 
-The `RiscVCore.ts` + `Esp32C3Simulator.ts` classes exist for **Vitest unit tests only**. They provide a fast, offline RV32IMC interpreter that can run bare-metal binaries. They cannot handle the full ESP-IDF initialization sequence needed by real Arduino sketches.
+`simulation/RiscVCore.ts` (972 lines) and `simulation/Esp32C3Simulator.ts` (1479 lines) were deleted on
+2026-12-10, together with the two test files that exercised them. Nothing in the app started them: the
+store routes every ESP32 family board, C3 included, to `Esp32Bridge`, and its own comment called the
+remaining fallback branch unreachable. Sixteen test files mocked the class, so their suite looked
+healthier than the code was. Ledger row KG-014 records the decision.
 
-| Class | File | Used in |
-| ----- | ---- | ------- |
-| `RiscVCore` | `simulation/RiscVCore.ts` | Vitest ISA unit tests |
-| `Esp32C3Simulator` | `simulation/Esp32C3Simulator.ts` | Vitest end-to-end tests |
+What still parses the image format:
+
+| Module | File | Used in |
+| ------ | ---- | ------- |
 | `parseMergedFlashImage` | `utils/esp32ImageParser.ts` | Vitest + compile flow |
 
 ---
@@ -424,7 +429,7 @@ The `parseMergedFlashImage()` parser in `utils/esp32ImageParser.ts` extracts all
 
 ## 9. Supported ISA — RV32IMC
 
-`RiscVCore.ts` implements the three extensions required to run code compiled for ESP32-C3:
+The ESP32-C3 core supports the three extensions code compiled for the chip needs (QEMU's `riscv32` target provides them):
 
 ### RV32I — Base Integer (40 instructions)
 
@@ -451,7 +456,7 @@ All 16-bit instructions from the standard C extension are supported. They are de
 
 ## 10. GPIO — MMIO Registers
 
-> Note: these registers are used by the TypeScript unit-test layer (`RiscVCore.ts`). The QEMU backend handles GPIO via the `picsimlab_write_pin` callback, not MMIO polling.
+> Note: the QEMU backend handles GPIO through the `picsimlab_write_pin` callback. The register map below is what the guest writes, and the byte-level decoding shown with it was the removed TypeScript simulator's (KG-014).
 
 GPIO MMIO layout on the ESP32-C3:
 
@@ -525,52 +530,15 @@ python test_esp32c3_emulation.py
 
 Compiles a blink sketch via arduino-cli, merges a 4 MB flash image, launches the worker, and checks that GPIO8 toggles at least twice within 45 s.
 
-### 13.2 RiscVCore ISA Unit Tests (TypeScript)
+### 13.2 TypeScript ISA unit tests — removed
 
-RISC-V emulation tests are in `frontend/src/__tests__/`:
-
-```bash
-cd frontend
-npm test -- esp32c3
-```
-
-### `esp32c3-simulation.test.ts` — 30 tests (ISA unit tests)
-
-Directly verifies the instruction decoder in `RiscVCore`:
-
-| Group | Tests | What it verifies |
-| ----- | ----- | ---------------- |
-| RV32M | 8 | MUL, MULH, MULHSU, MULHU, DIV, DIVU, REM, REMU |
-| RV32C | 7 | C.ADDI, C.LI, C.LWSP, C.SWSP, C.MV, C.ADD, C.J, C.BEQZ |
-| UART | 3 | Write to FIFO → onSerialData, RX read, multiple bytes |
-| GPIO | 8 | W1TS set bit, W1TC clear bit, toggle, timestamp, multiple pins |
-| Lifecycle | 4 | reset(), start/stop, basic loadHex |
-
-### `esp32c3-blink.test.ts` — 8 tests (end-to-end integration)
-
-Compiles `blink.c` with `riscv32-esp-elf-gcc` (the arduino-cli toolchain) and verifies execution in the simulator:
-
-| Test | What it verifies |
-| ---- | ---------------- |
-| `build.sh produces blink.bin` | Toolchain compiles correctly |
-| `binary starts with valid RV32 instruction` | Entry point is valid RISC-V code |
-| `loadBin() resets PC to 0x42000000` | Correct loading into flash |
-| `GPIO 8 goes HIGH after first SW` | First toggle correct |
-| `GPIO 8 toggles ON and OFF` | 7 toggles in 2000 steps (4 ON, 3 OFF) |
-| `PinManager.setPinState called` | Integration with the component system |
-| `timestamps increase monotonically` | Simulated time is consistent |
-| `reset() clears GPIO state` | Functional reset |
-
-**Expected result:**
-
-> Note: these TypeScript tests run against `RiscVCore.ts` (the in-browser interpreter), not against the QEMU backend.
-
-```text
-✓ esp32c3-simulation.test.ts  (30 tests)  ~500ms
-✓ esp32c3-blink.test.ts        (8 tests)  ~300ms
-```
+`esp32c3-simulation.test.ts` (30 ISA tests) and `esp32c3-blink.test.ts` (8 end-to-end tests) were deleted
+on 2026-12-10 with the TypeScript layer they tested. There is no in-browser ESP32-C3 test suite left;
+13.1 above is the end-to-end test that matters.
 
 ### Bare-Metal Test Binary
+
+The bare-metal blink image is still here, because the ELF/bin parser tests read it:
 
 ```text
 frontend/src/__tests__/fixtures/esp32c3-blink/
@@ -600,7 +568,7 @@ frontend/src/__tests__/fixtures/esp32c3-blink/
 | I2C / SPI | Not emulated | Emulated (synchronous QEMU callbacks) |
 | GPIO32–39 fix | N/A (only 22 GPIOs) | Required (bank 1 register) |
 | Arduino framework | Full (IDF 5.5.x) | Full (IDF 5.5.x) |
-| ISA unit tests | Yes (Vitest — RiscVCore.ts) | No (requires native lib) |
+| ISA unit tests | No (TypeScript layer removed 2026-12-10) | No (requires native lib) |
 
 ---
 
@@ -620,13 +588,9 @@ frontend/src/__tests__/fixtures/esp32c3-blink/
 
 | File | Description |
 | ---- | ----------- |
-| `frontend/src/store/useSimulatorStore.ts` | `ESP32_RISCV_KINDS` set; `isRiscVEsp32Kind()` routes to QEMU bridge |
-| `frontend/src/simulation/RiscVCore.ts` | RV32IMC interpreter (unit-test layer only) |
-| `frontend/src/simulation/Esp32C3Simulator.ts` | ESP32-C3 SoC wrapper (unit-test layer only) |
+| `frontend/src/store/useSimulatorStore.ts` | `ESP32_RISCV_KINDS` set routes every C3 kind to the QEMU bridge |
 | `frontend/src/utils/esp32ImageParser.ts` | ESP32 image format parser (merged flash → segments) |
-| `frontend/src/__tests__/esp32c3-simulation.test.ts` | RV32IMC ISA unit tests (30 tests — TypeScript only) |
-| `frontend/src/__tests__/esp32c3-blink.test.ts` | End-to-end bare-metal test (8 tests — TypeScript only) |
-| `frontend/src/__tests__/fixtures/esp32c3-blink/` | Bare-metal test firmware + toolchain script |
+| `frontend/src/__tests__/fixtures/esp32c3-blink/` | Bare-metal ELF/bin fixture for the image-parser tests |
 
 ### QEMU Source
 

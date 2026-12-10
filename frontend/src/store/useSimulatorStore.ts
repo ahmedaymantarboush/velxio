@@ -17,7 +17,6 @@ import {
 import { AVRSimulator } from '../simulation/AVRSimulator';
 import { attachSlavesFromCanvas } from '../simulation/piSlaveScanner';
 import { RP2040Simulator } from '../simulation/RP2040Simulator';
-import { Esp32C3Simulator } from '../simulation/Esp32C3Simulator';
 import { PinManager } from '../simulation/PinManager';
 import { ExternalPinScopeFeed } from '../simulation/externalPinScope';
 import { SignalRouter } from '../simulation/SignalRouter';
@@ -1493,7 +1492,6 @@ const SEAT_RELEASE_MARGIN = 2 * BREADBOARD_PITCH;
 const simulatorMap = new BusBoundSimulatorMap<
   | AVRSimulator
   | RP2040Simulator
-  | Esp32C3Simulator
   | Esp32BridgeShim
   | Stm32BridgeShim
   | PiBridgeShim
@@ -1702,8 +1700,10 @@ const ESP32_KINDS = new Set<BoardKind>([
   'arduino-nano-esp32',
 ]);
 
-// RISC-V ESP32 boards — also use QEMU bridge (qemu-system-riscv32 -M esp32c3)
-// The browser-side Esp32C3Simulator cannot handle the 150+ ROM functions ESP-IDF needs.
+// RISC-V ESP32 boards — also use QEMU bridge (qemu-system-riscv32 -M esp32c3).
+// The browser-side TypeScript emulator that used to be offered as their
+// fallback was removed on 2026-12-10: nothing started it, and it could not run
+// the 150+ ROM functions ESP-IDF needs. QEMU is the only ESP32-C3 path.
 const ESP32_RISCV_KINDS = new Set<BoardKind>([
   'esp32-c3',
   'xiao-esp32-c3',
@@ -1742,11 +1742,6 @@ export function sketchUsesWifi(files: Array<{ content: string }>): boolean {
       /from\s+network\s+import\b/.test(f.content) ||
       /network\.WLAN/.test(f.content),
   );
-}
-
-function isRiscVEsp32Kind(kind: BoardKind): boolean {
-  const fam = getProBoard(kind)?.esp32Family;
-  return ESP32_RISCV_KINDS.has(kind) || fam === 'esp32-c3' || fam === 'esp32-c6';
 }
 
 // ── Component type ────────────────────────────────────────────────────────
@@ -1955,7 +1950,6 @@ interface SimulatorState {
   simulator:
     | AVRSimulator
     | RP2040Simulator
-    | Esp32C3Simulator
     | Esp32BridgeShim
     | Stm32BridgeShim
     | PiBridgeShim
@@ -2180,8 +2174,8 @@ function createSimulator(
   onSerial: (ch: string) => void,
   onBaud: (baud: number, link: SerialLink) => void,
   onPinTime: (pin: number, state: boolean, t: number) => void,
-): AVRSimulator | RP2040Simulator | Esp32C3Simulator | ProBoardSimulator | null {
-  let sim: AVRSimulator | RP2040Simulator | Esp32C3Simulator | ProBoardSimulator;
+): AVRSimulator | RP2040Simulator | ProBoardSimulator | null {
+  let sim: AVRSimulator | RP2040Simulator | ProBoardSimulator;
   const proDef = getProBoard(boardKind);
   if (proDef?.createSimulator) {
     // Overlay-provided in-browser simulator (e.g. the RP2350/Hazard3 engine).
@@ -2192,9 +2186,6 @@ function createSimulator(
     sim = new AVRSimulator(pm, 'tiny85');
   } else if (boardKind === 'raspberry-pi-pico' || boardKind === 'pi-pico-w') {
     sim = new RP2040Simulator(pm);
-  } else if (isRiscVEsp32Kind(boardKind)) {
-    // ESP32-C3 / XIAO-C3 / C3 SuperMini — browser-side RV32IMC emulator
-    sim = new Esp32C3Simulator(pm);
   } else if (BOARD_KIND_FQBN[boardKind]?.startsWith('arduino:avr:')) {
     // arduino-uno, arduino-nano, and an AVR board an overlay registers
     // without a simulator of its own.
@@ -4095,18 +4086,6 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       } else if (isStm32BoardKind(board.boardKind)) {
         // STM32: send the compiled .elf (base64) to QEMU via the bridge.
         getStm32Bridge(boardId)?.loadFirmware(program);
-      } else if (isRiscVEsp32Kind(board.boardKind)) {
-        // Fallback: browser-only RV32IMC emulation (no WiFi/BLE support).
-        // Currently unreachable because isEsp32Kind() above includes C3 boards.
-        const sim = getBoardSimulator(boardId);
-        if (sim instanceof Esp32C3Simulator) {
-          try {
-            sim.loadFlashImage(program);
-          } catch (err) {
-            console.error(`[Esp32C3Simulator] loadFlashImage failed for ${boardId}:`, err);
-            return;
-          }
-        }
       } else {
         const sim = getBoardSimulator(boardId);
         if (sim && !isPiBoardKind(board.boardKind)) {
