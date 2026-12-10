@@ -15,7 +15,7 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { useComponentStateStore } from '../../store/useComponentStateStore';
-import { componentStateRows, unitFromPropertyMeta } from '../../utils/componentStateRows';
+import { componentStateRows, propertyMeta } from '../../utils/componentStateRows';
 import { ComponentRegistry } from '../../services/ComponentRegistry';
 import './ComponentStateTable.css';
 
@@ -31,7 +31,7 @@ export const ComponentStateTable: React.FC = () => {
   const rows = useMemo(() => {
     const registry = ComponentRegistry.getInstance();
     return componentStateRows(components, (type, key) =>
-      unitFromPropertyMeta(registry.getById(type) as any, key),
+      propertyMeta(registry.getById(type) as any, key),
     );
   }, [components]);
   const needle = filter.trim().toLowerCase();
@@ -109,7 +109,7 @@ export const ComponentStateTable: React.FC = () => {
                     ) : (
                       row.fields.map((f) => (
                         <span className="cst-prop" key={f.key}>
-                          <span className="cst-prop-key">{f.key}</span>
+                          <span className="cst-prop-key">{f.label}</span>
                           <span className="cst-prop-value">
                             {f.value}
                             {f.unit ? <span className="cst-prop-unit"> {f.unit}</span> : null}
