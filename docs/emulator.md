@@ -141,7 +141,7 @@ Same QEMU backend pattern as Xtensa, different library (`libqemu-riscv32.{dll,so
 | ADC | 12-bit, ADC1 channels |
 | WiFi / BLE | Same SLIRP path as Xtensa ESP32 |
 
-A TypeScript ISA layer also lives at `frontend/src/simulation/RiscVCore.ts` + `Esp32C3Simulator.ts`. It exists for Vitest unit-test infrastructure — it does not implement the 150+ ROM functions ESP-IDF needs and is not the production emulation path. **All shipped ESP32-C3 simulation goes through QEMU.**
+The browser-side TypeScript ISA layer (`frontend/src/simulation/RiscVCore.ts` + `Esp32C3Simulator.ts`) was deleted on 2026-12-10: it did not implement the 150+ ROM functions ESP-IDF needs and nothing reached it (ledger row KG-014). **All shipped ESP32-C3 simulation goes through QEMU.**
 
 See [RISC-V Emulation](./RISCV_EMULATION.md) for details.
 
@@ -256,7 +256,6 @@ Wire positions update automatically when components move (`updateWirePositions(c
 | `frontend/src/simulation/RP2040Simulator.ts` | RP2040 wrapper, WFI fast-forward |
 | `frontend/src/simulation/Esp32Bridge.ts` | WebSocket bridge to the Xtensa/RISC-V QEMU worker |
 | `frontend/src/simulation/RaspberryPi3Bridge.ts` | UART + GPIO bridge to the QEMU Pi instance |
-| `frontend/src/simulation/RiscVCore.ts` | RV32IMC TypeScript ISA (test-only) |
 | `frontend/src/simulation/PinManager.ts` | Pin-to-component mapping, listener dispatch |
 | `frontend/src/simulation/PartSimulationRegistry.ts` | Per-component output/input handlers |
 | `frontend/src/simulation/spice/` | ngspice WASM, NetlistBuilder, MNA solver, component mappers |

@@ -314,12 +314,12 @@ describe('Esp32Bridge — WebSocket protocol', () => {
     s3Bridge.disconnect();
   });
 
-  it('ESP32-C3 no longer uses Esp32Bridge — uses browser-side Esp32C3Simulator', () => {
-    // ESP32-C3 was moved from QEMU to the browser RV32IMC emulator.
-    // Creating an Esp32Bridge manually still works (the class is not removed),
-    // but addBoard('esp32-c3') will now create an Esp32C3Simulator instead.
+  it('ESP32-C3 runs through the QEMU bridge', () => {
+    // Every ESP32 family board, the RISC-V C3 included, is driven by
+    // libqemu-riscv32 through Esp32Bridge; the browser-side TypeScript
+    // emulator that used to sit behind the C3 was removed on 2026-12-10.
     const c3Bridge = new Esp32Bridge('test-esp32-c3', 'esp32-c3');
-    expect(c3Bridge.boardKind).toBe('esp32-c3'); // bridge still instantiatable
+    expect(c3Bridge.boardKind).toBe('esp32-c3');
   });
 });
 

@@ -44,7 +44,7 @@ There is **no compilation step** for the Raspberry Pi: you write a Python script
 | ----- | ------ | -------- | -------- |
 | Arduino Uno / Nano / Mega | avr8js | Browser | C++ (Arduino) |
 | Raspberry Pi Pico | rp2040js | Browser | C++ (Arduino) |
-| ESP32-C3 / XIAO-C3 | RiscVCore.ts | Browser | C++ (Arduino) |
+| ESP32-C3 / XIAO-C3 | QEMU lcgamboa (RISC-V) | Backend WebSocket | C++ (Arduino) |
 | ESP32 / ESP32-S3 | QEMU lcgamboa (Xtensa) | Backend WebSocket | C++ (Arduino) |
 | **Raspberry Pi 3B** | **QEMU 8.1.3 (raspi3b)** | **Backend WebSocket** | **Python** |
 

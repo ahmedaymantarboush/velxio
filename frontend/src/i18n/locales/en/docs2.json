@@ -51,7 +51,7 @@
       "compileStep1": "The backend compiles your sketch with <code>arduino-cli</code> using the <code>esp32:esp32</code> core.",
       "compileStep2": "The resulting binary is a <strong>merged 4 MB flash image</strong>: bootloader at <code>0x1000</code>, partition table at <code>0x8000</code>, application at <code>0x10000</code>.",
       "compileStep3": "The frontend's <code>esp32ImageParser.ts</code> finds the app at offset <code>0x10000</code>, reads the 24-byte ESP32 image header (magic <code>0xE9</code>), and extracts all segments (load address + data).",
-      "compileStep4": "Each segment is written into the correct memory region (IROM, DROM, DRAM, or IRAM) of the <code>Esp32C3Simulator</code>.",
+      "compileStep4": "The merged image goes to the QEMU backend (<code>libqemu-riscv32</code>), which maps IROM, DROM, DRAM and IRAM itself.",
       "compileStep5": "The CPU starts executing from the entry point specified in the image header.",
       "gpioHeading": "GPIO Registers",
       "thRegister": "Register",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "Key Source Files",
       "thFile": "File",
       "thRole": "Role",
-      "fileRiscVCoreDesc": "RV32IMC interpreter (step, MMIO hooks)",
-      "fileEsp32C3SimDesc": "ESP32-C3 peripherals, memory map, lifecycle",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "Parses merged flash image, extracts segments",
       "fullDetailsCallout": "<strong>Full details:</strong> <a>docs/RISCV_EMULATION.md</a> in the repository."
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 MHz",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (browser)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>Live Demo:</strong> <a>velxio.dev</a> , no installation needed, open the editor and start simulating immediately."
     },

@@ -23,12 +23,11 @@ Velxio is a **fully local, multi-board emulator and electronics simulator** that
 |           |                    |                      |             |
 |           v                    v                      v             |
 |  +---------------------------------------------------------------+  |
-|  | 5 CPU backends, one PinManager facade                         |  |
+|  | 4 CPU backends, one PinManager facade                         |  |
 |  |  - AVRSimulator (avr8js, browser)                             |  |
 |  |  - RP2040Simulator (rp2040js, browser, WFI fast-forward)      |  |
 |  |  - Esp32Bridge (WebSocket -> QEMU Xtensa/RISC-V worker)       |  |
 |  |  - RaspberryPi3Bridge (WebSocket -> QEMU raspi3b)             |  |
-|  |  - RiscVCore (TypeScript ISA, Vitest only)                    |  |
 |  +-------------------------------+-------------------------------+  |
 |                                  v                                  |
 |  +---------------------------------------------------------------+  |

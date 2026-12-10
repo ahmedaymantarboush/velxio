@@ -238,19 +238,24 @@
     },
     {
       "id": "KG-014",
-      "status": "open",
+      "status": "closed",
       "severity": "low",
-      "symptom": "Nothing today, as far as the code shows: the in-tab ESP32-C3 simulator (ROM, timer group, SPI flash, cache and RTC stubs) is never built for a board a user can pick. The C3 kinds (esp32-c3, xiao-esp32-c3, aitewinrobot-esp32c3-supermini) go to the QEMU bridge, and the store's own comment calls the fallback branch unreachable. Unverified: the app was not run, so this rests on the store's code paths and comments; a pro board kind registered by an overlay could in principle still reach createSimulator.",
+      "symptom": "The in-tab ESP32-C3 simulator (ROM, timer group, SPI flash, cache and RTC stubs in frontend/src/simulation/Esp32C3Simulator.ts) was never built for a board a user can pick: the C3 kinds (esp32-c3, xiao-esp32-c3, aitewinrobot-esp32c3-supermini) go to the QEMU bridge, and the store's own comment called the fallback branch unreachable. Sixteen test files mocked the class, so the suite reported health the code did not have.",
       "where": [
         {
-          "file": "frontend/src/simulation/Esp32C3Simulator.ts",
-          "anchor": "ESP32-C3 ROM stub"
+          "file": "frontend/src/store/useSimulatorStore.ts",
+          "anchor": "The browser-side TypeScript emulator that used to be offered as their"
         }
       ],
-      "nextStep": "Product decision, not made: delete the dead in-tab C3 simulator, or keep it. Nothing is deleted until that call. (The CH32V003 half of this decision was taken and done: KG-005.)",
-      "evidence": "frontend/src/simulation/Esp32C3Simulator.ts",
+      "nextStep": "Done 2026-12-10: deleted frontend/src/simulation/Esp32C3Simulator.ts (1479 lines) and frontend/src/simulation/RiscVCore.ts (972 lines), the two test files that exercised them (esp32c3-simulation.test.ts, esp32c3-blink.test.ts), the sixteen vi.mock blocks and the hoistedMocks entry, and the dead createSimulator branch, type unions, loadFlashImage fallback and isRiscVEsp32Kind() in the store. QEMU libqemu-riscv32 is the only ESP32-C3 engine. The bare-metal fixture stays for the image-parser tests.",
+      "evidence": "docs/RISCV_EMULATION.md",
       "pinnedBy": [],
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-10",
+          "ref": "refactor/remove-c3-browser-emulator"
+        }
+      ]
     },
     {
       "id": "KG-015",
@@ -295,7 +300,7 @@
       "id": "KG-017",
       "status": "closed",
       "severity": "low",
-      "symptom": "Closed: the pad is driven. The PN532 model now drives the IRQ line the datasheet specifies (UM0701-02 \u00a76.2.4, \"data ready\"): low while a frame is pending for the host, high otherwise, back to high on the host's read of the frame. Both halves do it, the QEMU worker's Pn532Slave (irq_pin in the part's record) and the tab twin VirtualPn532 (hostPn532Irq), so a sketch that waits on the line now sees a level instead of a pin nobody drives.",
+      "symptom": "Closed: the pad is driven. The PN532 model now drives the IRQ line the datasheet specifies (UM0701-02 §6.2.4, \"data ready\"): low while a frame is pending for the host, high otherwise, back to high on the host's read of the frame. Both halves do it, the QEMU worker's Pn532Slave (irq_pin in the part's record) and the tab twin VirtualPn532 (hostPn532Irq), so a sketch that waits on the line now sees a level instead of a pin nobody drives.",
       "where": [],
       "nextStep": "None. The pad levels are the model's rule taken from the datasheet. A firmware that arms a falling-edge interrupt only after the ACK read still waits, because the model computes the ACK and the response at write time; that difference is written up in docs/pn532-irq-measurement.md (\"Known difference from silicon\").",
       "evidence": "frontend/src/simulation/parts/Pn532Part.ts",

@@ -51,7 +51,7 @@
       "compileStep1": "バックエンドが<code>arduino-cli</code>を使用して、<code>esp32:esp32</code>コアでスケッチをコンパイルします。",
       "compileStep2": "結果のバイナリは<strong>マージされた4 MBフラッシュイメージ</strong>です: ブートローダは<code>0x1000</code>、パーティションテーブルは<code>0x8000</code>、アプリケーションは<code>0x10000</code>に配置されます。",
       "compileStep3": "フロントエンドの<code>esp32ImageParser.ts</code>がオフセット<code>0x10000</code>でアプリを見つけ、24バイトのESP32イメージヘッダー(マジック<code>0xE9</code>)を読み取り、すべてのセグメント(ロードアドレス＋データ)を抽出します。",
-      "compileStep4": "各セグメントは<code>Esp32C3Simulator</code>の正しいメモリ領域(IROM、DROM、DRAM、またはIRAM)に書き込まれます。",
+      "compileStep4": "各セグメントは<code>libqemu-riscv32</code>の正しいメモリ領域(IROM、DROM、DRAM、またはIRAM)に書き込まれます。",
       "compileStep5": "CPUはイメージヘッダーで指定されたエントリポイントから実行を開始します。",
       "gpioHeading": "GPIOレジスタ",
       "thRegister": "レジスタ",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "主要ソースファイル",
       "thFile": "ファイル",
       "thRole": "役割",
-      "fileRiscVCoreDesc": "RV32IMCインタプリタ (ステップ、MMIOフック)",
-      "fileEsp32C3SimDesc": "ESP32-C3ペリフェラル、メモリマップ、ライフサイクル",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "マージされたフラッシュイメージを解析し、セグメントを抽出",
       "fullDetailsCallout": "<strong>詳細:</strong> リポジトリ内の <a>docs/RISCV_EMULATION.md</a> を参照してください。"
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 MHz",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (ブラウザ)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>ライブデモ:</strong> <a>velxio.dev</a>、インストール不要、エディタを開いてすぐにシミュレーションを開始できます。"
     },

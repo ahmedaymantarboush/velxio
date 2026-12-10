@@ -42,7 +42,7 @@ The **Raspberry Pi Pico** and **Pico W** boards use the **RP2040** microcontroll
 | ----- | --- | ------ |
 | Arduino Uno / Nano / Mega | AVR ATmega | avr8js (browser) |
 | Raspberry Pi Pico / Pico W | RP2040 ARM Cortex-M0+ | **rp2040js (browser, no backend)** |
-| ESP32-C3, XIAO-C3 | RISC-V RV32IMC | RiscVCore.ts (browser) |
+| ESP32-C3, XIAO-C3 | RISC-V RV32IMC | QEMU lcgamboa (backend WebSocket) |
 | ESP32, ESP32-S3 | Xtensa LX6/LX7 | QEMU lcgamboa (backend WebSocket) |
 
 ### Advantages of the In-Browser Emulator
@@ -598,7 +598,7 @@ npm test -- RP2040
 
 | Aspect | Raspberry Pi Pico (RP2040) | Arduino AVR | ESP32-C3 (RISC-V) | ESP32 (Xtensa) |
 | ------ | -------------------------- | ----------- | ------------------ | -------------- |
-| Engine | `rp2040js` (browser) | `avr8js` (browser) | `RiscVCore.ts` (browser) | QEMU backend (WebSocket) |
+| Engine | `rp2040js` (browser) | `avr8js` (browser) | QEMU backend (WebSocket) | QEMU backend (WebSocket) |
 | Backend dependency | **No** | **No** | **No** | Yes |
 | Architecture | ARM Cortex-M0+ | AVR 8-bit | RISC-V RV32IMC | Xtensa LX6 |
 | Clock speed | 125 MHz | 16 MHz | 160 MHz | 240 MHz |

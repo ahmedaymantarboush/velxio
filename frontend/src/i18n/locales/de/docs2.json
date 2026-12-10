@@ -51,7 +51,7 @@
       "compileStep1": "Das Backend kompiliert Ihren Sketch mit <code>arduino-cli</code> unter Verwendung des <code>esp32:esp32</code>-Kerns.",
       "compileStep2": "Das resultierende Binärprogramm ist ein <strong>zusammengeführtes 4-MB-Flash-Image</strong>: Bootloader bei <code>0x1000</code>, Partitionstabelle bei <code>0x8000</code>, Anwendung bei <code>0x10000</code>.",
       "compileStep3": "Das Frontend <code>esp32ImageParser.ts</code> findet die App bei Offset <code>0x10000</code>, liest den 24-Byte-ESP32-Image-Header (Magie <code>0xE9</code>) und extrahiert alle Segmente (Ladeadresse + Daten).",
-      "compileStep4": "Jedes Segment wird in die richtige Speicherregion (IROM, DROM, DRAM oder IRAM) des <code>Esp32C3Simulator</code> geschrieben.",
+      "compileStep4": "Jedes Segment wird in die richtige Speicherregion (IROM, DROM, DRAM oder IRAM) des <code>libqemu-riscv32</code> geschrieben.",
       "compileStep5": "Die CPU beginnt mit der Ausführung an der im Image-Header angegebenen Einsprungadresse.",
       "gpioHeading": "GPIO-Register",
       "thRegister": "Register",
@@ -66,8 +66,8 @@
       "sourceFilesHeading": "Wichtige Quelldateien",
       "thFile": "Datei",
       "thRole": "Rolle",
-      "fileRiscVCoreDesc": "RV32IMC-Interpreter (Schritt, MMIO-Hooks)",
-      "fileEsp32C3SimDesc": "ESP32-C3-Peripherie, Speicherbelegung, Lebenszyklus",
+      "fileRiscVCoreDesc": "removed 2026-12-10 (KG-014)",
+      "fileEsp32C3SimDesc": "removed 2026-12-10 (KG-014)",
       "fileImageParserDesc": "Analysiert zusammengeführtes Flash-Image, extrahiert Segmente",
       "fullDetailsCallout": "<strong>Vollständige Details:</strong> <a>docs/RISCV_EMULATION.md</a> im Repository."
     },
@@ -352,7 +352,7 @@
       "cpuXtensa": "Xtensa LX6/LX7 @ 240 MHz",
       "emuAvr8js": "avr8js",
       "emuRp2040js": "rp2040js",
-      "emuEsp32C3": "Esp32C3Simulator (Browser)",
+      "emuEsp32C3": "QEMU (libqemu-riscv32)",
       "emuQemu": "QEMU (lcgamboa)",
       "liveDemoCallout": "<strong>Live-Demo:</strong> <a>velxio.dev</a>, keine Installation erforderlich, öffnen Sie den Editor und beginnen Sie sofort mit der Simulation."
     },
