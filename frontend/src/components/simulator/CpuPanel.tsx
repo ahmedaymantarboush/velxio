@@ -23,7 +23,7 @@ import {
   type BoardCpuSnapshot,
 } from '../../store/useSimulatorStore';
 import { boardDisplayName } from '../../types/board';
-import { formatCount, formatGuestTime, formatHex, formatMhz } from '../../utils/cpuFormat';
+import { cpuStateLabel, formatCount, formatGuestTime, formatHex, formatMhz } from '../../utils/cpuFormat';
 import './CpuPanel.css';
 
 const POLL_MS = 500;
@@ -38,6 +38,7 @@ interface Row {
   boardId: string;
   name: string;
   engine: string;
+  hasEngine: boolean;
   running: boolean;
   snapshot: BoardCpuSnapshot | null;
   perf: PerfRow | null;
@@ -90,6 +91,7 @@ export const CpuPanel: React.FC = () => {
           boardId: board.id,
           name: boardDisplayName(board),
           engine: sim?.constructor?.name ?? '—',
+          hasEngine: !!sim,
           running: !!board.running,
           snapshot: boardCpuSnapshot(board.id),
           perf: perf[board.id] ?? null,
@@ -132,9 +134,21 @@ export const CpuPanel: React.FC = () => {
                 <td>{row.name}</td>
                 <td className="cpu-mono cpu-muted">{row.engine}</td>
                 <td>
-                  <span className={`cpu-state ${row.running ? 'cpu-state-running' : ''}`}>
-                    {row.running ? t('editor.cpu.running', 'Running') : t('editor.cpu.stopped', 'Stopped')}
-                  </span>
+                  {(() => {
+                    const label = cpuStateLabel(row.hasEngine, row.running);
+                    if (label === 'no-engine') {
+                      return (
+                        <span className="cpu-state" title={t('editor.cpu.noEngineTitle', 'No engine is registered for this board, so there is nothing to read')}>
+                          {t('editor.cpu.noEngine', 'No engine')}
+                        </span>
+                      );
+                    }
+                    return (
+                      <span className={`cpu-state ${label === 'running' ? 'cpu-state-running' : ''}`}>
+                        {label === 'running' ? t('editor.cpu.running', 'Running') : t('editor.cpu.stopped', 'Stopped')}
+                      </span>
+                    );
+                  })()}
                 </td>
                 <td className="cpu-mono">{formatHex(row.snapshot?.pc)}</td>
                 <td className="cpu-mono">{formatHex(row.snapshot?.sp, 4)}</td>

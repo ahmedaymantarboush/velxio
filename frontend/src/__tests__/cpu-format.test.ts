@@ -4,7 +4,7 @@
  * crash and a fabricated 0.0 MHz reads like a measurement.
  */
 import { describe, expect, it } from 'vitest';
-import { formatCount, formatGuestTime, formatHex, formatMhz } from '../utils/cpuFormat';
+import { cpuStateLabel, formatCount, formatGuestTime, formatHex, formatMhz } from '../utils/cpuFormat';
 
 describe('formatHex', () => {
   it('pads to the address width', () => {
@@ -44,5 +44,16 @@ describe('formatGuestTime', () => {
   it('shows a dash when there is no value', () => {
     expect(formatGuestTime(undefined)).toBe('—');
     expect(formatGuestTime(-1)).toBe('—');
+  });
+});
+
+describe('cpuStateLabel', () => {
+  it('says no engine rather than running when nothing is registered', () => {
+    expect(cpuStateLabel(false, true)).toBe('no-engine');
+    expect(cpuStateLabel(false, false)).toBe('no-engine');
+  });
+  it('follows the engine-backed run flag otherwise', () => {
+    expect(cpuStateLabel(true, true)).toBe('running');
+    expect(cpuStateLabel(true, false)).toBe('stopped');
   });
 });

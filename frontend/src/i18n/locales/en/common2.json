@@ -620,7 +620,9 @@
       "guestTime": "Guest time",
       "running": "Running",
       "stopped": "Stopped",
-      "hint": "Read live from the running engine. ESP32 registers, call stack and stepping are in the Debugger panel."
+      "hint": "Read live from the running engine. ESP32 registers, call stack and stepping are in the Debugger panel.",
+      "noEngine": "No engine",
+      "noEngineTitle": "No engine is registered for this board, so there is nothing to read"
     }
   },
   "about": {

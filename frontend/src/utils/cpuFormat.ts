@@ -31,3 +31,16 @@ export function formatGuestTime(ns: number | undefined): string {
   if (ns === undefined || !Number.isFinite(ns) || ns < 0) return '—';
   return `${(ns / 1e9).toFixed(3)} s`;
 }
+
+/**
+ * What the CPU panel says a board is doing.
+ *
+ * `running` alone is not enough: the store keeps that flag for a board whose
+ * engine is not registered (the guest never started, or it was torn down), and
+ * printing "Running" beside a row of dashes claims a measurement nobody took.
+ * No engine is its own state, and it is the honest one.
+ */
+export function cpuStateLabel(hasEngine: boolean, running: boolean): 'no-engine' | 'running' | 'stopped' {
+  if (!hasEngine) return 'no-engine';
+  return running ? 'running' : 'stopped';
+}
