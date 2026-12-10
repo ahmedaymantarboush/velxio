@@ -23,6 +23,7 @@ import { Plotter } from '../components/simulator/Plotter';
 import { CpuPanel } from '../components/simulator/CpuPanel';
 import { FaultsPanel } from '../components/simulator/FaultsPanel';
 import { ComponentStateTable } from '../components/simulator/ComponentStateTable';
+import { PinoutPanel } from '../components/simulator/PinoutPanel';
 import { tradeHeight } from '../utils/panelSplit';
 import { AppHeader } from '../components/layout/AppHeader';
 import { triggerSaveAction } from '../lib/proSaveAction';
@@ -36,6 +37,7 @@ import { usePlotterStore } from '../store/usePlotterStore';
 import { useCpuPanelStore } from '../store/useCpuPanelStore';
 import { useFaultsPanelStore } from '../store/useFaultsPanelStore';
 import { useComponentStateStore } from '../store/useComponentStateStore';
+import { usePinoutStore } from '../store/usePinoutStore';
 import { useProjectStore } from '../store/useProjectStore';
 import {
   NewProjectDialog,
@@ -115,6 +117,7 @@ export const EditorPage: React.FC = () => {
   const cpuPanelOpen = useCpuPanelStore((s) => s.open);
   const faultsPanelOpen = useFaultsPanelStore((s) => s.open);
   const componentStateOpen = useComponentStateStore((s) => s.open);
+  const pinoutOpen = usePinoutStore((s) => s.open);
   const [consoleOpen, setConsoleOpen] = useState(false);
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
   // (mounted in a separate React tree via slotMounter) can subscribe and
@@ -131,6 +134,7 @@ export const EditorPage: React.FC = () => {
   const [cpuPanelHeight, setCpuPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [faultsPanelHeight, setFaultsPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [componentStateHeight, setComponentStateHeight] = useState(BOTTOM_PANEL_DEFAULT);
+  const [pinoutHeight, setPinoutHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [showStarBanner, setShowStarBanner] = useState(false);
   const [starRound, setStarRound] = useState<1 | 2>(1);
 
@@ -493,6 +497,12 @@ export const EditorPage: React.FC = () => {
   };
 
   // The handle above the plotter trades height with whatever is above it.
+  const handlePinoutResizeMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    const start = pinoutHeight;
+    startRowResize(e, (up) => setPinoutHeight(clampPanel(start + up)));
+  };
+
   const handleComponentStateResizeMouseDown = (e: React.MouseEvent) => {
     e.preventDefault();
     const start = componentStateHeight;
@@ -944,6 +954,19 @@ export const EditorPage: React.FC = () => {
               />
               <div style={{ height: cpuPanelHeight, flexShrink: 0 }} data-testid="cpu-panel">
                 <CpuPanel />
+              </div>
+            </>
+          )}
+          {pinoutOpen && (
+            <>
+              <div
+                onMouseDown={handlePinoutResizeMouseDown}
+                style={resizeHandleStyle}
+                title={t('editor.shell.dragResize')}
+                data-testid="pinout-resize-handle"
+              />
+              <div style={{ height: pinoutHeight, flexShrink: 0 }} data-testid="pinout-panel">
+                <PinoutPanel />
               </div>
             </>
           )}

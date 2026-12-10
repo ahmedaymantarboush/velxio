@@ -36,8 +36,7 @@ import {
 } from '../../store/useSimulatorStore';
 import { useElectricalStore } from '../../store/useElectricalStore';
 import { boardDisplayName } from '../../types/board';
-import type { BoardKind } from '../../types/board';
-import { boardPads } from '../../simulation/boardPads';
+import { boardPads, fallbackPadsForBoardKind } from '../../simulation/boardPads';
 import { boardPinGroupFor } from '../../simulation/spice/boardPinGroups';
 import {
   NUM_DIVS,
@@ -124,51 +123,6 @@ const TIME_DIV_OPTIONS: { label: string; ms: number }[] = [
   { label: '2 s', ms: 2000 },
   { label: '5 s', ms: 5000 },
 ];
-
-/**
- * Pins to offer for a board whose element is not mounted, so the picker still
- * has something to show. The mounted board answers for itself — see
- * simulation/boardPads, which is what every family here and every family this
- * list never heard of goes through.
- */
-function fallbackPinsForBoardKind(boardKind: BoardKind): { pin: number; label: string }[] {
-  switch (boardKind) {
-    case 'arduino-mega':
-      return [
-        ...Array.from({ length: 54 }, (_, i) => ({ pin: i, label: `D${i}` })),
-        ...Array.from({ length: 16 }, (_, i) => ({ pin: 54 + i, label: `A${i}` })),
-      ];
-    case 'attiny85':
-      return Array.from({ length: 6 }, (_, i) => ({ pin: i, label: `D${i}` }));
-    case 'raspberry-pi-pico':
-    case 'pi-pico-w':
-      return Array.from({ length: 29 }, (_, i) => ({ pin: i, label: `GP${i}` }));
-    case 'esp32':
-    case 'esp32-devkit-c-v4':
-    case 'esp32-cam':
-    case 'wemos-lolin32-lite':
-      return Array.from({ length: 40 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
-    case 'esp32-s3':
-    case 'esp32-s3-cam':
-    case 'xiao-esp32-s3':
-    case 'arduino-nano-esp32':
-      return Array.from({ length: 45 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
-    case 'esp32-c3':
-    case 'xiao-esp32-c3':
-    case 'aitewinrobot-esp32c3-supermini':
-      return Array.from({ length: 22 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
-    case 'raspberry-pi-3':
-    case 'raspberry-pi-4':
-    case 'raspberry-pi-5':
-      return Array.from({ length: 28 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
-    default:
-      // arduino-uno, arduino-nano
-      return [
-        ...Array.from({ length: 14 }, (_, i) => ({ pin: i, label: `D${i}` })),
-        ...Array.from({ length: 6 }, (_, i) => ({ pin: 14 + i, label: `A${i}` })),
-      ];
-  }
-}
 
 // ── Channel canvas ──────────────────────────────────────────────────────────
 
@@ -341,7 +295,7 @@ const ChannelPicker: React.FC<ChannelPickerProps> = ({
   const pins = useMemo(() => {
     if (!selectedBoard) return [];
     const pads = boardPads(selectedBoard.id, selectedBoard.boardKind);
-    return pads.length > 0 ? pads : fallbackPinsForBoardKind(selectedBoard.boardKind);
+    return pads.length > 0 ? pads : fallbackPadsForBoardKind(selectedBoard.boardKind);
   }, [selectedBoard]);
 
   const activePinsForBoard = new Set(

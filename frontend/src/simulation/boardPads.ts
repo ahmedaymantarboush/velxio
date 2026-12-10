@@ -124,3 +124,49 @@ function bySilkscreen(a: BoardPad, b: BoardPad): number {
   if (Number.isNaN(pa.index) || Number.isNaN(pb.index)) return a.label.localeCompare(b.label);
   return pa.index - pb.index || a.pin - b.pin;
 }
+
+/**
+ * Pads to show for a board whose element is not mounted, so a picker or a
+ * panel still has something to list. The mounted board answers for itself
+ * through `boardPads`; this is the fallback for the moment before it mounts,
+ * and it is shared rather than copied so the oscilloscope's channel list and
+ * the pinout tab cannot drift apart.
+ */
+export function fallbackPadsForBoardKind(boardKind: BoardKind): BoardPad[] {
+  switch (boardKind) {
+    case 'arduino-mega':
+      return [
+        ...Array.from({ length: 54 }, (_, i) => ({ pin: i, label: `D${i}` })),
+        ...Array.from({ length: 16 }, (_, i) => ({ pin: 54 + i, label: `A${i}` })),
+      ];
+    case 'attiny85':
+      return Array.from({ length: 6 }, (_, i) => ({ pin: i, label: `D${i}` }));
+    case 'raspberry-pi-pico':
+    case 'pi-pico-w':
+      return Array.from({ length: 29 }, (_, i) => ({ pin: i, label: `GP${i}` }));
+    case 'esp32':
+    case 'esp32-devkit-c-v4':
+    case 'esp32-cam':
+    case 'wemos-lolin32-lite':
+      return Array.from({ length: 40 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
+    case 'esp32-s3':
+    case 'esp32-s3-cam':
+    case 'xiao-esp32-s3':
+    case 'arduino-nano-esp32':
+      return Array.from({ length: 45 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
+    case 'esp32-c3':
+    case 'xiao-esp32-c3':
+    case 'aitewinrobot-esp32c3-supermini':
+      return Array.from({ length: 22 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
+    case 'raspberry-pi-3':
+    case 'raspberry-pi-4':
+    case 'raspberry-pi-5':
+      return Array.from({ length: 28 }, (_, i) => ({ pin: i, label: `GPIO${i}` }));
+    default:
+      // arduino-uno, arduino-nano
+      return [
+        ...Array.from({ length: 14 }, (_, i) => ({ pin: i, label: `D${i}` })),
+        ...Array.from({ length: 6 }, (_, i) => ({ pin: 14 + i, label: `A${i}` })),
+      ];
+  }
+}
