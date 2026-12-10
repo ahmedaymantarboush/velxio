@@ -2462,9 +2462,12 @@ export class AVRSimulator implements LineCapable, BusCapableSimulator {
   cpuSnapshot(): { pc: number; sp: number; cycles: number; clockHz: number } | null {
     const cpu = this.cpu;
     if (!cpu) return null;
-    // avr8js keeps SPL/SPH in the data space at 0x5D/0x5E.
-    const sp = ((cpu.data[0x5e] << 8) | cpu.data[0x5d]) & 0xffff;
-    return { pc: cpu.pc, sp, cycles: cpu.cycles, clockHz: this.clockFrequency };
+    // avr8js exposes the stack pointer as a getter that keeps SPL/SPH in sync.
+    // Its initial value is data.length - 1, and this simulator allocates a
+    // data space larger than the chip's 2 KB SRAM (see the sramBytes note
+    // below), so a fresh 328P reads 0x20FF here rather than the datasheet's
+    // RAMEND 0x08FF. That is the engine's truth, not a display artefact.
+    return { pc: cpu.pc, sp: cpu.SP, cycles: cpu.cycles, clockHz: this.clockFrequency };
   }
 
   scopeClockMs(): number {
