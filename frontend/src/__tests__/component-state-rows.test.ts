@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { componentStateRows, hasLiveValue } from '../utils/componentStateRows';
+import { componentStateRows, hasLiveValue, unitFromPropertyMeta } from '../utils/componentStateRows';
 
 const parts = [
   { id: 'led1', type: 'led', properties: { label: 'Status LED', state: '1', color: 'red', x: 10, y: 20 } },
@@ -40,5 +40,38 @@ describe('componentStateRows', () => {
   it('follows the parts it is given, so a deleted part leaves no row', () => {
     const again = componentStateRows(parts.filter((p) => p.id !== 'led1'));
     expect(again.map((r) => r.id)).toEqual(['buzz1', 'lcd1', 'r1']);
+  });
+});
+
+describe('units come from the inspector metadata, never from the key name', () => {
+  const meta = {
+    properties: [
+      { name: 'coil_voltage', label: 'Coil voltage (V)', description: 'Nominal coil voltage (V). Contacts pull in at 75% of it' },
+      { name: 'coil_resistance', label: 'Coil resistance (Ω)', description: 'Coil resistance (Ω). Sets the coil current' },
+      { name: 'max', label: undefined, description: undefined },
+      { name: 'note', label: 'Note', description: 'Free text' },
+    ],
+  };
+
+  it('takes the unit the label states', () => {
+    expect(unitFromPropertyMeta(meta, 'coil_voltage')).toBe('V');
+    expect(unitFromPropertyMeta(meta, 'coil_resistance')).toBe('Ω');
+  });
+
+  it('falls back to the description, and returns null when no unit is stated', () => {
+    expect(unitFromPropertyMeta({ properties: [{ name: 'power', description: 'Power rating (W)' }] }, 'power')).toBe('W');
+    expect(unitFromPropertyMeta(meta, 'max')).toBeNull();
+    expect(unitFromPropertyMeta(meta, 'note')).toBeNull();
+    expect(unitFromPropertyMeta(undefined, 'coil_voltage')).toBeNull();
+  });
+
+  it('carries the unit onto the row field and leaves an unstated one bare', () => {
+    const rows = componentStateRows(
+      [{ id: 'k1', type: 'relay', properties: { coil_voltage: '5', max: '1023' } }],
+      (_type, key) => unitFromPropertyMeta(meta, key),
+    );
+    const fields = rows[0].fields;
+    expect(fields.find((f) => f.key === 'coil_voltage')).toEqual({ key: 'coil_voltage', value: '5', unit: 'V' });
+    expect(fields.find((f) => f.key === 'max')).toEqual({ key: 'max', value: '1023' });
   });
 });
