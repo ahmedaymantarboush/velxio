@@ -134,3 +134,7 @@
   font-size: 11px;
   flex-shrink: 0;
 }
+
+.cst-prop-unit {
+  color: var(--text-muted);
+}

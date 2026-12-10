@@ -17,6 +17,8 @@
 export interface ComponentStateField {
   key: string;
   value: string;
+  /** Unit the inspector's property metadata states for this key, if any. */
+  unit?: string;
 }
 
 export interface ComponentStateRow {
@@ -41,8 +43,34 @@ function asText(value: unknown): string {
   return String(value);
 }
 
+/**
+ * The unit a property carries, taken from the inspector's own metadata: the
+ * parenthetical in the property's label ("Coil voltage (V)"), or the first one
+ * in its description when the label has none. Nothing is inferred from the key
+ * name and no unit is invented: a property whose metadata states no unit gets
+ * `null` and the table shows it bare.
+ */
+export function unitFromPropertyMeta(
+  meta: { properties?: ReadonlyArray<{ name: string; label?: string; description?: string }> } | undefined,
+  key: string,
+): string | null {
+  const prop = meta?.properties?.find((p) => p.name === key);
+  if (!prop) return null;
+  for (const text of [prop.label, prop.description]) {
+    if (typeof text !== 'string') continue;
+    const match = /\(([^()]{1,12})\)\s*$/.exec(text) ?? /\(([^()]{1,12})\)/.exec(text);
+    if (match) {
+      const unit = match[1].trim();
+      // A parenthetical that is a sentence fragment, not a unit, is not a unit.
+      if (unit && !/\s{2,}|[.;:]/.test(unit)) return unit;
+    }
+  }
+  return null;
+}
+
 export function componentStateRows(
   components: ReadonlyArray<{ id: string; type?: unknown; properties?: Record<string, unknown> }>,
+  unitFor?: (type: string, key: string) => string | null,
 ): ComponentStateRow[] {
   return components
     .map((c) => {
@@ -59,7 +87,10 @@ export function componentStateRows(
       const fields = Object.keys(props)
         .filter((k) => !HIDDEN.has(k) && k !== state?.key && k !== 'label')
         .sort()
-        .map((k) => ({ key: k, value: asText(props[k]) }))
+        .map((k) => {
+          const unit = unitFor?.(String(c.type ?? ''), k) ?? undefined;
+          return { key: k, value: asText(props[k]), ...(unit ? { unit } : {}) };
+        })
         .filter((f) => f.value !== '');
       const label = typeof props.label === 'string' && props.label ? props.label : String(c.type ?? '');
       return { id: c.id, type: String(c.type ?? ''), label, state, fields };

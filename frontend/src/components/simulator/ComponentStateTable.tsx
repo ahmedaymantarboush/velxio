@@ -15,7 +15,8 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { useComponentStateStore } from '../../store/useComponentStateStore';
-import { componentStateRows } from '../../utils/componentStateRows';
+import { componentStateRows, unitFromPropertyMeta } from '../../utils/componentStateRows';
+import { ComponentRegistry } from '../../services/ComponentRegistry';
 import './ComponentStateTable.css';
 
 export const ComponentStateTable: React.FC = () => {
@@ -24,7 +25,15 @@ export const ComponentStateTable: React.FC = () => {
   const filter = useComponentStateStore((s) => s.filter);
   const setFilter = useComponentStateStore((s) => s.setFilter);
 
-  const rows = useMemo(() => componentStateRows(components), [components]);
+  // Units come from the same property metadata the inspector renders, never
+  // from a second table of our own: a property whose metadata states no unit
+  // is shown bare rather than with one invented here.
+  const rows = useMemo(() => {
+    const registry = ComponentRegistry.getInstance();
+    return componentStateRows(components, (type, key) =>
+      unitFromPropertyMeta(registry.getById(type) as any, key),
+    );
+  }, [components]);
   const needle = filter.trim().toLowerCase();
   const shown = needle
     ? rows.filter((r) => {
@@ -101,7 +110,10 @@ export const ComponentStateTable: React.FC = () => {
                       row.fields.map((f) => (
                         <span className="cst-prop" key={f.key}>
                           <span className="cst-prop-key">{f.key}</span>
-                          <span className="cst-prop-value">{f.value}</span>
+                          <span className="cst-prop-value">
+                            {f.value}
+                            {f.unit ? <span className="cst-prop-unit"> {f.unit}</span> : null}
+                          </span>
                         </span>
                       ))
                     )}
