@@ -71,7 +71,7 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
   const [pc, setPc] = useState<number | null>(null);
   const [regs, setRegs] = useState<number[]>([]);
   const [showAllRegs, setShowAllRegs] = useState(false);
-  const [regFmt, setRegFmt] = useState<'hex' | 'dec'>('hex');
+  const [regFmt, setRegFmt] = useState<'hex' | 'dec' | 'bin'>('hex');
   const prevRegs = useRef<number[]>([]);
   const [changedRegs, setChangedRegs] = useState<Set<number>>(new Set());
   const [frames, setFrames] = useState<Frame[]>([]);
@@ -350,7 +350,8 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
     watches.find((w) => addr >= w.addr && addr < w.addr + w.len)?.label ?? hex(addr);
 
   const named = !riscv && regs.length >= 74 ? xtensaNamedRegisters(regs) : null;
-  const fmtVal = (v: number) => (regFmt === 'dec' ? String(v) : hex(v));
+  const fmtVal = (v: number) =>
+    regFmt === 'dec' ? String(v) : regFmt === 'bin' ? `0b${(v >>> 0).toString(2).padStart(32, '0')}` : hex(v);
   const symAt = (a: number) => {
     const f = functionAt(symbols, a);
     return f ? `${f.name}${a > f.addr ? `+0x${(a - f.addr).toString(16)}` : ''}` : '';
@@ -543,8 +544,12 @@ export function Esp32DebugPanel({ boardId, riscv = false, onClose }: Props) {
         <div className="esp32-debug-section">
           <div className="esp32-debug-subtitle">
             Registers{' '}
-            <button className="esp32-debug-link" onClick={() => setRegFmt((f) => (f === 'hex' ? 'dec' : 'hex'))}>
-              {regFmt === 'hex' ? 'show decimal' : 'show hex'}
+            <button
+              className="esp32-debug-link"
+              title="Cycle hex, decimal and binary"
+              onClick={() => setRegFmt((f) => (f === 'hex' ? 'dec' : f === 'dec' ? 'bin' : 'hex'))}
+            >
+              {regFmt === 'hex' ? 'show decimal' : regFmt === 'dec' ? 'show binary' : 'show hex'}
             </button>{' '}
             <button className="esp32-debug-link" onClick={() => setShowAllRegs((v) => !v)}>
               {showAllRegs ? 'show fewer' : `show all ${regs.length}`}
