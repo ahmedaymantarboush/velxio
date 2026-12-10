@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { componentStateRows, hasLiveValue, unitFromPropertyMeta } from '../utils/componentStateRows';
+import { componentStateRows, hasLiveValue, propertyMeta, unitFromPropertyMeta } from '../utils/componentStateRows';
 
 const parts = [
   { id: 'led1', type: 'led', properties: { label: 'Status LED', state: '1', color: 'red', x: 10, y: 20 } },
@@ -13,9 +13,9 @@ describe('componentStateRows', () => {
     const rows = componentStateRows(parts);
     const buzz = rows.find((r) => r.id === 'buzz1')!;
     const led = rows.find((r) => r.id === 'led1')!;
-    expect(led.state).toEqual({ key: 'state', value: '1' });
+    expect(led.state).toEqual({ key: 'state', label: 'state', value: '1' });
     // zero is a value, not an absence
-    expect(buzz.state).toEqual({ key: 'state', value: '0' });
+    expect(buzz.state).toEqual({ key: 'state', label: 'state', value: '0' });
     expect(hasLiveValue(buzz)).toBe(true);
   });
 
@@ -34,6 +34,7 @@ describe('componentStateRows', () => {
     const led = componentStateRows(parts).find((r) => r.id === 'led1')!;
     const keys = led.fields.map((f) => f.key);
     expect(keys).toEqual(['color']);
+    expect(led.fields[0].label).toBe('color');
     expect(led.label).toBe('Status LED');
   });
 
@@ -68,10 +69,16 @@ describe('units come from the inspector metadata, never from the key name', () =
   it('carries the unit onto the row field and leaves an unstated one bare', () => {
     const rows = componentStateRows(
       [{ id: 'k1', type: 'relay', properties: { coil_voltage: '5', max: '1023' } }],
-      (_type, key) => unitFromPropertyMeta(meta, key),
+      (_type, key) => propertyMeta(meta, key),
     );
     const fields = rows[0].fields;
-    expect(fields.find((f) => f.key === 'coil_voltage')).toEqual({ key: 'coil_voltage', value: '5', unit: 'V' });
-    expect(fields.find((f) => f.key === 'max')).toEqual({ key: 'max', value: '1023' });
+    expect(fields.find((f) => f.key === 'coil_voltage')).toEqual({
+      key: 'coil_voltage',
+      label: 'Coil voltage',
+      value: '5',
+      unit: 'V',
+    });
+    // no label in the metadata: the key itself, not a prettified version of it
+    expect(fields.find((f) => f.key === 'max')).toEqual({ key: 'max', label: 'max', value: '1023' });
   });
 });
