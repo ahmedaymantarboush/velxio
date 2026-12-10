@@ -1532,6 +1532,24 @@ export const getBoardBridge = (id: string) => bridgeMap.get(id);
  * scrolls on it while it free-runs, so a wait with no edge still moves the
  * trace (velxio/velxio-prod#196).
  */
+/**
+ * The CPU panel's read of one board: PC, SP, cycles and clock, straight from
+ * whichever engine runs it. Engines that expose nothing answer null and the
+ * panel shows a dash rather than a zero.
+ */
+export interface BoardCpuSnapshot {
+  pc: number;
+  sp: number;
+  cycles: number;
+  clockHz: number;
+}
+
+export function boardCpuSnapshot(id: string): BoardCpuSnapshot | null {
+  const sim = simulatorMap.get(id) as { cpuSnapshot?: () => BoardCpuSnapshot | null } | undefined;
+  const snapshot = sim?.cpuSnapshot?.();
+  return snapshot && typeof snapshot === 'object' ? snapshot : null;
+}
+
 export function boardScopeClockMs(id: string): number | null {
   const sim = simulatorMap.get(id) as { scopeClockMs?: () => number } | undefined;
   const t = sim?.scopeClockMs?.();

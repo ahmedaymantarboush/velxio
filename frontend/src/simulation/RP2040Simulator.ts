@@ -1938,6 +1938,14 @@ export class RP2040Simulator implements LineCapable, BusCapableSimulator {
   }
 
   /** The guest clock every scope sample of this board is stamped on, in ms. */
+  /** What the CPU panel shows for this board (core 0, which is what runs the sketch). */
+  cpuSnapshot(): { pc: number; sp: number; cycles: number; clockHz: number } | null {
+    const mcu = this.rp2040;
+    const core = mcu?.core;
+    if (!mcu || !core) return null;
+    return { pc: core.PC, sp: core.SP, cycles: core.cycles, clockHz: mcu.clkSys };
+  }
+
   scopeClockMs(): number {
     return this.clockMs();
   }

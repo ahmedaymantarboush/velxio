@@ -20,6 +20,7 @@ import { FirmwareWorkspacePanel } from '../components/simulator/FirmwareWorkspac
 import { SerialMonitor } from '../components/simulator/SerialMonitor';
 import { Oscilloscope } from '../components/simulator/Oscilloscope';
 import { Plotter } from '../components/simulator/Plotter';
+import { CpuPanel } from '../components/simulator/CpuPanel';
 import { tradeHeight } from '../utils/panelSplit';
 import { AppHeader } from '../components/layout/AppHeader';
 import { triggerSaveAction } from '../lib/proSaveAction';
@@ -30,6 +31,7 @@ import { useEditorStore } from '../store/useEditorStore';
 import { useCompileLogsStore } from '../store/useCompileLogsStore';
 import { useOscilloscopeStore } from '../store/useOscilloscopeStore';
 import { usePlotterStore } from '../store/usePlotterStore';
+import { useCpuPanelStore } from '../store/useCpuPanelStore';
 import { useProjectStore } from '../store/useProjectStore';
 import {
   NewProjectDialog,
@@ -106,6 +108,7 @@ export const EditorPage: React.FC = () => {
   );
   const oscilloscopeOpen = useOscilloscopeStore((s) => s.open);
   const plotterOpen = usePlotterStore((s) => s.open);
+  const cpuPanelOpen = useCpuPanelStore((s) => s.open);
   const [consoleOpen, setConsoleOpen] = useState(false);
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
   // (mounted in a separate React tree via slotMounter) can subscribe and
@@ -119,6 +122,7 @@ export const EditorPage: React.FC = () => {
   const [serialPanelHeight, setSerialPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [scopePanelHeight, setScopePanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [plotterPanelHeight, setPlotterPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
+  const [cpuPanelHeight, setCpuPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [showStarBanner, setShowStarBanner] = useState(false);
   const [starRound, setStarRound] = useState<1 | 2>(1);
 
@@ -466,6 +470,12 @@ export const EditorPage: React.FC = () => {
   const handleSerialResizeMouseDown = (e: React.MouseEvent) => {
     const start = serialPanelHeight;
     startRowResize(e, (up) => setSerialPanelHeight(clampPanel(start + up)));
+  };
+
+  // The handle above the CPU panel trades height with whatever is above it.
+  const handleCpuPanelResizeMouseDown = (e: React.MouseEvent) => {
+    const start = cpuPanelHeight;
+    startRowResize(e, (up) => setCpuPanelHeight(clampPanel(start + up)));
   };
 
   // The handle above the plotter trades height with whatever is above it.
@@ -901,6 +911,19 @@ export const EditorPage: React.FC = () => {
               />
               <div style={{ height: plotterPanelHeight, flexShrink: 0 }} data-testid="plotter-panel">
                 <Plotter />
+              </div>
+            </>
+          )}
+          {cpuPanelOpen && (
+            <>
+              <div
+                onMouseDown={handleCpuPanelResizeMouseDown}
+                style={resizeHandleStyle}
+                title={t('editor.shell.dragResize')}
+                data-testid="cpu-panel-resize-handle"
+              />
+              <div style={{ height: cpuPanelHeight, flexShrink: 0 }} data-testid="cpu-panel">
+                <CpuPanel />
               </div>
             </>
           )}

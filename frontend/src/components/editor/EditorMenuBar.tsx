@@ -25,6 +25,7 @@ import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { isEsp32Family } from '../../types/boardOptions';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
 import { usePlotterStore } from '../../store/usePlotterStore';
+import { useCpuPanelStore } from '../../store/useCpuPanelStore';
 import { useEditorStore, type EditorViewMode } from '../../store/useEditorStore';
 import { useThemeMode } from '../../hooks/useTheme';
 import type { ThemeMode } from '../../lib/theme';
@@ -89,6 +90,8 @@ export const EditorMenuBar: React.FC = () => {
   const scopeOpen = useOscilloscopeStore((s) => s.open);
   const plotterOpen = usePlotterStore((s) => s.open);
   const togglePlotter = usePlotterStore((s) => s.toggle);
+  const cpuPanelOpen = useCpuPanelStore((s) => s.open);
+  const toggleCpuPanel = useCpuPanelStore((s) => s.toggle);
   const toggleOscilloscope = useOscilloscopeStore((s) => s.toggleOscilloscope);
   // Layout rows: the same switches as the toolbar's explorer / Code / Both /
   // Circuit toggle, which hides on a narrow bar (App.css) — the menu is then
@@ -370,6 +373,18 @@ export const EditorMenuBar: React.FC = () => {
               >
                 <span>{t('editor.menu.togglePlotter', 'Serial Plotter')}</span>
                 <span className="emb-shortcut">{plotterOpen ? '✓' : ''}</span>
+              </button>
+              <button
+                role="menuitemcheckbox"
+                aria-checked={cpuPanelOpen}
+                className="emb-item"
+                onClick={() => {
+                  setOpen(null);
+                  toggleCpuPanel();
+                }}
+              >
+                <span>{t('editor.menu.toggleCpu', 'CPU state')}</span>
+                <span className="emb-shortcut">{cpuPanelOpen ? '✓' : ''}</span>
               </button>
               <div className="emb-separator" />
               {/* Layout: explorer pane + Code / Both / Circuit. Mirrors the

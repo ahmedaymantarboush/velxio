@@ -488,7 +488,8 @@
       "paste": "Paste",
       "find": "Find",
       "replace": "Replace",
-      "togglePlotter": "Serial Plotter"
+      "togglePlotter": "Serial Plotter",
+      "toggleCpu": "CPU state"
     },
     "inspector": {
       "propertiesTab": "Properties",
@@ -605,6 +606,21 @@
       "clear": "Clear",
       "empty": "Print numbers to Serial (for example Serial.println(analogRead(A0))) and they plot here.",
       "hidden": "{{count}} more not drawn"
+    },
+    "cpu": {
+      "title": "CPU",
+      "empty": "Run a board to see its CPU state here.",
+      "board": "Board",
+      "engine": "Engine",
+      "state": "State",
+      "pc": "PC",
+      "sp": "SP",
+      "cycles": "Cycles",
+      "clock": "Clock",
+      "guestTime": "Guest time",
+      "running": "Running",
+      "stopped": "Stopped",
+      "hint": "Read live from the running engine. ESP32 registers, call stack and stepping are in the Debugger panel."
     }
   },
   "about": {

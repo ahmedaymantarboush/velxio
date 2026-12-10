@@ -2455,6 +2455,18 @@ export class AVRSimulator implements LineCapable, BusCapableSimulator {
 
   /** The guest clock every scope sample of this board is stamped on, in ms
    *  (cycles / 16 000, as firePinChangeWithTime stamps them). */
+  /**
+   * What the CPU panel shows for this board. Read straight off the live core,
+   * so it answers while the sketch runs and needs no debug session.
+   */
+  cpuSnapshot(): { pc: number; sp: number; cycles: number; clockHz: number } | null {
+    const cpu = this.cpu;
+    if (!cpu) return null;
+    // avr8js keeps SPL/SPH in the data space at 0x5D/0x5E.
+    const sp = ((cpu.data[0x5e] << 8) | cpu.data[0x5d]) & 0xffff;
+    return { pc: cpu.pc, sp, cycles: cpu.cycles, clockHz: this.clockFrequency };
+  }
+
   scopeClockMs(): number {
     return this.cpu ? this.cpu.cycles / 16_000 : 0;
   }
